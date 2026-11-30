@@ -1,0 +1,41 @@
+{%- comment -%}
+"What people say": quotes from _data/testimonials.yml, word for word. Only entries with `permission: true` are shown;
+with none, nothing is written at all. Param: project (a project slug) to show only that project's quotes, on its page.
+On /work/ (no param) all quotes are shown, with a project filter when they cover two or more projects.
+Previous / Next buttons scroll the row (assets/site.js); there is no autoplay. No star ratings or review schema, on purpose.
+{%- endcomment -%}
+{%- assign quotes = site.data.testimonials | where: "permission", true -%}
+{%- if include.project %}{% assign quotes = quotes | where: "project_slug", include.project %}{% endif -%}
+{%- if quotes.size > 0 %}
+{%- assign slugs = quotes | map: "project_slug" | compact | uniq -%}
+<section class="quotes" aria-labelledby="quotes-title" data-quotes>
+  <h2 id="quotes-title">What people say</h2>
+  {%- if include.project == nil and slugs.size > 1 %}
+  <div class="pfilter no-js-hide" role="group" aria-label="Show quotes about">
+    <button type="button" class="btn small" data-quote-filter="all" aria-pressed="true">All</button>
+    {%- for s in slugs %}{% assign proj = site.projects | where: "slug", s | first %}{% if proj %}
+    <button type="button" class="btn small" data-quote-filter="{{ s }}" aria-pressed="false">{{ proj.title }}</button>
+    {%- endif %}{% endfor %}
+  </div>
+  {%- endif %}
+  <ul class="quotes-row" id="quotes-row" tabindex="0" aria-label="Quotes; scroll sideways, or use Previous and Next">
+    {%- for t in quotes %}
+    <li class="card quote" data-project="{{ t.project_slug }}">
+      <figure>
+        <blockquote><p>{{ t.quote | escape }}</p></blockquote>
+        <figcaption>
+          <b>{{ t.name | escape }}</b>{% if t.role and t.role != "" %}<span>{{ t.role | escape }}</span>{% endif %}
+          <span class="small muted">{% if t.source_url %}<a href="{{ t.source_url }}" rel="nofollow">{{ t.source | default: "Source" | escape }}</a>{% else %}{{ t.source | escape }}{% endif %}{% if t.date %}, {{ t.date | date: "%B %Y" }}{% endif %}</span>
+        </figcaption>
+      </figure>
+    </li>
+    {%- endfor %}
+  </ul>
+  {%- if quotes.size > 1 %}
+  <p class="quotes-nav no-js-hide">
+    <button type="button" class="btn small" data-quote-step="-1" aria-controls="quotes-row">Previous<span class="sr-only"> quote</span></button>
+    <button type="button" class="btn small" data-quote-step="1" aria-controls="quotes-row">Next<span class="sr-only"> quote</span></button>
+  </p>
+  {%- endif %}
+</section>
+{%- endif %}

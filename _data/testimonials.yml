@@ -1,0 +1,16 @@
+# "What people say": real quotes, shown on /work/ and on the matching project page (_includes/testimonials.html).
+# While this list is empty, or no entry has `permission: true`, the section doesn't appear anywhere.
+#
+# Rules: copy each quote word for word, never edited or shortened. Only add a quote when the person has agreed to it
+# being shown, then set permission: true. No star ratings: this is for quotes only.
+#
+# To add one, copy the lines below (without the leading "# "), remove the [] on the last line, and fill them in:
+# - quote: "Exactly what they wrote, word for word."
+#   name: "First Last"
+#   role: "Their job title, Company"            # as they describe themselves; leave "" if unsure
+#   source: "LinkedIn recommendation"           # or "Google Play review", or "Comment on <post name>"
+#   source_url: "https://..."                   # link to where the quote can be seen
+#   date: 2026-12-01                            # when they wrote it (year-month-day)
+#   project_slug: "dublin-bikes-pipeline"       # optional: the _projects file name it's about, to show it on that page too
+#   permission: true                            # true only once they've agreed; false hides it
+[]
