@@ -8,8 +8,13 @@ description: "A DistilBERT content moderation classifier by Data & GenAI Enginee
 order: 1
 # Project row (home page and /work/)
 oneline: "A toxicity classifier trained on 1.8 million public comments, with review thresholds and a fairness check by identity group."
-headline: "0.957"
-headline_label: "ROC-AUC on 180,488 held-out comments"
+category: genai
+meta: "Machine learning · DistilBERT · scikit-learn"
+tagline: "A toxicity classifier with a <em>fairness check</em> by identity group."
+stats:
+  - { value: "0.957", label: "ROC-AUC on 180,488 held-out comments" }
+  - { value: "36.6%", label: "of toxic comments auto-actioned at ≥ 90% precision" }
+  - { value: "9.6%", label: "of harmless comments wrongly flagged, down from 12.8% with the baseline" }
 chart: "moderation"
 try_url: "/labs/#sandbox-moderation"
 featured: true

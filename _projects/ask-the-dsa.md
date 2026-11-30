@@ -8,8 +8,13 @@ description: "Semantic search over the EU Digital Services Act by Data & GenAI E
 order: 3
 # Project row (home page and /work/)
 oneline: "Ask a question in plain English and get the articles of the EU Digital Services Act that answer it, quoted and linked."
-headline: "84%"
-headline_label: "of test questions with the right article in the top 3"
+category: genai
+meta: "Semantic search · sentence-transformers · BM25"
+tagline: "Ask in plain English, get <em>the law's own words</em> back."
+stats:
+  - { value: "84%", label: "of test questions with the right article in the top 3" }
+  - { value: "482", label: "chunks of the official text searched" }
+  - { value: "25", label: "hand-written test questions" }
 chart: "dsa"
 try_url: "/labs/#sandbox-dsa"
 featured: true

@@ -340,18 +340,50 @@ html:has(.sky-explore[open]) { overflow: hidden; }
 @media (max-width: 1000px) { .rows { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .rows { grid-template-columns: minmax(0, 1fr); } .row summary { min-height: 220px; } }
 
-/* Project rows (/work/): number, title + summary + buttons, headline number, and a small chart from the
-   project's own data (_includes/charts/, drawn by scripts/make_charts.py). One accent colour; grey is the comparison. */
-.prows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-.prow { display: grid; grid-template-columns: 3rem minmax(0, 1.5fr) minmax(0, .8fr) minmax(0, 1.1fr); gap: 1.25rem 1.75rem; align-items: center; padding: 1.6rem 0; border-bottom: 1px solid var(--line); }
-.prow-n { align-self: start; padding-top: .3rem; font-size: .85rem; color: var(--muted); }
-.prow-title { margin: 0 0 .35rem; font-size: 1.25rem; }
-.prow-title a { color: var(--text); text-decoration: none; } .prow-title a:hover { color: var(--accent); }
-.prow-sum { margin: 0 0 .9rem; color: var(--sub); font-size: .95rem; }
-.prow-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; }
-.prow-num { display: flex; flex-direction: column; gap: .25rem; margin: 0; }
-.prow-num b { font: 700 clamp(1.8rem, 3vw, 2.4rem)/1 var(--font-head); letter-spacing: -.03em; }
-.prow-num span { font-size: .85rem; color: var(--muted); }
+/* Work page (/work/): numbers strip, filters, project cards (_includes/project-card.html) and "Also built"; behaviour in assets/work.js.
+   Charts inside the cards come from the project's own data (_includes/charts/, drawn by scripts/make_charts.py). */
+.pstrip { list-style: none; margin: 2rem 0 0; padding: 1.25rem 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem 1.5rem; border-block: 1px solid var(--line); }
+.pstrip li, .pcard-stats li { display: flex; flex-direction: column; gap: .3rem; min-width: 0; }
+.pstrip b, .pcard-stats b, .pmini-stat b { font: 700 clamp(1.6rem, 3vw, 2.2rem)/1 var(--font-head); letter-spacing: -.03em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.pstrip span, .pcard-stats span, .pmini-stat span { font-size: .85rem; color: var(--muted); }
+.js .pfilter-wrap.no-js-hide { display: block !important; } /* a full-width block, not inline */
+.pfilter { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.75rem 0 .5rem; }
+.pfilter [aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
+.pfilter .count { font: 500 .75rem var(--font-mono); opacity: .75; }
+.pfilter-surprise { margin-left: auto; }
+.pfilter-hint, #pfilter-status { margin: 0; } #pfilter-status:empty { display: none; }
+.pfilter-hint kbd { padding: 0 .35rem; border: 1px solid var(--glass-line); border-radius: 4px; background: var(--kbd); font: 400 .75rem var(--font-mono); }
+.pfilter-empty { margin: 1.5rem 0; }
+.pcards { display: grid; gap: 1.25rem; margin-top: 1.5rem; }
+.pcard, .pmini { transition: box-shadow .8s; } /* room for the sticky header: html's scroll-padding-top */
+.pcard { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 1.5rem 2rem; align-items: start; padding: clamp(1.1rem, 3vw, 1.75rem); border-radius: 20px; }
+.pcard[hidden], .pmini[hidden], .pgroup[hidden] { display: none; }
+.pcard:focus, .pmini:focus { outline: none; } .pcard:focus-visible, .pmini:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.pcard.flash, .pmini.flash { box-shadow: 0 0 0 3px var(--accent); transition: none; } /* a linked card lights up, then fades */
+.pcard-meta { margin: 0 0 .5rem; font: 500 .75rem/1.6 var(--font-mono); color: var(--muted); }
+.pcard-meta .tag { margin-left: .35rem; }
+.pcard-title { margin: 0 0 .4rem; font-size: 1.4rem; } .pmini .pcard-title { font-size: 1.1rem; }
+.pcard-title a { color: var(--text); text-decoration: none; } .pcard-title a:hover { color: var(--accent); text-decoration: underline; }
+.pcard-tag { margin: 0 0 .6rem; font-size: 1.05rem; color: var(--text); } .pcard-tag em { color: var(--label); }
+.pcard-sum { margin: 0 0 1.1rem; color: var(--sub); font-size: .95rem; }
+.pcard-stats { list-style: none; margin: 0 0 1.25rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 1rem; }
+.pcard-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; }
+.pcard-panel { min-width: 0; }
+.pcard-panel .sandbox-card { margin: 0; }
+.ptabs { gap: .25rem; margin-bottom: 1rem; border-bottom: 1px solid var(--line); }
+.js .ptabs.no-js-hide { display: flex !important; }
+.ptabs [role="tab"] { min-height: 44px; margin-bottom: -1px; padding: .4rem .9rem; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--sub); font: 600 .9rem var(--font); cursor: pointer; }
+.ptabs [role="tab"][aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+.pcard-panel [role="tabpanel"]:focus-visible { outline-offset: 6px; }
+.pshots { list-style: none; display: flex; gap: .75rem; overflow-x: auto; margin: 0; padding: 0 0 .5rem; }
+.pshots img { display: block; width: auto; height: 320px; max-width: none; border: 1px solid var(--line); border-radius: 10px; }
+.pgroup-title { margin: 3rem 0 1rem; font-size: 1.3rem; }
+.pminis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1.25rem; }
+.pmini { display: flex; flex-direction: column; }
+.pmini-stat { margin: 0 0 1rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem; } .pmini-stat b { font-size: 1.5rem; }
+.pmini .pcard-actions { margin-top: auto; }
+@media (max-width: 900px) { .pcard { grid-template-columns: minmax(0, 1fr); } .pstrip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .pfilter-surprise { margin-left: 0; } .pcard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .row-chart { margin: 0; }
 .row-chart svg { display: block; width: 100%; height: auto; max-height: 132px; overflow: visible; }
 .row-chart figcaption { margin-top: .35rem; font-size: .78rem; color: var(--muted); }
@@ -368,14 +400,6 @@ html:has(.sky-explore[open]) { overflow: hidden; }
 .mini-bars .bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
 .mini-bars i { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
 .mini-bars .v { text-align: right; }
-@media (max-width: 1000px) { .prow { grid-template-columns: 2.5rem minmax(0, 1fr) minmax(0, 1fr); } .prow-main { grid-column: 2 / -1; } .prow-num { grid-column: 2; } .row-chart { grid-column: 3; } }
-@media (max-width: 560px) {
-  .prow { grid-template-columns: minmax(0, 1fr); gap: .8rem; padding: 1.25rem 0; } .prow-n { display: none; }
-  .prow-main, .prow-num, .row-chart { grid-column: 1; } .prow-num { flex-direction: row; align-items: baseline; gap: .6rem; } .prow-num b { font-size: 1.6rem; }
-  .row-chart svg { max-height: 92px; } .row-chart figcaption { display: none; } /* the chart's own description stays for screen readers */
-  .prow { gap: .6rem; padding: 1rem 0; } .prow-sum { margin-bottom: .7rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
-}
-
 /* Toolkit: same tabs, plus a decorative constellation of the open tab's tools. */
 .toolkit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(1.5rem, 4vw, 3rem); align-items: center; }
 .tabs { display: grid; gap: 1.25rem; }

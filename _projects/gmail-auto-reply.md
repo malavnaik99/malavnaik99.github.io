@@ -8,9 +8,12 @@ description: "A Python assistant by Data & GenAI Engineer Malav Naik that uses C
 order: 7
 # Project row (home page and /work/)
 oneline: "Claude drafts a reply to each new email; nothing is sent until I tap ✅ on Telegram."
-headline: "1 tap"
-headline_label: "to approve a reply; the AI never sends by itself"
-featured: true
+category: automation
+meta: "Automation · Claude API · Gmail"
+tagline: "Claude drafts, <em>I decide</em>."
+stats:
+  - { value: "1 tap", label: "to approve a reply; the AI never sends by itself" }
+featured: false   # false = shown in the compact "Also built" list on /work/
 code_url: https://github.com/malavnaik99/telegram-approval-bots
 tech: [Python, Claude API, Gmail API, Telegram Bot API, Prompt engineering]
 ---

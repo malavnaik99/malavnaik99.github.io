@@ -8,8 +8,13 @@ description: "A cleaned open dataset of RTB average rents from the CSO, 2008–2
 order: 5
 # Project row (home page and /work/)
 oneline: "The official average rent of new tenancies in every Irish county, town and area since 2008, as one tidy table."
-headline: "201,912"
-headline_label: "rents for 437 places, 2008–2025"
+category: pipelines
+meta: "Open data · pandas · Kaggle"
+tagline: "Official Irish rents since 2008, in <em>one tidy table</em>."
+stats:
+  - { value: "201,912", label: "rents, 2008–2025" }
+  - { value: "437", label: "places: counties, towns and areas" }
+  - { value: "674,352", label: "rows in the raw official table" }
 try_url: "/rent/"
 try_label: "Try the rent tool"
 featured: true

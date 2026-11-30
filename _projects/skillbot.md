@@ -8,8 +8,12 @@ description: "SkillBot by Data & GenAI Engineer Malav Naik: MSc research combini
 order: 4
 # Project row (home page and /work/)
 oneline: "Type a job title and see the skills real job ads ask for: a tested rebuild of my MSc project."
-headline: "48%"
-headline_label: "of suggested skills are in the real job ad"
+category: genai
+meta: "LLMs · Knowledge graphs · MSc research"
+tagline: "From a job title to <em>the skills it needs</em>."
+stats:
+  - { value: "48%", label: "of suggested skills are in the real job ad" }
+  - { value: "1,167", label: "real job ads in the leave-one-out test" }
 chart: "skillbot"
 try_url: "https://huggingface.co/spaces/Malavnaik/skillbot-skills-explorer"
 featured: true
