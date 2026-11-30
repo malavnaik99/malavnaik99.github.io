@@ -9,6 +9,8 @@ order: 2
 # Project row (home page and /work/)
 oneline: "Collects every Dublinbikes station every 15 minutes and models it with dbt and DuckDB into a tested star schema, for €0."
 icon: /images/icons/dublin-bikes-pipeline.svg   # 64×64, same style as the others in images/icons/
+# Share preview (LinkedIn, X, WhatsApp), made by scripts/make_og_images.py
+image: { path: /images/og/dublin-bikes-pipeline.png, width: 1200, height: 630, alt: "Dublin bikes + weather data pipeline: Every Dublinbikes station, every 15 minutes, tested. By Malav Naik, malavnaik.com" }
 category: pipelines
 meta: "Data pipeline · dbt · DuckDB"
 status: Live

@@ -9,6 +9,8 @@ order: 7
 # Project row (home page and /work/)
 oneline: "Claude drafts a reply to each new email; nothing is sent until I tap ✅ on Telegram."
 icon: /images/icons/gmail-auto-reply.svg   # 64×64, same style as the others in images/icons/
+# Share preview (LinkedIn, X, WhatsApp), made by scripts/make_og_images.py
+image: { path: /images/og/gmail-auto-reply.png, width: 1200, height: 630, alt: "Gmail auto-reply with Telegram approval: Claude drafts, I decide. By Malav Naik, malavnaik.com" }
 category: automation
 meta: "Automation · Claude API · Gmail"
 tagline: "Claude drafts, <em>I decide</em>."
