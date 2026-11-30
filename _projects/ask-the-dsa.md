@@ -8,6 +8,7 @@ description: "Semantic search over the EU Digital Services Act by Data & GenAI E
 order: 3
 # Project row (home page and /work/)
 oneline: "Ask a question in plain English and get the articles of the EU Digital Services Act that answer it, quoted and linked."
+icon: /images/icons/ask-the-dsa.svg   # 64×64, same style as the others in images/icons/
 category: genai
 meta: "Semantic search · sentence-transformers · BM25"
 tagline: "Ask in plain English, get <em>the law's own words</em> back."
