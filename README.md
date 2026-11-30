@@ -53,6 +53,17 @@ jekyll serve
 
 Then open <http://localhost:4000>. GitHub Pages builds the live site with the same plugins.
 
+## Share images (link previews)
+
+Each project, and the Work, Labs and Dublin Bikes pages, has its own 1200×630 share image in `images/og/`, made from the project files. To make share images for a new project (or after changing a title, tagline or first number):
+
+```bash
+pip install pillow cairosvg pyyaml
+python scripts/make_og_images.py
+```
+
+It prints an `image:` line for each page: add the new project's line to its `_projects/*.md` file, then commit the PNGs. (On a Mac, `cairosvg` also needs `brew install cairo`.)
+
 ## Repository layout
 
 ```
@@ -65,7 +76,7 @@ work/, writing/ the Work and Writing index pages (old /projects/ and /blog/ redi
 labs/           the Labs page: all three sandboxes, each with a shareable link
 blog/           tags and series hub pages
 assets/         stylesheet, site JavaScript, sandbox islands and their data
-images/         photos and the social share image
+images/         photos, project icons (icons/) and the share images (og-banner.png, og/)
 permits-2025/   the Employment Permits 2025 dashboard (Chart.js, pinned copy in assets/vendor/)
 docs/           README assets (not published)
 ```

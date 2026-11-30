@@ -5,6 +5,8 @@ permalink: /work/
 redirect_from: /projects/
 wide: true
 description: "Projects by Malav Naik, Data & GenAI Engineer: data engineering, GenAI and AI automation, each with the problem, approach, measured result, stack and code."
+# Share preview (LinkedIn, X, WhatsApp), made by scripts/make_og_images.py
+image: { path: /images/og/work.png, width: 1200, height: 630, alt: "Projects, with the numbers to back them: Each case study shows the problem, the approach, the measured result, the stack and the code. By Malav Naik, malavnaik.com" }
 ---
 {%- comment -%}
 Everything on this page is read from the _projects/*.md files: to add a project, add one file there (copy an existing one).

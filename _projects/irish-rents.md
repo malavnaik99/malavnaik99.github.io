@@ -9,6 +9,8 @@ order: 5
 # Project row (home page and /work/)
 oneline: "The official average rent of new tenancies in every Irish county, town and area since 2008, as one tidy table."
 icon: /images/icons/irish-rents.svg   # 64×64, same style as the others in images/icons/
+# Share preview (LinkedIn, X, WhatsApp), made by scripts/make_og_images.py
+image: { path: /images/og/irish-rents.png, width: 1200, height: 630, alt: "Irish rents 2008–2025: a cleaned open dataset: Official Irish rents since 2008, in one tidy table. By Malav Naik, malavnaik.com" }
 category: pipelines
 meta: "Open data · pandas · Kaggle"
 tagline: "Official Irish rents since 2008, in <em>one tidy table</em>."
