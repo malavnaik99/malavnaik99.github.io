@@ -14,6 +14,7 @@ image: { path: /images/og/labs.png, width: 1200, height: 630, alt: "Labs: three 
   <li><a href="#sandbox-moderation">Content moderation threshold</a></li>
   <li><a href="#sandbox-dsa">Keyword vs vector search</a></li>
   <li><a href="#sql">SQL on the Dublin bikes pipeline</a></li>
+  <li><a href="{{ '/labs/rsa/' | relative_url }}">Game: BREAK RSA</a></li>
 </ul>
 
 <section class="lab" aria-labelledby="lab-moderation">
@@ -32,4 +33,10 @@ image: { path: /images/og/labs.png, width: 1200, height: 630, alt: "Labs: three 
   <h2 id="lab-sql">Dublin bikes: query the pipeline's tables</h2>
   <p class="muted">From the <a href="{{ '/projects/dublin-bikes-pipeline/' | relative_url }}">Dublin bikes data pipeline case study</a>.</p>
   {% include sandbox-sql.html %}
+</section>
+
+<section class="lab" aria-labelledby="lab-rsa">
+  <h2 id="lab-rsa">Game: BREAK RSA, the encryption challenge</h2>
+  <p class="muted">Try to break RSA encryption level by level, from a four-digit number to the real 617-digit RSA-2048. Real maths, measured on your device.</p>
+  <p><a class="btn btn-accent" href="{{ '/labs/rsa/' | relative_url }}">Play BREAK RSA</a></p>
 </section>
