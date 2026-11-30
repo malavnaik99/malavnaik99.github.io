@@ -25,6 +25,18 @@ featured: true
 sandbox: automation
 code_url: https://github.com/malavnaik99/telegram-approval-bots
 tech: [Python, GitHub Actions, Telegram Bot API, DEV (Forem) API, LinkedIn Posts API, Jekyll]
+# Questions, shown at the end of the page and as FAQPage schema (_includes/faq.html). Only facts already on this page.
+faq:
+  - q: "What does the blog automation bot do?"
+    a: "Every Monday at 9:00 it sends me previews of my next two posts on Telegram. When I tap ✅ it publishes the post to this blog, then to DEV and LinkedIn, and sends me the steps for Medium; nothing goes public without that tap."
+  - q: "What tools does it use?"
+    a: "Python on GitHub Actions, with a workflow that runs every 15 minutes, the Telegram Bot API for approvals, and the official DEV and LinkedIn Posts APIs. Posts are plain Markdown files published to this Jekyll site on GitHub Pages."
+  - q: "How do you know it works?"
+    a: "10 automated tests cover post selection, the blog transformation, the never-twice rule, LinkedIn text escaping and login reminders, and they run before every bot run. The bot records each platform's result as soon as it succeeds, so a re-run never posts twice, and any failure is reported to me in plain words."
+  - q: "How much does it cost to run?"
+    a: "Nothing. It runs entirely on GitHub's free tier, with no server to keep switched on."
+  - q: "Can I see the code?"
+    a: "Yes. The code for this bot and the Gmail approval bot is in [telegram-approval-bots](https://github.com/malavnaik99/telegram-approval-bots) on GitHub."
 ---
 ## The problem
 I wanted to publish two posts a week on my own site and cross-post them to DEV, LinkedIn and Medium. Doing that by hand means copying text, uploading photos and fixing links four times per post. But fully automatic posting is risky: nothing should go public under my name without me seeing it first.

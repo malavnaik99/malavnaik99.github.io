@@ -23,6 +23,18 @@ featured: true
 code_url: https://github.com/malavnaik99/SkillBot-AI-Driven-Personalized-Learning-Platform
 demo_url: https://huggingface.co/spaces/Malavnaik/skillbot-skills-explorer
 tech: [Python, LLMs, Knowledge graphs, Prompt engineering, sentence-transformers, transformers.js, Hugging Face, GitHub Actions]
+# Questions, shown at the end of the page and as FAQPage schema (_includes/faq.html). Only facts already on this page.
+faq:
+  - q: "What is SkillBot?"
+    a: "My MSc project at the National College of Ireland: a chatbot that recommends skills and learning paths by combining a fine-tuned GPT-3.5 model, a knowledge graph of about 2.3 million facts and prompt templates. The thesis reports 87% recommendation accuracy in a study with 50 participants."
+  - q: "What does the free skills explorer do?"
+    a: "Type a job title and it shows the 10 skills most often asked for in similar real job ads. It runs free in your browser, using a small open model (all-MiniLM-L6-v2) over 1,167 public job ads."
+  - q: "How well does the skills explorer work?"
+    a: "In a leave-one-out test on 1,167 job ads, 48% of its suggested skills were in the real ad: about 5 of 10. Most of the gain came from cleaning the data: merging spelling variants of the same skill took it from 31% to 48%."
+  - q: "What are its limits?"
+    a: "It covers only five job areas (IT, finance, sales, HR and business development), so a title like \"nurse\" will struggle. The skill lists were extracted by software, not people, and 48% is slightly optimistic because the settings were chosen with the same test."
+  - q: "Can I see the code?"
+    a: "The [GitHub repository](https://github.com/malavnaik99/SkillBot-AI-Driven-Personalized-Learning-Platform) holds the thesis, the data exploration, an early prototype and the skills explorer (in `skills-explorer/`). The code of the full MSc system isn't public."
 ---
 ## The problem
 People who want to change or grow their career keep asking the same question: **"what do I need to learn for this job?"** Course catalogues and job ads live in separate places, so the answer is usually guesswork.

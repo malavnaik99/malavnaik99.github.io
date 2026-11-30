@@ -25,6 +25,18 @@ sandbox: moderation
 code_url: https://github.com/malavnaik99/moderation-classifier
 demo_url: https://huggingface.co/spaces/Malavnaik/moderation-classifier-demo
 tech: [Python, scikit-learn, PyTorch, DistilBERT, Kaggle, Hugging Face, ONNX, transformers.js]
+# Questions, shown at the end of the page and as FAQPage schema (_includes/faq.html). Only facts already on this page.
+faq:
+  - q: "What does the content moderation classifier do?"
+    a: "It scores public comments for toxicity and turns the scores into the decisions a trust & safety team makes: what to act on automatically, what to send to human review, and whether the model treats comments about different identity groups fairly. It was trained on 1.8 million public news-site comments from the Civil Comments dataset."
+  - q: "What tools does it use?"
+    a: "Python, scikit-learn for a simple TF-IDF and logistic regression baseline, and DistilBERT fine-tuned with PyTorch on Kaggle's free GPU. The model is published on Hugging Face, and a compressed ONNX copy runs in the browser with transformers.js."
+  - q: "How well does it work?"
+    a: "On 180,488 held-out test comments it scores a ROC-AUC of 0.957 and auto-actions 36.6% of toxic comments at 90% precision or better. It wrongly flags 9.6% of harmless comments that mention an identity group, down from 12.8% with the baseline."
+  - q: "Is the model fair?"
+    a: "It is fairer than the baseline for every identity group measured, but not fair enough: harmless comments that mention some groups are still flagged up to about 4× more often than average. The next step is more harmless training examples for those groups, with each group's false-positive rate tracked separately."
+  - q: "Can I try it or see the code?"
+    a: "Yes. The [Labs sandbox](/labs/#sandbox-moderation) shows the real results at every threshold, the [demo on Hugging Face](https://huggingface.co/spaces/Malavnaik/moderation-classifier-demo) runs the model in your browser, and the code is [on GitHub](https://github.com/malavnaik99/moderation-classifier)."
 ---
 *Content warning: the training data is real toxic comments. Nothing on this page quotes them. This is a portfolio demo, not a production moderation system.*
 
