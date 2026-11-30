@@ -89,7 +89,7 @@
       "@type": "FAQPage",
       "url": {{ page_url | jsonify }},
       "mainEntity": [{% for f in faq %}
-        { "@type": "Question", "name": {{ f.q | jsonify }}, "acceptedAnswer": { "@type": "Answer", "text": {{ f.a | markdownify | strip_html | strip | jsonify }} } }{% unless forloop.last %},{% endunless %}{% endfor %}
+        { "@type": "Question", "name": {{ f.q | jsonify }}, "acceptedAnswer": { "@type": "Answer", "text": {{ f.a | markdownify | strip_html | strip | replace: "&lt;", "<" | replace: "&gt;", ">" | replace: "&amp;", "&" | jsonify }} } }{% unless forloop.last %},{% endunless %}{% endfor %}
       ]
     }{% endif %}{% unless page.url == "/" or page.url == "/404.html" %},
     {%- comment -%} Breadcrumbs: Home > parent section(s) > this page. Posts sit under Writing, projects under Work;
