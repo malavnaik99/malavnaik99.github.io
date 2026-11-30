@@ -8,6 +8,7 @@ description: "A cleaned open dataset of RTB average rents from the CSO, 2008–2
 order: 5
 # Project row (home page and /work/)
 oneline: "The official average rent of new tenancies in every Irish county, town and area since 2008, as one tidy table."
+icon: /images/icons/irish-rents.svg   # 64×64, same style as the others in images/icons/
 category: pipelines
 meta: "Open data · pandas · Kaggle"
 tagline: "Official Irish rents since 2008, in <em>one tidy table</em>."

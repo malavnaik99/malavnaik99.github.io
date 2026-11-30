@@ -8,6 +8,7 @@ description: "SkillBot by Data & GenAI Engineer Malav Naik: MSc research combini
 order: 4
 # Project row (home page and /work/)
 oneline: "Type a job title and see the skills real job ads ask for: a tested rebuild of my MSc project."
+icon: /images/icons/skillbot.svg   # 64×64, same style as the others in images/icons/
 category: genai
 meta: "LLMs · Knowledge graphs · MSc research"
 tagline: "From a job title to <em>the skills it needs</em>."

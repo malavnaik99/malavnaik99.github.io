@@ -1,6 +1,6 @@
 {%- comment -%}
 One project card on /work/. Every word and number comes from the project's _projects/*.md front matter
-(category, meta, status, tagline, oneline, stats, try_url, code_url, chart, sandbox, screenshots), so editing that file updates the card.
+(icon, category, meta, status, tagline, oneline, stats, try_url, code_url, chart, sandbox, screenshots), so editing that file updates the card.
 Params: project; compact=true for the small "Also built" version.
 The card's id is the project's slug, so /work/#<slug> opens the page at this card (assets/work.js adds a short highlight).
 Right panel: tabs for "Results" (the chart, shown first), "Try it" (the Labs sandbox, which only loads once its tab is opened)
@@ -17,7 +17,7 @@ and "Screens" (only if the project lists screenshots). Without JavaScript every 
 {%- endcapture -%}
 {%- if include.compact %}
 <article class="card pmini" id="{{ slug }}" data-type="{{ p.category }}" tabindex="-1" aria-labelledby="{{ slug }}-t">
-  <p class="pcard-meta">{{ p.meta }}</p>
+  <p class="pcard-meta">{% if p.icon %}<img class="pcard-icon" src="{{ p.icon | relative_url }}" alt="" width="40" height="40">{% endif %}{{ p.meta }}</p>
   <h3 id="{{ slug }}-t" class="pcard-title"><a href="{{ p.url | relative_url }}">{{ p.title }}</a></h3>
   <p class="pcard-sum">{{ p.oneline | default: p.summary }}</p>
   {%- assign s = p.stats.first %}{% if s %}
@@ -30,7 +30,7 @@ and "Screens" (only if the project lists screenshots). Without JavaScript every 
 {%- assign panes = panes | split: "," -%}
 <article class="card pcard" id="{{ slug }}" data-type="{{ p.category }}" tabindex="-1" aria-labelledby="{{ slug }}-t">
   <div class="pcard-main">
-    <p class="pcard-meta">{{ p.meta }}{% if p.status %} <span class="tag">{{ p.status }}</span>{% endif %}</p>
+    <p class="pcard-meta">{% if p.icon %}<img class="pcard-icon" src="{{ p.icon | relative_url }}" alt="" width="40" height="40">{% endif %}{{ p.meta }}{% if p.status %} <span class="tag">{{ p.status }}</span>{% endif %}</p>
     <h2 id="{{ slug }}-t" class="pcard-title"><a href="{{ p.url | relative_url }}">{{ p.title }}</a></h2>
     {% if p.tagline %}<p class="pcard-tag">{{ p.tagline }}</p>{% endif %}
     <p class="pcard-sum">{{ p.oneline | default: p.summary }}</p>

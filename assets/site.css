@@ -382,6 +382,22 @@ html:has(.sky-explore[open]) { overflow: hidden; }
 .pmini { display: flex; flex-direction: column; }
 .pmini-stat { margin: 0 0 1rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem; } .pmini-stat b { font-size: 1.5rem; }
 .pmini .pcard-actions { margin-top: auto; }
+.pcard-meta:has(.pcard-icon) { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; }
+.pcard-icon { flex: none; width: 40px; height: 40px; }
+/* Icon box (top of /work/). Still grid of links by default; .is-live (assets/icon-tray.js) turns it into the drag-and-throw box.
+   The box's height is the same in both modes, so nothing moves when the script starts. */
+.work-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); gap: 1.5rem 2.5rem; align-items: end; }
+.itray { margin: 0; }
+.itray-area { position: relative; height: 15rem; margin: 0; padding: 1rem; list-style: none; display: grid; grid-template-columns: repeat(4, 64px); justify-content: space-evenly; align-content: space-evenly; border: 1px solid var(--line); border-radius: 20px; background: var(--card) radial-gradient(var(--glass-line) 1.2px, transparent 1.4px) 0 0 / 16px 16px; overflow: hidden; }
+.itray-area a { display: block; width: 64px; height: 64px; border-radius: 16px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.itray-area img { display: block; width: 64px; height: 64px; pointer-events: none; }
+.itray-area a:hover img { filter: brightness(1.12); }
+.itray-caption { margin: .5rem 0 0; text-align: center; font-family: var(--font-mono); }
+.is-live .itray-area { display: block; padding: 0; touch-action: none; cursor: grab; } /* inside the box, a finger drags an icon instead of scrolling */
+.is-live .itray-area li { position: absolute; top: 0; left: 0; will-change: transform; }
+.is-dragging .itray-area, .is-dragging .itray-area a { cursor: grabbing; }
+@media (max-width: 1000px) { .work-hero { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 767px) { .itray-area { height: auto; grid-template-columns: repeat(auto-fit, 52px); gap: .75rem; } .itray-area a, .itray-area img { width: 52px; height: 52px; border-radius: 13px; } }
 @media (max-width: 900px) { .pcard { grid-template-columns: minmax(0, 1fr); } .pstrip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .pfilter-surprise { margin-left: 0; } .pcard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .row-chart { margin: 0; }

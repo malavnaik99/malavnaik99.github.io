@@ -8,6 +8,7 @@ description: "A Python bot by Data & GenAI Engineer Malav Naik that previews blo
 order: 6
 # Project row (home page and /work/)
 oneline: "Writes nothing until I approve on Telegram, then publishes each post to my blog, DEV and LinkedIn."
+icon: /images/icons/blog-automation-bot.svg   # 64×64, same style as the others in images/icons/
 category: automation
 meta: "Automation · GitHub Actions · Telegram"
 status: Live

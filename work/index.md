@@ -15,9 +15,23 @@ Everything on this page is read from the _projects/*.md files: to add a project,
 {%- assign also = projects | where_exp: "p", "p.featured == false" -%}
 {%- assign rents = site.projects | where: "slug", "irish-rents" | first -%}
 {%- assign bot = site.projects | where: "slug", "blog-automation-bot" | first -%}
-<p class="label">Work</p>
-<h1>Projects, with the numbers to back them</h1>
-<p class="lead" style="max-width:44rem">Each case study shows the problem, the approach, the measured result, the stack and the code. Sources for every number are on each project page.</p>
+<div class="work-hero">
+  <div>
+    <p class="label">Work</p>
+    <h1>Projects, with the numbers to back them</h1>
+    <p class="lead" style="max-width:44rem">Each case study shows the problem, the approach, the measured result, the stack and the code. Sources for every number are on each project page.</p>
+  </div>
+  {%- comment -%} Icon box: one link per project, read from the _projects files (icon + title). Without JavaScript, with animations
+  turned off, or under 768px it's a still grid of links; otherwise assets/icon-tray.js lets visitors drag and throw the icons. {%- endcomment %}
+  <nav class="itray" aria-label="Project icons: select one to jump to its project. On larger screens you can also drag and throw them.">
+    <ul class="itray-area">
+      {%- for p in projects %}{% if p.icon %}
+      <li><a href="#{{ p.url | split: '/' | last }}" data-go aria-label="{{ p.title | escape }}" draggable="false"><img src="{{ p.icon | relative_url }}" alt="" width="64" height="64" draggable="false"></a></li>
+      {%- endif %}{% endfor %}
+    </ul>
+    <p class="itray-caption small muted" aria-hidden="true" data-live="grab an icon &amp; throw it">jump to a project</p>
+  </nav>
+</div>
 
 {%- comment -%} Numbers strip: each number is read from the data, never typed here. work.js counts them up from 0 when they scroll into view. {%- endcomment %}
 <ul class="pstrip" aria-label="In numbers">
@@ -60,3 +74,4 @@ Everything on this page is read from the _projects/*.md files: to add a project,
 {%- endif %}
 <p class="small muted" style="margin-top:1.5rem">Want all the sandboxes on one page? <a href="{{ '/labs/' | relative_url }}">Labs</a> has the three that run in your browser.</p>
 <script src="{{ '/assets/work.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
+<script src="{{ '/assets/icon-tray.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>

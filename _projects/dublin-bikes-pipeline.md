@@ -8,6 +8,7 @@ description: "A data pipeline by Data & GenAI Engineer Malav Naik: a Python coll
 order: 2
 # Project row (home page and /work/)
 oneline: "Collects every Dublinbikes station every 15 minutes and models it with dbt and DuckDB into a tested star schema, for €0."
+icon: /images/icons/dublin-bikes-pipeline.svg   # 64×64, same style as the others in images/icons/
 category: pipelines
 meta: "Data pipeline · dbt · DuckDB"
 status: Live

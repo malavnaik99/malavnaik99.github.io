@@ -8,6 +8,7 @@ description: "A Python assistant by Data & GenAI Engineer Malav Naik that uses C
 order: 7
 # Project row (home page and /work/)
 oneline: "Claude drafts a reply to each new email; nothing is sent until I tap ✅ on Telegram."
+icon: /images/icons/gmail-auto-reply.svg   # 64×64, same style as the others in images/icons/
 category: automation
 meta: "Automation · Claude API · Gmail"
 tagline: "Claude drafts, <em>I decide</em>."
