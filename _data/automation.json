@@ -1,15 +1,15 @@
 {
- "posts_published": 15,
- "posts_queued": 38,
+ "posts_published": 16,
+ "posts_queued": 37,
  "platforms": {
-  "Blog": 15,
+  "Blog": 16,
   "DEV": 9,
-  "LinkedIn": 15,
+  "LinkedIn": 16,
   "Medium": 5
  },
  "last_post": {
-  "title": "Teaching Teenagers to Code on Raspberry Pi Made Me a Better Engineer",
-  "url": "https://malavnaik.com/blog/teaching-kids-raspberry-pi/"
+  "title": "Human-in-the-Loop: Where LLM Classifiers Stop and Human Reviewers Start",
+  "url": "https://malavnaik.com/blog/human-in-the-loop-llm-classifiers/"
  },
  "updated": "2026-11-30"
 }
