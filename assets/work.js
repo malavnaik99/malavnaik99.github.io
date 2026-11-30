@@ -44,8 +44,9 @@
     if (location.hash) go(decodeURIComponent(location.hash.slice(1)), false);
     window.addEventListener("hashchange", function () { go(decodeURIComponent(location.hash.slice(1)), true); });
 
-    // "Try it" on a card with a sandbox opens its Try it tab instead of jumping to Labs.
-    $$("[data-try]").forEach(function (a) {
+    // "Try it" on a card with a sandbox opens its Try it tab instead of jumping to Labs; the icon box's links (data-go) jump to
+    // their card. Done here, not by the browser, so a second click on the same link still scrolls and highlights.
+    $$("[data-try], [data-go]").forEach(function (a) {
       a.addEventListener("click", function (e) { e.preventDefault(); goAndSave(a.getAttribute("href").slice(1)); });
     });
 
