@@ -46,7 +46,7 @@ Everything on this page is read from the _projects/*.md files: to add a project,
 
 <div class="pfilter-wrap no-js-hide">
   <div class="pfilter" role="group" aria-label="Show projects by type">
-    {%- assign types = "all|All,pipelines|Pipelines,genai|GenAI,automation|Automation,tools|Tools" | split: "," %}
+    {%- assign types = "all|All,pipelines|Pipelines,genai|GenAI,automation|Automation,tools|Tools,apps|Apps & games" | split: "," %}
     {%- for pair in types %}{% assign t = pair | split: "|" %}{% if t[0] == "all" %}{% assign n = projects.size %}{% else %}{% assign n = projects | where: "category", t[0] | size %}{% endif %}
     <button type="button" class="btn small" data-type-filter="{{ t[0] }}" aria-pressed="{% if t[0] == 'all' %}true{% else %}false{% endif %}">{{ t[1] }} <span class="count">{{ n }}<span class="sr-only"> projects</span></span></button>
     {%- endfor %}

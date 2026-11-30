@@ -97,7 +97,7 @@ def card(name, title, tagline, stat, icons, identity):
         for y in range(0, H, 24):
             d.point((x, y), fill="#14161F")
     # Icons, top left
-    size = 96 if len(icons) == 1 else 72 if len(icons) <= 4 else 60
+    size = 96 if len(icons) == 1 else 72 if len(icons) <= 4 else 60 if len(icons) <= 8 else 48
     for i, slug in enumerate(icons):
         ic = icon(slug, size)
         img.paste(ic, (M + i * (size + 14), M), ic)
@@ -141,7 +141,7 @@ def main():
         made.append((f"/projects/{slug}/",) + card(slug, fm["title"], fm.get("tagline") or fm["oneline"], stat, [slug], identity))
     for name, pg in PAGES.items():
         icons = [p.stem for p in projects] if pg["icons"] == "all" else pg["icons"]
-        stat = pg["stat"] or {"value": str(len(projects)), "label": "projects, each with its numbers and code"}
+        stat = pg["stat"] or {"value": str(len(projects)), "label": "projects, each with its own case study"}
         made.append((f"/{name}/",) + card(name, pg["title"], pg["tagline"], stat, icons, identity))
     for url, path, alt in made:
         with Image.open(path) as im:
