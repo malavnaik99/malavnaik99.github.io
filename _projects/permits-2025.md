@@ -8,11 +8,14 @@ description: "An interactive dashboard by Data & GenAI Engineer Malav Naik analy
 order: 8
 # Project row (home page and /work/)
 oneline: "Which Irish sectors and employers sponsor work permits, and when: a dashboard of the official 2025 data."
-headline: "31,044"
-headline_label: "permits in the official 2025 data"
+category: tools
+meta: "Dashboard · Chart.js · 2025 data"
+tagline: "Who sponsors work permits in Ireland, <em>and when</em>."
+stats:
+  - { value: "31,044", label: "permits in the official 2025 data" }
 try_url: "/permits-2025/"
 try_label: "Open the dashboard"
-featured: true
+featured: false   # false = shown in the compact "Also built" list on /work/
 demo_url: /permits-2025/
 code_url: https://github.com/malavnaik99/malavnaik99.github.io/tree/main/permits-2025
 tech: [Excel, Data cleaning, Chart.js, JavaScript]

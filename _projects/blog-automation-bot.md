@@ -8,8 +8,13 @@ description: "A Python bot by Data & GenAI Engineer Malav Naik that previews blo
 order: 6
 # Project row (home page and /work/)
 oneline: "Writes nothing until I approve on Telegram, then publishes each post to my blog, DEV and LinkedIn."
-headline_lab: "posts_published"
-headline_label: "posts published, each approved on Telegram"
+category: automation
+meta: "Automation · GitHub Actions · Telegram"
+status: Live
+tagline: "Nothing goes public <em>until I approve it</em>."
+stats:
+  - { lab: posts_published, label: "posts published, each approved on Telegram" }   # _data/automation.json
+  - { lab: posts_queued, label: "posts queued, waiting for approval" }
 chart: "automation"
 try_url: "/projects/blog-automation-bot/#sandbox-automation"
 try_label: "Watch the flow"

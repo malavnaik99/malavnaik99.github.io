@@ -8,8 +8,14 @@ description: "A data pipeline by Data & GenAI Engineer Malav Naik: a Python coll
 order: 2
 # Project row (home page and /work/)
 oneline: "Collects every Dublinbikes station every 15 minutes and models it with dbt and DuckDB into a tested star schema, for €0."
-headline_pipeline: tests_total   # read from the pipeline's run log at each deploy (_data/pipeline.json)
-headline_label: "automatic data tests on every run"
+category: pipelines
+meta: "Data pipeline · dbt · DuckDB"
+status: Live
+tagline: "Every Dublinbikes station, <em>every 15 minutes</em>, tested."
+stats:
+  - { pipeline: tests_total, label: "automatic data tests on every run" }   # read from the pipeline's run log at each deploy (_data/pipeline.json)
+  - { value: "15 min", label: "between snapshots of every station" }
+  - { value: "€0", label: "to run, on free tiers only" }
 chart: "bikes"
 try_url: "/labs/#sql"
 featured: true
