@@ -733,3 +733,14 @@ ul.plain { list-style: none; padding: 0; } ul.plain li { margin: 0 0 1rem; }
 .launch-badge .badge-text { display: none; }
 .launch-badge .badge-off img { display: none !important; }
 .launch-badge .badge-off .badge-text { display: inline-block; padding: .45rem .8rem; border: 1px solid var(--line); border-radius: 8px; font-size: .85rem; color: var(--muted); text-decoration: none; }
+
+/* Questions accordion (_includes/faq.html): project pages, posts and /rent/. Each question opens on its own; no JavaScript. */
+.faq details { border-bottom: 1px solid var(--line); }
+.faq details:first-of-type { border-top: 1px solid var(--line); }
+.faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 48px; padding: .75rem 0; cursor: pointer; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary h3 { margin: 0; font-size: 1.05rem; line-height: 1.4; }
+.faq summary::after { content: "+"; flex: none; font: 400 1.5rem/1 var(--font-mono); color: var(--accent); }
+.faq details[open] > summary::after { content: "\2212"; }
+.faq summary:hover h3 { color: var(--accent); }
+.faq details > :not(summary) { margin: 0 0 1rem; color: var(--sub); }

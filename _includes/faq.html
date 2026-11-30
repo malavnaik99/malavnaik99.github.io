@@ -5,11 +5,12 @@
         a: "Answer (Markdown allowed)."
   or, when the answers come from data, name a _data file whose `faq` list holds them:  faq_from: rent_summary
   schema.html writes the FAQPage JSON-LD from the same list, so the page and the schema always match.
+  Shown as an accordion: each question opens with a click, Enter or Space (<details>, no JavaScript); the answers stay in the page for search engines.
 {%- endcomment -%}
 {%- assign faq = page.faq | default: site.data[page.faq_from].faq -%}
 {%- if faq %}
-<section aria-labelledby="faq">
+<section class="faq" aria-labelledby="faq">
   <h2 id="faq">Frequently asked questions</h2>
-  {% for f in faq %}<h3>{{ f.q }}</h3>{{ f.a | markdownify }}{% endfor %}
+  {% for f in faq %}<details><summary><h3>{{ f.q }}</h3></summary>{{ f.a | markdownify }}</details>{% endfor %}
 </section>
 {%- endif %}

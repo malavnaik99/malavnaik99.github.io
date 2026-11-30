@@ -25,6 +25,18 @@ sandbox: dsa
 code_url: https://github.com/malavnaik99/eu-dsa-search
 demo_url: https://huggingface.co/spaces/Malavnaik/ask-the-dsa
 tech: [Python, BeautifulSoup, sentence-transformers, BM25, transformers.js, Kaggle, Hugging Face, GitHub Actions]
+# Questions, shown at the end of the page and as FAQPage schema (_includes/faq.html). Only facts already on this page.
+faq:
+  - q: "What does Ask the EU Digital Services Act do?"
+    a: "You type a question in plain English and it returns the three articles of the EU Digital Services Act most likely to answer it, each with the matching paragraph quoted and a link to the official text. It only quotes the law and never writes answers of its own, so it is not legal advice."
+  - q: "Which search method works best?"
+    a: "On 25 hand-written test questions, semantic search with the all-MiniLM-L6-v2 model put the right article in the top 3 for 84% of questions, against 68% for keyword search (BM25). A hybrid of the two ranked the right article first most often, for 56% of questions."
+  - q: "Why doesn't it use AI to write the answer?"
+    a: "A generated answer can sound confident and still be wrong about the law, while a quoted paragraph can always be checked. Quoting only also lets it run free in your browser."
+  - q: "How accurate is the version in the browser?"
+    a: "The compressed model in the browser finds the right article in the top 3 for 72% of the test questions, which is why it always shows three results with links. It struggles when everyday words differ from the law's own terms, such as \"explain\" for what the law calls a statement of reasons."
+  - q: "Can I try it or see the code?"
+    a: "Yes. Try the [Labs sandbox](/labs/#sandbox-dsa) or the [demo on Hugging Face](https://huggingface.co/spaces/Malavnaik/ask-the-dsa). The code and evaluation are [on GitHub](https://github.com/malavnaik99/eu-dsa-search), and the split-up law is an [open dataset](https://huggingface.co/datasets/Malavnaik/eu-dsa-articles)."
 ---
 *Not legal advice. This demo only quotes the law and links to it; it never writes answers of its own.*
 

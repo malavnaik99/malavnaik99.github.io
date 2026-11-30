@@ -22,6 +22,16 @@ featured: false   # false = shown in the compact "Also built" list on /work/
 demo_url: /permits-2025/
 code_url: https://github.com/malavnaik99/malavnaik99.github.io/tree/main/permits-2025
 tech: [Excel, Data cleaning, Chart.js, JavaScript]
+# Questions, shown at the end of the page and as FAQPage schema (_includes/faq.html). Only facts already on this page.
+faq:
+  - q: "What does the Employment Permits 2025 dashboard show?"
+    a: "Which Irish sectors and employers were issued employment permits in 2025, and when: total permits, the top sector, the peak month, the top employer, a monthly chart, a sector breakdown and a searchable table of top employers."
+  - q: "Where does the data come from?"
+    a: "From the official Permits Issued to Companies – 2025 dataset: 31,044 permits. I standardised company names, grouped companies into sectors and added up permits by company, sector and month."
+  - q: "How was it built?"
+    a: "With Chart.js and plain JavaScript on a single page, so it loads fast and needs no server."
+  - q: "Can I see it?"
+    a: "Yes: [open the dashboard](/permits-2025/). The code is [on GitHub](https://github.com/malavnaik99/malavnaik99.github.io/tree/main/permits-2025)."
 ---
 ## The problem
 International students and early-career professionals in Ireland often don't know which employers actually sponsor work permits, or when in the year hiring peaks.

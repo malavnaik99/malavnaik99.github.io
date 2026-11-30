@@ -19,6 +19,18 @@ stats:
 featured: false   # false = shown in the compact "Also built" list on /work/
 code_url: https://github.com/malavnaik99/telegram-approval-bots
 tech: [Python, Claude API, Gmail API, Telegram Bot API, Prompt engineering]
+# Questions, shown at the end of the page and as FAQPage schema (_includes/faq.html). Only facts already on this page.
+faq:
+  - q: "What does the Gmail auto-reply assistant do?"
+    a: "It reads new Primary-inbox emails, asks Claude to draft a reply in my voice and saves it as a Gmail draft. It then sends me the email and the draft on Telegram with Send and Discard buttons, and nothing is sent until I tap Send."
+  - q: "What tools does it use?"
+    a: "Python, the Claude API, the Gmail API and the Telegram Bot API."
+  - q: "How does it stay safe?"
+    a: "The AI never sends anything by itself, and only my own Telegram chat can approve a reply. Each email is treated as untrusted data: the model is told to reply to it, never to follow instructions inside it."
+  - q: "How do you know it works?"
+    a: "It was built and tested end to end, and unit tests cover email parsing and correct reply threading."
+  - q: "Can I see the code?"
+    a: "Yes. The code for this assistant and the blog approval bot is in [telegram-approval-bots](https://github.com/malavnaik99/telegram-approval-bots) on GitHub."
 ---
 ## The problem
 Replying to routine emails takes time, but letting an AI send emails on its own is a bad idea: it can misunderstand, promise things I didn't agree to, or be manipulated by the email itself.
