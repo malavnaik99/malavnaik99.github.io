@@ -144,6 +144,25 @@
     });
   });
 
+  // "What people say" (_includes/testimonials.html): Previous / Next scroll the row one quote at a time; the project filter
+  // hides other projects' quotes. No autoplay, so nothing moves unless the visitor asks.
+  $$("[data-quotes]").forEach(function (box) {
+    var row = $(".quotes-row", box), qf = $$("[data-quote-filter]", box);
+    $$("[data-quote-step]", box).forEach(function (b) {
+      b.addEventListener("click", function () {
+        var card = $("li:not([hidden])", row);
+        row.scrollBy({ left: +b.dataset.quoteStep * (card ? card.offsetWidth + 16 : row.clientWidth), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      });
+    });
+    qf.forEach(function (b) {
+      b.addEventListener("click", function () {
+        qf.forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+        $$("li", row).forEach(function (li) { li.hidden = b.dataset.quoteFilter !== "all" && li.dataset.project !== b.dataset.quoteFilter; });
+        row.scrollLeft = 0;
+      });
+    });
+  });
+
   // Automation Lab sandbox: replay the CSS animation of the approval flow.
   $$("[data-play-flow]").forEach(function (btn) {
     btn.addEventListener("click", function () {

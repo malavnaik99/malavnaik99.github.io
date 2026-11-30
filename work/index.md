@@ -74,6 +74,7 @@ Everything on this page is read from the _projects/*.md files: to add a project,
   </div>
 </section>
 {%- endif %}
+{% include testimonials.html %}
 <p class="small muted" style="margin-top:1.5rem">Want all the sandboxes on one page? <a href="{{ '/labs/' | relative_url }}">Labs</a> has the three that run in your browser.</p>
 <script src="{{ '/assets/work.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
 <script src="{{ '/assets/icon-tray.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
