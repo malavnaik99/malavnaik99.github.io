@@ -886,6 +886,31 @@ html.br-noscroll, html.br-noscroll body { overflow: hidden; }
 .br .br-card[data-go="blitz"] { background: linear-gradient(160deg, rgba(255,95,162,.3), rgba(5,6,10,.7)); }
 .br .br-card[data-go="ramayana"] { grid-column: 1 / -1; min-height: 0; border-color: rgba(255,214,150,.4); background: radial-gradient(120% 140% at 85% 120%, rgba(255,160,60,.55), transparent 55%), linear-gradient(115deg, rgba(6,22,34,.9), rgba(12,40,56,.75) 45%, rgba(120,60,20,.6)); }
 .br .br-card[data-go="ramayana"] b { background: linear-gradient(90deg, #FFF3D6, #F2B24C); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: .02em; }
+/* BREAK RSA, one look across every mode: teal night, gold light, frosted glass (Siege of Lanka adds its own world on top) */
+.br { --g-accent: #F2C276; --g-warm: #F2C276; background: radial-gradient(120% 80% at 50% 30%, #0c2230 0%, #050c12 55%, #03070b 100%); }
+.br button:not(.br-atom):not(.br-card) { border-radius: 999px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.06); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #F3F7FA; transition: border-color .15s, box-shadow .15s, transform .1s; }
+.br button:not(.br-atom):not(.br-card):hover:not(:disabled) { border-color: rgba(255,214,150,.7); box-shadow: 0 6px 24px rgba(255,170,60,.22); }
+.br button:not(.br-atom):not(.br-card):active:not(:disabled) { transform: translateY(1px); }
+.br .br-map button { border-radius: 14px; }
+.br .br-map button[aria-current="step"] { border-color: #F2C276; box-shadow: 0 0 0 1px rgba(242,194,118,.5), 0 8px 28px rgba(255,170,60,.3); }
+.br .br-actions button:first-child { background: linear-gradient(180deg, #FFDFA0, #E0A53C); border-color: transparent; color: #1B1206; }
+.br-title { font-weight: 600; letter-spacing: .28em; background: linear-gradient(90deg, #FFF3D6, #F2B24C); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.br-logo { text-shadow: 0 0 30px rgba(79,179,201,.45), 0 0 70px rgba(242,194,118,.25); }
+.br-logo b { background: linear-gradient(180deg, #FFF3D6 10%, #F2B24C 55%, #C9862B 95%); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 18px rgba(242,178,76,.55)); }
+.br .br-card { border-radius: 18px; border: 1px solid rgba(255,255,255,.14); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.12);
+  background: linear-gradient(160deg, rgba(79,179,201,.22), rgba(5,12,18,.75)); }
+.br .br-card[data-go="blitz"] { background: linear-gradient(160deg, rgba(242,160,70,.26), rgba(5,12,18,.75)); }
+.br .br-card[data-go="daily"] { background: linear-gradient(160deg, rgba(52,211,153,.22), rgba(5,12,18,.75)); }
+.br .br-card:hover:not(:disabled), .br .br-card.br-hot { border-color: rgba(242,194,118,.75); box-shadow: 0 14px 36px rgba(0,0,0,.4), 0 0 30px rgba(242,194,118,.2); }
+.br .br-card:active { box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+.br-card small { color: #F2C276; }
+.br-win { border-radius: 22px; border: 1px solid rgba(255,214,150,.32); background: linear-gradient(180deg, rgba(14,26,36,.75), rgba(4,9,14,.86)); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: 0 30px 80px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.12); }
+.br-panel { border-radius: 18px; background: rgba(6,14,20,.6); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.br-splash { background: linear-gradient(180deg, #FFFFFF 25%, #FFD58A 65%, #C9862B); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 0 22px rgba(242,170,60,.5)) drop-shadow(0 4px 10px rgba(0,0,0,.6)); }
+.br-splash small { color: #D5E3EC; -webkit-text-fill-color: #D5E3EC; }
+.br .br-atom { box-shadow: 0 0 14px var(--h), inset 0 -3px 6px rgba(0,0,0,.3), inset 0 2px 3px rgba(255,255,255,.5); }
+.br-bar i { background: linear-gradient(90deg, #4FB3C9, #F2C276); box-shadow: 0 0 12px rgba(242,194,118,.6); }
+.br-ach { border-color: rgba(242,194,118,.6); background: rgba(8,16,22,.9); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 /* Siege of Lanka theme (class br-rama on the game while that mode plays): cinematic teal and gold, glass UI */
 .br > .br-gl { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; display: none; pointer-events: none; }
 .br-rama.br-webgl > .br-gl { display: block; }
@@ -894,6 +919,8 @@ html.br-noscroll, html.br-noscroll body { overflow: hidden; }
 .br-3d-on .br-ravana { visibility: hidden; }
 .br-full.br-3d-on > .br-play { background: linear-gradient(rgba(2,6,10,.55), rgba(2,6,10,0) 30%, rgba(2,6,10,0) 62%, rgba(2,6,10,.6)); }
 .br-3d-on .rv-in { transition: none; transform: none; }
+.br-3d-on .br-lock { filter: none; } .br-3d-on .br-lock .br-half, .br-3d-on .br-lock .br-dial, .br-3d-on .br-lock .br-sheen { display: none; }
+.br-3d-on .br-lockn { filter: drop-shadow(0 2px 6px rgba(0,0,0,.9)); }
 .br.br-rama { background: #03070B; }
 .br-rama .br-lockwrap { position: relative; --Wr: min(780px, 100vw); --L: clamp(170px, 38vw, 250px); padding-top: calc(var(--Wr) * .4); overflow-x: clip; }
 .br-ravana { display: none; position: absolute; left: 50%; width: min(780px, 100vw); top: calc(min(780px, 100vw) * .4 + clamp(170px, 38vw, 250px) / 2 - min(780px, 100vw) * .58); opacity: .94; transform: translateX(-50%); pointer-events: none; z-index: 0;
@@ -941,7 +968,7 @@ html.br-noscroll, html.br-noscroll body { overflow: hidden; }
 .br-rama .br-tray .br-atom.br-beyond { opacity: .32; }
 .br-rama .br-tray .br-atom[data-k]::after { background: rgba(3,7,11,.85); border-color: rgba(255,255,255,.2); color: #CFE0EC; }
 .br-rama .br-line { background: linear-gradient(#F2C276, transparent); box-shadow: 0 0 10px #F2C276; }
-.br-rama .br-found .br-atom { --h: #F2C276; }
+.br-rama .br-found .br-atom { --h: #F2C276 !important; color: #2A1A06; background: radial-gradient(circle at 35% 30%, #FFF3D6 0%, #F2C276 35%, #8A5A16 110%); box-shadow: 0 0 18px rgba(255,190,90,.6), inset 0 -3px 6px rgba(0,0,0,.25); }
 .br-arrow { position: absolute; z-index: 4; width: 3px; height: 84px; border-radius: 3px; background: linear-gradient(to top, rgba(255,170,60,0), #FFD58A 55%, #FFFFFF); box-shadow: 0 0 10px 2px rgba(255,214,150,.9), 0 0 32px 8px rgba(255,150,50,.5); }
 .br-arrow::before { content: ""; position: absolute; top: -6px; left: -3.5px; width: 10px; height: 10px; background: #FFFFFF; transform: rotate(45deg); box-shadow: 0 0 14px 4px rgba(255,220,160,.95); }
 @keyframes rv-glare { 50% { opacity: .55; } }

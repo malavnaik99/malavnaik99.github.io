@@ -378,16 +378,13 @@
     function want3d() {
       if (L3 || L3load || !SELF || !window.WebGL2RenderingContext) return;
       L3load = import(new URL("rsa-lanka3d.js", SELF).href).then(function (m) {
-        L3 = m.create(cv3, { reduced: reduced, defeated: save.rama || 0, onLost: function () { L3 = null; root.classList.remove("br-3d-on"); } });
+        L3 = m.create(cv3, { reduced: reduced, defeated: save.rama || 0, force: !!(st && st.get("gfx") === "high"), onLost: function () { L3 = null; L3load = "off"; root.classList.remove("br-3d-on"); drawLock(lockEl.dataset.n || "", G && G.tint || "#F59E0B"); } });
         L3.setHeads(save.rama || 0, head);
-        if (full && mode === "ramayana") { root.classList.add("br-3d-on"); wake(); }
+        if (full && mode === "ramayana") { root.classList.add("br-3d-on"); L3.intro(); wake(); }
       }).catch(function (e) { L3 = null; if (window.console) console.warn("BREAK RSA: 3D Lanka unavailable, keeping the 2D scene.", e && e.message); });
     }
-    function headRects(rr) {
-      var out = [];
-      each(".rv-h", function (g) { var b = g.getBoundingClientRect(); out[+g.getAttribute("data-i")] = { x: (b.left + b.width / 2 - rr.left) / rr.width, y: (b.top + b.height / 2 - rr.top) / rr.height, h: b.height / rr.height }; }, root);
-      return out;
-    }
+    var on3d = function () { return !!L3 && root.classList.contains("br-3d-on"); };
+    function lockRect(rr) { var b = lockEl.getBoundingClientRect(); return b.width ? { x: (b.left + b.width / 2 - rr.left) / rr.width, y: (b.top + b.height / 2 - rr.top) / rr.height, h: b.height / rr.height } : null; }
     function lankaGL(t) {
       var g = glOn(); if (!g) return false;
       root.classList.add("br-webgl");
@@ -475,28 +472,29 @@
     function sky(t) {
       var W = skyCv.width, H = skyCv.height, hz = H * 0.62; if (!W) return;
       if (full && mode === "ramayana") {
-        if (L3 && root.classList.contains("br-3d-on")) { var rr = root.getBoundingClientRect(); L3.render(t, headRects(rr), Math.round(rr.width), Math.round(rr.height)); return; }
+        if (on3d()) { var rr = root.getBoundingClientRect(); L3.render(t, lockRect(rr), Math.round(rr.width), Math.round(rr.height)); return; }
         if (lankaGL(t)) return; root.classList.remove("br-webgl"); return lanka(t); }
       warm += ((feverOn || (full && mode === "ramayana") ? 1 : 0) - warm) * 0.04;
-      var hue = 255 + warm * 125, beat = 0;
+      var hue = 196, beat = 0; // teal night; fever lays a warm amber glow over it (not a hue shift, which would pass through green)
       if (music.playing && snd.ctx && !reduced) beat = Math.pow(1 - ((snd.ctx.currentTime - music.t0) / (60 / music.bpm) % 1 + 1) % 1, 3);
       var g = sc.createLinearGradient(0, 0, 0, hz);
-      g.addColorStop(0, "#04050d"); g.addColorStop(1, "hsl(" + hue + ",60%," + (14 + beat * 4) + "%)");
+      g.addColorStop(0, "#04050d"); g.addColorStop(1, "hsl(" + hue + ",48%," + (13 + beat * 4) + "%)");
       sc.fillStyle = g; sc.fillRect(0, 0, W, hz);
+      if (warm > 0.01) { var wg = sc.createLinearGradient(0, 0, 0, hz); wg.addColorStop(0, "rgba(120,30,10,0)"); wg.addColorStop(1, "rgba(255,110,40," + warm * 0.45 + ")"); sc.fillStyle = wg; sc.fillRect(0, 0, W, hz); }
       sc.fillStyle = "#fff";
       STARS.forEach(function (s) { sc.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(t / 900 + s.p)); sc.fillRect(s.x * W, s.y * H, s.r, s.r); });
       sc.globalAlpha = 1;
       var glow = sc.createRadialGradient(W / 2, hz, 0, W / 2, hz, W * 0.55);
-      glow.addColorStop(0, "hsla(" + (hue + 40) + ",95%,62%," + (0.55 + beat * 0.25 + skyFlash * 0.4) + ")"); glow.addColorStop(1, "hsla(" + hue + ",90%,50%,0)");
+      glow.addColorStop(0, "hsla(" + (40 - warm * 22) + ",92%,62%," + (0.42 + beat * 0.22 + skyFlash * 0.4) + ")"); glow.addColorStop(1, "hsla(" + hue + ",70%,40%,0)");
       sc.fillStyle = glow; sc.fillRect(0, 0, W, H);
-      sc.fillStyle = "#05030c"; sc.fillRect(0, hz, W, H - hz);
-      sc.strokeStyle = "hsla(" + (hue + 30) + ",95%,65%,.55)"; sc.lineWidth = 1;
+      sc.fillStyle = "#03080c"; sc.fillRect(0, hz, W, H - hz);
+      sc.strokeStyle = "rgba(242,194,118," + (0.3 + beat * 0.2) + ")"; sc.lineWidth = 1;
       sc.beginPath();
       for (var x = -10; x <= 10; x++) { sc.moveTo(W / 2 + x * W * 0.02, hz); sc.lineTo(W / 2 + x * W * 0.16, H); }
       var ph = (t / 1600) % 1;
       for (var i = 0; i < 12; i++) { var d = (i + ph) / 12, y = hz + (H - hz) * d * d; sc.moveTo(0, y); sc.lineTo(W, y); }
       sc.stroke();
-      sc.fillStyle = "hsla(" + (hue + 40) + ",100%,75%,.9)"; sc.fillRect(0, hz - 1, W, 2);
+      sc.fillStyle = "rgba(255,226,170,.85)"; sc.fillRect(0, hz - 1, W, 2);
       if (skyFlash > 0.01) { sc.fillStyle = "rgba(255,255,255," + skyFlash * 0.35 + ")"; sc.fillRect(0, 0, W, H); skyFlash *= 0.86; } else skyFlash = 0;
     }
 
@@ -576,6 +574,7 @@
       lockEl.style.setProperty("--tint", tint);
       lockEl.dataset.n = label;
       lockEl.className = "br-lock";
+      if (on3d()) L3.lock();
     }
     function shake() { lockEl.classList.remove("br-shake"); void lockEl.offsetWidth; lockEl.classList.add("br-shake"); }
     var lastFlash = 0;
@@ -586,8 +585,9 @@
       play.classList.remove("br-quake"); void play.offsetWidth; play.classList.add("br-quake");
       if (L3) L3.hit();
     }
-    function crack(colour) { if (isRama()) colour = "#FFC94A"; lockEl.classList.add("br-crack"); var c = lockCentre(); burst(c.x, c.y, colour, 70); burst(c.x, c.y, "#ffffff", 30); shards(c.x, c.y, colour, 18); ring(c.x, c.y, colour, 160); impactFrame(); }
+    function crack(colour) { if (isRama()) colour = "#FFC94A"; if (on3d()) L3.shatter(); lockEl.classList.add("br-crack"); var c = lockCentre(); burst(c.x, c.y, colour, 70); burst(c.x, c.y, "#ffffff", 30); shards(c.x, c.y, colour, 18); ring(c.x, c.y, colour, 160); impactFrame(); }
     function deflect(orb, dx, dy) {
+      if (on3d()) L3.deflect();
       if (!orb) return;
       var side = (Math.random() < 0.5 ? -1 : 1) * (80 + Math.random() * 60);
       orb.animate([{ transform: "translate(" + dx + "px," + dy + "px) scale(.6)", opacity: 1 }, { transform: "translate(" + (dx + side) + "px," + (dy - 110) + "px) rotate(" + (side > 0 ? 540 : -540) + "deg) scale(.4)", opacity: 0 }], { duration: 480, easing: "cubic-bezier(.2,.7,.4,1)" }).onfinish = function () { orb.remove(); };
@@ -657,7 +657,7 @@
     // ---------- full-screen play: Esc and the browser's Back button both leave ----------
     function go(m) {
       mode = m;
-      if (m === "ramayana") { head = Math.min(9, save.rama || 0); shankh(); }
+      if (m === "ramayana") { head = Math.min(9, save.rama || 0); shankh(); if (L3) L3.intro(); }
       if (st) { st.set("mode", m); if (m === "campaign") st.set("level", String(level + 1)); }
       enter();
       if (m === "blitz") startBlitz(); else start();
@@ -750,7 +750,7 @@
         if (L.kind === "rsa") { var p, q; do { p = randomPrime(L.digits, secureRand); q = randomPrime(L.digits, secureRand); } while (p === q); rsa = makeRsa(p, q, L.msg); }
       }
       G = { L: L, rsa: rsa, throws: 0, hints: 0, misses: 0, log: [], t0: 0, done: false, tried: {}, fis: 0 };
-      G.tint = mode === "daily" ? "#34D399" : mode === "ramayana" ? "#F59E0B" : "#5B7CFF";
+      G.tint = mode === "daily" ? "#34D399" : mode === "ramayana" ? "#F59E0B" : "#4FB3C9";
       $(".br-title", root).textContent = (mode === "campaign" ? "Level " + (level + 1) + " · " : "") + L.title;
       $(".br-intro", root).textContent = L.intro;
       hud();
@@ -802,6 +802,7 @@
       if (reduced || !from) return done(null, 0, 0);
       var a = from.getBoundingClientRect(), s = root.getBoundingClientRect(), c = lockCentre();
       var orb = document.createElement("span"), x0 = a.left - s.left, y0 = a.top - s.top;
+      if (on3d()) { var rr3 = root.getBoundingClientRect(); sfx.throw(); return L3.arrow((a.left + a.width / 2 - rr3.left) / rr3.width, (a.top + a.height / 2 - rr3.top) / rr3.height, function () { done(null, 0, 0); }); }
       var arrow = isRama(), dx = c.x - (x0 + a.width / 2), dy = c.y - (y0 + a.height / 2), live = true, ang = Math.atan2(dx, -dy) * 57.2958;
       orb.className = arrow ? "br-arrow br-flying" : "br-atom br-flying"; orb.textContent = arrow ? "" : label; orb.style.setProperty("--h", colour);
       orb.style.left = (arrow ? x0 + a.width / 2 - 1.5 : x0) + "px"; orb.style.top = (arrow ? y0 + a.height / 2 - 42 : y0) + "px";
@@ -1076,7 +1077,7 @@
         if (head + 1 > (save.rama || 0)) { save.rama = head + 1; store.set(save); xp = 50; }
         map();
         var hd = root.querySelector('.rv-h[data-i="' + head + '"]');
-        if (hd) { var hp = rel(hd); burst(hp.x, hp.y, "#FFB347", 70); burst(hp.x, hp.y, "#FF4A1C", 30); ring(hp.x, hp.y, "#FFD58A", 120); hd.classList.remove("rv-cur"); hd.classList.add("rv-down"); }
+        if (hd) { var hp = rel(hd), hs = on3d() && L3.headScreen(head); if (hs) { var rr4 = root.getBoundingClientRect(); hp = { x: hs.x * rr4.width, y: hs.y * rr4.height }; } burst(hp.x, hp.y, "#FFB347", 70); burst(hp.x, hp.y, "#FF4A1C", 30); ring(hp.x, hp.y, "#FFD58A", 120); hd.classList.remove("rv-cur"); hd.classList.add("rv-down"); }
         if (L3) L3.headDown(head);
         if (head === 9) { award("lanka"); if (!reduced) setTimeout(function () { splash("VICTORY", "Dharma prevails", 2600); confetti(200); }, 700); }
       }
@@ -1099,7 +1100,9 @@
         var out = $(".br-plain", win), i = 0, scr = "ABCDEFGHIJKLMNOPQRSTUVWXYZ#%&";
         (function type() { if (i > plain.length) return; out.textContent = plain.slice(0, i) + (i < plain.length ? scr[Math.floor(Math.random() * scr.length)] : ""); i++; setTimeout(type, reduced ? 0 : 60); })();
       }
-      var nx = $("[data-next]", win); if (nx) { nx.addEventListener("click", function () { if (mode === "ramayana") head++; else { level++; if (st) st.set("level", String(level + 1)); } start(); }); nx.focus(); }
+      var nx = $("[data-next]", win); if (nx) nx.addEventListener("click", function () { if (mode === "ramayana") head++; else { level++; if (st) st.set("level", String(level + 1)); } start(); });
+      var g0 = G, showWin = function () { if (G !== g0) return; win.hidden = false; var fb = $("[data-next]", win) || $("[data-share]", win); if (fb) fb.focus(); };
+      if (on3d()) { win.hidden = true; setTimeout(showWin, reduced ? 0 : 2300); } else showWin(); // in 3D, let the head fall play first
       $("[data-again]", win).addEventListener("click", function () { if (mode === "daily") { mode = "campaign"; level = 1; if (st) { st.set("mode", "campaign"); st.set("level", "2"); } } start(); });
       $("[data-menu]", win).addEventListener("click", leave);
       var sh = $("[data-share]", win);
