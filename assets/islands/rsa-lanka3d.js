@@ -38,6 +38,71 @@ function waterNormals() { // tileable normal map drawn from noise
   var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
 
+// ---------- materials made in code: tileable noise baked into colour, roughness and normal maps ----------
+// (No downloaded textures: rock, temple stone, aged bronze, engraved gold and woven cloth are all generated here.)
+function pnoise(x, y, P) { // value noise that repeats every P units, so textures tile without seams
+  var ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy; fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+  var x0 = ((ix % P) + P) % P, y0 = ((iy % P) + P) % P, x1 = (x0 + 1) % P, y1 = (y0 + 1) % P;
+  var a = hash(x0, y0), b = hash(x1, y0), c = hash(x0, y1), d = hash(x1, y1);
+  return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
+}
+function pfbm(u, v, P, oct) { var s = 0, a = 0.5, f = 1; for (var i = 0; i < oct; i++) { s += a * pnoise(u * P * f, v * P * f, P * f); f *= 2; a *= 0.5; } return s / (1 - Math.pow(0.5, oct)); }
+function cracks(u, v, P) { // distance to the nearest cell edge (Worley F2 - F1): thin dark lines like cracks or joints
+  var x = u * P, y = v * P, ix = Math.floor(x), iy = Math.floor(y), f1 = 9, f2 = 9;
+  for (var j = -1; j <= 1; j++) for (var i = -1; i <= 1; i++) {
+    var cx = ((ix + i) % P + P) % P, cy = ((iy + j) % P + P) % P, px = ix + i + hash(cx, cy * 7.3), py = iy + j + hash(cx * 3.1, cy), d = Math.hypot(px - x, py - y);
+    if (d < f1) { f2 = f1; f1 = d; } else if (d < f2) f2 = d;
+  }
+  return f2 - f1;
+}
+function bake(N, fn, strength) { // fn(u, v) -> [height 0..1, r, g, b, roughness 0..1]
+  var H = new Float32Array(N * N), C = document.createElement("canvas"), Rc = document.createElement("canvas"), Nc = document.createElement("canvas");
+  C.width = C.height = Rc.width = Rc.height = Nc.width = Nc.height = N;
+  var cg = C.getContext("2d"), rg = Rc.getContext("2d"), ng = Nc.getContext("2d"), ci = cg.createImageData(N, N), ri = rg.createImageData(N, N), ni = ng.createImageData(N, N), x, y, i;
+  for (y = 0; y < N; y++) for (x = 0; x < N; x++) {
+    var o = fn(x / N, y / N); i = y * N + x; H[i] = o[0];
+    ci.data[i * 4] = o[1]; ci.data[i * 4 + 1] = o[2]; ci.data[i * 4 + 2] = o[3]; ci.data[i * 4 + 3] = 255;
+    ri.data[i * 4] = ri.data[i * 4 + 1] = ri.data[i * 4 + 2] = o[4] * 255; ri.data[i * 4 + 3] = 255;
+  }
+  for (y = 0; y < N; y++) for (x = 0; x < N; x++) {
+    var dx = (H[y * N + (x + 1) % N] - H[y * N + (x + N - 1) % N]) * strength, dy = (H[((y + 1) % N) * N + x] - H[((y + N - 1) % N) * N + x]) * strength, l = Math.hypot(dx, dy, 1);
+    i = (y * N + x) * 4; ni.data[i] = (-dx / l * 0.5 + 0.5) * 255; ni.data[i + 1] = (dy / l * 0.5 + 0.5) * 255; ni.data[i + 2] = (1 / l * 0.5 + 0.5) * 255; ni.data[i + 3] = 255;
+  }
+  cg.putImageData(ci, 0, 0); rg.putImageData(ri, 0, 0); ng.putImageData(ni, 0, 0);
+  var mk = function (cv, srgb) { var t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+  return { map: mk(C, true), roughnessMap: mk(Rc), normalMap: mk(Nc) };
+}
+function rep2(set, rx, ry, aniso) { var o = {}; for (var k in set) { o[k] = set[k].clone(); o[k].repeat.set(rx, ry); o[k].anisotropy = aniso; o[k].needsUpdate = true; } return o; }
+var mix = function (a, b, t) { return a + (b - a) * t; };
+var clamp01 = function (t) { return t < 0 ? 0 : t > 1 ? 1 : t; };
+var TEX = {
+  rock: function (u, v) { // ridged rock with cracks; lighter on ridges, dark in crevices
+    var n = pfbm(u, v, 8, 5), r = 1 - Math.abs(2 * pfbm(u + 0.37, v, 4, 4) - 1), c = clamp01(cracks(u, v, 10) * 6);
+    var h = 0.55 * n + 0.35 * r * r + 0.1 * c, t = clamp01(h * 1.15 - 0.1), k = 0.55 + 0.45 * c;
+    return [h, mix(52, 150, t) * k, mix(44, 128, t) * k, mix(38, 106, t) * k, 0.78 + 0.2 * (1 - t)];
+  },
+  stone: function (u, v) { // laid blocks in offset courses, with mortar joints and weathering
+    var rows = 8, row = Math.floor(v * rows), bu = u * 4 + (row % 2) * 0.5, fu = bu - Math.floor(bu), fv = v * rows - row;
+    var joint = Math.min(fu, 1 - fu, fv * 2, (1 - fv) * 2), m = clamp01(joint * 14), w = pfbm(u, v, 16, 4), blk = hash(Math.floor(bu) % 4, row);
+    var h = 0.65 * m + 0.25 * w + 0.1 * blk, k = (0.62 + 0.38 * m) * (0.85 + 0.3 * blk);
+    return [h, (118 + 60 * w) * k, (96 + 46 * w) * k, (72 + 30 * w) * k, 0.72 + 0.25 * (1 - m)];
+  },
+  bronze: function (u, v) { // aged bronze: polished high points, green-teal patina settling in the hollows
+    var n = pfbm(u, v, 6, 5), d = pfbm(u + 0.5, v + 0.2, 24, 3), pat = clamp01((0.55 - n) * 3.2), h = 0.7 * n + 0.3 * d;
+    return [h, mix(58, 46, pat) + 26 * d, mix(40, 92, pat) + 18 * d, mix(26, 84, pat) + 12 * d, mix(0.3, 0.75, pat)];
+  },
+  gold: function (u, v) { // engraved bands and fine wear, so gold catches light unevenly
+    var band = Math.abs(Math.sin(v * Math.PI * 24)), orn = Math.abs(Math.sin(u * Math.PI * 32 + Math.sin(v * Math.PI * 8) * 3)), wear = pfbm(u, v, 32, 3);
+    var h = 0.5 * band + 0.3 * orn * (band > 0.6 ? 1 : 0) + 0.2 * wear;
+    return [h, 255 * (0.82 + 0.18 * wear), 210 * (0.82 + 0.18 * wear), 140 * (0.82 + 0.18 * wear), 0.14 + 0.3 * wear + 0.1 * (1 - band)];
+  },
+  cloth: function (u, v) { // a woven weave with a few deep folds
+    var wx = Math.abs(Math.sin(u * Math.PI * 96)), wy = Math.abs(Math.sin(v * Math.PI * 96)), fold = 0.5 + 0.5 * Math.sin(u * Math.PI * 6 + pfbm(u, v, 4, 3) * 4);
+    var h = 0.35 * (wx * wy) + 0.65 * fold, k = 0.65 + 0.35 * fold;
+    return [h, 112 * k, 26 * k, 24 * k, 0.8];
+  }
+};
+
 var CLOUD_VS = "varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}";
 var CLOUD_FS = [
   "uniform float uT,uStorm;uniform vec3 uSun,uCam;varying vec3 vW;",
@@ -125,11 +190,15 @@ export function create(canvas, opts) {
   }
 
   // ---------- materials ----------
-  var gold = new THREE.MeshStandardMaterial({ color: 0xffc46b, metalness: 1, roughness: 0.24 });
-  var crownGold = new THREE.MeshStandardMaterial({ color: 0xffc46b, metalness: 1, roughness: 0.2 });
+  var aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy()), tq = small ? 256 : 512;
+  var T = { rock: bake(tq, TEX.rock, 9), stone: bake(tq, TEX.stone, 7), bronze: bake(256, TEX.bronze, 6), gold: bake(256, TEX.gold, 3), cloth: bake(256, TEX.cloth, 5) };
+  var goldT = rep2(T.gold, 3, 2, aniso);
+  var gold = new THREE.MeshStandardMaterial({ color: 0xffc46b, metalness: 1, roughness: 1, roughnessMap: goldT.roughnessMap, normalMap: goldT.normalMap, normalScale: new THREE.Vector2(0.6, 0.6) });
+  var crownGold = new THREE.MeshStandardMaterial({ color: 0xffd08a, metalness: 1, roughness: 0.9, roughnessMap: goldT.roughnessMap, normalMap: goldT.normalMap, normalScale: new THREE.Vector2(0.8, 0.8) });
   var amberGlass = new THREE.MeshPhysicalMaterial({ color: 0xffc27a, metalness: 0.2, roughness: 0.12, transmission: small ? 0 : 0.6, thickness: 0.4, transparent: small, opacity: small ? 0.75 : 1 });
-  var bronze = new THREE.MeshPhysicalMaterial({ color: 0x1b140f, metalness: 0.55, roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.2 });
-  var stone = new THREE.MeshStandardMaterial({ color: 0x5a4330, metalness: 0.25, roughness: 0.7 });
+  var bronzeT = rep2(T.bronze, 2, 2, aniso), stoneT = rep2(T.stone, 6, 2, aniso);
+  var bronze = new THREE.MeshPhysicalMaterial({ color: 0x3b3128, map: bronzeT.map, metalness: 0.75, roughness: 1, roughnessMap: bronzeT.roughnessMap, normalMap: bronzeT.normalMap, normalScale: new THREE.Vector2(0.7, 0.7), clearcoat: 0.35, clearcoatRoughness: 0.35 });
+  var stone = new THREE.MeshStandardMaterial({ map: stoneT.map, metalness: 0.05, roughness: 1, roughnessMap: stoneT.roughnessMap, normalMap: stoneT.normalMap, normalScale: new THREE.Vector2(1.1, 1.1) });
   var cm = new THREE.Matrix4(), one = new THREE.Vector3(), wp = new THREE.Vector3();
 
   // ---------- shards: pieces of the seal and of fallen heads, with gravity and splashes ----------
@@ -172,7 +241,7 @@ export function create(canvas, opts) {
     tc.multiplyScalar(0.8 + 0.4 * hash(i, 1)); cols[i * 3] = tc.r; cols[i * 3 + 1] = tc.g; cols[i * 3 + 2] = tc.b;
   }
   mg.setAttribute("color", new THREE.BufferAttribute(cols, 3)); mg.computeVertexNormals();
-  var mountain = new THREE.Mesh(mg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.93, metalness: 0.04 })); mountain.position.set(MX, 0, MZ); scene.add(mountain);
+  var mountain = new THREE.Mesh(mg, (function () { var rt = rep2(T.rock, 9, 6, aniso); return new THREE.MeshStandardMaterial({ vertexColors: true, map: rt.map, roughness: 1, roughnessMap: rt.roughnessMap, normalMap: rt.normalMap, normalScale: new THREE.Vector2(1.4, 1.4), metalness: 0.02 }); })()); mountain.position.set(MX, 0, MZ); scene.add(mountain);
   function groundY(wx, wz) { return mtnH(wx - MX, wz - MZ); }
 
   // ---------- the city: terrace, walls, gate, temples of three kinds, steps, palace on the summit ----------
@@ -181,7 +250,7 @@ export function create(canvas, opts) {
     for (var y = 10; y < h - 14; y += 12) for (var x = 4; x < w; x += 10) if (hash(x, y) > 0.68) { g.fillStyle = hash(y, x) > 0.5 ? "#ffcf7a" : "#ff9a3c"; g.fillRect(x, y, 3, 4); }
   });
   winTex.wrapS = THREE.RepeatWrapping; winTex.repeat.set(4, 1);
-  var templeGold = new THREE.MeshStandardMaterial({ color: 0xf2b45a, metalness: 1, roughness: 0.32, emissive: 0xffa040, emissiveMap: winTex, emissiveIntensity: 1.1 });
+  var templeGold = new THREE.MeshStandardMaterial({ color: 0xf2b45a, metalness: 1, roughness: 1, roughnessMap: goldT.roughnessMap, normalMap: goldT.normalMap, emissive: 0xffa040, emissiveMap: winTex, emissiveIntensity: 1.1 });
   var lathe = function (pts) { return new THREE.LatheGeometry(pts.map(function (q) { return new THREE.Vector2(q[0], q[1]); }), 20); };
   var SHIKHARA = lathe([[1, 0], [1, 0.14], [0.9, 0.16], [0.9, 0.36], [0.82, 0.55], [0.66, 0.74], [0.42, 0.89], [0.18, 0.97], [0.07, 1], [0.12, 1.03], [0.05, 1.07], [0, 1.14]]);
   var STEPPED = lathe([[1, 0], [1, 0.2], [0.86, 0.2], [0.86, 0.36], [0.72, 0.36], [0.72, 0.52], [0.58, 0.52], [0.58, 0.66], [0.44, 0.66], [0.44, 0.78], [0.3, 0.78], [0.3, 0.9], [0.14, 0.95], [0.04, 1.06], [0, 1.12]]);
@@ -215,7 +284,7 @@ export function create(canvas, opts) {
   var stoneGeo = new THREE.DodecahedronGeometry(1.6, 1), sp = stoneGeo.attributes.position;
   for (i = 0; i < sp.count; i++) { var v = new THREE.Vector3().fromBufferAttribute(sp, i); v.multiplyScalar(0.8 + 0.35 * vnoise(v.x * 2 + 5, v.y * 2 + v.z)); v.y *= 0.55; sp.setXYZ(i, v.x, v.y, v.z); }
   stoneGeo.computeVertexNormals();
-  var stones = new THREE.InstancedMesh(stoneGeo, new THREE.MeshStandardMaterial({ color: 0x4a4038, roughness: 0.85, metalness: 0.05 }), 450), sdata = [];
+  var stones = new THREE.InstancedMesh(stoneGeo, (function () { var r2 = rep2(T.rock, 1, 1, aniso); return new THREE.MeshStandardMaterial({ color: 0x9a8f86, map: r2.map, roughness: 1, roughnessMap: r2.roughnessMap, normalMap: r2.normalMap, metalness: 0.02 }); })(), 450), sdata = [];
   for (i = 0; i < 150; i++) {
     var su2 = i / 149, bx = (1 - su2) * (1 - su2) * -34 + 2 * su2 * (1 - su2) * -14 + su2 * su2 * 40, bz = (1 - su2) * (1 - su2) * 22 + 2 * su2 * (1 - su2) * -100 + su2 * su2 * -222;
     for (var j = -1; j <= 1; j++) sdata.push({ x: bx + j * 3.4 + (hash(i, j) - 0.5) * 1.2, z: bz + (hash(j, i) - 0.5) * 1.5, r: hash(i * 3, j) * 6.28, s: 0.8 + 0.5 * hash(i, j * 7), ph: hash(i, j + 9) * 6.28 });
@@ -236,7 +305,7 @@ export function create(canvas, opts) {
   // Warrior's silhouette: broad shoulders tapering to the waist, armour plates, bent arms with gold bracers.
   var torsoGeo = lathe([[0, -13], [2.7, -12.6], [2.9, -10.8], [2.4, -8.6], [2.6, -6.6], [3.3, -4.6], [3.6, -3.2], [3.2, -2.3], [1.4, -1.6], [0, -1.5]]);
   var torso = new THREE.Mesh(torsoGeo, bronze); torso.scale.z = 0.56; ravana.add(torso);
-  var armorGold = new THREE.MeshStandardMaterial({ color: 0x7a5524, metalness: 1, roughness: 0.48 });
+  var armorGold = new THREE.MeshStandardMaterial({ color: 0x8a6430, metalness: 1, roughness: 1, roughnessMap: goldT.roughnessMap, normalMap: goldT.normalMap, normalScale: new THREE.Vector2(1, 1) });
   var plate = new THREE.Mesh(lathe([[2.6, -6.4], [3.32, -4.6], [3.62, -3.25], [3.25, -2.4]]), armorGold); plate.scale.set(1.02, 1, 0.6); ravana.add(plate);
   var belt = new THREE.Mesh(new THREE.TorusGeometry(2.42, 0.2, 12, 64), crownGold); belt.position.y = -8.6; belt.rotation.x = Math.PI / 2; belt.scale.y = 0.56; ravana.add(belt);
   var buckle = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 14), hot(3, 0.3, 0.3)); buckle.position.set(0, -8.6, 1.42); buckle.scale.z = 0.5; ravana.add(buckle);
@@ -256,7 +325,7 @@ export function create(canvas, opts) {
   var halo2 = new THREE.Mesh(new THREE.TorusGeometry(8.3, 0.08, 8, 160, Math.PI), hot(1.6, 0.7, 0.2)); halo2.position.set(0, -1.6, -2.5); ravana.add(halo2);
   var flameGeo = new THREE.ConeGeometry(0.34, 1.4, 8), flames = [];
   for (var fi = 0; fi < 27; fi++) { var fa = (fi + 0.5) / 27 * Math.PI, fl = new THREE.Mesh(flameGeo, hot(2.6, 0.9 + 0.4 * hash(fi, 2), 0.25)); fl.position.set(Math.cos(fa) * 9.65, -1.6 + Math.sin(fa) * 9.65, -2.6); fl.rotation.z = fa - Math.PI / 2; ravana.add(fl); flames.push(fl); }
-  var cape = new THREE.Mesh(new THREE.CylinderGeometry(4.1, 5.8, 11.5, 40, 1, true, Math.PI * 0.58, Math.PI * 0.84), new THREE.MeshStandardMaterial({ color: 0x3d0c0c, roughness: 0.78, metalness: 0.1, side: THREE.DoubleSide }));
+  var cape = new THREE.Mesh(new THREE.CylinderGeometry(4.1, 5.8, 11.5, 40, 1, true, Math.PI * 0.58, Math.PI * 0.84), (function () { var ct = rep2(T.cloth, 4, 3, aniso); return new THREE.MeshStandardMaterial({ map: ct.map, roughness: 0.85, normalMap: ct.normalMap, metalness: 0.05, side: THREE.DoubleSide }); })());
   cape.position.set(0, -8.2, -0.5); ravana.add(cape);
   var capeHem = new THREE.Mesh(new THREE.TorusGeometry(5.8, 0.09, 8, 80, Math.PI * 0.84), crownGold); capeHem.rotation.set(Math.PI / 2, 0, Math.PI * 0.58 - Math.PI / 2); capeHem.position.set(0, -13.95, -0.5); ravana.add(capeHem);
   var fistGeo = new THREE.SphereGeometry(1, 24, 16), tipV = new THREE.Vector3();
@@ -436,7 +505,7 @@ export function create(canvas, opts) {
     if (slow > 2.5) {
       slow = 0;
       if (quality > 0.61) { quality = Math.max(0.6, quality * 0.75); renderer.setPixelRatio(quality); composer.setPixelRatio(quality); W = 0; resize(w, h); }
-      else if (!opts.force) { alive = false; if (opts.onLost) opts.onLost(); return; }
+      else if (!opts.force) { giveUp(); return; }
     }
     var ct = reduced ? 0 : clock;
     // camera: gentle drift, a fly-in when the mode opens, and a push toward a falling head
@@ -459,7 +528,10 @@ export function create(canvas, opts) {
   function headScreen(n) { var h = heads[n]; if (!h) return null; h.g.getWorldPosition(wp); wp.project(camera); return { x: (wp.x + 1) / 2, y: (1 - wp.y) / 2 }; }
   function startIntro() { if (!reduced) intro = { t: 0, dur: 3.6, from: new THREE.Vector3(-30, 70, 230), look: new THREE.Vector3(24, 110, -560) }; }
 
-  canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); alive = false; if (opts.onLost) opts.onLost(); });
+  // Shutting down (too slow, or the graphics context was lost): any arrow still in the air lands at once, so the game
+  // never waits for an animation that will not finish.
+  function giveUp() { alive = false; arrows.forEach(function (g) { if (g.live) { g.live = false; g.m.visible = false; if (g.done) g.done(); } }); if (opts.onLost) opts.onLost(); }
+  canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); giveUp(); });
   return { render: render, setHeads: setHeads, headDown: headDown, headScreen: headScreen, hit: function () { flash(0.9); },
     lock: lock, shatter: shatter, deflect: deflect, arrow: arrow, intro: startIntro, ok: function () { return alive; } };
 }
