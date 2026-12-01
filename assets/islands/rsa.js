@@ -175,6 +175,26 @@
     return { key: key, num: Math.max(1, num), rnd: mulberry(seed) };
   }
   var BLITZ = [2, 3, 5, 7, 11, 13, 17, 19, 23]; // Blitz tray: keys 1–9
+  // Siege of Lanka (?mode=ramayana): from the ancient epic, not any film. Ravana's ten heads are ten locks; Rama's arrows are
+  // primes. Head names follow a popular reading of the ten heads as ten vices. Same lock kinds and maths as the campaign.
+  var RAMA = [
+    { v: "Kama", en: "desire", kind: "composite", tray: 13 },
+    { v: "Krodha", en: "anger", kind: "composite", tray: 13 },
+    { v: "Moha", en: "delusion", kind: "rsa", digits: 2, tools: ["hint"] },
+    { v: "Lobha", en: "greed", kind: "rsa", digits: 2, tools: ["hint"] },
+    { v: "Mada", en: "pride", kind: "rsa", digits: 2, tools: ["hint"] },
+    { v: "Matsarya", en: "envy", kind: "rsa", digits: 3, tools: ["hint", "scan"] },
+    { v: "Manas", en: "restless mind", kind: "rsa", digits: 3, tools: ["scan"] },
+    { v: "Buddhi", en: "clouded intellect", kind: "rsa", digits: 6, tools: ["scan"], trayless: true },
+    { v: "Chitta", en: "stubborn will", kind: "rsa", digits: 9, tools: ["rho"], trayless: true },
+    { v: "Ahankara", en: "ego", kind: "rsa", digits: 3, tools: ["hint", "scan"], msg: "DHARMA PREVAILS" }
+  ];
+  RAMA.forEach(function (h, i) {
+    h.title = "Head " + (i + 1) + " of 10: " + h.v + " (" + h.en + ")";
+    h.msg = h.msg || h.en.toUpperCase() + " DEFEATED";
+    h.intro = i === 0 ? "Ravana has sealed Lanka behind ten crowned locks, one for each of his ten heads. Rama's arrows are prime numbers: find the ones that split each lock." :
+      i === 9 ? "The last head: ego. Break it and the gates of Lanka open." : "Head " + (i + 1) + ", " + h.en + ". Find the prime arrow that divides this lock.";
+  });
   var RANKS = [[0, "Novice"], [300, "Code breaker"], [1000, "Cryptanalyst"], [2500, "Prime hunter"], [5000, "Number theorist"], [10000, "RSA legend"]];
   var ACH = [
     ["first", "First crack", "Break your first lock"], ["stars3", "Flawless", "Get 3 stars on a level"],
@@ -182,7 +202,8 @@
     ["blitz2k", "Speed breaker", "Score 2,000 in Blitz"], ["blitz5k", "Lightning hands", "Score 5,000 in Blitz"],
     ["daily", "Daily habit", "Open a daily lock"], ["streak3", "Three in a row", "Open the daily lock 3 days running"],
     ["rho", "Work smarter", "Crack a lock with Pollard's rho"], ["wall", "Faced the wall", "Brute-force RSA-2048 for 10 seconds"],
-    ["verify", "Record checker", "Verify RSA-896"], ["campaign", "Full campaign", "Clear levels 1 to 6"]
+    ["verify", "Record checker", "Verify RSA-896"], ["campaign", "Full campaign", "Clear levels 1 to 6"],
+    ["lanka", "Siege of Lanka", "Defeat all ten of Ravana's heads"]
   ];
   function rankOf(xp) { var r = 0; while (r + 1 < RANKS.length && xp >= RANKS[r + 1][0]) r++; return r; }
 
@@ -192,7 +213,8 @@
     var save = store.get(); save.stars = save.stars || {}; save.daily = save.daily || {};
     save.ach = save.ach || {}; save.xp = save.xp || 0; save.blitz = save.blitz || { best: 0, games: 0 }; // arcade fields, alongside the originals
     var qMode = st && st.get("mode"), qLevel = parseInt(st && st.get("level"), 10);
-    var mode = qMode === "daily" || qMode === "blitz" ? qMode : "campaign";
+    var mode = qMode === "daily" || qMode === "blitz" || qMode === "ramayana" ? qMode : "campaign";
+    var head = Math.min(9, save.rama || 0); // Siege of Lanka: next head to fight (save.rama = heads defeated)
     var firstOpen = LEVELS.findIndex(function (L, i) { return !save.stars[i]; });
     var level = Math.min(LEVELS.length - 1, Math.max(0, qLevel ? qLevel - 1 : Math.max(0, firstOpen)));
     var G = null, run = { stop: true }, full = false, vis = true, feverOn = false, blitzTimer = 0, TS = 1, tsT = 0; // TS: effects clock (1 normal, 0.22 slow motion, 0 hit-stop)
@@ -246,7 +268,7 @@
     var STARS = []; for (var si = 0; si < 110; si++) STARS.push({ x: Math.random(), y: Math.random() * 0.6, r: 0.4 + Math.random() * 1.1, p: Math.random() * 7 });
     function sky(t) {
       var W = skyCv.width, H = skyCv.height, hz = H * 0.62; if (!W) return;
-      warm += ((feverOn ? 1 : 0) - warm) * 0.04;
+      warm += ((feverOn || (full && mode === "ramayana") ? 1 : 0) - warm) * 0.04;
       var hue = 255 + warm * 125, beat = 0;
       if (music.playing && snd.ctx && !reduced) beat = Math.pow(1 - ((snd.ctx.currentTime - music.t0) / (60 / music.bpm) % 1 + 1) % 1, 3);
       var g = sc.createLinearGradient(0, 0, 0, hz);
@@ -328,6 +350,7 @@
         '<g class="br-dial"><circle cx="60" cy="60" r="57" fill="none" stroke="rgba(169,184,255,.25)" stroke-width="1" stroke-dasharray="2 4"/></g>' +
         '<g class="br-half br-left"><g clip-path="url(#brl)">' + body + "</g></g>" +
         '<g class="br-half br-right"><g clip-path="url(#brr)">' + body + "</g></g>" +
+        (mode === "ramayana" && full ? '<polygon class="br-crown" points="38,14 44,-4 52,8 60,-10 68,8 76,-4 82,14"/>' : "") +
         (small ? "" : '<text x="60" y="68" text-anchor="middle" class="br-lockn">' + esc(label) + "</text>") + "</svg>";
       lockEl.style.setProperty("--tint", tint);
       lockEl.dataset.n = label;
@@ -399,6 +422,7 @@
         cardH("campaign", "Campaign", "7 levels, from a number you can crack by hand to RSA-2048.", "Level " + (level + 1) + ": " + esc(LEVELS[level].title) + " · ★ " + stars + "/21") +
         cardH("blitz", "Blitz", "60 seconds. Break as many crystals as you can. Combos score double.", save.blitz.best ? "Best: " + fmt(save.blitz.best) : "No score yet") +
         cardH("daily", "Daily lock #" + D.num, "The same lock for everyone today. Fewest throws wins.", (save.daily[D.key] ? "Solved today ✓" : "New lock today") + (sk ? " · streak " + sk : "")) +
+        cardH("ramayana", "Siege of Lanka", "A Ramayana quest: break Ravana's ten heads with prime arrows.", (save.rama || 0) >= 10 ? "All ten heads defeated ✓" : "Heads defeated: " + (save.rama || 0) + "/10") +
         "</div>" +
         '<div class="br-opts"><button type="button" data-snd="sfx"></button><button type="button" data-snd="music"></button></div>' +
         '<details class="br-achs"><summary>Achievements ' + got + "/" + ACH.length + "</summary><ul>" +
@@ -411,6 +435,7 @@
     // ---------- full-screen play: Esc and the browser's Back button both leave ----------
     function go(m) {
       mode = m;
+      if (m === "ramayana") head = Math.min(9, save.rama || 0);
       if (st) { st.set("mode", m); if (m === "campaign") st.set("level", String(level + 1)); }
       enter();
       if (m === "blitz") startBlitz(); else start();
@@ -465,7 +490,14 @@
 
     function map() {
       var ol = $(".br-map", root);
-      ol.hidden = mode !== "campaign";
+      ol.hidden = mode !== "campaign" && mode !== "ramayana";
+      if (mode === "ramayana") {
+        ol.innerHTML = RAMA.map(function (H, i) {
+          var done = i < (save.rama || 0);
+          return '<li><button type="button" data-head="' + i + '"' + (i === head ? ' aria-current="step"' : "") + (i > (save.rama || 0) ? " disabled" : "") + ' aria-label="Head ' + (i + 1) + ": " + esc(H.v) + (done ? ", defeated" : "") + '"><b>' + (i + 1) + "</b><small>" + (done ? "♛" : "<i>♛</i>") + "</small></button></li>";
+        }).join("");
+        return each("[data-head]", function (b) { b.addEventListener("click", function () { head = +b.dataset.head; start(); }); }, ol);
+      }
       ol.innerHTML = LEVELS.map(function (L, i) {
         var s = save.stars[i] || 0;
         return '<li><button type="button" data-l="' + i + '"' + (i === level ? ' aria-current="step"' : "") + ' aria-label="Level ' + (i + 1) + ": " + esc(L.title) + (s ? ", " + s + " stars" : "") + '"><b>' + (i + 1) + "</b><small>" + "★★★".slice(0, s) + "<i>" + "★★★".slice(0, 3 - s) + "</i></small></button></li>";
@@ -489,15 +521,15 @@
         L = { title: "Daily lock #" + D.num, kind: "rsa", tools: ["hint"], intro: "Same lock for everyone today (" + D.key + ", UTC). Fewest throws wins. Share your result.", daily: D };
         rsa = makeRsa(B(a), B(b), WORDS[Math.floor(D.rnd() * WORDS.length)]);
       } else {
-        L = LEVELS[level];
+        L = mode === "ramayana" ? RAMA[head] : LEVELS[level];
         if (L.kind === "rsa") { var p, q; do { p = randomPrime(L.digits, secureRand); q = randomPrime(L.digits, secureRand); } while (p === q); rsa = makeRsa(p, q, L.msg); }
       }
       G = { L: L, rsa: rsa, throws: 0, hints: 0, misses: 0, log: [], t0: 0, done: false, tried: {}, fis: 0 };
-      G.tint = mode === "daily" ? "#34D399" : "#5B7CFF";
-      $(".br-title", root).textContent = (mode === "daily" ? "" : "Level " + (level + 1) + " · ") + L.title;
+      G.tint = mode === "daily" ? "#34D399" : mode === "ramayana" ? "#F59E0B" : "#5B7CFF";
+      $(".br-title", root).textContent = (mode === "campaign" ? "Level " + (level + 1) + " · " : "") + L.title;
       $(".br-intro", root).textContent = L.intro;
       hud();
-      if (!reduced) splash(mode === "daily" ? "DAILY #" + L.daily.num : "LEVEL " + (level + 1), L.title, 1100);
+      if (!reduced) splash(mode === "daily" ? "DAILY #" + L.daily.num : mode === "ramayana" ? "HEAD " + (head + 1) + " / 10" : "LEVEL " + (level + 1), mode === "ramayana" ? L.v : L.title, 1100);
       if (L.kind === "final") return startFinal();
       if (L.kind === "composite") {
         var pool = [60, 84, 90, 126, 132, 150, 180, 210, 252, 330, 390, 462];
@@ -813,6 +845,11 @@
       G.done = true; sfx.win(); finale();
       var ms = G.t0 ? performance.now() - G.t0 : 0, s = stars(), R = G.rsa, xp = 0;
       if (mode === "campaign") { save.stars[level] = Math.max(save.stars[level] || 0, s); store.set(save); map(); xp = 30 * s; }
+      if (mode === "ramayana") {
+        if (head + 1 > (save.rama || 0)) { save.rama = head + 1; store.set(save); xp = 50; }
+        map();
+        if (head === 9) { award("lanka"); if (!reduced) setTimeout(function () { splash("LANKA FALLS", "dharma prevails", 2200); confetti(160); }, 700); }
+      }
       var plain = R ? decode(R.cipher.map(function (c) { return modPow(c, modInv(R.e, R.phi), R.n); }), R.k) : "";
       var dRes = null;
       if (mode === "daily") { dRes = { throws: G.throws, hints: G.hints, ms: ms, log: G.log.slice(0, 24) }; if (!save.daily[G.L.daily.key]) { save.daily[G.L.daily.key] = dRes; store.set(save); xp = 150; } award("daily"); if (streak() >= 3) award("streak3"); }
@@ -826,13 +863,13 @@
       win.innerHTML = '<p class="br-k">Unlocked</p><h3 id="br-win-h">' + (R ? '<span class="br-plain"></span>' : "Broken into atoms: " + esc(G.orig + " = " + Array.prototype.map.call(found.children, function (e) { return e.textContent; }).join(" × "))) + "</h3>" +
         '<p class="br-stars" aria-label="' + s + ' stars">' + "★★★".slice(0, s) + '<span>' + "☆☆☆".slice(0, 3 - s) + "</span></p>" +
         '<p class="br-k">' + fmt(G.throws) + " " + (G.unit || (G.throws === 1 ? "throw" : "throws")) + (G.hints ? " · " + G.hints + (G.hints === 1 ? " hint" : " hints") : "") + (ms ? " · " + clock(ms) : "") + (xp ? " · +" + xp + " XP" : "") + "</p>" + maths +
-        '<p class="br-actions">' + (mode === "daily" ? '<button type="button" data-share>Share result</button>' : level < LEVELS.length - 1 ? '<button type="button" data-next>Next level</button>' : "") + '<button type="button" data-again>' + (mode === "daily" ? "Practise with a random lock" : "Play again") + '</button><button type="button" data-menu>Menu</button></p>';
+        '<p class="br-actions">' + (mode === "daily" ? '<button type="button" data-share>Share result</button>' : mode === "ramayana" ? (head < 9 ? '<button type="button" data-next>Next head</button>' : "") : level < LEVELS.length - 1 ? '<button type="button" data-next>Next level</button>' : "") + '<button type="button" data-again>' + (mode === "daily" ? "Practise with a random lock" : "Play again") + '</button><button type="button" data-menu>Menu</button></p>';
       win.hidden = false;
       if (R) { // typewriter decrypt
         var out = $(".br-plain", win), i = 0, scr = "ABCDEFGHIJKLMNOPQRSTUVWXYZ#%&";
         (function type() { if (i > plain.length) return; out.textContent = plain.slice(0, i) + (i < plain.length ? scr[Math.floor(Math.random() * scr.length)] : ""); i++; setTimeout(type, reduced ? 0 : 60); })();
       }
-      var nx = $("[data-next]", win); if (nx) { nx.addEventListener("click", function () { level++; if (st) st.set("level", String(level + 1)); start(); }); nx.focus(); }
+      var nx = $("[data-next]", win); if (nx) { nx.addEventListener("click", function () { if (mode === "ramayana") head++; else { level++; if (st) st.set("level", String(level + 1)); } start(); }); nx.focus(); }
       $("[data-again]", win).addEventListener("click", function () { if (mode === "daily") { mode = "campaign"; level = 1; if (st) { st.set("mode", "campaign"); st.set("level", "2"); } } start(); });
       $("[data-menu]", win).addEventListener("click", leave);
       var sh = $("[data-share]", win);

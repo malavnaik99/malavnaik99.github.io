@@ -884,6 +884,11 @@ html.br-noscroll, html.br-noscroll body { overflow: hidden; }
 .br .br-card { display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; text-align: left; padding: 1rem 1.1rem; min-height: 132px; border-radius: 16px; border: 1px solid rgba(255,255,255,.16);
   background: linear-gradient(160deg, rgba(91,124,255,.28), rgba(5,6,10,.7)); box-shadow: 0 6px 0 rgba(0,0,0,.35); transition: transform .15s, box-shadow .15s, border-color .15s; }
 .br .br-card[data-go="blitz"] { background: linear-gradient(160deg, rgba(255,95,162,.3), rgba(5,6,10,.7)); }
+.br .br-card[data-go="ramayana"] { grid-column: 1 / -1; min-height: 0; background: linear-gradient(120deg, rgba(245,158,11,.38), rgba(220,38,38,.22) 55%, rgba(5,6,10,.75)); border-color: rgba(253,230,138,.45); }
+.br .br-card[data-go="ramayana"] b { color: #FDE68A; text-shadow: 0 0 16px rgba(245,158,11,.7); }
+.br-crown { fill: #F59E0B; stroke: #FDE68A; stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 0 6px rgba(245,158,11,.9)); }
+.br-crown { transition: transform .6s, opacity .6s; transform-origin: 60px 0; }
+.br-crack .br-crown { transform: translateY(-16px) rotate(-14deg); opacity: .25; }
 .br .br-card[data-go="daily"] { background: linear-gradient(160deg, rgba(52,211,153,.26), rgba(5,6,10,.7)); }
 .br .br-card:hover:not(:disabled), .br .br-card.br-hot { transform: translateY(-3px); border-color: var(--g-warm); box-shadow: 0 9px 0 rgba(0,0,0,.35), 0 0 28px rgba(255,184,107,.3); }
 .br .br-card:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.35); }
