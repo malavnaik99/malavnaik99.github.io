@@ -82,14 +82,26 @@
 
   // ---------- sound and music (synthesised with Web Audio; starts only after a tap) ----------
   var snd = { ctx: null, on: store.get().mute !== true };
-  function ac() { try { snd.ctx = snd.ctx || new (window.AudioContext || window.webkitAudioContext)(); return snd.ctx; } catch (e) { return null; } }
+  function ac() { // one audio context with a master bus: dry signal plus a soft hall reverb (an impulse made from decaying noise)
+    try {
+      if (!snd.ctx) {
+        var c = snd.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        snd.bus = c.createGain(); snd.bus.connect(c.destination);
+        var len = Math.floor(c.sampleRate * 2.4), ir = c.createBuffer(2, len, c.sampleRate);
+        for (var ch = 0; ch < 2; ch++) { var d = ir.getChannelData(ch); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+        var conv = c.createConvolver(), wet = c.createGain(); conv.buffer = ir; wet.gain.value = 0.22;
+        snd.bus.connect(conv).connect(wet).connect(c.destination);
+      }
+      return snd.ctx;
+    } catch (e) { return null; }
+  }
   function voice(c, f, t, dur, type, gain, slide, dest) {
     var o = c.createOscillator(), g = c.createGain();
     o.type = type || "sine"; o.frequency.setValueAtTime(f, t);
     if (slide) o.frequency.exponentialRampToValueAtTime(f * slide, t + dur);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain || 0.15, t + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g).connect(dest || c.destination); o.start(t); o.stop(t + dur + 0.05);
+    o.connect(g).connect(dest || snd.bus || c.destination); o.start(t); o.stop(t + dur + 0.05);
   }
   function noise(c, t, dur, gain, hp, dest) {
     if (!snd.noise) { snd.noise = c.createBuffer(1, c.sampleRate, c.sampleRate); var d = snd.noise.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
@@ -116,7 +128,9 @@
     go: function () { tone([1320], 0.3, "square", 0.07); tone([55], 0.5, "sine", 0.4, 0.5); },
     timeup: function () { tone([784, 523, 392], 0.35, "triangle", 0.1); },
     rank: function () { tone([523, 659, 784, 1047, 1319], 0.5, "triangle", 0.1); },
-    ach: function () { tone([1175, 1568], 0.3, "sine", 0.08); }
+    ach: function () { tone([1175, 1568], 0.3, "sine", 0.08); },
+    boom: function () { tone([46], 1.4, "sine", 0.55, 0.45); var c = snd.on && ac(); if (c) try { noise(c, c.currentTime, 0.9, 0.18, 120, snd.bus); } catch (e) {} },
+    splash: function () { var c = snd.on && ac(); if (c) try { noise(c, c.currentTime, 0.7, 0.14, 700, snd.bus); noise(c, c.currentTime + 0.05, 1.1, 0.06, 2500, snd.bus); } catch (e) {} }
   };
   function bell() { // temple bell (ghanta): inharmonic partials with long decay
     var c = snd.on && ac(); if (!c) return;
@@ -130,7 +144,7 @@
       v.frequency.value = 5; vg.gain.value = 3; v.connect(vg).connect(o.frequency);
       f.type = "bandpass"; f.frequency.value = 880; f.Q.value = 2.2;
       g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.2, t + 0.35); g.gain.setValueAtTime(0.2, t + 1.4); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.2);
-      o.connect(f).connect(g).connect(c.destination); o.start(t); v.start(t); o.stop(t + 2.3); v.stop(t + 2.3);
+      o.connect(f).connect(g).connect(snd.bus || c.destination); o.start(t); v.start(t); o.stop(t + 2.3); v.stop(t + 2.3);
     } catch (e) {}
   }
   var buzz = function (ms) { var ua = navigator.userActivation; if (navigator.vibrate && (!ua || ua.hasBeenActive)) try { navigator.vibrate(ms); } catch (e) {} }; // haptics only after a real tap
@@ -144,7 +158,7 @@
       var c = ac(); if (!c) return;
       try {
         if (c.state === "suspended") c.resume();
-        music.out = c.createGain(); music.out.gain.value = 0.55; music.out.connect(c.destination);
+        music.out = c.createGain(); music.out.gain.value = 0.55; music.out.connect(snd.bus || c.destination);
         music.lp = c.createBiquadFilter(); music.lp.type = "lowpass"; music.lp.frequency.value = 1100; music.lp.connect(music.out);
         music.playing = true; music.step = 0; music.next = music.t0 = c.currentTime + 0.06;
         music.timer = setInterval(schedule, 25);
@@ -378,7 +392,7 @@
     function want3d() {
       if (L3 || L3load || !SELF || !window.WebGL2RenderingContext) return;
       L3load = import(new URL("rsa-lanka3d.js", SELF).href).then(function (m) {
-        L3 = m.create(cv3, { reduced: reduced, defeated: save.rama || 0, force: !!(st && st.get("gfx") === "high"), onLost: function () { L3 = null; L3load = "off"; root.classList.remove("br-3d-on"); drawLock(lockEl.dataset.n || "", G && G.tint || "#F59E0B"); } });
+        L3 = m.create(cv3, { reduced: reduced, defeated: save.rama || 0, force: !!(st && st.get("gfx") === "high"), sound: function (n) { (sfx[n] || function () {})(); }, onLost: function () { L3 = null; L3load = "off"; root.classList.remove("br-3d-on"); drawLock(lockEl.dataset.n || "", G && G.tint || "#F59E0B"); } });
         L3.setHeads(save.rama || 0, head);
         if (full && mode === "ramayana") { root.classList.add("br-3d-on"); L3.intro(); wake(); }
       }).catch(function (e) { L3 = null; if (window.console) console.warn("BREAK RSA: 3D Lanka unavailable, keeping the 2D scene.", e && e.message); });

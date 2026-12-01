@@ -251,6 +251,27 @@ export function create(canvas, opts) {
     var arm = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.12, 10, 36), crownGold); arm.position.set(sd * 4.25, -4.4, 0); arm.rotation.x = Math.PI / 2; arm.rotation.y = sd * 0.22; ravana.add(arm);
   });
   var neck = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 1.05, 1.6, 24), bronze); neck.position.y = -1.7; ravana.add(neck);
+  // Prabhavali: the fiery arch that frames a deity or king in Indian temple art, here behind all ten heads.
+  var halo = new THREE.Mesh(new THREE.TorusGeometry(9, 0.26, 16, 160, Math.PI), hot(2.2, 1.05, 0.32)); halo.position.set(0, -1.6, -2.6); ravana.add(halo);
+  var halo2 = new THREE.Mesh(new THREE.TorusGeometry(8.3, 0.08, 8, 160, Math.PI), hot(1.6, 0.7, 0.2)); halo2.position.set(0, -1.6, -2.5); ravana.add(halo2);
+  var flameGeo = new THREE.ConeGeometry(0.34, 1.4, 8), flames = [];
+  for (var fi = 0; fi < 27; fi++) { var fa = (fi + 0.5) / 27 * Math.PI, fl = new THREE.Mesh(flameGeo, hot(2.6, 0.9 + 0.4 * hash(fi, 2), 0.25)); fl.position.set(Math.cos(fa) * 9.65, -1.6 + Math.sin(fa) * 9.65, -2.6); fl.rotation.z = fa - Math.PI / 2; ravana.add(fl); flames.push(fl); }
+  var cape = new THREE.Mesh(new THREE.CylinderGeometry(4.1, 5.8, 11.5, 40, 1, true, Math.PI * 0.58, Math.PI * 0.84), new THREE.MeshStandardMaterial({ color: 0x3d0c0c, roughness: 0.78, metalness: 0.1, side: THREE.DoubleSide }));
+  cape.position.set(0, -8.2, -0.5); ravana.add(cape);
+  var capeHem = new THREE.Mesh(new THREE.TorusGeometry(5.8, 0.09, 8, 80, Math.PI * 0.84), crownGold); capeHem.rotation.set(Math.PI / 2, 0, Math.PI * 0.58 - Math.PI / 2); capeHem.position.set(0, -13.95, -0.5); ravana.add(capeHem);
+  var fistGeo = new THREE.SphereGeometry(1, 24, 16), tipV = new THREE.Vector3();
+  [-1, 1].forEach(function (sd) {
+    tipV.set(0, -1.95, 0).applyEuler(new THREE.Euler(-0.45, 0, sd * -0.32)).add(new THREE.Vector3(sd * 3.7, -8.6, 0.9));
+    var fist = new THREE.Mesh(fistGeo, bronze); fist.scale.set(0.72, 0.82, 0.7); fist.position.copy(tipV); ravana.add(fist);
+    if (sd === 1) { // Chandrahas, the curved sword Ravana carried
+      var blade = new THREE.Shape(); blade.moveTo(-0.32, 0); blade.quadraticCurveTo(0.55, 4.2, -0.05, 8.6); blade.lineTo(-0.2, 8.9); blade.quadraticCurveTo(0.2, 4.2, -0.72, 0); blade.closePath();
+      var sword = new THREE.Group(); sword.position.copy(tipV); sword.rotation.set(0.2, 0, -0.55); ravana.add(sword);
+      sword.add(new THREE.Mesh(new THREE.ExtrudeGeometry(blade, { depth: 0.06, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.05, bevelSegments: 2, curveSegments: 16 }),
+        new THREE.MeshStandardMaterial({ color: 0xd9dde2, metalness: 1, roughness: 0.12, emissive: 0x331a08, emissiveIntensity: 0.6 })));
+      var guard = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.1, 8, 24), crownGold); guard.rotation.x = Math.PI / 2; sword.add(guard);
+      var hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.3, 12), crownGold); hilt.position.y = -0.7; sword.add(hilt);
+    }
+  });
 
   var faceGeo = lathe([[0, -1.15], [0.42, -1.06], [0.68, -0.78], [0.8, -0.32], [0.84, 0.1], [0.8, 0.5], [0.62, 0.85], [0.32, 1.04], [0, 1.08]]);
   var noseGeo = new THREE.ConeGeometry(0.13, 0.5, 12), eyeGeo = new THREE.SphereGeometry(0.13, 16, 8), browGeo = new THREE.BoxGeometry(0.42, 0.07, 0.12);
@@ -262,7 +283,7 @@ export function create(canvas, opts) {
   var HP = [[-7.6, -0.9, -1.6, 0.86], [7.6, -0.9, -1.6, 0.86], [-5.8, -0.35, -1.0, 0.92], [5.8, -0.35, -1.0, 0.92], [-3.9, 0.05, -0.5, 0.98], [3.9, 0.05, -0.5, 0.98], [-1.95, 0.3, -0.15, 1.04], [1.95, 0.3, -0.15, 1.04], [0, 0.4, 0.25, 1.18], [0, 3.1, -1.1, 1.0]];
   var heads = HP.map(function (q) {
     var hd = new THREE.Group(), body = new THREE.Group(), crown = new THREE.Group(); hd.add(body); hd.add(crown);
-    hd.position.set(q[0], q[1], q[2]); hd.scale.setScalar(q[3]); hd.rotation.y = -q[0] * 0.045;
+    hd.position.set(q[0], q[1], q[2]); hd.scale.setScalar(q[3]); hd.rotation.set(0.12, -q[0] * 0.045, 0); // looking down at us
     var face = new THREE.Mesh(faceGeo, bronze); face.scale.z = 0.86; body.add(face);
     var nose = new THREE.Mesh(noseGeo, bronze); nose.position.set(0, -0.08, 0.78); nose.rotation.x = 1.75; body.add(nose);
     var eyeMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.5, 0.08, 0.03), toneMapped: false });
@@ -297,6 +318,7 @@ export function create(canvas, opts) {
     var h = heads[n]; if (!h) return;
     h.g.getWorldPosition(wp);
     shatterAt(wp, 26, RS * 0.9, [bronze, bronze, crownGold], 70, true); spark(wp, 140, 60, [2.6, 1.1, 0.35], 6, 1.2);
+    if (opts.sound) opts.sound("boom");
     h.body.visible = false; h.state = "dying"; h.fall = 0; h.cv.set((Math.random() - 0.5) * 0.6, 0.4, 0.6);
     cine = { t: 0, dur: reduced ? 0 : 2.6, target: wp.clone() };
     flash(1.6);
@@ -306,7 +328,7 @@ export function create(canvas, opts) {
       if (h.state === "dying") { // the crown falls from Ravana's height into the sea
         h.fall += dt; h.cv.y -= 0.9 * dt; h.crown.position.addScaledVector(h.cv, dt * 10); h.crown.rotation.z += dt * 1.6; h.crown.rotation.x += dt * 0.9;
         h.crown.getWorldPosition(wp);
-        if (wp.y < 0 || h.fall > 6) { if (wp.y < 2) spark(wp, 140, 40, [1.8, 2, 2.2], 6, 1.4); h.state = "gone"; h.g.visible = false; }
+        if (wp.y < 0 || h.fall > 6) { if (wp.y < 2) { spark(wp, 140, 40, [1.8, 2, 2.2], 6, 1.4); if (opts.sound) opts.sound("splash"); } h.state = "gone"; h.g.visible = false; }
         return;
       }
       if (!h.g.visible) return;
@@ -338,7 +360,7 @@ export function create(canvas, opts) {
   var arrows = [], up = new THREE.Vector3(0, 1, 0);
   function makeArrow() {
     var g = new THREE.Group();
-    g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 2, 8), hot(3, 2.2, 1.1)));
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2, 8), hot(3.4, 2.4, 1.2)));
     var head = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.32, 10), hot(4, 3.6, 3)); head.position.y = 1.15; g.add(head);
     var fl = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.3, 4), hot(2.4, 0.5, 0.2)); fl.position.y = -0.95; fl.rotation.x = Math.PI; g.add(fl);
     g.visible = false; scene.add(g); return g;
@@ -383,6 +405,7 @@ export function create(canvas, opts) {
   function resize(w, h) {
     if (w === W && h === H) return; W = w; H = h;
     camera.aspect = w / h; camera.fov = w / h < 1 ? 66 : 50; camera.updateProjectionMatrix();
+    ravana.position.y = w / h < 1 ? 205 : 250;
     renderer.setSize(w, h, false); composer.setSize(w, h); composer.setPixelRatio(renderer.getPixelRatio());
   }
   var tmp = new THREE.Vector3(), dir = new THREE.Vector3();
@@ -425,9 +448,11 @@ export function create(canvas, opts) {
     water.material.uniforms.time.value = ct * 0.6;
     clouds.material.uniforms.uT.value = ct; clouds.material.uniforms.uCam.value.copy(camera.position);
     beacon.scale.setScalar(1 + 0.15 * Math.sin(ct * 2));
-    placeStones(ct); stepHeads(dt, ct); placeSeal(dt, ct); stepArrows(dt); stepShards(dt);
+    var slowmo = cine && cine.t < 0.5 ? 0.35 : 1; // the first moments of a head falling play in slow motion
+    flames.forEach(function (f, n) { f.scale.set(1, 0.8 + 0.35 * Math.sin(ct * 7 + n * 1.7), 1); });
+    placeStones(ct); stepHeads(dt * slowmo, ct); placeSeal(dt, ct); stepArrows(dt); stepShards(dt * slowmo);
     if (!reduced) ambientEmbers(dt);
-    stepParticles(dt);
+    stepParticles(dt * slowmo);
     bloom.strength = 0.5 + punch; punch *= 0.9;
     composer.render();
   }
