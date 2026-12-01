@@ -94,7 +94,7 @@
   }
   function unlockAudio(playing) {
     try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
-    try { if (snd.ctx && snd.ctx.state !== "running") snd.ctx.resume(); } catch (e) {}
+    try { var c = snd.ctx; if (c) { if (c.state !== "running") c.resume(); var s0 = c.createBufferSource(); s0.buffer = c.createBuffer(1, 1, 22050); s0.connect(c.destination); s0.start(0); } } catch (e) {} // older iPhones unlock only when a sound starts inside the tap
     if (playing && isIOS && !navigator.audioSession) try { if (!keepAlive) { keepAlive = new Audio(silentWav()); keepAlive.loop = true; } if (keepAlive.paused) keepAlive.play().catch(function () {}); } catch (e) {}
   }
   function ac() { // one audio context: a master bus with a soft hall reverb (an impulse made from decaying noise), then a
@@ -423,7 +423,7 @@
       '<div class="br-play" hidden>' +
       '<div class="br-top"><button type="button" class="br-back" aria-label="Leave the game (Esc)">‹ Menu</button>' +
       '<div class="br-hud" aria-live="off"><span data-h="score"></span><span data-h="combo"></span><span data-h="throws">0 throws</span><span data-h="time">0:00</span></div>' +
-      '<span class="br-audio"><button type="button" data-snd="sfx"></button><button type="button" data-snd="music"></button></span></div>' +
+      '<button type="button" class="br-soundfix" hidden>Tap to turn sound on</button><span class="br-audio"><button type="button" data-snd="sfx"></button><button type="button" data-snd="music"></button></span></div>' +
       '<ol class="br-map" aria-label="Levels"></ol>' +
       '<div class="br-stage">' +
       '<h2 class="br-title" tabindex="-1"></h2><p class="br-intro"></p>' +
@@ -501,9 +501,19 @@
       if (b.dataset.snd === "sfx") snd.on = !snd.on; else music.on = !music.on;
       save.mute = !snd.on; save.music = music.on; store.set(save);
       if (full && snd.on && music.on) music.start(); else music.stop();
+      if (snd.on && b.dataset.snd === "sfx") { unlockAudio(full); var c = ac(); if (c) Promise.resolve(c.resume()).then(function () { sfx.ach(); }).catch(function () {}); }
       paintAudio();
     });
     $(".br-back", root).addEventListener("click", function () { leave(); });
+    var soundfix = $(".br-soundfix", root);
+    soundfix.addEventListener("click", function () {
+      unlockAudio(true); var c = ac(); if (!c) return;
+      Promise.resolve(c.resume()).then(function () { sfx.ach(); music.start(); }).catch(function () {});
+    });
+    setInterval(function () { // shown only while sound is on but the phone has not let it start
+      var c = snd.ctx, blocked = full && snd.on && (c ? c.state !== "running" : music.on);
+      soundfix.hidden = !blocked;
+    }, 1000);
 
     // ---------- background sky (2D canvas, half resolution) ----------
     var skyCv = $(".br-sky", root), sc = skyCv.getContext("2d"), skyFlash = 0;

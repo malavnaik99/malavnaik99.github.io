@@ -1005,3 +1005,7 @@ html.br-noscroll, html.br-noscroll body { overflow: hidden; }
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 2px var(--h), 0 8px 22px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.25); }
 .br-full .br-intro, .br-full .br-sqrt, .br-full .br-toast, .br-full .br-n, .br-full .br-cipher, .br-full .br-hud { text-shadow: 0 1px 2px rgba(0,0,0,.9), 0 0 18px rgba(0,0,0,.7); }
 .br-full .br-intro { color: #D5E3EC; }
+/* BREAK RSA: shown only when sound is on but the phone has not let it start */
+.br.br-full button.br-soundfix { border-radius: 999px; background: linear-gradient(180deg, #FFDFA0, #E0A53C); color: #1B1206; border: 0; font-weight: 700; box-shadow: 0 0 0 4px rgba(242,194,118,.25), 0 8px 24px rgba(0,0,0,.4); animation: br-pulse 1.6s ease-in-out infinite; }
+@keyframes br-pulse { 50% { box-shadow: 0 0 0 9px rgba(242,194,118,.12), 0 8px 24px rgba(0,0,0,.4); } }
+@media (prefers-reduced-motion: reduce) { .br.br-full button.br-soundfix { animation: none; } }
