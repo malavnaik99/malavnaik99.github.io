@@ -1009,3 +1009,7 @@ html.br-noscroll, html.br-noscroll body { overflow: hidden; }
 .br.br-full button.br-soundfix { border-radius: 999px; background: linear-gradient(180deg, #FFDFA0, #E0A53C); color: #1B1206; border: 0; font-weight: 700; box-shadow: 0 0 0 4px rgba(242,194,118,.25), 0 8px 24px rgba(0,0,0,.4); animation: br-pulse 1.6s ease-in-out infinite; }
 @keyframes br-pulse { 50% { box-shadow: 0 0 0 9px rgba(242,194,118,.12), 0 8px 24px rgba(0,0,0,.4); } }
 @media (prefers-reduced-motion: reduce) { .br.br-full button.br-soundfix { animation: none; } }
+/* BREAK RSA sound check panel (?debug=audio only) */
+.br-debug { margin-top: 1rem; padding: .8rem 1rem; border: 2px dashed var(--accent); border-radius: 12px; font-size: .85rem; }
+.br-debug pre { white-space: pre-wrap; overflow-wrap: anywhere; font: .75rem/1.5 var(--font-mono); margin: .4rem 0; }
+.br-debug-r { font-weight: 700; }

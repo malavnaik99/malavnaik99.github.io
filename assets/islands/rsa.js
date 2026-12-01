@@ -114,7 +114,7 @@
         loadBank(c);
       }
       return snd.ctx;
-    } catch (e) { return null; }
+    } catch (e) { snd.err = e && e.message; return null; }
   }
   function voice(c, f, t, dur, type, gain, slide, dest) {
     var o = c.createOscillator(), g = c.createGain();
@@ -1231,6 +1231,26 @@
       });
     }
 
+    // Sound check panel, only with ?debug=audio in the address: shows what the phone is doing with the game's sound and
+    // offers two tests (the game's sound system, and a plain audio file), so a screenshot shows where sound is blocked.
+    if (st && st.get("debug") === "audio") {
+      var dbg = document.createElement("div"); dbg.className = "br-debug";
+      dbg.innerHTML = '<p><b>Sound check</b></p><pre></pre><p><button type="button" data-t="game">Test 1: game sound</button> <button type="button" data-t="plain">Test 2: plain audio file</button></p><p class="br-debug-r"></p>';
+      card.appendChild(dbg);
+      var out = $("pre", dbg), res = $(".br-debug-r", dbg), say2 = function (t) { res.textContent = t; };
+      setInterval(function () {
+        var c = snd.ctx, n = Object.keys(bank).reduce(function (a, k) { return a + bank[k].length; }, 0);
+        out.textContent = "Sound switch: " + (snd.on ? "on" : "off") + " · Music switch: " + (music.on ? "on" : "off") + " · music playing: " + music.playing +
+          "\nAudio engine: " + (c ? c.state + ", " + c.sampleRate + " Hz" : "not started yet") + (snd.err ? " · error: " + snd.err : "") +
+          "\nRecorded notes loaded: " + n + " of 32 · iPhone/iPad: " + isIOS + " · audio session: " + (navigator.audioSession ? navigator.audioSession.type : "not supported") +
+          "\nBrowser: " + navigator.userAgent;
+      }, 500);
+      dbg.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-t]"); if (!b) return;
+        if (b.dataset.t === "game") { unlockAudio(true); var c = ac(); if (!c) return say2("Test 1: the game's sound system could not start (" + (snd.err || "no detail") + ")."); Promise.resolve(c.resume()).then(function () { tone([523, 659, 784, 1047], 0.6, "triangle", 0.2); say2("Test 1 played a 4-note chime through the game's sound system. Audio engine: " + c.state + "."); }).catch(function (er) { say2("Test 1 failed: " + er); }); }
+        else { var a = new Audio(new URL("../audio/fluidr3/flute/D5.mp3", SELF).href); a.play().then(function () { say2("Test 2 is playing a flute note as a plain audio file."); }).catch(function (er) { say2("Test 2 was blocked: " + (er && er.name) + " " + (er && er.message)); }); }
+      });
+    }
     if (st && !card.querySelector(".share")) card.appendChild(st.link(card));
     renderMenu(); resize(); wake();
   };
