@@ -220,7 +220,6 @@
     { v: "Chitta", en: "stubborn will", kind: "rsa", digits: 9, tools: ["rho"], trayless: true },
     { v: "Ahankara", en: "ego", kind: "rsa", digits: 3, tools: ["hint", "scan"], msg: "DHARMA PREVAILS" }
   ];
-  ["काम", "क्रोध", "मोह", "लोभ", "मद", "मात्सर्य", "मन", "बुद्धि", "चित्त", "अहंकार"].forEach(function (d, i) { RAMA[i].dv = d; });
   // Ravana as a ten-headed shadow-puppet figure (original drawing). Heads 1–8 in an arc, 9 in the centre, ego (10) on top.
   var RV_POS = [[60, 150, 0.8], [540, 150, 0.8], [112, 124, 0.86], [488, 124, 0.86], [166, 104, 0.92], [434, 104, 0.92], [226, 92, 1], [374, 92, 1], [300, 92, 1.25], [300, 22, 1.05]];
   function ravanaSvg() {
@@ -533,7 +532,7 @@
         cardH("campaign", "Campaign", "7 levels, from a number you can crack by hand to RSA-2048.", "Level " + (level + 1) + ": " + esc(LEVELS[level].title) + " · ★ " + stars + "/21") +
         cardH("blitz", "Blitz", "60 seconds. Break as many crystals as you can. Combos score double.", save.blitz.best ? "Best: " + fmt(save.blitz.best) : "No score yet") +
         cardH("daily", "Daily lock #" + D.num, "The same lock for everyone today. Fewest throws wins.", (save.daily[D.key] ? "Solved today ✓" : "New lock today") + (sk ? " · streak " + sk : "")) +
-        cardH("ramayana", '<span lang="hi">लंका विजय</span> · Siege of Lanka', "A Ramayana quest: break Ravana's ten heads with prime arrows.", (save.rama || 0) >= 10 ? "All ten heads defeated ✓" : "Heads defeated: " + (save.rama || 0) + "/10") +
+        cardH("ramayana", "Siege of Lanka", "A Ramayana quest: break Ravana's ten heads with prime arrows.", (save.rama || 0) >= 10 ? "All ten heads defeated ✓" : "Heads defeated: " + (save.rama || 0) + "/10") +
         "</div>" +
         '<div class="br-opts"><button type="button" data-snd="sfx"></button><button type="button" data-snd="music"></button></div>' +
         '<details class="br-achs"><summary>Achievements ' + got + "/" + ACH.length + "</summary><ul>" +
@@ -643,7 +642,7 @@
       $(".br-intro", root).textContent = L.intro;
       hud();
       if (mode === "ramayana") drawRavana();
-      if (!reduced) splash(mode === "daily" ? "DAILY #" + L.daily.num : mode === "ramayana" ? L.dv : "LEVEL " + (level + 1), mode === "ramayana" ? "Head " + (head + 1) + " of 10 · " + L.en : L.title, mode === "ramayana" ? 1500 : 1100);
+      if (!reduced) splash(mode === "daily" ? "DAILY #" + L.daily.num : mode === "ramayana" ? L.en.toUpperCase() : "LEVEL " + (level + 1), mode === "ramayana" ? "Head " + (head + 1) + " of 10 · " + L.v : L.title, mode === "ramayana" ? 1500 : 1100);
       if (L.kind === "final") return startFinal();
       if (L.kind === "composite") {
         var pool = [60, 84, 90, 126, 132, 150, 180, 210, 252, 330, 390, 462];
@@ -964,7 +963,7 @@
         if (head + 1 > (save.rama || 0)) { save.rama = head + 1; store.set(save); xp = 50; }
         map();
         var hd = root.querySelectorAll(".rv-h")[head]; if (hd) { hd.classList.remove("rv-cur"); hd.classList.add("rv-down"); }
-        if (head === 9) { award("lanka"); if (!reduced) setTimeout(function () { splash("विजय", "Victory · dharma prevails", 2600); confetti(200); }, 700); }
+        if (head === 9) { award("lanka"); if (!reduced) setTimeout(function () { splash("VICTORY", "Dharma prevails", 2600); confetti(200); }, 700); }
       }
       var plain = R ? decode(R.cipher.map(function (c) { return modPow(c, modInv(R.e, R.phi), R.n); }), R.k) : "";
       var dRes = null;
