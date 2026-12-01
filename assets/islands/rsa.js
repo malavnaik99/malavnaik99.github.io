@@ -104,10 +104,10 @@
   }
   var sfx = {
     tick: function () { tone([2400], 0.03, "square", 0.03); },
-    throw: function () { tone([300], 0.18, "sine", 0.06, 3); },
+    throw: function () { if (music.raga) { var c = snd.on && ac(); if (c) try { noise(c, c.currentTime, 0.22, 0.1, 1600, c.destination); } catch (e) {} return; } tone([300], 0.18, "sine", 0.06, 3); },
     miss: function () { tone([110], 0.25, "sine", 0.25, 0.5); },
-    crack: function () { tone([1568, 2349, 3136], 0.5, "triangle", 0.09); tone([70], 0.3, "sine", 0.3, 0.6); },
-    win: function () { tone([523, 659, 784, 1047], 0.6, "triangle", 0.1); },
+    crack: function () { if (music.raga) return bell(); tone([1568, 2349, 3136], 0.5, "triangle", 0.09); tone([70], 0.3, "sine", 0.3, 0.6); },
+    win: function () { if (music.raga) return shankh(); tone([523, 659, 784, 1047], 0.6, "triangle", 0.1); },
     hint: function () { tone([880, 1320], 0.25, "sine", 0.06); },
     combo: function (n) { tone([440 * Math.pow(2, Math.min(n, 14) / 12)], 0.12, "square", 0.04); },
     fever: function () { tone([523, 784, 1047, 1568], 0.3, "sawtooth", 0.05); },
@@ -117,6 +117,21 @@
     rank: function () { tone([523, 659, 784, 1047, 1319], 0.5, "triangle", 0.1); },
     ach: function () { tone([1175, 1568], 0.3, "sine", 0.08); }
   };
+  function bell() { // temple bell (ghanta): inharmonic partials with long decay
+    var c = snd.on && ac(); if (!c) return;
+    try { var t = c.currentTime; [1, 2.76, 5.4, 8.9].forEach(function (r, k) { voice(c, 620 * r, t, 1.8 / (k + 1), "sine", 0.1 / (k + 1)); }); voice(c, 80, t, 0.3, "sine", 0.3, 0.6); } catch (e) {}
+  }
+  function shankh() { // conch: a buzzy tone with slow attack, vibrato and a bandpass "shell"
+    var c = snd.on && ac(); if (!c) return;
+    try {
+      var t = c.currentTime, o = c.createOscillator(), v = c.createOscillator(), vg = c.createGain(), f = c.createBiquadFilter(), g = c.createGain();
+      o.type = "sawtooth"; o.frequency.setValueAtTime(220, t); o.frequency.linearRampToValueAtTime(233, t + 0.6);
+      v.frequency.value = 5; vg.gain.value = 3; v.connect(vg).connect(o.frequency);
+      f.type = "bandpass"; f.frequency.value = 880; f.Q.value = 2.2;
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.2, t + 0.35); g.gain.setValueAtTime(0.2, t + 1.4); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.2);
+      o.connect(f).connect(g).connect(c.destination); o.start(t); v.start(t); o.stop(t + 2.3); v.stop(t + 2.3);
+    } catch (e) {}
+  }
   var buzz = function (ms) { var ua = navigator.userActivation; if (navigator.vibrate && (!ua || ua.hasBeenActive)) try { navigator.vibrate(ms); } catch (e) {} }; // haptics only after a real tap
 
   // Synthwave loop: 4 bars (Am F C G), 16 steps a bar, scheduled slightly ahead of the audio clock.
@@ -141,12 +156,28 @@
       try { o.gain.setTargetAtTime(0.0001, c.currentTime, 0.05); setTimeout(function () { o.disconnect(); }, 400); } catch (e) {}
     }
   };
+  // Siege of Lanka music: tanpura drone (Pa Sa Sa Sa), tabla in keherwa (8 beats: Dha Ge Na Ti Na Ka Dhi Na),
+  // and a bansuri phrase in raga Yaman (Sa Re Ga Ma# Pa Dha Ni). Notes are semitones above Sa; null is a rest.
+  var BANSURI = [null, null, null, null, null, null, null, null, -1, 2, 4, null, 2, 0, null, null, 4, 6, 7, null, 6, 4, 2, null, 7, 9, 11, 12, 11, 9, 7, null];
+  function raga(c, t, s, i, spb, out) {
+    var SA = 50;
+    if (i % 4 === 0) { var tp = [SA - 5, SA, SA, SA - 12][i / 4]; voice(c, midi(tp), t, spb * 7, "sawtooth", 0.04, 0, music.lp); voice(c, midi(tp + 12) * 1.003, t, spb * 6, "sine", 0.02, 0, out); }
+    if (i % 2 === 0) {
+      var m = i / 2;
+      if (m === 0 || m === 1 || m === 6) voice(c, 95, t, 0.35, "sine", 0.32, m === 1 ? 1.35 : 0.62, out); // bayan (bass drum)
+      if (m === 0 || m === 2 || m === 4 || m === 6 || m === 7) voice(c, m === 4 ? 620 : 700, t, 0.12, "sine", 0.07, 0, out); // dayan ring
+      if (m === 3 || m === 5) noise(c, t, 0.04, 0.06, 2500, out);
+      var n = BANSURI[(s >> 1) % 32];
+      if (n !== null) { voice(c, midi(SA + 24 + n), t, spb * 3.4, "sine", 0.05, 0, out); voice(c, midi(SA + 24 + n) * 2.003, t, spb * 2.5, "sine", 0.008, 0, out); }
+    }
+  }
   function schedule() {
     var c = snd.ctx; if (!c || !music.playing) return;
-    var spb = 60 / music.bpm / 4, out = music.out;
+    var spb = 60 / (music.raga ? 80 : music.bpm) / 4, out = music.out;
     try {
       while (music.next < c.currentTime + 0.12) {
         var s = music.step % 64, ch = CHORDS[s >> 4], i = s & 15, t = music.next;
+        if (music.raga) { raga(c, t, s, i, spb, out); music.next += spb; music.step++; continue; }
         if (i % 4 === 0) voice(c, 150, t, 0.16, "sine", 0.45, 0.27, out); // kick
         if (i % 4 === 2) noise(c, t, 0.03, 0.05, 7000, out); // hat
         if (i === 4 || i === 12) noise(c, t, 0.12, 0.09, 1800, out); // snare
@@ -189,6 +220,27 @@
     { v: "Chitta", en: "stubborn will", kind: "rsa", digits: 9, tools: ["rho"], trayless: true },
     { v: "Ahankara", en: "ego", kind: "rsa", digits: 3, tools: ["hint", "scan"], msg: "DHARMA PREVAILS" }
   ];
+  ["काम", "क्रोध", "मोह", "लोभ", "मद", "मात्सर्य", "मन", "बुद्धि", "चित्त", "अहंकार"].forEach(function (d, i) { RAMA[i].dv = d; });
+  // Ravana as a ten-headed shadow-puppet figure (original drawing). Heads 1–8 in an arc, 9 in the centre, ego (10) on top.
+  var RV_POS = [[60, 150, 0.8], [540, 150, 0.8], [112, 124, 0.86], [488, 124, 0.86], [166, 104, 0.92], [434, 104, 0.92], [226, 92, 1], [374, 92, 1], [300, 92, 1.25], [300, 22, 1.05]];
+  function ravanaSvg() {
+    var head = function (x, y, sc) {
+      return '<g class="rv-h" transform="translate(' + x + "," + y + ") scale(" + sc + ')"><g class="rv-in">' +
+        '<path class="rv-crown" d="M-17,-13 L-15,-30 L-9,-22 L-5,-40 L0,-28 L5,-40 L9,-22 L15,-30 L17,-13 Z"/><circle class="rv-gem" cy="-18" r="3"/>' +
+        '<path class="rv-face" d="M-15,-12 Q-17,8 -9,17 Q0,24 9,17 Q17,8 15,-12 Z"/>' +
+        '<path class="rv-tilak" d="M-8,-8 H8 M-9,-5 H9 M-8,-2 H8"/><circle class="rv-gem" cy="-5" r="1.3"/>' +
+        '<path class="rv-eye" d="M-11,2 L-3,4 L-10,6 Z M11,2 L3,4 L10,6 Z"/>' +
+        '<path class="rv-must" d="M-12,13 Q-6,8 0,12 Q6,8 12,13 Q7,11 0,14.5 Q-7,11 -12,13 Z"/>' +
+        '<circle class="rv-ear" cx="-16" cy="6" r="3"/><circle class="rv-ear" cx="16" cy="6" r="3"/></g></g>';
+    };
+    return '<svg viewBox="0 -45 600 375"><defs><linearGradient id="rvc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE9A8"/><stop offset=".5" stop-color="#F59E0B"/><stop offset="1" stop-color="#7C4A03"/></linearGradient>' +
+      '<radialGradient id="rva"><stop offset="0" stop-color="#B91C1C" stop-opacity=".55"/><stop offset="1" stop-color="#B91C1C" stop-opacity="0"/></radialGradient></defs>' +
+      '<ellipse cx="300" cy="110" rx="300" ry="150" fill="url(#rva)"/>' +
+      '<path class="rv-body" d="M110,330 C135,215 212,176 300,170 C388,176 465,215 490,330 Z"/><path class="rv-body" d="M281,140 L278,178 L322,178 L319,140 Z"/>' +
+      '<path class="rv-gold" d="M205,200 Q300,268 395,200"/><path class="rv-gold" d="M224,190 Q300,246 376,190"/>' +
+      '<circle class="rv-ear" cx="300" cy="234" r="6"/><path class="rv-gold" d="M150,232 Q170,214 196,218 M450,232 Q430,214 404,218"/>' +
+      RV_POS.map(function (p) { return head(p[0], p[1], p[2]); }).join("") + "</svg>";
+  }
   RAMA.forEach(function (h, i) {
     h.title = "Head " + (i + 1) + " of 10: " + h.v + " (" + h.en + ")";
     h.msg = h.msg || h.en.toUpperCase() + " DEFEATED";
@@ -230,7 +282,7 @@
       '<ol class="br-map" aria-label="Levels"></ol>' +
       '<div class="br-stage">' +
       '<h2 class="br-title" tabindex="-1"></h2><p class="br-intro"></p>' +
-      '<div class="br-lockwrap"><div class="br-lock" aria-hidden="true"></div><div class="br-n" aria-live="polite"></div></div>' +
+      '<div class="br-lockwrap"><div class="br-ravana" aria-hidden="true"></div><div class="br-lock" aria-hidden="true"></div><div class="br-n" aria-live="polite"></div></div>' +
       '<div class="br-found" aria-label="Atoms found"></div>' +
       '<div class="br-cipher"></div>' +
       '<div class="br-toast" role="status" aria-live="polite"></div></div>' +
@@ -246,6 +298,9 @@
     var tray = $(".br-tray", root), tools = $(".br-tools", root), panel = $(".br-panel", root), win = $(".br-win", root), found = $(".br-found", root);
     var layer = $(".br-layer", root), toasts = $(".br-toasts", root);
     var h = function (k) { return $('[data-h="' + k + '"]', root); };
+    $(".br-ravana", root).innerHTML = ravanaSvg();
+    var isRama = function () { return root.classList.contains("br-rama"); };
+    function drawRavana() { each(".rv-h", function (g, i) { g.classList.toggle("rv-down", i < (save.rama || 0) && i !== head); g.classList.toggle("rv-cur", i === head); }, root); }
 
     function paintAudio() {
       each("[data-snd]", function (b) {
@@ -266,8 +321,63 @@
     // ---------- background sky (2D canvas, half resolution) ----------
     var skyCv = $(".br-sky", root), sc = skyCv.getContext("2d"), skyFlash = 0, warm = 0;
     var STARS = []; for (var si = 0; si < 110; si++) STARS.push({ x: Math.random(), y: Math.random() * 0.6, r: 0.4 + Math.random() * 1.1, p: Math.random() * 7 });
+    var EMB = []; for (var ei = 0; ei < 45; ei++) EMB.push({ x: 0.56 + Math.random() * 0.44, o: Math.random(), sp: 0.4 + Math.random() * 0.8, r: 0.6 + Math.random() * 1.4 });
+    // Siege of Lanka scene: dusk sky, golden Lanka on Trikuta's peaks, the sea, and Ram Setu leading to it. It grows lighter
+    // with every head defeated (Lanka's darkness giving way to Rama's light).
+    function lanka(t) {
+      var W = skyCv.width, H = skyCv.height, hz = H * 0.6, dawn = Math.min(1, (save.rama || 0) / 10), k;
+      var g = sc.createLinearGradient(0, 0, 0, hz);
+      g.addColorStop(0, dawn > 0.5 ? "#1c1640" : "#07061a"); g.addColorStop(0.5, "#3b0d22"); g.addColorStop(0.85, "#a3361f"); g.addColorStop(1, "#f0a03c");
+      sc.fillStyle = g; sc.fillRect(0, 0, W, hz);
+      if (dawn) { sc.fillStyle = "rgba(255,170,80," + dawn * 0.22 + ")"; sc.fillRect(0, 0, W, hz); }
+      sc.fillStyle = "#fff";
+      STARS.forEach(function (s) { if (s.y > 0.4) return; sc.globalAlpha = (1 - dawn) * (0.25 + 0.6 * Math.abs(Math.sin(t / 1100 + s.p))); sc.fillRect(s.x * W, s.y * H, s.r, s.r); });
+      sc.globalAlpha = 1;
+      var sx = W * 0.27, sr = H * 0.13, halo = sc.createRadialGradient(sx, hz, 0, sx, hz, sr * 4);
+      halo.addColorStop(0, "rgba(255,214,120,.85)"); halo.addColorStop(0.3, "rgba(255,150,60,.35)"); halo.addColorStop(1, "rgba(255,120,40,0)");
+      sc.fillStyle = halo; sc.fillRect(0, 0, W, hz);
+      sc.fillStyle = "#ffd27a"; sc.beginPath(); sc.arc(sx, hz, sr, Math.PI, 0); sc.fill();
+      // Lanka's glow and smoke
+      var lx = W * 0.79, red = sc.createRadialGradient(lx, hz - H * 0.12, 0, lx, hz - H * 0.12, W * 0.3);
+      red.addColorStop(0, "rgba(220,50,30," + (0.42 - dawn * 0.25 + Math.sin(t / 400) * 0.04) + ")"); red.addColorStop(1, "rgba(120,20,20,0)");
+      sc.fillStyle = red; sc.fillRect(W * 0.45, 0, W * 0.55, hz);
+      // Trikuta: three peaks
+      sc.fillStyle = "#14060b"; sc.beginPath(); sc.moveTo(W * 0.52, hz);
+      [[0.6, 0.15], [0.66, 0.1], [0.72, 0.24], [0.78, 0.16], [0.84, 0.3], [0.9, 0.18], [0.96, 0.22], [1.02, 0.12]].forEach(function (q) { sc.lineTo(W * q[0], hz - H * q[1]); });
+      sc.lineTo(W * 1.02, hz); sc.fill();
+      // the golden city: a wall and temple towers (shikharas) with lit windows
+      var base = hz - H * 0.13, gold = sc.createLinearGradient(0, hz - H * 0.42, 0, base);
+      gold.addColorStop(0, "#fff0b3"); gold.addColorStop(0.4, "#f5b032"); gold.addColorStop(1, "#7a3e06");
+      sc.fillStyle = "#5a2a06"; sc.fillRect(W * 0.6, base - H * 0.025, W * 0.38, H * 0.04);
+      sc.fillStyle = gold;
+      [[0.63, 0.018, 0.1], [0.67, 0.024, 0.15], [0.715, 0.03, 0.22], [0.76, 0.022, 0.14], [0.8, 0.036, 0.29], [0.845, 0.024, 0.17], [0.885, 0.03, 0.21], [0.93, 0.02, 0.12], [0.96, 0.017, 0.09]].forEach(function (q) {
+        var x = W * q[0], w = W * q[1], hh = H * q[2], b = base - H * 0.02;
+        sc.beginPath(); sc.moveTo(x - w / 2, b); sc.lineTo(x - w / 2, b - hh * 0.45); sc.quadraticCurveTo(x - w * 0.46, b - hh * 0.97, x, b - hh); sc.quadraticCurveTo(x + w * 0.46, b - hh * 0.97, x + w / 2, b - hh * 0.45); sc.lineTo(x + w / 2, b); sc.fill();
+        sc.fillRect(x - 0.6, b - hh * 1.14, 1.2, hh * 0.14);
+      });
+      for (k = 0; k < 26; k++) { sc.fillStyle = "rgba(255,240,180," + (0.4 + 0.6 * Math.abs(Math.sin(t / 300 + k * 7))) + ")"; sc.fillRect(W * (0.62 + (k * 0.0137) % 0.34), base - H * (0.03 + (k * 0.037) % 0.09), 1.2, 1.2); }
+      // sea
+      var sea = sc.createLinearGradient(0, hz, 0, H); sea.addColorStop(0, "#3a1420"); sea.addColorStop(1, "#05040c");
+      sc.fillStyle = sea; sc.fillRect(0, hz, W, H - hz);
+      for (k = 0; k < 40; k++) { var yy = hz + (H - hz) * Math.pow(k / 40, 1.6), ww = W * (0.02 + k * 0.004), wob = Math.sin(t / 500 + k) * W * 0.01;
+        sc.fillStyle = "rgba(255,190,90," + (0.6 - k * 0.012) + ")"; sc.fillRect(sx - ww / 2 + wob, yy, ww, 1);
+        sc.fillStyle = "rgba(255,200,90," + (0.25 - k * 0.006) + ")"; sc.fillRect(lx - ww / 3 - wob, yy, ww * 0.6, 1); }
+      // Ram Setu: floating stones from the near shore to Lanka
+      for (k = 30; k >= 0; k--) {
+        var u = k / 30, bx = (1 - u) * (1 - u) * W * 0.04 + 2 * u * (1 - u) * W * 0.3 + u * u * W * 0.6, by = (1 - u) * (1 - u) * H * 1.02 + 2 * u * (1 - u) * (hz + H * 0.14) + u * u * (hz + 1);
+        var rr = (1 - u) * H * 0.05 + H * 0.004, bob = Math.sin(t / 700 + k) * rr * 0.08;
+        for (var j = -1; j <= 1; j++) { sc.fillStyle = "#2c2430"; sc.beginPath(); sc.ellipse(bx + j * rr * 1.5, by + bob, rr, rr * 0.45, 0, 0, 6.283); sc.fill();
+          sc.fillStyle = "rgba(255,190,100,.35)"; sc.beginPath(); sc.ellipse(bx + j * rr * 1.5 - rr * 0.2, by + bob - rr * 0.18, rr * 0.6, rr * 0.18, 0, 0, 6.283); sc.fill(); }
+      }
+      // embers rising from Lanka
+      sc.fillStyle = "#ffae42";
+      EMB.forEach(function (e) { var y = hz - ((t / 1000 * e.sp * 0.08 + e.o) % 1) * H * 0.5; sc.globalAlpha = (1 - dawn * 0.7) * 0.8; sc.fillRect(e.x * W + Math.sin(t / 600 + e.o * 9) * 3, y, e.r, e.r); });
+      sc.globalAlpha = 1;
+      if (skyFlash > 0.01) { sc.fillStyle = "rgba(255,230,160," + skyFlash * 0.4 + ")"; sc.fillRect(0, 0, W, H); skyFlash *= 0.86; } else skyFlash = 0;
+    }
     function sky(t) {
       var W = skyCv.width, H = skyCv.height, hz = H * 0.62; if (!W) return;
+      if (full && mode === "ramayana") return lanka(t);
       warm += ((feverOn || (full && mode === "ramayana") ? 1 : 0) - warm) * 0.04;
       var hue = 255 + warm * 125, beat = 0;
       if (music.playing && snd.ctx && !reduced) beat = Math.pow(1 - ((snd.ctx.currentTime - music.t0) / (60 / music.bpm) % 1 + 1) % 1, 3);
@@ -299,8 +409,8 @@
     function ring(x, y, c, r) { add({ k: 3, x: x, y: y, vx: 0, vy: 0, r: 6, sp: (r || 140) / 28, life: 1, dc: 0.035, c: c }); }
     function shards(x, y, c, n) { for (var i = 0; i < (n || 16); i++) { var a = Math.random() * 6.283, s = 3 + Math.random() * 8; add({ k: 1, x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 3, g: 0.25, life: 1, dc: 0.014, c: c, s: 5 + Math.random() * 8, rot: Math.random() * 6, vr: Math.random() * 0.4 - 0.2 }); } }
     function confetti(n) {
-      var W = fx.width / DPR, cs = ["#FFB86B", "#34D399", "#5B7CFF", "#F472B6", "#FDE68A", "#22D3EE"];
-      for (var i = 0; i < (n || 120); i++) add({ k: 2, x: Math.random() * W, y: -20 - Math.random() * 200, vx: Math.random() * 2 - 1, vy: 2 + Math.random() * 3, g: 0.03, life: 1.6, dc: 0.006, c: cs[i % cs.length], s: 5 + Math.random() * 5, rot: Math.random() * 6, vr: Math.random() * 0.3 - 0.15 });
+      var W = fx.width / DPR, petals = isRama(), cs = petals ? ["#FF8C00", "#FFB000", "#FFD24A", "#E85D04", "#FFF1B8", "#DC2626"] : ["#FFB86B", "#34D399", "#5B7CFF", "#F472B6", "#FDE68A", "#22D3EE"];
+      for (var i = 0; i < (n || 120); i++) add({ k: petals ? 4 : 2, x: Math.random() * W, y: -20 - Math.random() * 200, vx: Math.random() * 2 - 1, vy: 2 + Math.random() * 3, g: 0.03, life: 1.6, dc: 0.006, c: cs[i % cs.length], s: 5 + Math.random() * 5, rot: Math.random() * 6, vr: Math.random() * 0.3 - 0.15 });
     }
     function drawParts(dt) {
       fc.setTransform(DPR, 0, 0, DPR, 0, 0); fc.clearRect(0, 0, fx.width, fx.height);
@@ -310,9 +420,9 @@
       parts.forEach(function (p) {
         p.x += p.vx * d; p.y += p.vy * d; p.vy += (p.g || 0) * d; p.vx *= Math.pow(0.985, d); p.life -= p.dc * d; p.rot = (p.rot || 0) + (p.vr || 0) * d;
         fc.globalAlpha = Math.max(0, Math.min(1, p.life)); fc.fillStyle = fc.strokeStyle = p.c;
-        fc.globalCompositeOperation = p.k === 2 ? "source-over" : "lighter";
+        fc.globalCompositeOperation = p.k === 2 || p.k === 4 ? "source-over" : "lighter";
         if (p.k === 3) { p.r += p.sp * d; fc.lineWidth = 3 * p.life; fc.beginPath(); fc.arc(p.x, p.y, p.r, 0, 6.283); fc.stroke(); }
-        else if (p.k) { fc.save(); fc.translate(p.x, p.y); fc.rotate(p.rot); fc.beginPath(); if (p.k === 1) { fc.moveTo(0, -p.s); fc.lineTo(p.s * 0.6, p.s * 0.5); fc.lineTo(-p.s * 0.5, p.s * 0.4); fc.fill(); } else fc.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); fc.restore(); }
+        else if (p.k) { fc.save(); fc.translate(p.x, p.y); fc.rotate(p.rot); fc.beginPath(); if (p.k === 1) { fc.moveTo(0, -p.s); fc.lineTo(p.s * 0.6, p.s * 0.5); fc.lineTo(-p.s * 0.5, p.s * 0.4); fc.fill(); } else if (p.k === 4) { fc.beginPath(); fc.ellipse(0, 0, p.s / 2, p.s / 3.2, 0, 0, 6.283); fc.fill(); } else fc.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); fc.restore(); }
         else { fc.beginPath(); fc.arc(p.x, p.y, p.s, 0, 6.283); fc.fill(); }
       });
       fc.globalAlpha = 1; fc.globalCompositeOperation = "source-over";
@@ -340,7 +450,9 @@
     var FIS = ["M60 60 L49 42 L53 31 L44 17", "M60 60 L79 69 L87 63 L101 72", "M60 60 L57 82 L66 93 L61 108", "M60 60 L37 67 L30 57 L17 62"];
     function drawLock(label, tint, fissures) {
       var small = label.length > 6, hex = "60,8 105,34 105,86 60,112 15,86 15,34";
-      var body = '<polygon points="' + hex + '" fill="url(#brg)" stroke="' + tint + '" stroke-width="1.5"/>' +
+      var fis = FIS.slice(0, fissures || 0).map(function (d) { return '<path class="br-fis" d="' + d + '"/>'; }).join(""), petals = "";
+      for (var pk = 0; pk < 12; pk++) petals += '<path transform="rotate(' + pk * 30 + ' 60 60)" d="M60,5 Q70,16 60,29 Q50,16 60,5 Z" fill="url(#brg)" stroke="' + tint + '" stroke-width="1"/>';
+      var body = isRama() ? petals + '<circle cx="60" cy="60" r="34" fill="url(#brg)" stroke="#FDE68A" stroke-width="2"/><circle cx="60" cy="60" r="27" fill="rgba(30,8,6,.6)" stroke="rgba(253,230,138,.6)" stroke-dasharray="3 3"/>' + fis : '<polygon points="' + hex + '" fill="url(#brg)" stroke="' + tint + '" stroke-width="1.5"/>' +
         '<polygon points="60,8 105,34 60,60" fill="rgba(255,255,255,.2)"/><polygon points="15,34 60,8 60,60" fill="rgba(255,255,255,.08)"/>' +
         '<polygon points="60,60 105,86 60,112" fill="rgba(0,0,0,.28)"/><polygon points="15,86 60,60 60,112" fill="rgba(0,0,0,.12)"/>' +
         '<polyline points="15,34 60,60 105,34" fill="none" stroke="rgba(255,255,255,.3)"/><line x1="60" y1="60" x2="60" y2="112" stroke="rgba(255,255,255,.2)"/>' +
@@ -350,7 +462,6 @@
         '<g class="br-dial"><circle cx="60" cy="60" r="57" fill="none" stroke="rgba(169,184,255,.25)" stroke-width="1" stroke-dasharray="2 4"/></g>' +
         '<g class="br-half br-left"><g clip-path="url(#brl)">' + body + "</g></g>" +
         '<g class="br-half br-right"><g clip-path="url(#brr)">' + body + "</g></g>" +
-        (mode === "ramayana" && full ? '<polygon class="br-crown" points="38,14 44,-4 52,8 60,-10 68,8 76,-4 82,14"/>' : "") +
         (small ? "" : '<text x="60" y="68" text-anchor="middle" class="br-lockn">' + esc(label) + "</text>") + "</svg>";
       lockEl.style.setProperty("--tint", tint);
       lockEl.dataset.n = label;
@@ -364,7 +475,7 @@
       if (now - lastFlash > 350) { lastFlash = now; skyFlash = 1; var f = document.createElement("div"); f.className = "br-flash"; layer.appendChild(f); f.animate([{ opacity: 0.35 }, { opacity: 0 }], { duration: 160 }).onfinish = function () { f.remove(); }; }
       play.classList.remove("br-quake"); void play.offsetWidth; play.classList.add("br-quake");
     }
-    function crack(colour) { lockEl.classList.add("br-crack"); var c = lockCentre(); burst(c.x, c.y, colour, 70); burst(c.x, c.y, "#ffffff", 30); shards(c.x, c.y, colour, 18); ring(c.x, c.y, colour, 160); impactFrame(); }
+    function crack(colour) { if (isRama()) colour = "#FFC94A"; lockEl.classList.add("br-crack"); var c = lockCentre(); burst(c.x, c.y, colour, 70); burst(c.x, c.y, "#ffffff", 30); shards(c.x, c.y, colour, 18); ring(c.x, c.y, colour, 160); impactFrame(); }
     function deflect(orb, dx, dy) {
       if (!orb) return;
       var side = (Math.random() < 0.5 ? -1 : 1) * (80 + Math.random() * 60);
@@ -422,7 +533,7 @@
         cardH("campaign", "Campaign", "7 levels, from a number you can crack by hand to RSA-2048.", "Level " + (level + 1) + ": " + esc(LEVELS[level].title) + " · ★ " + stars + "/21") +
         cardH("blitz", "Blitz", "60 seconds. Break as many crystals as you can. Combos score double.", save.blitz.best ? "Best: " + fmt(save.blitz.best) : "No score yet") +
         cardH("daily", "Daily lock #" + D.num, "The same lock for everyone today. Fewest throws wins.", (save.daily[D.key] ? "Solved today ✓" : "New lock today") + (sk ? " · streak " + sk : "")) +
-        cardH("ramayana", "Siege of Lanka", "A Ramayana quest: break Ravana's ten heads with prime arrows.", (save.rama || 0) >= 10 ? "All ten heads defeated ✓" : "Heads defeated: " + (save.rama || 0) + "/10") +
+        cardH("ramayana", '<span lang="hi">लंका विजय</span> · Siege of Lanka', "A Ramayana quest: break Ravana's ten heads with prime arrows.", (save.rama || 0) >= 10 ? "All ten heads defeated ✓" : "Heads defeated: " + (save.rama || 0) + "/10") +
         "</div>" +
         '<div class="br-opts"><button type="button" data-snd="sfx"></button><button type="button" data-snd="music"></button></div>' +
         '<details class="br-achs"><summary>Achievements ' + got + "/" + ACH.length + "</summary><ul>" +
@@ -435,7 +546,7 @@
     // ---------- full-screen play: Esc and the browser's Back button both leave ----------
     function go(m) {
       mode = m;
-      if (m === "ramayana") head = Math.min(9, save.rama || 0);
+      if (m === "ramayana") { head = Math.min(9, save.rama || 0); shankh(); }
       if (st) { st.set("mode", m); if (m === "campaign") st.set("level", String(level + 1)); }
       enter();
       if (m === "blitz") startBlitz(); else start();
@@ -452,6 +563,7 @@
     function leave() { if (history.state && history.state.br) history.back(); else exitFull(); }
     function exitFull() {
       run.stop = true; if (G) G.done = true; G = null; clearInterval(blitzTimer); fever(false);
+      root.classList.remove("br-rama"); music.raga = false;
       full = false; root.classList.remove("br-full"); document.documentElement.classList.remove("br-noscroll");
       play.hidden = true; menu.hidden = false; music.stop(); parts = [];
       renderMenu(); resize(); wake();
@@ -506,6 +618,7 @@
     }
     function reset() {
       run.stop = true; run = { stop: false }; clearInterval(blitzTimer); fever(false);
+      root.classList.toggle("br-rama", mode === "ramayana"); music.raga = mode === "ramayana";
       win.hidden = true; panel.hidden = true; panel.innerHTML = ""; found.innerHTML = ""; say("");
       h("time").textContent = "0:00";
       map();
@@ -529,7 +642,8 @@
       $(".br-title", root).textContent = (mode === "campaign" ? "Level " + (level + 1) + " · " : "") + L.title;
       $(".br-intro", root).textContent = L.intro;
       hud();
-      if (!reduced) splash(mode === "daily" ? "DAILY #" + L.daily.num : mode === "ramayana" ? "HEAD " + (head + 1) + " / 10" : "LEVEL " + (level + 1), mode === "ramayana" ? L.v : L.title, 1100);
+      if (mode === "ramayana") drawRavana();
+      if (!reduced) splash(mode === "daily" ? "DAILY #" + L.daily.num : mode === "ramayana" ? L.dv : "LEVEL " + (level + 1), mode === "ramayana" ? "Head " + (head + 1) + " of 10 · " + L.en : L.title, mode === "ramayana" ? 1500 : 1100);
       if (L.kind === "final") return startFinal();
       if (L.kind === "composite") {
         var pool = [60, 84, 90, 126, 132, 150, 180, 210, 252, 330, 390, 462];
@@ -556,7 +670,7 @@
       if (L.trayless) return;
       var lim = L.kind === "composite" ? L.tray : Math.min(1000, Number(isqrt(G.cur)) + 40);
       var root2 = Number(isqrt(G.cur));
-      $(".br-sqrt", root).innerHTML = L.kind === "composite" ? "Prime atoms: tap one to throw it (or press 1–6)." : "√n ≈ <b>" + root2 + "</b>. The smaller prime can't be bigger than that, so atoms past the line are dimmed.";
+      $(".br-sqrt", root).innerHTML = L.kind === "composite" ? (isRama() ? "Rama's arrows are primes: tap one to loose it (or press 1–6)." : "Prime atoms: tap one to throw it (or press 1–6).") : "√n ≈ <b>" + root2 + "</b>. The smaller prime can't be bigger than that, so " + (isRama() ? "arrows" : "atoms") + " past the line are dimmed.";
       tray.innerHTML = sieve(lim).map(function (p, i) { return atomHtml(p, L.kind !== "composite" && p > root2 ? " br-beyond" : "", i < 9 ? i + 1 : 0); }).join("");
       var line = tray.querySelector(".br-beyond"); if (line) line.insertAdjacentHTML("beforebegin", '<span class="br-line" aria-hidden="true"></span>');
       wireTray();
@@ -576,12 +690,13 @@
       if (reduced || !from) return done(null, 0, 0);
       var a = from.getBoundingClientRect(), s = root.getBoundingClientRect(), c = lockCentre();
       var orb = document.createElement("span"), x0 = a.left - s.left, y0 = a.top - s.top;
-      orb.className = "br-atom br-flying"; orb.textContent = label; orb.style.setProperty("--h", colour);
-      orb.style.left = x0 + "px"; orb.style.top = y0 + "px";
+      var arrow = isRama(), dx = c.x - (x0 + a.width / 2), dy = c.y - (y0 + a.height / 2), live = true, ang = Math.atan2(dx, -dy) * 57.2958;
+      orb.className = arrow ? "br-arrow br-flying" : "br-atom br-flying"; orb.textContent = arrow ? "" : label; orb.style.setProperty("--h", colour);
+      orb.style.left = (arrow ? x0 + a.width / 2 - 3 : x0) + "px"; orb.style.top = (arrow ? y0 + a.height / 2 - 30 : y0) + "px";
+      if (arrow) colour = "#FFB347";
       layer.appendChild(orb);
       sfx.throw();
-      var dx = c.x - (x0 + a.width / 2), dy = c.y - (y0 + a.height / 2), live = true;
-      var an = orb.animate([{ transform: "translate(0,0) scale(1)" }, { transform: "translate(" + dx * 0.5 + "px," + (dy * 0.5 - 80) + "px) scale(1.4)" }, { transform: "translate(" + dx + "px," + dy + "px) scale(.6)" }], { duration: G && G.blitz ? 240 : 420, easing: "cubic-bezier(.3,0,.6,1)", fill: "forwards" });
+      var an = arrow ? orb.animate([{ transform: "rotate(" + ang + "deg)" }, { transform: "translate(" + dx + "px," + dy + "px) rotate(" + ang + "deg)" }], { duration: 230, easing: "cubic-bezier(.5,0,.9,.6)", fill: "forwards" }) : orb.animate([{ transform: "translate(0,0) scale(1)" }, { transform: "translate(" + dx * 0.5 + "px," + (dy * 0.5 - 80) + "px) scale(1.4)" }, { transform: "translate(" + dx + "px," + dy + "px) scale(.6)" }], { duration: G && G.blitz ? 240 : 420, easing: "cubic-bezier(.3,0,.6,1)", fill: "forwards" });
       (function tr() { if (!live) return; var p = rel(orb); trail(p.x, p.y, colour); requestAnimationFrame(tr); })();
       an.onfinish = function () { live = false; done(orb, dx, dy); };
     }
@@ -848,7 +963,8 @@
       if (mode === "ramayana") {
         if (head + 1 > (save.rama || 0)) { save.rama = head + 1; store.set(save); xp = 50; }
         map();
-        if (head === 9) { award("lanka"); if (!reduced) setTimeout(function () { splash("LANKA FALLS", "dharma prevails", 2200); confetti(160); }, 700); }
+        var hd = root.querySelectorAll(".rv-h")[head]; if (hd) { hd.classList.remove("rv-cur"); hd.classList.add("rv-down"); }
+        if (head === 9) { award("lanka"); if (!reduced) setTimeout(function () { splash("विजय", "Victory · dharma prevails", 2600); confetti(200); }, 700); }
       }
       var plain = R ? decode(R.cipher.map(function (c) { return modPow(c, modInv(R.e, R.phi), R.n); }), R.k) : "";
       var dRes = null;
@@ -860,7 +976,7 @@
       if (xp) addXp(xp);
       var d = R ? modInv(R.e, R.phi) : 0n;
       var maths = R ? '<details><summary>Show the maths</summary><p class="br-mono">n = ' + R.p + " × " + R.q + "<br>φ(n) = (p − 1)(q − 1) = " + R.phi + "<br>d = e⁻¹ mod φ(n) = " + d + "<br>message block = c<sup>d</sup> mod n, read as letters (A = 1 … Z = 26, space = 0)</p></details>" : "";
-      win.innerHTML = '<p class="br-k">Unlocked</p><h3 id="br-win-h">' + (R ? '<span class="br-plain"></span>' : "Broken into atoms: " + esc(G.orig + " = " + Array.prototype.map.call(found.children, function (e) { return e.textContent; }).join(" × "))) + "</h3>" +
+      win.innerHTML = '<p class="br-k">Unlocked</p><h3 id="br-win-h">' + (R ? '<span class="br-plain"></span>' : (isRama() ? "Shattered by arrows: " : "Broken into atoms: ") + esc(G.orig + " = " + Array.prototype.map.call(found.children, function (e) { return e.textContent; }).join(" × "))) + "</h3>" +
         '<p class="br-stars" aria-label="' + s + ' stars">' + "★★★".slice(0, s) + '<span>' + "☆☆☆".slice(0, 3 - s) + "</span></p>" +
         '<p class="br-k">' + fmt(G.throws) + " " + (G.unit || (G.throws === 1 ? "throw" : "throws")) + (G.hints ? " · " + G.hints + (G.hints === 1 ? " hint" : " hints") : "") + (ms ? " · " + clock(ms) : "") + (xp ? " · +" + xp + " XP" : "") + "</p>" + maths +
         '<p class="br-actions">' + (mode === "daily" ? '<button type="button" data-share>Share result</button>' : mode === "ramayana" ? (head < 9 ? '<button type="button" data-next>Next head</button>' : "") : level < LEVELS.length - 1 ? '<button type="button" data-next>Next level</button>' : "") + '<button type="button" data-again>' + (mode === "daily" ? "Practise with a random lock" : "Play again") + '</button><button type="button" data-menu>Menu</button></p>';
