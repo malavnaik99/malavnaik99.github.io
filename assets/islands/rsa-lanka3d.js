@@ -387,14 +387,29 @@ export function create(canvas, opts) {
     });
     if (changed) setSun(Math.min(1, d / 10));
   }
-  function headDown(n) { // the head shatters, its crown topples into the sea, and the camera pushes in
+  // The blast when a head falls: a fireball and a shockwave ring, over about a second; the glow pass supplies the flash
+  // (no extra light: a permanent light would cost every surface on every frame).
+  var blastMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 1.7, 0.45), toneMapped: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  var blast = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), blastMat), wave = new THREE.Mesh(new THREE.TorusGeometry(1, 0.05, 8, 96), blastMat.clone());
+  var boom = null;
+  blast.visible = wave.visible = false; scene.add(blast); scene.add(wave);
+  function blastAt(p) { boom = { t: 0 }; blast.position.copy(p); wave.position.copy(p); blast.visible = wave.visible = true; }
+  function stepBlast(dt) {
+    if (!boom) return;
+    boom.t += dt; var k = boom.t / 1.1;
+    if (k >= 1) { blast.visible = wave.visible = false; boom = null; return; }
+    blast.scale.setScalar(RS * (0.6 + 2.6 * Math.sqrt(k))); blastMat.opacity = (1 - k) * (1 - k);
+    wave.scale.setScalar(RS * (1 + 8 * k)); wave.material.opacity = 1 - k; wave.quaternion.copy(camera.quaternion);
+  }
+  function headDown(n) { // the head explodes, its crown topples into the sea, and the camera pushes in
     var h = heads[n]; if (!h) return;
     h.g.getWorldPosition(wp);
-    shatterAt(wp, 26, RS * 0.9, [bronze, bronze, crownGold], 70, true); spark(wp, 140, 60, [2.6, 1.1, 0.35], 6, 1.2);
+    shatterAt(wp, 30, RS * 0.9, [bronze, bronze, crownGold], 80, true); spark(wp, 260, 75, [2.8, 1.2, 0.35], 7, 1.3); spark(wp, 80, 30, [3, 2.4, 1.6], 4, 0.8);
+    blastAt(wp); shake = reduced ? 0 : 1.4;
     if (opts.sound) opts.sound("boom");
     h.body.visible = false; h.state = "dying"; h.fall = 0; h.cv.set((Math.random() - 0.5) * 0.6, 0.4, 0.6);
     cine = { t: 0, dur: reduced ? 0 : 2.6, target: wp.clone() };
-    flash(1.6);
+    flash(2.2);
   }
   function stepHeads(dt, t) {
     heads.forEach(function (h, n) {
@@ -528,7 +543,7 @@ export function create(canvas, opts) {
     beacon.scale.setScalar(1 + 0.15 * Math.sin(ct * 2));
     var slowmo = cine && cine.t < 0.5 ? 0.35 : 1; // the first moments of a head falling play in slow motion
     flames.forEach(function (f, n) { f.scale.set(1, 0.8 + 0.35 * Math.sin(ct * 7 + n * 1.7), 1); });
-    placeStones(ct); stepHeads(dt * slowmo, ct); placeSeal(dt, ct); stepArrows(dt); stepShards(dt * slowmo);
+    placeStones(ct); stepHeads(dt * slowmo, ct); placeSeal(dt, ct); stepArrows(dt); stepShards(dt * slowmo); stepBlast(dt * slowmo);
     if (!reduced) ambientEmbers(dt);
     stepParticles(dt * slowmo);
     bloom.strength = 0.5 + punch; punch *= 0.9;

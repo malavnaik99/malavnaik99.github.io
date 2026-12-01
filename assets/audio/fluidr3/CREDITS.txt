@@ -1,0 +1,8 @@
+Recorded instrument samples used by the BREAK RSA game (assets/islands/rsa.js).
+
+Source: FluidR3_GM soundfont, as pre-rendered MP3 files by the MIDI.js Soundfonts project
+  https://github.com/gleitz/midi-js-soundfonts
+Licence: Creative Commons Attribution 3.0 (as stated for the Fluid Soundfont in that project's README)
+  https://creativecommons.org/licenses/by/3.0/us/
+
+Only the notes the game plays are copied here, unchanged. The game page (labs/rsa/index.md) credits the source.

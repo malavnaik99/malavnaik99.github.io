@@ -91,6 +91,7 @@
         for (var ch = 0; ch < 2; ch++) { var d = ir.getChannelData(ch); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
         var conv = c.createConvolver(), wet = c.createGain(); conv.buffer = ir; wet.gain.value = 0.22;
         snd.bus.connect(conv).connect(wet).connect(c.destination);
+        loadBank(c);
       }
       return snd.ctx;
     } catch (e) { return null; }
@@ -110,6 +111,39 @@
     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(gain, t + dur * 0.25); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     s.connect(f).connect(g).connect(snd.bus || c.destination); s.start(t); s.stop(t + dur + 0.02);
   }
+  // Recorded instruments: the FluidR3_GM soundfont (CC BY 3.0, via MIDI.js Soundfonts; see assets/audio/fluidr3/CREDITS.txt).
+  // Loaded once, after the first sound; until they arrive, or if they fail, the code-made sounds play instead.
+  var NOTE = { C: 0, Db: 1, D: 2, Eb: 3, E: 4, F: 5, Gb: 6, G: 7, Ab: 8, A: 9, Bb: 10, B: 11 };
+  var SAMPLES = { strings: ["string_ensemble_1", "D2 A2 D3 Gb3 A3 D4 Gb4 A4"], flute: ["flute", "D5 Gb5 A5 D6"], shehnai: ["shanai", "D4 Gb4 A4 D5"],
+    sitar: ["sitar", "D2 D3 A3 D4 A4"], taiko: ["taiko_drum", "D2 A2"], timpani: ["timpani", "D2 A2"], bell: ["tubular_bells", "D5 A5"],
+    horn: ["french_horn", "D3 A3"], swell: ["reverse_cymbal", "C4"], shot: ["gunshot", "C3"], breath: ["breath_noise", "C4"] };
+  var bank = {}, bankLoading = false;
+  function loadBank(c) {
+    if (bankLoading || !SELF || !window.fetch) return; bankLoading = true;
+    var base = new URL("../audio/fluidr3/", SELF).href;
+    Object.keys(SAMPLES).forEach(function (k) {
+      bank[k] = [];
+      SAMPLES[k][1].split(" ").forEach(function (n) {
+        var m = /^([A-G]b?)(\d)$/.exec(n), note = 12 * (+m[2] + 1) + NOTE[m[1]];
+        fetch(base + SAMPLES[k][0] + "/" + n + ".mp3").then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+          .then(function (a) { return new Promise(function (ok, no) { c.decodeAudioData(a, ok, no); }); })
+          .then(function (b) { bank[k].push({ note: note, buf: b }); }).catch(function () {});
+      });
+    });
+  }
+  function samp(k, note, t, o) { // play the nearest recorded note, re-pitched; false if that instrument has not loaded yet
+    var list = bank[k], c = snd.ctx; if (!list || !list.length || !c || !snd.on) return false;
+    o = o || {};
+    var best = list[0]; list.forEach(function (x) { if (Math.abs(x.note - note) < Math.abs(best.note - note)) best = x; });
+    var src = c.createBufferSource(), g = c.createGain(), rate = Math.pow(2, (note - best.note) / 12), gain = o.gain || 0.5, att = o.att || 0.005;
+    var dur = o.dur || best.buf.duration / rate, rel = Math.min(o.rel || 0.3, dur / 2);
+    src.buffer = best.buf;
+    if (o.bend) { src.playbackRate.setValueAtTime(rate * o.bend[0], t); src.playbackRate.linearRampToValueAtTime(rate, t + o.bend[1]); } else src.playbackRate.value = rate;
+    if (o.loop) { src.loop = true; src.loopStart = 0.6; src.loopEnd = best.buf.duration - 0.5; } // the steady middle of a sustained note
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(gain, t + att); g.gain.setValueAtTime(gain, t + Math.max(att, dur - rel)); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    src.connect(g).connect(o.dest || snd.bus || c.destination); src.start(t); src.stop(t + dur + 0.05);
+    return true;
+  }
   function noise(c, t, dur, gain, hp, dest) {
     var s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
     s.buffer = noiseBuf(c); f.type = "highpass"; f.frequency.value = hp;
@@ -123,10 +157,15 @@
   }
   var sfx = {
     tick: function () { tone([2400], 0.03, "square", 0.03); },
-    throw: function () { var c = snd.on && ac(); if (c) try { var t = c.currentTime; voice(c, 165, t, 0.22, "triangle", 0.12, 0.7); sweep(c, t + 0.02, 0.34, 0.16, 2600, 450); } catch (e) {} }, // bowstring twang + whoosh
+    throw: function () { // bowstring twang + rush of air
+      var c = snd.on && ac(); if (!c) return;
+      try { var t = c.currentTime;
+        if (!samp("sitar", 38, t, { gain: 0.32, dur: 0.4, rel: 0.3 })) voice(c, 165, t, 0.22, "triangle", 0.12, 0.7);
+        if (!samp("breath", 67, t + 0.02, { gain: 0.55, dur: 0.38, rel: 0.3, bend: [1.25, 0.3] })) sweep(c, t + 0.02, 0.34, 0.16, 2600, 450);
+      } catch (e) {} },
     miss: function () { tone([110], 0.25, "sine", 0.25, 0.5); },
-    crack: function () { bell(); },
-    win: function () { shankh(); },
+    crack: function () { var c = snd.on && ac(); if (!(c && samp("bell", 81, c.currentTime, { gain: 0.45 }) && samp("timpani", 38, c.currentTime, { gain: 0.35 }))) bell(); },
+    win: function () { var c = snd.on && ac(); if (!(c && samp("horn", 50, c.currentTime, { gain: 0.7, att: 0.3, dur: 2.4, rel: 0.8, bend: [0.94, 0.5] }))) shankh(); }, // the conch, played on a low horn
     hint: function () { tone([880, 1320], 0.25, "sine", 0.06); },
     combo: function (n) { tone([440 * Math.pow(2, Math.min(n, 14) / 12)], 0.12, "square", 0.04); },
     fever: function () { tone([523, 784, 1047, 1568], 0.3, "sawtooth", 0.05); },
@@ -135,7 +174,12 @@
     timeup: function () { tone([784, 523, 392], 0.35, "triangle", 0.1); },
     rank: function () { tone([523, 659, 784, 1047, 1319], 0.5, "triangle", 0.1); },
     ach: function () { tone([1175, 1568], 0.3, "sine", 0.08); },
-    boom: function () { tone([46], 1.4, "sine", 0.55, 0.45); var c = snd.on && ac(); if (c) try { noise(c, c.currentTime, 0.9, 0.18, 120, snd.bus); } catch (e) {} },
+    boom: function () { // a head falling: an explosion built from recorded timpani, taiko and a pitched-down crack, plus a rumble
+      var c = snd.on && ac(); if (!c) return;
+      try { var t = c.currentTime;
+        samp("shot", 36, t, { gain: 0.8 }); samp("timpani", 33, t, { gain: 1 }); samp("taiko", 38, t + 0.02, { gain: 0.9 }); samp("timpani", 26, t + 0.12, { gain: 0.8 });
+        tone([46], 1.6, "sine", 0.6, 0.4); noise(c, t, 1.4, 0.22, 60, snd.bus); noise(c, t, 0.35, 0.12, 1200, snd.bus);
+      } catch (e) {} },
     splash: function () { var c = snd.on && ac(); if (c) try { noise(c, c.currentTime, 0.7, 0.14, 700, snd.bus); noise(c, c.currentTime + 0.05, 1.1, 0.06, 2500, snd.bus); } catch (e) {} }
   };
   function bell() { // temple bell (ghanta): inharmonic partials with long decay
@@ -202,12 +246,18 @@
     try {
       while (music.next < c.currentTime + 0.15) {
         var s = music.step % 32, bar = s >> 3, loop = Math.floor(music.step / 32), t = music.next;
-        if (s === 0) { pad(c, midi(SA), t, e8 * 32, 0.05, out); pad(c, midi(SA + 7), t, e8 * 32, 0.035, out); } // drone
-        if (s % 8 === 0) PADS[bar].forEach(function (n) { pad(c, midi(SA + 24 + n), t, e8 * 8.5, 0.028, out); });
-        if (s % 8 === 0) drum(c, t, 0.5, out); else if (s % 8 === 4) drum(c, t, 0.3, out); else if (s % 8 === 7) drum(c, t, 0.16, out);
-        if (music.fever && s % 2 === 1) { drum(c, t, 0.13, out); noise(c, t, 0.03, 0.05, 5000, out); }
-        if (loop % 2 === 1) FLUTE.forEach(function (n, k) { if (n[0] * 2 === s) { var pv = FLUTE[(k + FLUTE.length - 1) % FLUTE.length]; flute(c, midi(SA + 36 + n[1]), t, n[2] * e8 * 2, 0.055, out, midi(SA + 36 + pv[1])); } });
-        if (s === 0 && loop % 4 === 2) [1, 2.76, 5.4].forEach(function (r, k) { voice(c, 620 * r, t, 2.2 / (k + 1), "sine", 0.03 / (k + 1), 0, out); }); // a distant temple bell
+        var drone = function (n, g) { if (!samp("strings", n, t, { gain: g * 5, att: 2, dur: e8 * 32, rel: 2, loop: true, dest: out })) pad(c, midi(n), t, e8 * 32, g, out); };
+        if (s === 0) { drone(SA, 0.05); drone(SA + 7, 0.035); }
+        if (s % 8 === 0) PADS[bar].forEach(function (n) { if (!samp("strings", SA + 24 + n, t, { gain: 0.13, att: 0.9, dur: e8 * 8.5, rel: 0.9, loop: true, dest: out })) pad(c, midi(SA + 24 + n), t, e8 * 8.5, 0.028, out); });
+        var hit = function (g, n) { if (!samp("taiko", n || 38, t, { gain: g * 1.4, dest: out })) drum(c, t, g, out); };
+        if (s % 8 === 0) hit(0.5); else if (s % 8 === 4) hit(0.3, 45); else if (s % 8 === 7) hit(0.16, 45);
+        if (music.fever && s % 2 === 1) { hit(0.13, 45); noise(c, t, 0.03, 0.05, 5000, out); }
+        if (loop >= 1 && s % 8 === 0) PADS[bar].forEach(function (n, k) { samp("sitar", SA + 12 + n, t + k * e8 * 0.5, { gain: 0.16, dest: out }); }); // sitar arpeggio
+        var lead = loop % 4 === 3 ? "shehnai" : "flute", oct = lead === "flute" ? 36 : 24;
+        if (loop % 2 === 1) FLUTE.forEach(function (n, k) { if (n[0] * 2 === s) { var pv = FLUTE[(k + FLUTE.length - 1) % FLUTE.length], len = n[2] * e8 * 2;
+          if (!samp(lead, SA + oct + n[1], t, { gain: lead === "flute" ? 0.32 : 0.26, att: 0.06, dur: len, rel: 0.25, bend: [Math.pow(2, (pv[1] - n[1]) / 12), 0.12], dest: out }))
+            flute(c, midi(SA + 36 + n[1]), t, len, 0.055, out, midi(SA + 36 + pv[1])); } });
+        if (s === 0 && loop % 4 === 2 && !samp("bell", 74, t, { gain: 0.18, dest: out })) [1, 2.76, 5.4].forEach(function (r, k) { voice(c, 620 * r, t, 2.2 / (k + 1), "sine", 0.03 / (k + 1), 0, out); }); // a distant temple bell
         music.next += e8; music.step++;
       }
     } catch (e) {}
