@@ -2,7 +2,9 @@
 // Concept: primes are atoms; a composite number is a crystal made of them. Throw prime atoms at the lock: the right one
 // cracks it. All maths is exact (BigInt) and runs in the visitor's browser: fresh primes, real textbook-RSA encryption,
 // real remainders, and speeds measured on the visitor's device. Nothing is sent anywhere. Progress is kept in this
-// browser only (localStorage), and the level in the address (?level=N, ?mode=daily) so a view can be shared.
+// browser only (localStorage), and the level in the address (?level=N, ?mode=daily|blitz) so a view can be shared.
+// Arcade layer: a title screen, full-screen play (Esc or Back leaves), Blitz (60 s, combos, fever), XP ranks,
+// achievements, a synthesised synthwave music loop and canvas effects. All of it is visual; the rules above are unchanged.
 (function () {
   var B = BigInt, ALPH = " ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   // Published challenge numbers. RSA-896: factored 19 Sep 2026, https://saweis.net/posts/rsa-896.html (factors verified to
@@ -74,23 +76,31 @@
     get: function () { try { return JSON.parse(localStorage.getItem("breakrsa") || "{}"); } catch (e) { return {}; } },
     set: function (o) { try { localStorage.setItem("breakrsa", JSON.stringify(o)); } catch (e) {} }
   };
+  var each = function (sel, fn, r) { Array.prototype.forEach.call(r.querySelectorAll(sel), fn); };
+  var ymd = function (d) { return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0") + "-" + String(d.getUTCDate()).padStart(2, "0"); };
 
-  // ---------- sound (synthesised with Web Audio; starts only after a tap) ----------
+  // ---------- sound and music (synthesised with Web Audio; starts only after a tap) ----------
   var snd = { ctx: null, on: store.get().mute !== true };
+  function ac() { try { snd.ctx = snd.ctx || new (window.AudioContext || window.webkitAudioContext)(); return snd.ctx; } catch (e) { return null; } }
+  function voice(c, f, t, dur, type, gain, slide, dest) {
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = type || "sine"; o.frequency.setValueAtTime(f, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(f * slide, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain || 0.15, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(dest || c.destination); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function noise(c, t, dur, gain, hp, dest) {
+    if (!snd.noise) { snd.noise = c.createBuffer(1, c.sampleRate, c.sampleRate); var d = snd.noise.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    var s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = snd.noise; f.type = "highpass"; f.frequency.value = hp;
+    g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f).connect(g).connect(dest); s.start(t); s.stop(t + dur + 0.02);
+  }
   function tone(freqs, dur, type, gain, slide) {
     if (!snd.on) return;
-    try {
-      snd.ctx = snd.ctx || new (window.AudioContext || window.webkitAudioContext)();
-      var c = snd.ctx, t = c.currentTime;
-      freqs.forEach(function (f, i) {
-        var o = c.createOscillator(), g = c.createGain();
-        o.type = type || "sine"; o.frequency.setValueAtTime(f, t + i * 0.07);
-        if (slide) o.frequency.exponentialRampToValueAtTime(f * slide, t + i * 0.07 + dur);
-        g.gain.setValueAtTime(0.0001, t + i * 0.07); g.gain.exponentialRampToValueAtTime(gain || 0.15, t + i * 0.07 + 0.01);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.07 + dur);
-        o.connect(g).connect(c.destination); o.start(t + i * 0.07); o.stop(t + i * 0.07 + dur + 0.05);
-      });
-    } catch (e) {}
+    var c = ac(); if (!c) return;
+    try { freqs.forEach(function (f, i) { voice(c, f, c.currentTime + i * 0.07, dur, type, gain, slide); }); } catch (e) {}
   }
   var sfx = {
     tick: function () { tone([2400], 0.03, "square", 0.03); },
@@ -98,9 +108,55 @@
     miss: function () { tone([110], 0.25, "sine", 0.25, 0.5); },
     crack: function () { tone([1568, 2349, 3136], 0.5, "triangle", 0.09); tone([70], 0.3, "sine", 0.3, 0.6); },
     win: function () { tone([523, 659, 784, 1047], 0.6, "triangle", 0.1); },
-    hint: function () { tone([880, 1320], 0.25, "sine", 0.06); }
+    hint: function () { tone([880, 1320], 0.25, "sine", 0.06); },
+    combo: function (n) { tone([440 * Math.pow(2, Math.min(n, 14) / 12)], 0.12, "square", 0.04); },
+    fever: function () { tone([523, 784, 1047, 1568], 0.3, "sawtooth", 0.05); },
+    count: function () { tone([660], 0.12, "square", 0.06); },
+    go: function () { tone([1320], 0.3, "square", 0.07); tone([55], 0.5, "sine", 0.4, 0.5); },
+    timeup: function () { tone([784, 523, 392], 0.35, "triangle", 0.1); },
+    rank: function () { tone([523, 659, 784, 1047, 1319], 0.5, "triangle", 0.1); },
+    ach: function () { tone([1175, 1568], 0.3, "sine", 0.08); }
   };
   var buzz = function (ms) { var ua = navigator.userActivation; if (navigator.vibrate && (!ua || ua.hasBeenActive)) try { navigator.vibrate(ms); } catch (e) {} }; // haptics only after a real tap
+
+  // Synthwave loop: 4 bars (Am F C G), 16 steps a bar, scheduled slightly ahead of the audio clock.
+  var CHORDS = [[45, 69, 72, 76], [41, 65, 69, 72], [48, 67, 72, 76], [43, 67, 71, 74]]; // bass root, then triad (MIDI)
+  var midi = function (m) { return 440 * Math.pow(2, (m - 69) / 12); };
+  var music = { on: store.get().music !== false, playing: false, fever: false, bpm: 112, step: 0, next: 0, t0: 0, timer: 0, out: null, lp: null,
+    start: function () {
+      if (music.playing || !snd.on || !music.on) return;
+      var c = ac(); if (!c) return;
+      try {
+        if (c.state === "suspended") c.resume();
+        music.out = c.createGain(); music.out.gain.value = 0.55; music.out.connect(c.destination);
+        music.lp = c.createBiquadFilter(); music.lp.type = "lowpass"; music.lp.frequency.value = 1100; music.lp.connect(music.out);
+        music.playing = true; music.step = 0; music.next = music.t0 = c.currentTime + 0.06;
+        music.timer = setInterval(schedule, 25);
+      } catch (e) { music.playing = false; }
+    },
+    stop: function () {
+      if (!music.playing) return;
+      clearInterval(music.timer); music.playing = false;
+      var o = music.out, c = snd.ctx;
+      try { o.gain.setTargetAtTime(0.0001, c.currentTime, 0.05); setTimeout(function () { o.disconnect(); }, 400); } catch (e) {}
+    }
+  };
+  function schedule() {
+    var c = snd.ctx; if (!c || !music.playing) return;
+    var spb = 60 / music.bpm / 4, out = music.out;
+    try {
+      while (music.next < c.currentTime + 0.12) {
+        var s = music.step % 64, ch = CHORDS[s >> 4], i = s & 15, t = music.next;
+        if (i % 4 === 0) voice(c, 150, t, 0.16, "sine", 0.45, 0.27, out); // kick
+        if (i % 4 === 2) noise(c, t, 0.03, 0.05, 7000, out); // hat
+        if (i === 4 || i === 12) noise(c, t, 0.12, 0.09, 1800, out); // snare
+        if (i % 2 === 0) voice(c, midi(ch[0] + (i % 4 ? 12 : 0)), t, spb * 1.6, "triangle", 0.12, 0, out); // bass
+        if (i === 0) for (var k = 1; k < 4; k++) voice(c, midi(ch[k]), t, spb * 15, "sawtooth", 0.025, 0, music.lp); // pad
+        if (music.fever && i % 2 === 0) voice(c, midi(ch[1 + (i / 2) % 3] + 12), t, spb * 0.9, "square", 0.025, 0, out); // fever lead
+        music.next += spb; music.step++;
+      }
+    } catch (e) {}
+  }
 
   // ---------- levels ----------
   var LEVELS = [
@@ -118,23 +174,40 @@
     var seed = 0; for (var i = 0; i < key.length; i++) seed = (seed * 31 + key.charCodeAt(i)) | 0;
     return { key: key, num: Math.max(1, num), rnd: mulberry(seed) };
   }
+  var BLITZ = [2, 3, 5, 7, 11, 13, 17, 19, 23]; // Blitz tray: keys 1–9
+  var RANKS = [[0, "Novice"], [300, "Code breaker"], [1000, "Cryptanalyst"], [2500, "Prime hunter"], [5000, "Number theorist"], [10000, "RSA legend"]];
+  var ACH = [
+    ["first", "First crack", "Break your first lock"], ["stars3", "Flawless", "Get 3 stars on a level"],
+    ["fever", "On fire", "Reach a 5-hit combo in Blitz"], ["combo10", "Unstoppable", "Reach a 10-hit combo in Blitz"],
+    ["blitz2k", "Speed breaker", "Score 2,000 in Blitz"], ["blitz5k", "Lightning hands", "Score 5,000 in Blitz"],
+    ["daily", "Daily habit", "Open a daily lock"], ["streak3", "Three in a row", "Open the daily lock 3 days running"],
+    ["rho", "Work smarter", "Crack a lock with Pollard's rho"], ["wall", "Faced the wall", "Brute-force RSA-2048 for 10 seconds"],
+    ["verify", "Record checker", "Verify RSA-896"], ["campaign", "Full campaign", "Clear levels 1 to 6"]
+  ];
+  function rankOf(xp) { var r = 0; while (r + 1 < RANKS.length && xp >= RANKS[r + 1][0]) r++; return r; }
 
   window.islands = window.islands || {};
   window.islands.rsa = function (box) {
     var card = box.closest(".sandbox-card"), st = window.sandboxState;
     var save = store.get(); save.stars = save.stars || {}; save.daily = save.daily || {};
-    var mode = st && st.get("mode") === "daily" ? "daily" : "campaign";
-    var level = Math.min(LEVELS.length - 1, Math.max(0, (parseInt(st && st.get("level"), 10) || 1) - 1));
-    var G = null, run = { stop: true };
+    save.ach = save.ach || {}; save.xp = save.xp || 0; save.blitz = save.blitz || { best: 0, games: 0 }; // arcade fields, alongside the originals
+    var qMode = st && st.get("mode"), qLevel = parseInt(st && st.get("level"), 10);
+    var mode = qMode === "daily" || qMode === "blitz" ? qMode : "campaign";
+    var firstOpen = LEVELS.findIndex(function (L, i) { return !save.stars[i]; });
+    var level = Math.min(LEVELS.length - 1, Math.max(0, qLevel ? qLevel - 1 : Math.max(0, firstOpen)));
+    var G = null, run = { stop: true }, full = false, vis = true, feverOn = false, blitzTimer = 0, TS = 1, tsT = 0; // TS: effects clock (1 normal, 0.22 slow motion, 0 hit-stop)
 
     box.innerHTML =
       '<div class="br">' +
-      '<div class="br-top"><div class="br-modes" role="group" aria-label="Game mode"><button type="button" data-mode="campaign">Campaign</button><button type="button" data-mode="daily">Daily lock</button></div>' +
-      '<div class="br-hud" aria-live="off"><span data-h="throws">0 throws</span><span data-h="time">0:00</span></div>' +
-      '<button type="button" class="br-mute" aria-label="Sound"></button></div>' +
+      '<canvas class="br-sky" aria-hidden="true"></canvas>' +
+      '<div class="br-menu"></div>' +
+      '<div class="br-play" hidden>' +
+      '<div class="br-top"><button type="button" class="br-back" aria-label="Leave the game (Esc)">‹ Menu</button>' +
+      '<div class="br-hud" aria-live="off"><span data-h="score"></span><span data-h="combo"></span><span data-h="throws">0 throws</span><span data-h="time">0:00</span></div>' +
+      '<span class="br-audio"><button type="button" data-snd="sfx"></button><button type="button" data-snd="music"></button></span></div>' +
       '<ol class="br-map" aria-label="Levels"></ol>' +
-      '<div class="br-stage"><canvas class="br-fx" aria-hidden="true"></canvas>' +
-      '<p class="br-title"></p><p class="br-intro"></p>' +
+      '<div class="br-stage">' +
+      '<h2 class="br-title" tabindex="-1"></h2><p class="br-intro"></p>' +
       '<div class="br-lockwrap"><div class="br-lock" aria-hidden="true"></div><div class="br-n" aria-live="polite"></div></div>' +
       '<div class="br-found" aria-label="Atoms found"></div>' +
       '<div class="br-cipher"></div>' +
@@ -143,52 +216,251 @@
       '<form class="br-type"><label for="br-num">Or type a number to throw</label><input id="br-num" inputmode="numeric" autocomplete="off"><button type="submit">Throw</button></form></div>' +
       '<div class="br-tools"></div><div class="br-panel" hidden></div>' +
       '<div class="br-win" hidden role="dialog" aria-modal="false" aria-labelledby="br-win-h"></div>' +
+      '</div>' +
+      '<canvas class="br-fx" aria-hidden="true"></canvas><div class="br-layer" aria-hidden="true"></div>' +
+      '<div class="br-toasts" role="status" aria-live="polite"></div>' +
       "</div>";
-    var root = $(".br", box), stage = $(".br-stage", root), lockEl = $(".br-lock", root), nEl = $(".br-n", root), toast = $(".br-toast", root);
+    var root = $(".br", box), menu = $(".br-menu", root), play = $(".br-play", root), stage = $(".br-stage", root), lockEl = $(".br-lock", root), nEl = $(".br-n", root), toast = $(".br-toast", root);
     var tray = $(".br-tray", root), tools = $(".br-tools", root), panel = $(".br-panel", root), win = $(".br-win", root), found = $(".br-found", root);
-    var mute = $(".br-mute", root);
-    function paintMute() { mute.textContent = snd.on ? "Sound on" : "Sound off"; mute.setAttribute("aria-pressed", String(snd.on)); }
-    mute.addEventListener("click", function () { snd.on = !snd.on; save.mute = !snd.on; store.set(save); paintMute(); });
-    paintMute();
-    Array.prototype.forEach.call(root.querySelectorAll("[data-mode]"), function (b) { b.addEventListener("click", function () { mode = b.dataset.mode; if (st) st.set("mode", mode); start(); }); });
+    var layer = $(".br-layer", root), toasts = $(".br-toasts", root);
+    var h = function (k) { return $('[data-h="' + k + '"]', root); };
 
-    // ---------- particles ----------
-    var fx = $(".br-fx", root), ctx = fx.getContext("2d"), parts = [], raf = 0;
-    function burst(x, y, colour, n) {
-      if (reduced) return;
-      var r = stage.getBoundingClientRect(); fx.width = r.width; fx.height = r.height;
-      for (var i = 0; i < (n || 40); i++) { var a = Math.random() * Math.PI * 2, s = 2 + Math.random() * 7; parts.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 2, life: 1, c: colour }); }
-      if (!raf) raf = requestAnimationFrame(loop);
+    function paintAudio() {
+      each("[data-snd]", function (b) {
+        var fx = b.dataset.snd === "sfx", on = fx ? snd.on : music.on && snd.on;
+        b.textContent = (fx ? "Sound " : "Music ") + (on ? "on" : "off"); b.setAttribute("aria-pressed", String(on));
+        if (!fx) b.disabled = !snd.on;
+      }, root);
     }
-    function loop() {
-      ctx.clearRect(0, 0, fx.width, fx.height);
+    root.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-snd]"); if (!b) return;
+      if (b.dataset.snd === "sfx") snd.on = !snd.on; else music.on = !music.on;
+      save.mute = !snd.on; save.music = music.on; store.set(save);
+      if (full && snd.on && music.on) music.start(); else music.stop();
+      paintAudio();
+    });
+    $(".br-back", root).addEventListener("click", function () { leave(); });
+
+    // ---------- background sky (2D canvas, half resolution) ----------
+    var skyCv = $(".br-sky", root), sc = skyCv.getContext("2d"), skyFlash = 0, warm = 0;
+    var STARS = []; for (var si = 0; si < 110; si++) STARS.push({ x: Math.random(), y: Math.random() * 0.6, r: 0.4 + Math.random() * 1.1, p: Math.random() * 7 });
+    function sky(t) {
+      var W = skyCv.width, H = skyCv.height, hz = H * 0.62; if (!W) return;
+      warm += ((feverOn ? 1 : 0) - warm) * 0.04;
+      var hue = 255 + warm * 125, beat = 0;
+      if (music.playing && snd.ctx && !reduced) beat = Math.pow(1 - ((snd.ctx.currentTime - music.t0) / (60 / music.bpm) % 1 + 1) % 1, 3);
+      var g = sc.createLinearGradient(0, 0, 0, hz);
+      g.addColorStop(0, "#04050d"); g.addColorStop(1, "hsl(" + hue + ",60%," + (14 + beat * 4) + "%)");
+      sc.fillStyle = g; sc.fillRect(0, 0, W, hz);
+      sc.fillStyle = "#fff";
+      STARS.forEach(function (s) { sc.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(t / 900 + s.p)); sc.fillRect(s.x * W, s.y * H, s.r, s.r); });
+      sc.globalAlpha = 1;
+      var glow = sc.createRadialGradient(W / 2, hz, 0, W / 2, hz, W * 0.55);
+      glow.addColorStop(0, "hsla(" + (hue + 40) + ",95%,62%," + (0.55 + beat * 0.25 + skyFlash * 0.4) + ")"); glow.addColorStop(1, "hsla(" + hue + ",90%,50%,0)");
+      sc.fillStyle = glow; sc.fillRect(0, 0, W, H);
+      sc.fillStyle = "#05030c"; sc.fillRect(0, hz, W, H - hz);
+      sc.strokeStyle = "hsla(" + (hue + 30) + ",95%,65%,.55)"; sc.lineWidth = 1;
+      sc.beginPath();
+      for (var x = -10; x <= 10; x++) { sc.moveTo(W / 2 + x * W * 0.02, hz); sc.lineTo(W / 2 + x * W * 0.16, H); }
+      var ph = (t / 1600) % 1;
+      for (var i = 0; i < 12; i++) { var d = (i + ph) / 12, y = hz + (H - hz) * d * d; sc.moveTo(0, y); sc.lineTo(W, y); }
+      sc.stroke();
+      sc.fillStyle = "hsla(" + (hue + 40) + ",100%,75%,.9)"; sc.fillRect(0, hz - 1, W, 2);
+      if (skyFlash > 0.01) { sc.fillStyle = "rgba(255,255,255," + skyFlash * 0.35 + ")"; sc.fillRect(0, 0, W, H); skyFlash *= 0.86; } else skyFlash = 0;
+    }
+
+    // ---------- particles on the .br-fx canvas ----------
+    var fx = $(".br-fx", root), fc = fx.getContext("2d"), parts = [], DPR = Math.min(2, window.devicePixelRatio || 1), rafId = 0, lastT = 0;
+    function add(p) { if (reduced) return; parts.push(p); if (parts.length > 700) parts.splice(0, parts.length - 700); wake(); }
+    function burst(x, y, c, n) { for (var i = 0; i < (n || 40); i++) { var a = Math.random() * 6.283, s = 2 + Math.random() * 7; add({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 2, g: 0.18, life: 1, dc: 0.018, c: c, s: 2.5 }); } }
+    function trail(x, y, c) { add({ x: x + Math.random() * 6 - 3, y: y + Math.random() * 6 - 3, vx: 0, vy: 0, life: 0.8, dc: 0.05, c: c, s: 3.5 }); }
+    function ring(x, y, c, r) { add({ k: 3, x: x, y: y, vx: 0, vy: 0, r: 6, sp: (r || 140) / 28, life: 1, dc: 0.035, c: c }); }
+    function shards(x, y, c, n) { for (var i = 0; i < (n || 16); i++) { var a = Math.random() * 6.283, s = 3 + Math.random() * 8; add({ k: 1, x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 3, g: 0.25, life: 1, dc: 0.014, c: c, s: 5 + Math.random() * 8, rot: Math.random() * 6, vr: Math.random() * 0.4 - 0.2 }); } }
+    function confetti(n) {
+      var W = fx.width / DPR, cs = ["#FFB86B", "#34D399", "#5B7CFF", "#F472B6", "#FDE68A", "#22D3EE"];
+      for (var i = 0; i < (n || 120); i++) add({ k: 2, x: Math.random() * W, y: -20 - Math.random() * 200, vx: Math.random() * 2 - 1, vy: 2 + Math.random() * 3, g: 0.03, life: 1.6, dc: 0.006, c: cs[i % cs.length], s: 5 + Math.random() * 5, rot: Math.random() * 6, vr: Math.random() * 0.3 - 0.15 });
+    }
+    function drawParts(dt) {
+      fc.setTransform(DPR, 0, 0, DPR, 0, 0); fc.clearRect(0, 0, fx.width, fx.height);
+      if (!parts.length) return;
+      var d = dt * TS;
       parts = parts.filter(function (p) { return p.life > 0; });
-      parts.forEach(function (p) { p.x += p.vx; p.y += p.vy; p.vy += 0.18; p.vx *= 0.98; p.life -= 0.018; ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, 7); ctx.fill(); });
-      ctx.globalAlpha = 1;
-      raf = parts.length ? requestAnimationFrame(loop) : 0;
+      parts.forEach(function (p) {
+        p.x += p.vx * d; p.y += p.vy * d; p.vy += (p.g || 0) * d; p.vx *= Math.pow(0.985, d); p.life -= p.dc * d; p.rot = (p.rot || 0) + (p.vr || 0) * d;
+        fc.globalAlpha = Math.max(0, Math.min(1, p.life)); fc.fillStyle = fc.strokeStyle = p.c;
+        fc.globalCompositeOperation = p.k === 2 ? "source-over" : "lighter";
+        if (p.k === 3) { p.r += p.sp * d; fc.lineWidth = 3 * p.life; fc.beginPath(); fc.arc(p.x, p.y, p.r, 0, 6.283); fc.stroke(); }
+        else if (p.k) { fc.save(); fc.translate(p.x, p.y); fc.rotate(p.rot); fc.beginPath(); if (p.k === 1) { fc.moveTo(0, -p.s); fc.lineTo(p.s * 0.6, p.s * 0.5); fc.lineTo(-p.s * 0.5, p.s * 0.4); fc.fill(); } else fc.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); fc.restore(); }
+        else { fc.beginPath(); fc.arc(p.x, p.y, p.s, 0, 6.283); fc.fill(); }
+      });
+      fc.globalAlpha = 1; fc.globalCompositeOperation = "source-over";
     }
-    function lockCentre() { var a = lockEl.getBoundingClientRect(), s = stage.getBoundingClientRect(); return { x: a.left - s.left + a.width / 2, y: a.top - s.top + a.height / 2 }; }
+    // One animation loop for sky and particles; it stops when the game is off screen or the tab is hidden.
+    function frame(t) {
+      rafId = 0;
+      if (!vis || document.hidden) return;
+      var dt = lastT ? Math.min(3, (t - lastT) / 16.67) : 1; lastT = t;
+      sky(t); drawParts(dt);
+      rafId = requestAnimationFrame(frame);
+    }
+    function wake() { if (reduced) { sky(0); return; } if (!rafId && vis && !document.hidden) { lastT = 0; rafId = requestAnimationFrame(frame); } }
+    function resize() {
+      var r = root.getBoundingClientRect(); if (!r.width) return;
+      skyCv.width = Math.ceil(r.width / 2); skyCv.height = Math.ceil(r.height / 2);
+      fx.width = Math.ceil(r.width * DPR); fx.height = Math.ceil(r.height * DPR);
+      if (reduced) sky(0);
+    }
+    function slowmo(stopMs, slowMs) { if (reduced) return; clearTimeout(tsT); TS = 0; tsT = setTimeout(function () { TS = 0.22; tsT = setTimeout(function () { TS = 1; }, slowMs); }, stopMs); }
+    function rel(el) { var a = el.getBoundingClientRect(), s = root.getBoundingClientRect(); return { x: a.left - s.left + a.width / 2, y: a.top - s.top + a.height / 2 }; }
+    function lockCentre() { return rel(lockEl); }
 
     // ---------- the lock crystal ----------
-    function drawLock(label, tint) {
-      var small = label.length > 6;
-      lockEl.innerHTML = '<svg viewBox="0 0 120 120"><defs><linearGradient id="brg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".45" stop-color="' + tint + '" stop-opacity=".6"/><stop offset="1" stop-color="#0B1030"/></linearGradient></defs>' +
+    var FIS = ["M60 60 L49 42 L53 31 L44 17", "M60 60 L79 69 L87 63 L101 72", "M60 60 L57 82 L66 93 L61 108", "M60 60 L37 67 L30 57 L17 62"];
+    function drawLock(label, tint, fissures) {
+      var small = label.length > 6, hex = "60,8 105,34 105,86 60,112 15,86 15,34";
+      var body = '<polygon points="' + hex + '" fill="url(#brg)" stroke="' + tint + '" stroke-width="1.5"/>' +
+        '<polygon points="60,8 105,34 60,60" fill="rgba(255,255,255,.2)"/><polygon points="15,34 60,8 60,60" fill="rgba(255,255,255,.08)"/>' +
+        '<polygon points="60,60 105,86 60,112" fill="rgba(0,0,0,.28)"/><polygon points="15,86 60,60 60,112" fill="rgba(0,0,0,.12)"/>' +
+        '<polyline points="15,34 60,60 105,34" fill="none" stroke="rgba(255,255,255,.3)"/><line x1="60" y1="60" x2="60" y2="112" stroke="rgba(255,255,255,.2)"/>' +
+        FIS.slice(0, fissures || 0).map(function (d) { return '<path class="br-fis" d="' + d + '"/>'; }).join("");
+      lockEl.innerHTML = '<svg viewBox="0 0 120 120"><defs><linearGradient id="brg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="' + tint + '" stop-opacity=".65"/><stop offset="1" stop-color="#0B1030"/></linearGradient>' +
+        '<clipPath id="brl"><rect x="0" y="0" width="60" height="120"/></clipPath><clipPath id="brr"><rect x="60" y="0" width="60" height="120"/></clipPath></defs>' +
         '<g class="br-dial"><circle cx="60" cy="60" r="57" fill="none" stroke="rgba(169,184,255,.25)" stroke-width="1" stroke-dasharray="2 4"/></g>' +
-        '<g class="br-half br-left"><clipPath id="brl"><rect x="0" y="0" width="60" height="120"/></clipPath><g clip-path="url(#brl)"><polygon points="60,8 105,34 105,86 60,112 15,86 15,34" fill="url(#brg)" stroke="' + tint + '" stroke-width="1.5"/><polyline points="15,34 60,60 105,34" fill="none" stroke="rgba(255,255,255,.25)"/></g></g>' +
-        '<g class="br-half br-right"><clipPath id="brr"><rect x="60" y="0" width="60" height="120"/></clipPath><g clip-path="url(#brr)"><polygon points="60,8 105,34 105,86 60,112 15,86 15,34" fill="url(#brg)" stroke="' + tint + '" stroke-width="1.5"/><polyline points="15,34 60,60 105,34" fill="none" stroke="rgba(255,255,255,.25)"/><line x1="60" y1="60" x2="60" y2="112" stroke="rgba(255,255,255,.2)"/></g></g>' +
+        '<g class="br-half br-left"><g clip-path="url(#brl)">' + body + "</g></g>" +
+        '<g class="br-half br-right"><g clip-path="url(#brr)">' + body + "</g></g>" +
         (small ? "" : '<text x="60" y="68" text-anchor="middle" class="br-lockn">' + esc(label) + "</text>") + "</svg>";
       lockEl.style.setProperty("--tint", tint);
+      lockEl.dataset.n = label;
       lockEl.className = "br-lock";
     }
     function shake() { lockEl.classList.remove("br-shake"); void lockEl.offsetWidth; lockEl.classList.add("br-shake"); }
-    function crack(colour) { lockEl.classList.add("br-crack"); var c = lockCentre(); burst(c.x, c.y, colour, 70); burst(c.x, c.y, "#ffffff", 30); }
+    var lastFlash = 0;
+    function impactFrame() { // white flash + screen quake; at most one flash every 350 ms (under 3 a second)
+      if (reduced) return;
+      var now = performance.now();
+      if (now - lastFlash > 350) { lastFlash = now; skyFlash = 1; var f = document.createElement("div"); f.className = "br-flash"; layer.appendChild(f); f.animate([{ opacity: 0.35 }, { opacity: 0 }], { duration: 160 }).onfinish = function () { f.remove(); }; }
+      play.classList.remove("br-quake"); void play.offsetWidth; play.classList.add("br-quake");
+    }
+    function crack(colour) { lockEl.classList.add("br-crack"); var c = lockCentre(); burst(c.x, c.y, colour, 70); burst(c.x, c.y, "#ffffff", 30); shards(c.x, c.y, colour, 18); ring(c.x, c.y, colour, 160); impactFrame(); }
+    function deflect(orb, dx, dy) {
+      if (!orb) return;
+      var side = (Math.random() < 0.5 ? -1 : 1) * (80 + Math.random() * 60);
+      orb.animate([{ transform: "translate(" + dx + "px," + dy + "px) scale(.6)", opacity: 1 }, { transform: "translate(" + (dx + side) + "px," + (dy - 110) + "px) rotate(" + (side > 0 ? 540 : -540) + "deg) scale(.4)", opacity: 0 }], { duration: 480, easing: "cubic-bezier(.2,.7,.4,1)" }).onfinish = function () { orb.remove(); };
+      var c = lockCentre(); ring(c.x, c.y, "#F87171", 90);
+    }
+    function finale() { if (reduced) return; var c = lockCentre(); confetti(140); ring(c.x, c.y, "#FFB86B", 260); ring(c.x, c.y, "#ffffff", 180); burst(c.x, c.y, "#FDE68A", 80); slowmo(80, 500); }
     function say(html, cls) { toast.innerHTML = html; toast.className = "br-toast " + (cls || ""); }
+
+    // ---------- pop-ups: floating score text, big splash text, achievement toasts ----------
+    function pop(text, x, y, cls) {
+      var s = document.createElement("span"); s.className = "br-pop " + (cls || ""); s.textContent = text; s.style.left = x + "px"; s.style.top = y + "px";
+      layer.appendChild(s);
+      s.animate(reduced ? [{ opacity: 1 }, { opacity: 1 }] : [{ transform: "translate(-50%,0) scale(.6)", opacity: 0 }, { transform: "translate(-50%,-26px) scale(1.2)", opacity: 1, offset: 0.25 }, { transform: "translate(-50%,-80px) scale(1)", opacity: 0 }], { duration: 900, easing: "ease-out" }).onfinish = function () { s.remove(); };
+    }
+    function splash(big, sub, ms) {
+      var s = document.createElement("div"); s.className = "br-splash"; s.innerHTML = esc(big) + (sub ? "<small>" + esc(sub) + "</small>" : "");
+      layer.appendChild(s);
+      s.animate(reduced ? [{ opacity: 1 }, { opacity: 1 }] : [{ transform: "translate(-50%,-50%) scale(1.8)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: 0.2 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: 0.75 }, { transform: "translate(-50%,-50%) scale(.9)", opacity: 0 }], { duration: ms || 700, easing: "ease-out" }).onfinish = function () { s.remove(); };
+    }
+    function toastMsg(title, sub) {
+      var t = document.createElement("div"); t.className = "br-ach"; t.innerHTML = "<b>" + esc(title) + "</b><span>" + esc(sub) + "</span>";
+      toasts.appendChild(t); setTimeout(function () { t.remove(); }, 3600);
+    }
+    function award(id) {
+      if (save.ach[id]) return;
+      var a = ACH.filter(function (x) { return x[0] === id; })[0];
+      save.ach[id] = ymd(new Date()); store.set(save);
+      toastMsg("Achievement: " + a[1], a[2]); sfx.ach();
+    }
+    function addXp(n) {
+      var before = rankOf(save.xp); save.xp += Math.max(0, Math.round(n)); store.set(save);
+      var after = rankOf(save.xp);
+      if (after > before) setTimeout(function () { splash("RANK UP", RANKS[after][1], 1600); sfx.rank(); toastMsg("New rank: " + RANKS[after][1], fmt(save.xp) + " XP"); }, 900);
+    }
+    function streak() { // consecutive UTC days with a solved daily lock, counting back from today (or yesterday)
+      var d = new Date(), n = 0, grace = true;
+      for (var i = 0; i < 400; i++) { if (save.daily[ymd(d)]) { n++; grace = false; } else if (grace) grace = false; else break; d.setUTCDate(d.getUTCDate() - 1); }
+      return n;
+    }
+    function fever(on) { if (feverOn === on) return; feverOn = on; music.fever = on; root.classList.toggle("br-fever", on); }
+
+    // ---------- title screen ----------
+    function renderMenu() {
+      var r = rankOf(save.xp), cur = RANKS[r], nx = RANKS[r + 1], pct = nx ? (save.xp - cur[0]) / (nx[0] - cur[0]) * 100 : 100;
+      var D = dailyInfo(), sk = streak(), got = ACH.filter(function (a) { return save.ach[a[0]]; }).length;
+      var stars = Object.keys(save.stars).reduce(function (a, k) { return a + (save.stars[k] || 0); }, 0), hot = qMode || qLevel;
+      var cardH = function (m, title, body, foot) { return '<button type="button" class="br-card' + (hot && m === mode ? " br-hot" : "") + '" data-go="' + m + '"><b>' + title + "</b><span>" + body + "</span><small>" + foot + "</small></button>"; };
+      menu.innerHTML = '<div class="br-menu-in">' +
+        '<h2 class="br-logo" aria-label="BREAK RSA"><span>BREAK</span> <b>RSA</b></h2>' +
+        '<p class="br-tag">Throw prime atoms. Crack real encryption.</p>' +
+        '<div class="br-rank"><p><b>' + esc(cur[1]) + "</b> · " + fmt(save.xp) + ' XP</p><div class="br-bar" role="img" aria-label="' + Math.round(pct) + '% of the way to the next rank"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
+        '<p class="br-k">' + (nx ? "Next rank: " + esc(nx[1]) + " at " + fmt(nx[0]) + " XP" : "Top rank reached") + "</p></div>" +
+        '<div class="br-cards">' +
+        cardH("campaign", "Campaign", "7 levels, from a number you can crack by hand to RSA-2048.", "Level " + (level + 1) + ": " + esc(LEVELS[level].title) + " · ★ " + stars + "/21") +
+        cardH("blitz", "Blitz", "60 seconds. Break as many crystals as you can. Combos score double.", save.blitz.best ? "Best: " + fmt(save.blitz.best) : "No score yet") +
+        cardH("daily", "Daily lock #" + D.num, "The same lock for everyone today. Fewest throws wins.", (save.daily[D.key] ? "Solved today ✓" : "New lock today") + (sk ? " · streak " + sk : "")) +
+        "</div>" +
+        '<div class="br-opts"><button type="button" data-snd="sfx"></button><button type="button" data-snd="music"></button></div>' +
+        '<details class="br-achs"><summary>Achievements ' + got + "/" + ACH.length + "</summary><ul>" +
+        ACH.map(function (a) { return '<li class="' + (save.ach[a[0]] ? "br-got" : "") + '"><b>' + (save.ach[a[0]] ? "✓ " : "") + esc(a[1]) + "</b> <span>" + esc(a[2]) + "</span></li>"; }).join("") + "</ul></details>" +
+        '<p class="br-k">Keys: 1–9 throw atoms · Esc leaves the game</p></div>';
+      each("[data-go]", function (b) { b.addEventListener("click", function () { go(b.dataset.go); }); }, menu);
+      paintAudio();
+    }
+
+    // ---------- full-screen play: Esc and the browser's Back button both leave ----------
+    function go(m) {
+      mode = m;
+      if (st) { st.set("mode", m); if (m === "campaign") st.set("level", String(level + 1)); }
+      enter();
+      if (m === "blitz") startBlitz(); else start();
+      $(".br-title", root).focus({ preventScroll: true });
+    }
+    function enter() {
+      if (!full) {
+        full = true; root.classList.add("br-full"); document.documentElement.classList.add("br-noscroll");
+        try { history.pushState({ br: 1 }, ""); } catch (e) {}
+      }
+      menu.hidden = true; play.hidden = false; play.scrollTop = 0;
+      resize(); music.start(); wake();
+    }
+    function leave() { if (history.state && history.state.br) history.back(); else exitFull(); }
+    function exitFull() {
+      run.stop = true; if (G) G.done = true; G = null; clearInterval(blitzTimer); fever(false);
+      full = false; root.classList.remove("br-full"); document.documentElement.classList.remove("br-noscroll");
+      play.hidden = true; menu.hidden = false; music.stop(); parts = [];
+      renderMenu(); resize(); wake();
+      var b = menu.querySelector('[data-go="' + mode + '"]'); if (b) b.focus();
+    }
+    window.addEventListener("popstate", function () { if (full) exitFull(); });
+    document.addEventListener("keydown", function (e) {
+      if (!full) return;
+      if (e.key === "Escape") { e.preventDefault(); return leave(); }
+      if (/^[1-9]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && !$(".br-trayzone", root).hidden) {
+        var a = tray.querySelectorAll(".br-atom")[+e.key - 1];
+        if (a && !a.disabled) { e.preventDefault(); a.click(); }
+      }
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) { try { if (snd.ctx) snd.ctx.suspend(); } catch (e) {} if (G && G.blitz && G.end && !G.done) G.paused = performance.now(); }
+      else { try { if (snd.ctx && music.playing) snd.ctx.resume(); } catch (e) {} if (G && G.paused) { G.end += performance.now() - G.paused; G.paused = 0; } wake(); }
+    });
+    if (window.IntersectionObserver) new IntersectionObserver(function (en) { vis = full || en[0].isIntersecting; if (vis) wake(); }).observe(root);
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(root); else window.addEventListener("resize", resize);
 
     // ---------- HUD ----------
     function hud() {
-      $('[data-h="throws"]', root).textContent = G ? G.throws + (G.throws === 1 ? " throw" : " throws") + (G.hints ? " · " + G.hints + " hint" + (G.hints > 1 ? "s" : "") : "") : "";
+      if (!G) return;
+      var b = !!G.blitz;
+      h("score").hidden = h("combo").hidden = !b; h("throws").hidden = b;
+      if (b) {
+        h("score").textContent = fmt(G.score) + " pts";
+        h("combo").textContent = G.combo > 1 ? "×" + G.combo + " combo" : "";
+        h("combo").classList.toggle("br-hot", G.combo >= 5);
+        h("time").textContent = clock(G.end ? Math.max(0, G.end - performance.now()) + 999 : 60000);
+      } else h("throws").textContent = G.throws + (G.throws === 1 ? " throw" : " throws") + (G.hints ? " · " + G.hints + " hint" + (G.hints > 1 ? "s" : "") : "");
     }
-    setInterval(function () { if (G && G.t0 && !G.done) $('[data-h="time"]', root).textContent = clock(performance.now() - G.t0); }, 250);
+    setInterval(function () { if (G && G.t0 && !G.done && !G.blitz) h("time").textContent = clock(performance.now() - G.t0); }, 250);
     function startClock() { if (G && !G.t0) G.t0 = performance.now(); }
 
     function map() {
@@ -198,16 +470,18 @@
         var s = save.stars[i] || 0;
         return '<li><button type="button" data-l="' + i + '"' + (i === level ? ' aria-current="step"' : "") + ' aria-label="Level ' + (i + 1) + ": " + esc(L.title) + (s ? ", " + s + " stars" : "") + '"><b>' + (i + 1) + "</b><small>" + "★★★".slice(0, s) + "<i>" + "★★★".slice(0, 3 - s) + "</i></small></button></li>";
       }).join("");
-      Array.prototype.forEach.call(ol.querySelectorAll("[data-l]"), function (b) { b.addEventListener("click", function () { level = +b.dataset.l; if (st) st.set("level", String(level + 1)); start(); }); });
-      Array.prototype.forEach.call(root.querySelectorAll("[data-mode]"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.mode === mode)); });
+      each("[data-l]", function (b) { b.addEventListener("click", function () { level = +b.dataset.l; if (st) st.set("level", String(level + 1)); start(); }); }, ol);
+    }
+    function reset() {
+      run.stop = true; run = { stop: false }; clearInterval(blitzTimer); fever(false);
+      win.hidden = true; panel.hidden = true; panel.innerHTML = ""; found.innerHTML = ""; say("");
+      h("time").textContent = "0:00";
+      map();
     }
 
     // ---------- start a level / the daily lock ----------
     function start() {
-      run.stop = true; run = { stop: false };
-      win.hidden = true; panel.hidden = true; panel.innerHTML = ""; found.innerHTML = ""; say("");
-      $('[data-h="time"]', root).textContent = "0:00";
-      map();
+      reset();
       var L, rsa = null;
       if (mode === "daily") {
         var D = dailyInfo(), primes = PR.filter(function (p) { return p > 20; }), a = 0, b = 0;
@@ -218,20 +492,22 @@
         L = LEVELS[level];
         if (L.kind === "rsa") { var p, q; do { p = randomPrime(L.digits, secureRand); q = randomPrime(L.digits, secureRand); } while (p === q); rsa = makeRsa(p, q, L.msg); }
       }
-      G = { L: L, rsa: rsa, throws: 0, hints: 0, misses: 0, log: [], t0: 0, done: false, tried: {} };
+      G = { L: L, rsa: rsa, throws: 0, hints: 0, misses: 0, log: [], t0: 0, done: false, tried: {}, fis: 0 };
+      G.tint = mode === "daily" ? "#34D399" : "#5B7CFF";
       $(".br-title", root).textContent = (mode === "daily" ? "" : "Level " + (level + 1) + " · ") + L.title;
       $(".br-intro", root).textContent = L.intro;
       hud();
+      if (!reduced) splash(mode === "daily" ? "DAILY #" + L.daily.num : "LEVEL " + (level + 1), L.title, 1100);
       if (L.kind === "final") return startFinal();
       if (L.kind === "composite") {
         var pool = [60, 84, 90, 126, 132, 150, 180, 210, 252, 330, 390, 462];
         G.cur = B(pool[Math.floor(secureRand() * pool.length)]); G.orig = G.cur;
-        drawLock(G.cur.toString(), "#5B7CFF");
+        drawLock(G.cur.toString(), G.tint);
         nEl.innerHTML = "";
         $(".br-cipher", root).innerHTML = "";
       } else {
         G.cur = rsa.n;
-        drawLock(rsa.n.toString(), "#5B7CFF");
+        drawLock(rsa.n.toString(), G.tint);
         var digits = rsa.n.toString().length;
         nEl.innerHTML = digits > 6 ? '<span class="br-big">' + rsa.n + "</span><small>" + digits + "-digit lock · public key e = " + rsa.e + "</small>" : "<small>public key: n = " + rsa.n + ", e = " + rsa.e + "</small>";
         $(".br-cipher", root).innerHTML = '<span class="br-k">Secret message</span> <span class="br-c">' + rsa.cipher.join(" · ") + "</span>";
@@ -240,19 +516,18 @@
       buildTools(L);
     }
 
+    function atomHtml(p, extra, k) { return '<button type="button" class="br-atom' + (extra || "") + '" data-p="' + p + '"' + (k ? ' data-k="' + k + '"' : "") + ' style="--h:' + hue(p) + '" aria-label="Throw ' + p + (k ? " (key " + k + ")" : "") + '">' + p + "</button>"; }
+    function wireTray() { each(".br-atom", function (b) { b.addEventListener("click", function () { throwAt(B(b.dataset.p), b); }); }, tray); }
     function buildTray(L) {
       var zone = $(".br-trayzone", root);
       zone.hidden = !!L.trayless;
       if (L.trayless) return;
       var lim = L.kind === "composite" ? L.tray : Math.min(1000, Number(isqrt(G.cur)) + 40);
       var root2 = Number(isqrt(G.cur));
-      $(".br-sqrt", root).innerHTML = L.kind === "composite" ? "Prime atoms: tap one to throw it." : "√n ≈ <b>" + root2 + "</b>. The smaller prime can't be bigger than that, so atoms past the line are dimmed.";
-      tray.innerHTML = sieve(lim).map(function (p) {
-        var beyond = L.kind !== "composite" && p > root2;
-        return '<button type="button" class="br-atom' + (beyond ? " br-beyond" : "") + '" data-p="' + p + '" style="--h:' + hue(p) + '" aria-label="Throw ' + p + '">' + p + "</button>";
-      }).join("");
+      $(".br-sqrt", root).innerHTML = L.kind === "composite" ? "Prime atoms: tap one to throw it (or press 1–6)." : "√n ≈ <b>" + root2 + "</b>. The smaller prime can't be bigger than that, so atoms past the line are dimmed.";
+      tray.innerHTML = sieve(lim).map(function (p, i) { return atomHtml(p, L.kind !== "composite" && p > root2 ? " br-beyond" : "", i < 9 ? i + 1 : 0); }).join("");
       var line = tray.querySelector(".br-beyond"); if (line) line.insertAdjacentHTML("beforebegin", '<span class="br-line" aria-hidden="true"></span>');
-      Array.prototype.forEach.call(tray.querySelectorAll(".br-atom"), function (b) { b.addEventListener("click", function () { throwAt(B(b.dataset.p), b); }); });
+      wireTray();
       var form = $(".br-type", root);
       form.hidden = L.kind === "composite";
       form.onsubmit = function (ev) {
@@ -266,61 +541,165 @@
 
     // ---------- throwing ----------
     function fly(from, colour, label, done) {
-      if (reduced || !from) return done();
-      var a = from.getBoundingClientRect(), s = stage.getBoundingClientRect(), c = lockCentre();
-      var orb = document.createElement("span");
+      if (reduced || !from) return done(null, 0, 0);
+      var a = from.getBoundingClientRect(), s = root.getBoundingClientRect(), c = lockCentre();
+      var orb = document.createElement("span"), x0 = a.left - s.left, y0 = a.top - s.top;
       orb.className = "br-atom br-flying"; orb.textContent = label; orb.style.setProperty("--h", colour);
-      orb.style.left = a.left - s.left + "px"; orb.style.top = a.top - s.top + "px";
-      stage.appendChild(orb);
+      orb.style.left = x0 + "px"; orb.style.top = y0 + "px";
+      layer.appendChild(orb);
       sfx.throw();
-      var dx = c.x - (a.left - s.left + a.width / 2), dy = c.y - (a.top - s.top + a.height / 2);
-      var an = orb.animate([{ transform: "translate(0,0) scale(1)" }, { transform: "translate(" + dx * 0.5 + "px," + (dy * 0.5 - 80) + "px) scale(1.4)" }, { transform: "translate(" + dx + "px," + dy + "px) scale(.6)" }], { duration: 420, easing: "cubic-bezier(.3,0,.6,1)" });
-      an.onfinish = function () { orb.remove(); done(); };
+      var dx = c.x - (x0 + a.width / 2), dy = c.y - (y0 + a.height / 2), live = true;
+      var an = orb.animate([{ transform: "translate(0,0) scale(1)" }, { transform: "translate(" + dx * 0.5 + "px," + (dy * 0.5 - 80) + "px) scale(1.4)" }, { transform: "translate(" + dx + "px," + dy + "px) scale(.6)" }], { duration: G && G.blitz ? 240 : 420, easing: "cubic-bezier(.3,0,.6,1)", fill: "forwards" });
+      (function tr() { if (!live) return; var p = rel(orb); trail(p.x, p.y, colour); requestAnimationFrame(tr); })();
+      an.onfinish = function () { live = false; done(orb, dx, dy); };
     }
 
     function throwAt(p, btn) {
       if (!G || G.done || G.busy) return;
-      var key = p.toString();
-      if (G.tried[key]) return say(key + " already tried: remainder " + G.tried[key] + ".", "bad");
-      startClock(); G.busy = true;
-      fly(btn, hue(p), key, function () {
-        G.busy = false; G.throws++;
-        var r = G.cur % p;
-        if (r === 0n && p > 1n && p < G.cur) hit(p, btn);
-        else if (p >= G.cur) { G.misses++; G.log.push(0); shake(); sfx.miss(); buzz(12); say(key + " is not smaller than " + G.cur + ". The factor must be.", "bad"); }
-        else miss(p, r, btn);
+      var key = p.toString(), g = G;
+      if (!g.blitz && g.tried[key]) return say(key + " already tried: remainder " + g.tried[key] + ".", "bad");
+      startClock(); g.busy = true;
+      fly(btn, hue(p), key, function (orb, dx, dy) {
+        if (G !== g || g.done) { if (orb) orb.remove(); return; }
+        g.busy = false; g.throws++;
+        var r = g.cur % p;
+        if (g.blitz) { if (r === 0n) hit(p, btn, orb); else miss(p, r, btn, orb, dx, dy); return hud(); }
+        if (r === 0n && p > 1n && p < g.cur) hit(p, btn, orb);
+        else if (p >= g.cur) { g.misses++; g.log.push(0); shake(); deflect(orb, dx, dy); sfx.miss(); buzz(12); say(key + " is not smaller than " + g.cur + ". The factor must be.", "bad"); }
+        else miss(p, r, btn, orb, dx, dy);
         hud();
       });
     }
-    function miss(p, r, btn) {
-      G.misses++; G.log.push(0); G.tried[p.toString()] = r.toString();
-      shake(); sfx.miss(); buzz(12);
+    function miss(p, r, btn, orb, dx, dy) {
+      G.misses++; G.log.push(0);
+      shake(); deflect(orb, dx, dy); sfx.miss(); buzz(12);
+      var c = lockCentre();
+      if (G.blitz) { // a miss costs 2 seconds and the combo
+        G.combo = 0; fever(false); G.end -= 2000;
+        pop("−2 s", c.x, c.y - 40, "bad");
+        return say(G.cur + " ÷ " + p + " leaves " + r + ". Combo lost.", "bad");
+      }
+      G.tried[p.toString()] = r.toString();
+      pop("r = " + r, c.x, c.y - 40, "bad");
       say(G.cur + " ÷ " + p + " leaves remainder <b>" + r + "</b>. Not a factor.", "bad");
       if (btn) { btn.classList.add("br-tried"); btn.setAttribute("aria-label", p + ": tried, remainder " + r); btn.disabled = true; }
     }
-    function hit(p, btn) {
-      G.log.push(1);
-      sfx.crack(); buzz([20, 40, 30]);
+    function hit(p, btn, orb) {
+      var g = G, c = lockCentre();
+      if (orb) orb.remove();
+      g.log.push(1);
+      buzz([20, 40, 30]);
+      if (g.blitz) return blitzHit(p, c);
+      sfx.crack();
       crack(hue(p));
-      if (btn && G.L.kind !== "composite") btn.classList.add("br-hit");
+      pop("✓ " + p, c.x, c.y - 50);
+      if (btn && g.L.kind !== "composite") btn.classList.add("br-hit");
       found.insertAdjacentHTML("beforeend", '<span class="br-atom br-static" style="--h:' + hue(p) + '">' + p + "</span>");
-      var rest = G.cur / p;
-      if (G.L.kind === "composite") {
-        G.cur = rest;
+      var rest = g.cur / p;
+      if (g.L.kind === "composite") {
+        g.cur = rest;
         say(p + " fits. " + (rest > 1n ? "What's left: " + rest + "." : ""), "good");
         setTimeout(function () {
+          if (G !== g) return;
           if (rest === 1n || isPrime(rest)) {
             if (rest > 1n) found.insertAdjacentHTML("beforeend", '<span class="br-atom br-static" style="--h:' + hue(rest) + '">' + rest + "</span>");
             return finish();
           }
-          drawLock(rest.toString(), "#5B7CFF");
-          Array.prototype.forEach.call(tray.querySelectorAll(".br-tried"), function (b) { b.classList.remove("br-tried"); b.disabled = false; b.setAttribute("aria-label", "Throw " + b.dataset.p); });
-          G.tried = {};
+          drawLock(rest.toString(), g.tint, ++g.fis);
+          each(".br-tried", function (b) { b.classList.remove("br-tried"); b.disabled = false; b.setAttribute("aria-label", "Throw " + b.dataset.p + (b.dataset.k ? " (key " + b.dataset.k + ")" : "")); }, tray);
+          g.tried = {};
         }, reduced ? 50 : 650);
       } else {
+        slowmo(70, 380);
         found.insertAdjacentHTML("beforeend", '<span class="br-atom br-static" style="--h:' + hue(rest) + '">' + rest + "</span>");
-        setTimeout(finish, reduced ? 50 : 700);
+        setTimeout(function () { if (G === g) finish(); }, reduced ? 50 : 700);
       }
+    }
+
+    // ---------- Blitz: 60 seconds, crystals made of small primes, combos and fever ----------
+    function startBlitz() {
+      reset();
+      $(".br-map", root).hidden = true; tools.innerHTML = ""; nEl.innerHTML = ""; $(".br-cipher", root).innerHTML = "";
+      G = { blitz: true, L: { title: "Blitz", kind: "blitz" }, score: 0, combo: 0, maxCombo: 0, crystals: 0, throws: 0, misses: 0, hints: 0, log: [], tried: {}, t0: 0, end: 0, busy: true, done: false, fis: 0 };
+      $(".br-title", root).textContent = "Blitz · 60 seconds";
+      $(".br-intro", root).textContent = "Break each crystal all the way down to 1. Five hits in a row starts a fever: double points. A miss costs 2 seconds.";
+      $(".br-trayzone", root).hidden = false; $(".br-type", root).hidden = true;
+      $(".br-sqrt", root).textContent = "Tap an atom or press keys 1–9.";
+      tray.innerHTML = BLITZ.map(function (p, i) { return atomHtml(p, "", i + 1); }).join("");
+      wireTray();
+      newCrystal(); hud();
+      var g = G, n = reduced ? 0 : 3;
+      (function count() {
+        if (G !== g) return;
+        if (n) { splash(String(n), "", 600); sfx.count(); n--; setTimeout(count, 650); return; }
+        splash("GO!", "", 600); sfx.go();
+        g.busy = false; g.t0 = performance.now(); g.end = g.t0 + 60000;
+        blitzTimer = setInterval(blitzTick, 100);
+      })();
+    }
+    function newCrystal() {
+      var k = 2 + Math.min(2, Math.floor(G.crystals / 4)), lim = Math.min(9, 4 + G.crystals), n = 1n;
+      for (var i = 0; i < k; i++) n *= B(BLITZ[Math.floor(secureRand() * lim)]);
+      G.cur = n; G.fis = 0;
+      G.tint = HUES[G.crystals % HUES.length];
+      drawLock(n.toString(), G.tint, 0);
+      say("Crystal " + (G.crystals + 1) + ": " + n, "");
+    }
+    function blitzHit(p, c) {
+      var g = G;
+      g.combo++; g.maxCombo = Math.max(g.maxCombo, g.combo);
+      var pts = 100 * (g.combo >= 5 ? 2 : 1) * (1 + Math.floor(g.combo / 10));
+      g.score += pts; g.cur /= p;
+      sfx.combo(g.combo);
+      pop("+" + pts, c.x, c.y - 50, g.combo >= 5 ? "hot" : "");
+      burst(c.x, c.y, hue(p), 24); ring(c.x, c.y, hue(p), 80);
+      if (g.combo === 5) { fever(true); splash("FEVER!", "double points", 900); sfx.fever(); award("fever"); }
+      if (g.combo === 10) award("combo10");
+      if (g.cur === 1n) {
+        g.crystals++; g.score += 250; sfx.crack(); crack(g.tint);
+        setTimeout(function () { pop("+250 CLEAR", c.x, c.y - 90, "hot"); }, 120);
+        if (g.crystals === 1) award("first");
+        setTimeout(function () { if (G === g && !g.done) newCrystal(); }, reduced ? 0 : 260);
+      } else {
+        drawLock(g.cur.toString(), g.tint, ++g.fis);
+        say(p + " fits. What's left: " + g.cur + ".", "good");
+      }
+      hud();
+    }
+    function blitzTick() {
+      var g = G; if (!g || !g.blitz || g.done || !g.end || g.paused) return;
+      var left = g.end - performance.now(), sec = Math.ceil(left / 1000);
+      hud();
+      if (left <= 0) return blitzOver();
+      if (sec <= 5 && sec !== g.lastSec) { g.lastSec = sec; sfx.tick(); }
+    }
+    function blitzOver() {
+      var g = G; g.done = true; clearInterval(blitzTimer); fever(false); sfx.timeup(); splash("TIME!", "", 900);
+      h("time").textContent = "0:00";
+      var best = save.blitz.best || 0, isBest = g.score > best && g.score > 0;
+      save.blitz = { best: Math.max(best, g.score), games: (save.blitz.games || 0) + 1, last: g.score }; store.set(save);
+      var acc = g.throws ? Math.round((g.throws - g.misses) / g.throws * 100) : 0;
+      addXp(g.score / 20);
+      if (g.score >= 2000) award("blitz2k");
+      if (g.score >= 5000) award("blitz5k");
+      if (isBest) finale();
+      setTimeout(function () {
+        if (G !== g) return;
+        win.innerHTML = '<p class="br-k">Time\'s up</p><h3 id="br-win-h">' + fmt(g.score) + " points</h3>" +
+          (isBest ? '<p class="br-best">NEW BEST</p>' : '<p class="br-k">Best: ' + fmt(save.blitz.best) + "</p>") +
+          '<p class="br-k">' + g.crystals + (g.crystals === 1 ? " crystal" : " crystals") + " · best combo ×" + g.maxCombo + " · " + acc + "% accuracy · +" + fmt(Math.round(g.score / 20)) + " XP</p>" +
+          '<p class="br-actions"><button type="button" data-again>Play again</button><button type="button" data-share>Share</button><button type="button" data-menu>Menu</button></p>';
+        win.hidden = false;
+        $("[data-again]", win).addEventListener("click", startBlitz);
+        $("[data-menu]", win).addEventListener("click", leave);
+        var sh = $("[data-share]", win);
+        sh.addEventListener("click", function () {
+          var text = "BREAK RSA · Blitz\n⚡ " + fmt(g.score) + " points · " + g.crystals + " crystals · best combo ×" + g.maxCombo + "\nhttps://malavnaik.com/labs/rsa/?mode=blitz";
+          if (navigator.share) navigator.share({ text: text }).catch(function () {});
+          else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { sh.textContent = "Copied to clipboard"; });
+        });
+        $("[data-again]", win).focus();
+      }, reduced ? 0 : 900);
     }
 
     // ---------- tools ----------
@@ -396,7 +775,6 @@
         '<canvas class="br-rho" width="320" height="320" aria-label="Plot of the random walk"></canvas><p class="br-live"></p><p class="br-k br-eta"></p>';
       var cv = $(".br-rho", panel), g = cv.getContext("2d"), live = $(".br-live", panel), eta = $(".br-eta", panel), last = null, drawn = 0;
       g.fillStyle = "#05060A"; g.fillRect(0, 0, 320, 320);
-      var nF = Number(n);
       function plot(v) { // angle from the walk's value, radius from its step: a growing spiral of the walk
         var a = (Number(v % 100000n) / 100000) * Math.PI * 2, r = 30 + Math.min(125, Math.sqrt(drawn) * 2.2);
         var px = 160 + Math.cos(a) * r, py = 160 + Math.sin(a) * r;
@@ -432,25 +810,31 @@
       return cost <= 2 ? 3 : cost <= 5 ? 2 : 1;
     }
     function finish() {
-      G.done = true; sfx.win();
-      var ms = G.t0 ? performance.now() - G.t0 : 0, s = stars(), R = G.rsa;
-      if (mode === "campaign") { save.stars[level] = Math.max(save.stars[level] || 0, s); store.set(save); map(); }
+      G.done = true; sfx.win(); finale();
+      var ms = G.t0 ? performance.now() - G.t0 : 0, s = stars(), R = G.rsa, xp = 0;
+      if (mode === "campaign") { save.stars[level] = Math.max(save.stars[level] || 0, s); store.set(save); map(); xp = 30 * s; }
       var plain = R ? decode(R.cipher.map(function (c) { return modPow(c, modInv(R.e, R.phi), R.n); }), R.k) : "";
       var dRes = null;
-      if (mode === "daily") { dRes = { throws: G.throws, hints: G.hints, ms: ms, log: G.log.slice(0, 24) }; if (!save.daily[G.L.daily.key]) { save.daily[G.L.daily.key] = dRes; store.set(save); } }
+      if (mode === "daily") { dRes = { throws: G.throws, hints: G.hints, ms: ms, log: G.log.slice(0, 24) }; if (!save.daily[G.L.daily.key]) { save.daily[G.L.daily.key] = dRes; store.set(save); xp = 150; } award("daily"); if (streak() >= 3) award("streak3"); }
+      award("first");
+      if (s === 3 && mode === "campaign") award("stars3");
+      if (G.unit === "steps") award("rho");
+      if ([0, 1, 2, 3, 4, 5].every(function (i) { return save.stars[i]; })) award("campaign");
+      if (xp) addXp(xp);
       var d = R ? modInv(R.e, R.phi) : 0n;
       var maths = R ? '<details><summary>Show the maths</summary><p class="br-mono">n = ' + R.p + " × " + R.q + "<br>φ(n) = (p − 1)(q − 1) = " + R.phi + "<br>d = e⁻¹ mod φ(n) = " + d + "<br>message block = c<sup>d</sup> mod n, read as letters (A = 1 … Z = 26, space = 0)</p></details>" : "";
       win.innerHTML = '<p class="br-k">Unlocked</p><h3 id="br-win-h">' + (R ? '<span class="br-plain"></span>' : "Broken into atoms: " + esc(G.orig + " = " + Array.prototype.map.call(found.children, function (e) { return e.textContent; }).join(" × "))) + "</h3>" +
         '<p class="br-stars" aria-label="' + s + ' stars">' + "★★★".slice(0, s) + '<span>' + "☆☆☆".slice(0, 3 - s) + "</span></p>" +
-        '<p class="br-k">' + fmt(G.throws) + " " + (G.unit || (G.throws === 1 ? "throw" : "throws")) + (G.hints ? " · " + G.hints + (G.hints === 1 ? " hint" : " hints") : "") + (ms ? " · " + clock(ms) : "") + "</p>" + maths +
-        '<p class="br-actions">' + (mode === "daily" ? '<button type="button" data-share>Share result</button>' : level < LEVELS.length - 1 ? '<button type="button" data-next>Next level</button>' : "") + '<button type="button" data-again>' + (mode === "daily" ? "Practise with a random lock" : "Play again") + "</button></p>";
+        '<p class="br-k">' + fmt(G.throws) + " " + (G.unit || (G.throws === 1 ? "throw" : "throws")) + (G.hints ? " · " + G.hints + (G.hints === 1 ? " hint" : " hints") : "") + (ms ? " · " + clock(ms) : "") + (xp ? " · +" + xp + " XP" : "") + "</p>" + maths +
+        '<p class="br-actions">' + (mode === "daily" ? '<button type="button" data-share>Share result</button>' : level < LEVELS.length - 1 ? '<button type="button" data-next>Next level</button>' : "") + '<button type="button" data-again>' + (mode === "daily" ? "Practise with a random lock" : "Play again") + '</button><button type="button" data-menu>Menu</button></p>';
       win.hidden = false;
       if (R) { // typewriter decrypt
         var out = $(".br-plain", win), i = 0, scr = "ABCDEFGHIJKLMNOPQRSTUVWXYZ#%&";
         (function type() { if (i > plain.length) return; out.textContent = plain.slice(0, i) + (i < plain.length ? scr[Math.floor(Math.random() * scr.length)] : ""); i++; setTimeout(type, reduced ? 0 : 60); })();
       }
       var nx = $("[data-next]", win); if (nx) { nx.addEventListener("click", function () { level++; if (st) st.set("level", String(level + 1)); start(); }); nx.focus(); }
-      $("[data-again]", win).addEventListener("click", function () { if (mode === "daily") { mode = "campaign"; level = 1; if (st) st.set("mode", "campaign"); } start(); });
+      $("[data-again]", win).addEventListener("click", function () { if (mode === "daily") { mode = "campaign"; level = 1; if (st) { st.set("mode", "campaign"); st.set("level", "2"); } } start(); });
+      $("[data-menu]", win).addEventListener("click", leave);
       var sh = $("[data-share]", win);
       if (sh) { sh.focus(); sh.addEventListener("click", function () {
         var r = save.daily[G.L.daily.key] || dRes;
@@ -480,7 +864,7 @@
           if (secs > 10) {
             var yrs = log10All - Math.log10(rate) - Math.log10(31557600);
             verdict.innerHTML = "No factor. At this speed, finishing would take <b>about 10^" + Math.round(yrs) + " years</b>. The universe is about 1.4 × 10^10 years old. The best real method, the General Number Field Sieve, is enormously faster than this, and RSA-2048 is still out of reach.";
-            b.disabled = false; b.textContent = "Try again";
+            b.disabled = false; b.textContent = "Try again"; award("wall");
           }
         }, function () { return my.stop; });
       });
@@ -488,6 +872,7 @@
         startClock();
         var t0 = performance.now(), ok = B(RSA896.p) * B(RSA896.q) === B(RSA896.n), ms = performance.now() - t0;
         var c = lockCentre(); burst(c.x, c.y, ok ? "#34D399" : "#F87171", 90); (ok ? sfx.win : sfx.miss)();
+        if (ok) { ring(c.x, c.y, "#FDE68A", 220); impactFrame(); award("verify"); }
         panel.hidden = false;
         panel.innerHTML = '<p class="br-k">RSA-896: the two primes published on 19 September 2026</p><p class="br-mono br-small">p = ' + RSA896.p + "<br><br>q = " + RSA896.q + "</p>" +
           '<p class="' + (ok ? "br-good" : "br-bad") + '"><b>' + (ok ? "p × q equals RSA-896, digit for digit." : "Mismatch.") + "</b> Checked in " + (ms < 1 ? "under a millisecond" : ms.toFixed(1) + " ms") + ". Finding those primes took tens of GPU-years. That gap, easy to check and hard to find, is what keeps RSA safe. <a href=\"https://saweis.net/posts/rsa-896.html\">Source</a></p>";
@@ -495,6 +880,6 @@
     }
 
     if (st && !card.querySelector(".share")) card.appendChild(st.link(card));
-    start();
+    renderMenu(); resize(); wake();
   };
 })();
