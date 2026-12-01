@@ -82,15 +82,35 @@
 
   // ---------- sound and music (synthesised with Web Audio; starts only after a tap) ----------
   var snd = { ctx: null, on: store.get().mute !== true };
-  function ac() { // one audio context with a master bus: dry signal plus a soft hall reverb (an impulse made from decaying noise)
+  // Phones. iPhones mute web audio while the side switch is on silent unless the page asks to be treated as media
+  // ("playback"): the Audio Session API does that on Safari 16.4+, a silent looping <audio> element on older iPhones.
+  // Phones also pause audio (calls, app switches), so each tap during play wakes it again.
+  var keepAlive = null, isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  function silentWav() { // half a second of silence as a WAV file, built in memory
+    var n = 4000, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), w = function (o, str) { for (var i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
+    w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 8000, true); v.setUint32(28, 16000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 2, true);
+    return URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
+  }
+  function unlockAudio(playing) {
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+    try { if (snd.ctx && snd.ctx.state !== "running") snd.ctx.resume(); } catch (e) {}
+    if (playing && isIOS && !navigator.audioSession) try { if (!keepAlive) { keepAlive = new Audio(silentWav()); keepAlive.loop = true; } if (keepAlive.paused) keepAlive.play().catch(function () {}); } catch (e) {}
+  }
+  function ac() { // one audio context: a master bus with a soft hall reverb (an impulse made from decaying noise), then a
+    // compressor and make-up gain so the mix stays clearly audible on small phone speakers
     try {
       if (!snd.ctx) {
+        unlockAudio(false);
         var c = snd.ctx = new (window.AudioContext || window.webkitAudioContext)();
-        snd.bus = c.createGain(); snd.bus.connect(c.destination);
+        var comp = c.createDynamicsCompressor(), make = c.createGain();
+        comp.threshold.value = -22; comp.knee.value = 12; comp.ratio.value = 3.5; comp.attack.value = 0.005; comp.release.value = 0.25; make.gain.value = 1.6;
+        comp.connect(make).connect(c.destination);
+        snd.bus = c.createGain(); snd.bus.connect(comp);
         var len = Math.floor(c.sampleRate * 2.4), ir = c.createBuffer(2, len, c.sampleRate);
         for (var ch = 0; ch < 2; ch++) { var d = ir.getChannelData(ch); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
         var conv = c.createConvolver(), wet = c.createGain(); conv.buffer = ir; wet.gain.value = 0.22;
-        snd.bus.connect(conv).connect(wet).connect(c.destination);
+        snd.bus.connect(conv).connect(wet).connect(comp);
         loadBank(c);
       }
       return snd.ctx;
@@ -720,14 +740,14 @@
         try { history.pushState({ br: 1 }, ""); } catch (e) {}
       }
       menu.hidden = true; play.hidden = false; play.scrollTop = 0;
-      resize(); music.start(); wake();
+      resize(); if (snd.on) unlockAudio(true); music.start(); wake();
     }
     function leave() { if (history.state && history.state.br) history.back(); else exitFull(); }
     function exitFull() {
       run.stop = true; if (G) G.done = true; G = null; clearInterval(blitzTimer); fever(false);
       root.classList.remove("br-rama", "br-3d-on");
       full = false; root.classList.remove("br-full"); document.documentElement.classList.remove("br-noscroll");
-      play.hidden = true; menu.hidden = false; music.stop(); parts = [];
+      play.hidden = true; menu.hidden = false; music.stop(); parts = []; if (keepAlive) keepAlive.pause();
       renderMenu(); resize(); wake();
       var b = menu.querySelector('[data-go="' + mode + '"]'); if (b) b.focus();
     }
@@ -740,9 +760,10 @@
         if (a && !a.disabled) { e.preventDefault(); a.click(); }
       }
     });
+    ["pointerdown", "touchend", "keydown"].forEach(function (ev) { document.addEventListener(ev, function () { if (full && snd.on) unlockAudio(true); }, true); });
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) { try { if (snd.ctx) snd.ctx.suspend(); } catch (e) {} if (G && G.blitz && G.end && !G.done) G.paused = performance.now(); }
-      else { try { if (snd.ctx && music.playing) snd.ctx.resume(); } catch (e) {} if (G && G.paused) { G.end += performance.now() - G.paused; G.paused = 0; } wake(); }
+      else { try { if (snd.ctx && snd.on) snd.ctx.resume(); } catch (e) {} if (G && G.paused) { G.end += performance.now() - G.paused; G.paused = 0; } wake(); }
     });
     if (window.IntersectionObserver) new IntersectionObserver(function (en) { vis = full || en[0].isIntersecting; if (vis) wake(); }).observe(root);
     if (window.ResizeObserver) new ResizeObserver(resize).observe(root); else window.addEventListener("resize", resize);
