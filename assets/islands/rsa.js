@@ -103,10 +103,16 @@
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g).connect(dest || snd.bus || c.destination); o.start(t); o.stop(t + dur + 0.05);
   }
-  function noise(c, t, dur, gain, hp, dest) {
-    if (!snd.noise) { snd.noise = c.createBuffer(1, c.sampleRate, c.sampleRate); var d = snd.noise.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  function noiseBuf(c) { if (!snd.noise) { snd.noise = c.createBuffer(1, c.sampleRate, c.sampleRate); var d = snd.noise.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } return snd.noise; }
+  function sweep(c, t, dur, gain, f0, f1) { // air rushing past: band-passed noise whose pitch falls
     var s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
-    s.buffer = snd.noise; f.type = "highpass"; f.frequency.value = hp;
+    s.buffer = noiseBuf(c); f.type = "bandpass"; f.Q.value = 1.4; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(gain, t + dur * 0.25); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f).connect(g).connect(snd.bus || c.destination); s.start(t); s.stop(t + dur + 0.02);
+  }
+  function noise(c, t, dur, gain, hp, dest) {
+    var s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = noiseBuf(c); f.type = "highpass"; f.frequency.value = hp;
     g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     s.connect(f).connect(g).connect(dest); s.start(t); s.stop(t + dur + 0.02);
   }
@@ -117,10 +123,10 @@
   }
   var sfx = {
     tick: function () { tone([2400], 0.03, "square", 0.03); },
-    throw: function () { if (music.raga) { var c = snd.on && ac(); if (c) try { noise(c, c.currentTime, 0.22, 0.1, 1600, c.destination); } catch (e) {} return; } tone([300], 0.18, "sine", 0.06, 3); },
+    throw: function () { var c = snd.on && ac(); if (c) try { var t = c.currentTime; voice(c, 165, t, 0.22, "triangle", 0.12, 0.7); sweep(c, t + 0.02, 0.34, 0.16, 2600, 450); } catch (e) {} }, // bowstring twang + whoosh
     miss: function () { tone([110], 0.25, "sine", 0.25, 0.5); },
-    crack: function () { if (music.raga) return bell(); tone([1568, 2349, 3136], 0.5, "triangle", 0.09); tone([70], 0.3, "sine", 0.3, 0.6); },
-    win: function () { if (music.raga) return shankh(); tone([523, 659, 784, 1047], 0.6, "triangle", 0.1); },
+    crack: function () { bell(); },
+    win: function () { shankh(); },
     hint: function () { tone([880, 1320], 0.25, "sine", 0.06); },
     combo: function (n) { tone([440 * Math.pow(2, Math.min(n, 14) / 12)], 0.12, "square", 0.04); },
     fever: function () { tone([523, 784, 1047, 1568], 0.3, "sawtooth", 0.05); },
@@ -149,17 +155,36 @@
   }
   var buzz = function (ms) { var ua = navigator.userActivation; if (navigator.vibrate && (!ua || ua.hasBeenActive)) try { navigator.vibrate(ms); } catch (e) {} }; // haptics only after a real tap
 
-  // Synthwave loop: 4 bars (Am F C G), 16 steps a bar, scheduled slightly ahead of the audio clock.
-  var CHORDS = [[45, 69, 72, 76], [41, 65, 69, 72], [48, 67, 72, 76], [43, 67, 71, 74]]; // bass root, then triad (MIDI)
+  // The score, for the whole game: a slow epic in raga Bhairav on D (semitones 0 1 4 5 7 8 11), 72 beats a minute,
+  // a 4-bar loop scheduled slightly ahead of the audio clock. Layers: a drone on Sa and Pa, warm string pads that swell,
+  // a dhol-like drum (a deep hit with a falling pitch), and a bansuri-like flute that glides between notes, all through
+  // the hall reverb. Blitz's fever adds driving eighth-note drums.
   var midi = function (m) { return 440 * Math.pow(2, (m - 69) / 12); };
-  var music = { on: store.get().music !== false, playing: false, fever: false, bpm: 112, step: 0, next: 0, t0: 0, timer: 0, out: null, lp: null,
+  var SA = 38, PADS = [[0, 4, 7], [1, 5, 8], [0, 4, 7], [-1, 4, 7]];
+  var FLUTE = [[0, 7, 2], [2, 8, 1], [3, 7, 1], [4, 4, 2.5], [7, 5, 1], [8, 4, 1.5], [9.5, 1, 1], [10.5, 0, 3], [14, -1, 1], [15, 0, 1]]; // [beat, note, beats]
+  function pad(c, f, t, dur, gain, dest) { // two detuned saws through a filter that opens and closes: a soft string section
+    var g = c.createGain(), lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.Q.value = 0.7;
+    lp.frequency.setValueAtTime(380, t); lp.frequency.linearRampToValueAtTime(1300, t + dur * 0.5); lp.frequency.linearRampToValueAtTime(480, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(gain, t + dur * 0.35); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    [-7, 7].forEach(function (ct) { var o = c.createOscillator(); o.type = "sawtooth"; o.frequency.value = f; o.detune.value = ct; o.connect(lp); o.start(t); o.stop(t + dur + 0.05); });
+    lp.connect(g).connect(dest);
+  }
+  function drum(c, t, gain, dest) { voice(c, 110, t, 0.5, "sine", gain, 0.45, dest); noise(c, t, 0.08, gain * 0.25, 300, dest); }
+  function flute(c, f, t, dur, gain, dest, from) { // breathy, with vibrato that grows, gliding in from the previous note
+    var o = c.createOscillator(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(from || f, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.12);
+    lfo.frequency.value = 5.2; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * 0.008, t + dur * 0.6); lfo.connect(lg).connect(o.frequency);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(gain, t + 0.08); g.gain.setValueAtTime(gain, t + dur * 0.7); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(dest); o.start(t); lfo.start(t); o.stop(t + dur + 0.05); lfo.stop(t + dur + 0.05);
+    noise(c, t, 0.12, gain * 0.15, 2500, dest);
+  }
+  var music = { on: store.get().music !== false, playing: false, fever: false, bpm: 72, step: 0, next: 0, t0: 0, timer: 0, out: null,
     start: function () {
       if (music.playing || !snd.on || !music.on) return;
       var c = ac(); if (!c) return;
       try {
         if (c.state === "suspended") c.resume();
-        music.out = c.createGain(); music.out.gain.value = 0.55; music.out.connect(snd.bus || c.destination);
-        music.lp = c.createBiquadFilter(); music.lp.type = "lowpass"; music.lp.frequency.value = 1100; music.lp.connect(music.out);
+        music.out = c.createGain(); music.out.gain.value = 0.6; music.out.connect(snd.bus || c.destination);
         music.playing = true; music.step = 0; music.next = music.t0 = c.currentTime + 0.06;
         music.timer = setInterval(schedule, 25);
       } catch (e) { music.playing = false; }
@@ -171,35 +196,19 @@
       try { o.gain.setTargetAtTime(0.0001, c.currentTime, 0.05); setTimeout(function () { o.disconnect(); }, 400); } catch (e) {}
     }
   };
-  // Siege of Lanka music: tanpura drone (Pa Sa Sa Sa), tabla in keherwa (8 beats: Dha Ge Na Ti Na Ka Dhi Na),
-  // and a bansuri phrase in raga Yaman (Sa Re Ga Ma# Pa Dha Ni). Notes are semitones above Sa; null is a rest.
-  var BANSURI = [null, null, null, null, null, null, null, null, -1, 2, 4, null, 2, 0, null, null, 4, 6, 7, null, 6, 4, 2, null, 7, 9, 11, 12, 11, 9, 7, null];
-  function raga(c, t, s, i, spb, out) {
-    var SA = 50;
-    if (i % 4 === 0) { var tp = [SA - 5, SA, SA, SA - 12][i / 4]; voice(c, midi(tp), t, spb * 7, "sawtooth", 0.04, 0, music.lp); voice(c, midi(tp + 12) * 1.003, t, spb * 6, "sine", 0.02, 0, out); }
-    if (i % 2 === 0) {
-      var m = i / 2;
-      if (m === 0 || m === 1 || m === 6) voice(c, 95, t, 0.35, "sine", 0.32, m === 1 ? 1.35 : 0.62, out); // bayan (bass drum)
-      if (m === 0 || m === 2 || m === 4 || m === 6 || m === 7) voice(c, m === 4 ? 620 : 700, t, 0.12, "sine", 0.07, 0, out); // dayan ring
-      if (m === 3 || m === 5) noise(c, t, 0.04, 0.06, 2500, out);
-      var n = BANSURI[(s >> 1) % 32];
-      if (n !== null) { voice(c, midi(SA + 24 + n), t, spb * 3.4, "sine", 0.05, 0, out); voice(c, midi(SA + 24 + n) * 2.003, t, spb * 2.5, "sine", 0.008, 0, out); }
-    }
-  }
   function schedule() {
     var c = snd.ctx; if (!c || !music.playing) return;
-    var spb = 60 / (music.raga ? 80 : music.bpm) / 4, out = music.out;
+    var e8 = 60 / music.bpm / 2, out = music.out;
     try {
-      while (music.next < c.currentTime + 0.12) {
-        var s = music.step % 64, ch = CHORDS[s >> 4], i = s & 15, t = music.next;
-        if (music.raga) { raga(c, t, s, i, spb, out); music.next += spb; music.step++; continue; }
-        if (i % 4 === 0) voice(c, 150, t, 0.16, "sine", 0.45, 0.27, out); // kick
-        if (i % 4 === 2) noise(c, t, 0.03, 0.05, 7000, out); // hat
-        if (i === 4 || i === 12) noise(c, t, 0.12, 0.09, 1800, out); // snare
-        if (i % 2 === 0) voice(c, midi(ch[0] + (i % 4 ? 12 : 0)), t, spb * 1.6, "triangle", 0.12, 0, out); // bass
-        if (i === 0) for (var k = 1; k < 4; k++) voice(c, midi(ch[k]), t, spb * 15, "sawtooth", 0.025, 0, music.lp); // pad
-        if (music.fever && i % 2 === 0) voice(c, midi(ch[1 + (i / 2) % 3] + 12), t, spb * 0.9, "square", 0.025, 0, out); // fever lead
-        music.next += spb; music.step++;
+      while (music.next < c.currentTime + 0.15) {
+        var s = music.step % 32, bar = s >> 3, loop = Math.floor(music.step / 32), t = music.next;
+        if (s === 0) { pad(c, midi(SA), t, e8 * 32, 0.05, out); pad(c, midi(SA + 7), t, e8 * 32, 0.035, out); } // drone
+        if (s % 8 === 0) PADS[bar].forEach(function (n) { pad(c, midi(SA + 24 + n), t, e8 * 8.5, 0.028, out); });
+        if (s % 8 === 0) drum(c, t, 0.5, out); else if (s % 8 === 4) drum(c, t, 0.3, out); else if (s % 8 === 7) drum(c, t, 0.16, out);
+        if (music.fever && s % 2 === 1) { drum(c, t, 0.13, out); noise(c, t, 0.03, 0.05, 5000, out); }
+        if (loop % 2 === 1) FLUTE.forEach(function (n, k) { if (n[0] * 2 === s) { var pv = FLUTE[(k + FLUTE.length - 1) % FLUTE.length]; flute(c, midi(SA + 36 + n[1]), t, n[2] * e8 * 2, 0.055, out, midi(SA + 36 + pv[1])); } });
+        if (s === 0 && loop % 4 === 2) [1, 2.76, 5.4].forEach(function (r, k) { voice(c, 620 * r, t, 2.2 / (k + 1), "sine", 0.03 / (k + 1), 0, out); }); // a distant temple bell
+        music.next += e8; music.step++;
       }
     } catch (e) {}
   }
@@ -394,7 +403,7 @@
       L3load = import(new URL("rsa-lanka3d.js", SELF).href).then(function (m) {
         L3 = m.create(cv3, { reduced: reduced, defeated: save.rama || 0, force: !!(st && st.get("gfx") === "high"), sound: function (n) { (sfx[n] || function () {})(); }, onLost: function () { L3 = null; L3load = "off"; root.classList.remove("br-3d-on"); drawLock(lockEl.dataset.n || "", G && G.tint || "#F59E0B"); } });
         L3.setHeads(save.rama || 0, head);
-        if (full && mode === "ramayana") { root.classList.add("br-3d-on"); L3.intro(); wake(); }
+        if (full) { root.classList.add("br-3d-on"); L3.setRavana(mode === "ramayana"); if (mode === "ramayana") L3.intro(); wake(); }
       }).catch(function (e) { L3 = null; if (window.console) console.warn("BREAK RSA: 3D Lanka unavailable, keeping the 2D scene.", e && e.message); });
     }
     var on3d = function () { return !!L3 && root.classList.contains("br-3d-on"); };
@@ -427,7 +436,7 @@
     $(".br-back", root).addEventListener("click", function () { leave(); });
 
     // ---------- background sky (2D canvas, half resolution) ----------
-    var skyCv = $(".br-sky", root), sc = skyCv.getContext("2d"), skyFlash = 0, warm = 0;
+    var skyCv = $(".br-sky", root), sc = skyCv.getContext("2d"), skyFlash = 0;
     var STARS = []; for (var si = 0; si < 110; si++) STARS.push({ x: Math.random(), y: Math.random() * 0.6, r: 0.4 + Math.random() * 1.1, p: Math.random() * 7 });
     var EMB = []; for (var ei = 0; ei < 45; ei++) EMB.push({ x: 0.56 + Math.random() * 0.44, o: Math.random(), sp: 0.4 + Math.random() * 0.8, r: 0.6 + Math.random() * 1.4 });
     // Siege of Lanka scene: dusk sky, golden Lanka on Trikuta's peaks, the sea, and Ram Setu leading to it. It grows lighter
@@ -484,32 +493,10 @@
       if (skyFlash > 0.01) { sc.fillStyle = "rgba(255,230,160," + skyFlash * 0.4 + ")"; sc.fillRect(0, 0, W, H); skyFlash *= 0.86; } else skyFlash = 0;
     }
     function sky(t) {
-      var W = skyCv.width, H = skyCv.height, hz = H * 0.62; if (!W) return;
-      if (full && mode === "ramayana") {
-        if (on3d()) { var rr = root.getBoundingClientRect(); L3.render(t, lockRect(rr), Math.round(rr.width), Math.round(rr.height)); return; }
-        if (lankaGL(t)) return; root.classList.remove("br-webgl"); return lanka(t); }
-      warm += ((feverOn || (full && mode === "ramayana") ? 1 : 0) - warm) * 0.04;
-      var hue = 196, beat = 0; // teal night; fever lays a warm amber glow over it (not a hue shift, which would pass through green)
-      if (music.playing && snd.ctx && !reduced) beat = Math.pow(1 - ((snd.ctx.currentTime - music.t0) / (60 / music.bpm) % 1 + 1) % 1, 3);
-      var g = sc.createLinearGradient(0, 0, 0, hz);
-      g.addColorStop(0, "#04050d"); g.addColorStop(1, "hsl(" + hue + ",48%," + (13 + beat * 4) + "%)");
-      sc.fillStyle = g; sc.fillRect(0, 0, W, hz);
-      if (warm > 0.01) { var wg = sc.createLinearGradient(0, 0, 0, hz); wg.addColorStop(0, "rgba(120,30,10,0)"); wg.addColorStop(1, "rgba(255,110,40," + warm * 0.45 + ")"); sc.fillStyle = wg; sc.fillRect(0, 0, W, hz); }
-      sc.fillStyle = "#fff";
-      STARS.forEach(function (s) { sc.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(t / 900 + s.p)); sc.fillRect(s.x * W, s.y * H, s.r, s.r); });
-      sc.globalAlpha = 1;
-      var glow = sc.createRadialGradient(W / 2, hz, 0, W / 2, hz, W * 0.55);
-      glow.addColorStop(0, "hsla(" + (40 - warm * 22) + ",92%,62%," + (0.42 + beat * 0.22 + skyFlash * 0.4) + ")"); glow.addColorStop(1, "hsla(" + hue + ",70%,40%,0)");
-      sc.fillStyle = glow; sc.fillRect(0, 0, W, H);
-      sc.fillStyle = "#03080c"; sc.fillRect(0, hz, W, H - hz);
-      sc.strokeStyle = "rgba(242,194,118," + (0.3 + beat * 0.2) + ")"; sc.lineWidth = 1;
-      sc.beginPath();
-      for (var x = -10; x <= 10; x++) { sc.moveTo(W / 2 + x * W * 0.02, hz); sc.lineTo(W / 2 + x * W * 0.16, H); }
-      var ph = (t / 1600) % 1;
-      for (var i = 0; i < 12; i++) { var d = (i + ph) / 12, y = hz + (H - hz) * d * d; sc.moveTo(0, y); sc.lineTo(W, y); }
-      sc.stroke();
-      sc.fillStyle = "rgba(255,226,170,.85)"; sc.fillRect(0, hz - 1, W, 2);
-      if (skyFlash > 0.01) { sc.fillStyle = "rgba(255,255,255," + skyFlash * 0.35 + ")"; sc.fillRect(0, 0, W, H); skyFlash *= 0.86; } else skyFlash = 0;
+      if (!skyCv.width) return;
+      if (on3d()) { var rr = root.getBoundingClientRect(); L3.render(t, lockRect(rr), Math.round(rr.width), Math.round(rr.height)); return; }
+      if (lankaGL(t)) return;
+      root.classList.remove("br-webgl"); lanka(t);
     }
 
     // ---------- particles on the .br-fx canvas ----------
@@ -564,7 +551,7 @@
     function drawLock(label, tint, fissures) {
       var small = label.length > 6, hex = "60,8 105,34 105,86 60,112 15,86 15,34";
       var fis = FIS.slice(0, fissures || 0).map(function (d) { return '<path class="br-fis" d="' + d + '"/>'; }).join(""), petals = "";
-      var rama = isRama(), ticks = "";
+      var rama = full, ticks = ""; // the gold-and-glass seal in every mode
       for (var pk = 0; pk < 8; pk++) petals += '<path transform="rotate(' + (pk * 45 + 22.5) + ' 60 60)" d="M60,4 C71,14 71,25 60,33 C49,25 49,14 60,4 Z" fill="url(#lkp)" stroke="url(#lkm)" stroke-width="1"/>';
       for (pk = 0; pk < 48; pk++) ticks += '<line x1="60" y1="' + (pk % 6 ? 1.5 : 0) + '" x2="60" y2="3.5" transform="rotate(' + pk * 7.5 + ' 60 60)" stroke="rgba(255,214,150,' + (pk % 6 ? 0.35 : 0.85) + ')" stroke-width="' + (pk % 6 ? 0.6 : 1.2) + '"/>';
       var body = rama ? petals + '<circle cx="60" cy="60" r="38" fill="none" stroke="url(#lkm)" stroke-width="5"/><circle cx="60" cy="60" r="33" fill="url(#lkc)" stroke="rgba(255,226,160,.45)" stroke-width=".6"/>' +
@@ -688,7 +675,7 @@
     function leave() { if (history.state && history.state.br) history.back(); else exitFull(); }
     function exitFull() {
       run.stop = true; if (G) G.done = true; G = null; clearInterval(blitzTimer); fever(false);
-      root.classList.remove("br-rama", "br-3d-on"); music.raga = false;
+      root.classList.remove("br-rama", "br-3d-on");
       full = false; root.classList.remove("br-full"); document.documentElement.classList.remove("br-noscroll");
       play.hidden = true; menu.hidden = false; music.stop(); parts = [];
       renderMenu(); resize(); wake();
@@ -743,8 +730,8 @@
     }
     function reset() {
       run.stop = true; run = { stop: false }; clearInterval(blitzTimer); fever(false);
-      root.classList.toggle("br-rama", mode === "ramayana"); music.raga = mode === "ramayana";
-      root.classList.toggle("br-3d-on", mode === "ramayana" && !!L3); if (mode === "ramayana") want3d();
+      root.classList.toggle("br-rama", mode === "ramayana");
+      root.classList.toggle("br-3d-on", !!L3); want3d(); if (L3) L3.setRavana(mode === "ramayana"); // every mode plays in the same world; Ravana only in Siege of Lanka
       win.hidden = true; panel.hidden = true; panel.innerHTML = ""; found.innerHTML = ""; say("");
       h("time").textContent = "0:00";
       map();
@@ -817,7 +804,7 @@
       var a = from.getBoundingClientRect(), s = root.getBoundingClientRect(), c = lockCentre();
       var orb = document.createElement("span"), x0 = a.left - s.left, y0 = a.top - s.top;
       if (on3d()) { var rr3 = root.getBoundingClientRect(); sfx.throw(); return L3.arrow((a.left + a.width / 2 - rr3.left) / rr3.width, (a.top + a.height / 2 - rr3.top) / rr3.height, function () { done(null, 0, 0); }); }
-      var arrow = isRama(), dx = c.x - (x0 + a.width / 2), dy = c.y - (y0 + a.height / 2), live = true, ang = Math.atan2(dx, -dy) * 57.2958;
+      var arrow = full, dx = c.x - (x0 + a.width / 2), dy = c.y - (y0 + a.height / 2), live = true, ang = Math.atan2(dx, -dy) * 57.2958;
       orb.className = arrow ? "br-arrow br-flying" : "br-atom br-flying"; orb.textContent = arrow ? "" : label; orb.style.setProperty("--h", colour);
       orb.style.left = (arrow ? x0 + a.width / 2 - 1.5 : x0) + "px"; orb.style.top = (arrow ? y0 + a.height / 2 - 42 : y0) + "px";
       if (arrow) colour = "#FFB347";
@@ -1116,7 +1103,7 @@
       }
       var nx = $("[data-next]", win); if (nx) nx.addEventListener("click", function () { if (mode === "ramayana") head++; else { level++; if (st) st.set("level", String(level + 1)); } start(); });
       var g0 = G, showWin = function () { if (G !== g0) return; win.hidden = false; var fb = $("[data-next]", win) || $("[data-share]", win); if (fb) fb.focus(); };
-      if (on3d()) { win.hidden = true; setTimeout(showWin, reduced ? 0 : 2300); } else showWin(); // in 3D, let the head fall play first
+      if (on3d() && mode === "ramayana") { win.hidden = true; setTimeout(showWin, reduced ? 0 : 2300); } else showWin(); // in 3D, let the head fall play first
       $("[data-again]", win).addEventListener("click", function () { if (mode === "daily") { mode = "campaign"; level = 1; if (st) { st.set("mode", "campaign"); st.set("level", "2"); } } start(); });
       $("[data-menu]", win).addEventListener("click", leave);
       var sh = $("[data-share]", win);

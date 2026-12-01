@@ -925,9 +925,9 @@ html.br-noscroll, html.br-noscroll body { overflow: hidden; }
 .br-ach { border-color: rgba(242,194,118,.6); background: rgba(8,16,22,.9); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 /* Siege of Lanka theme (class br-rama on the game while that mode plays): cinematic teal and gold, glass UI */
 .br > .br-gl { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; display: none; pointer-events: none; }
-.br-rama.br-webgl > .br-gl { display: block; }
+.br-webgl > .br-gl { display: block; }
 .br > .br-3d { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; display: none; pointer-events: none; }
-.br-rama.br-3d-on > .br-3d { display: block; }
+.br-full.br-3d-on > .br-3d { display: block; }
 .br-3d-on .br-ravana { visibility: hidden; }
 .br-full.br-3d-on > .br-play { background: linear-gradient(rgba(2,6,10,.55), rgba(2,6,10,0) 30%, rgba(2,6,10,0) 62%, rgba(2,6,10,.6)); }
 .br-3d-on .rv-in { transition: none; transform: none; }
@@ -981,7 +981,7 @@ html.br-noscroll, html.br-noscroll body { overflow: hidden; }
 .br-rama .br-tray .br-atom.br-beyond { opacity: .32; }
 .br-rama .br-tray .br-atom[data-k]::after { background: rgba(3,7,11,.85); border-color: rgba(255,255,255,.2); color: #CFE0EC; }
 .br-rama .br-line { background: linear-gradient(#F2C276, transparent); box-shadow: 0 0 10px #F2C276; }
-.br-rama .br-found .br-atom { --h: #F2C276 !important; color: #2A1A06; background: radial-gradient(circle at 35% 30%, #FFF3D6 0%, #F2C276 35%, #8A5A16 110%); box-shadow: 0 0 18px rgba(255,190,90,.6), inset 0 -3px 6px rgba(0,0,0,.25); }
+.br-full .br-found .br-atom { --h: #F2C276 !important; color: #2A1A06; background: radial-gradient(circle at 35% 30%, #FFF3D6 0%, #F2C276 35%, #8A5A16 110%); box-shadow: 0 0 18px rgba(255,190,90,.6), inset 0 -3px 6px rgba(0,0,0,.25); }
 .br-arrow { position: absolute; z-index: 4; width: 3px; height: 84px; border-radius: 3px; background: linear-gradient(to top, rgba(255,170,60,0), #FFD58A 55%, #FFFFFF); box-shadow: 0 0 10px 2px rgba(255,214,150,.9), 0 0 32px 8px rgba(255,150,50,.5); }
 .br-arrow::before { content: ""; position: absolute; top: -6px; left: -3.5px; width: 10px; height: 10px; background: #FFFFFF; transform: rotate(45deg); box-shadow: 0 0 14px 4px rgba(255,220,160,.95); }
 @keyframes rv-glare { 50% { opacity: .55; } }
@@ -1000,3 +1000,8 @@ html.br-noscroll, html.br-noscroll body { overflow: hidden; }
 @media (max-width: 640px) { .br-cards { grid-template-columns: 1fr; } .br .br-card { min-height: 0; } .br-hud { gap: .6rem; } }
 @keyframes br-quake { 0%, 100% { transform: translate(0,0); } 25% { transform: translate(-5px,3px); } 50% { transform: translate(4px,-3px); } 75% { transform: translate(-2px,2px); } }
 @media (prefers-reduced-motion: reduce) { .br-quake, .br-ach, .br-best { animation: none; } .br .br-card { transition: none; } }
+/* Every full-screen mode shares the Lanka world: glass coins in the tray (a ring keeps each prime's colour), readable text */
+.br-full:not(.br-rama) .br-tray .br-atom { color: #FFF3D6; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.34), rgba(255,255,255,.06) 62%), rgba(8,16,22,.55);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 2px var(--h), 0 8px 22px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.25); }
+.br-full .br-intro, .br-full .br-sqrt, .br-full .br-toast, .br-full .br-n, .br-full .br-cipher, .br-full .br-hud { text-shadow: 0 1px 2px rgba(0,0,0,.9), 0 0 18px rgba(0,0,0,.7); }
+.br-full .br-intro { color: #D5E3EC; }

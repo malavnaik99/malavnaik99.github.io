@@ -126,6 +126,10 @@ export function create(canvas, opts) {
   var reduced = !!opts.reduced, alive = true;
   var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: false, powerPreference: "high-performance" });
   if (!renderer.capabilities.isWebGL2) throw new Error("WebGL2 needed");
+  // Graphics drawn by software (no graphics chip) cannot run this world smoothly: say so at once, and rsa.js keeps the
+  // lighter scene. ?gfx=high (opts.force) overrides, for testing.
+  var ctx3 = renderer.getContext(), dbg = ctx3.getExtension("WEBGL_debug_renderer_info"), gpu = dbg ? String(ctx3.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : "";
+  if (!opts.force && /swiftshader|llvmpipe|softpipe|software|basic render/i.test(gpu)) { renderer.dispose(); throw new Error("software graphics (" + gpu + ")"); }
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.3;
   var small = Math.min(window.innerWidth, window.innerHeight) < 600;
   var quality = small ? 1 : Math.min(1.5, window.devicePixelRatio || 1);
@@ -421,7 +425,7 @@ export function create(canvas, opts) {
   dial.add(tick);
   [0, 1, 2, 3].forEach(function (n) { var gm = new THREE.Mesh(gemGeo, hot(3, 0.25, 0.3)), a4 = n * Math.PI / 2; gm.position.set(Math.sin(a4), Math.cos(a4), 0.1); gm.scale.setScalar(1.3); sealInner.add(gm); });
   var sealState = { s: 1, wob: 0, broken: false }, lockRect = null, SEAL_D = 22;
-  function lock() { sealState.broken = false; sealState.s = reduced ? 1 : 0.01; }
+  function lock() { if (sealState.broken) { sealState.broken = false; sealState.s = reduced ? 1 : 0.01; } } // re-forms only after a shatter
   function shatter() { if (sealState.broken || !seal.visible) return; seal.getWorldPosition(wp); shatterAt(wp, 40, seal.scale.x * 1.6, [crownGold, amberGlass, crownGold], 7, false); spark(wp, 120, 9, [2.6, 1.6, 0.6], 0.3, 1); sealState.broken = true; seal.visible = false; flash(1); }
   function deflect() { sealState.wob = 1; seal.getWorldPosition(wp); spark(wp, 50, 5, [2.4, 0.3, 0.2], 0.25, 1); }
 
@@ -493,15 +497,20 @@ export function create(canvas, opts) {
     dial.rotation.z = -t * 0.15;
   }
 
-  var clock = 0, last = 0, slow = 0, curPos = new THREE.Vector3(), curLook = new THREE.Vector3();
+  var clock = 0, last = 0, slow = 0, age = 0, win3 = [], win3sum = 0, curPos = new THREE.Vector3(), curLook = new THREE.Vector3();
   function render(t, lr, w, h) {
     if (!alive) return;
     resize(w, h); lockRect = lr;
     var rdt = last ? (t - last) / 1000 : 0.016, dt = Math.min(0.1, rdt); last = t;
     if (!reduced) clock += dt;
-    // Auto quality: while frames stay slow, lower the resolution; if even the lowest is too slow (a device without a
-    // graphics chip), hand back to the lighter scene so the game never freezes. ?gfx=high turns the hand-back off.
-    if (!reduced && rdt > 0.045) slow += rdt; else slow = Math.max(0, slow - rdt);
+    // Auto quality: judged on the average frame time over the last 3 seconds, after a 4-second warm-up (the first frames
+    // are always slow while the graphics card prepares shaders), ignoring one-off pauses such as a tab switch.
+    // Slow (under 20 frames a second): lower the resolution; still slow at the lowest: hand back to the lighter scene.
+    // ?gfx=high turns the hand-back off.
+    age += rdt;
+    if (!reduced && age > 4 && rdt < 0.5) { win3.push(rdt); win3sum += rdt; while (win3sum > 3) win3sum -= win3.shift(); }
+    if (win3sum > 2.9 && win3sum / win3.length > 0.15 && !opts.force) { giveUp(); return; } // hopeless (under ~7 frames a second): switch at once
+    if (win3sum > 2.9 && win3sum / win3.length > 0.05) { win3 = []; win3sum = 0; slow = 3; } else slow = 0;
     if (slow > 2.5) {
       slow = 0;
       if (quality > 0.61) { quality = Math.max(0.6, quality * 0.75); renderer.setPixelRatio(quality); composer.setPixelRatio(quality); W = 0; resize(w, h); }
@@ -532,6 +541,6 @@ export function create(canvas, opts) {
   // never waits for an animation that will not finish.
   function giveUp() { alive = false; arrows.forEach(function (g) { if (g.live) { g.live = false; g.m.visible = false; if (g.done) g.done(); } }); if (opts.onLost) opts.onLost(); }
   canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); giveUp(); });
-  return { render: render, setHeads: setHeads, headDown: headDown, headScreen: headScreen, hit: function () { flash(0.9); },
+  return { render: render, setRavana: function (v) { ravana.visible = v; }, setHeads: setHeads, headDown: headDown, headScreen: headScreen, hit: function () { flash(0.9); },
     lock: lock, shatter: shatter, deflect: deflect, arrow: arrow, intro: startIntro, ok: function () { return alive; } };
 }
