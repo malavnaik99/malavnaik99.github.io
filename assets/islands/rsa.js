@@ -220,26 +220,78 @@
     { v: "Chitta", en: "stubborn will", kind: "rsa", digits: 9, tools: ["rho"], trayless: true },
     { v: "Ahankara", en: "ego", kind: "rsa", digits: 3, tools: ["hint", "scan"], msg: "DHARMA PREVAILS" }
   ];
-  // Ravana as a ten-headed shadow-puppet figure (original drawing). Heads 1–8 in an arc, 9 in the centre, ego (10) on top.
-  var RV_POS = [[60, 150, 0.8], [540, 150, 0.8], [112, 124, 0.86], [488, 124, 0.86], [166, 104, 0.92], [434, 104, 0.92], [226, 92, 1], [374, 92, 1], [300, 92, 1.25], [300, 22, 1.05]];
+  // Ravana: a colossal ten-headed silhouette rising out of the storm behind the lock (original art, rim-lit by the sun).
+  // Heads 1–8 in an arc, 9 in the centre, ego (10) behind and above. RV_POS is in fighting order; RV_Z is drawing order.
+  var RV_POS = [[115, 445, 0.78], [885, 445, 0.78], [210, 388, 0.86], [790, 388, 0.86], [308, 342, 0.95], [692, 342, 0.95], [404, 312, 1.04], [596, 312, 1.04], [500, 300, 1.22], [500, 150, 0.98]];
+  var RV_Z = [9, 0, 1, 2, 3, 4, 5, 6, 7, 8];
   function ravanaSvg() {
-    var head = function (x, y, sc) {
-      return '<g class="rv-h" transform="translate(' + x + "," + y + ") scale(" + sc + ')"><g class="rv-in">' +
-        '<path class="rv-crown" d="M-17,-13 L-15,-30 L-9,-22 L-5,-40 L0,-28 L5,-40 L9,-22 L15,-30 L17,-13 Z"/><circle class="rv-gem" cy="-18" r="3"/>' +
-        '<path class="rv-face" d="M-15,-12 Q-17,8 -9,17 Q0,24 9,17 Q17,8 15,-12 Z"/>' +
-        '<path class="rv-tilak" d="M-8,-8 H8 M-9,-5 H9 M-8,-2 H8"/><circle class="rv-gem" cy="-5" r="1.3"/>' +
-        '<path class="rv-eye" d="M-11,2 L-3,4 L-10,6 Z M11,2 L3,4 L10,6 Z"/>' +
-        '<path class="rv-must" d="M-12,13 Q-6,8 0,12 Q6,8 12,13 Q7,11 0,14.5 Q-7,11 -12,13 Z"/>' +
-        '<circle class="rv-ear" cx="-16" cy="6" r="3"/><circle class="rv-ear" cx="16" cy="6" r="3"/></g></g>';
+    var head = function (i) {
+      var q = RV_POS[i];
+      return '<g class="rv-h" data-i="' + i + '" transform="translate(' + q[0] + "," + q[1] + ") scale(" + q[2] + ')"><g class="rv-in">' +
+        '<path class="rv-crown" d="M-30,-36 L-27,-74 L-18,-58 L-10,-96 L0,-80 L10,-96 L18,-58 L27,-74 L30,-36 Z"/><path class="rv-crest" d="M-30,-36 L-27,-74 L-18,-58 L-10,-96 L0,-80"/>' +
+        '<path class="rv-band" d="M-36,-38 L36,-38 L33,-28 L-33,-28 Z"/><circle class="rv-gem" cy="-33" r="4"/>' +
+        '<path class="rv-face" d="M-33,-30 C-37,4 -27,42 0,54 C27,42 37,4 33,-30 Z"/>' +
+        '<path class="rv-eye" d="M-22,-6 L-6,-1 L-21,3 Z M22,-6 L6,-1 L21,3 Z"/>' +
+        '<circle class="rv-ring" cx="-36" cy="12" r="5"/><circle class="rv-ring" cx="36" cy="12" r="5"/></g></g>';
     };
-    return '<svg viewBox="0 -45 600 375"><defs><linearGradient id="rvc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE9A8"/><stop offset=".5" stop-color="#F59E0B"/><stop offset="1" stop-color="#7C4A03"/></linearGradient>' +
-      '<radialGradient id="rva"><stop offset="0" stop-color="#B91C1C" stop-opacity=".55"/><stop offset="1" stop-color="#B91C1C" stop-opacity="0"/></radialGradient></defs>' +
-      '<ellipse cx="300" cy="110" rx="300" ry="150" fill="url(#rva)"/>' +
-      '<path class="rv-body" d="M110,330 C135,215 212,176 300,170 C388,176 465,215 490,330 Z"/><path class="rv-body" d="M281,140 L278,178 L322,178 L319,140 Z"/>' +
-      '<path class="rv-gold" d="M205,200 Q300,268 395,200"/><path class="rv-gold" d="M224,190 Q300,246 376,190"/>' +
-      '<circle class="rv-ear" cx="300" cy="234" r="6"/><path class="rv-gold" d="M150,232 Q170,214 196,218 M450,232 Q430,214 404,218"/>' +
-      RV_POS.map(function (p) { return head(p[0], p[1], p[2]); }).join("") + "</svg>";
+    return '<svg viewBox="0 -40 1000 740"><defs>' +
+      '<linearGradient id="rvrim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFD9A0"/><stop offset=".45" stop-color="#E8A34A" stop-opacity=".5"/><stop offset="1" stop-color="#E8A34A" stop-opacity="0"/></linearGradient>' +
+      '<linearGradient id="rvc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7D79A"/><stop offset=".22" stop-color="#9A6A24"/><stop offset=".65" stop-color="#3A250C"/><stop offset="1" stop-color="#120B04"/></linearGradient>' +
+      '<radialGradient id="rva" cx=".5" cy=".45" r=".55"><stop offset="0" stop-color="#FF5A1F" stop-opacity=".34"/><stop offset=".6" stop-color="#7A1408" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>' +
+      '<filter id="rvglow" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="3"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>' +
+      '<ellipse cx="500" cy="320" rx="495" ry="320" fill="url(#rva)"/>' +
+      RV_Z.map(head).join("") + "</svg>";
   }
+
+  // Siege of Lanka scene, rendered with one WebGL fragment shader (no library): sun-lit storm clouds and light rays,
+  // golden Lanka on Trikuta's peaks, a reflective sea with Ram Setu, embers, filmic tone-mapping and teal/orange grading.
+  // D (0–1) = heads defeated / 10: the storm thins and the light grows. Falls back to the 2D scene without WebGL.
+  var GLV = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
+  var GLF = [
+    "#ifdef GL_FRAGMENT_PRECISION_HIGH", "precision highp float;", "#else", "precision mediump float;", "#endif",
+    "uniform vec2 R;uniform float T,D,F;vec2 SUN;float A,CX;const float HZ=.40;",
+    "float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}",
+    "float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1.,0.)),f.x),mix(h1(i+vec2(0.,1.)),h1(i+vec2(1.,1.)),f.x),f.y);}",
+    "float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n2(p);p=p*2.02+vec2(3.1,1.7);a*=.5;}return s;}",
+    "float fbm3(vec2 p){float a=.5,s=0.;for(int i=0;i<3;i++){s+=a*n2(p);p=p*2.02+vec2(3.1,1.7);a*=.5;}return s;}",
+    "float g2(float d,float w){float a=d/w;return exp(-a*a);}",
+    "float mtn(float x){float d=x-CX;float h=.15*g2(d+.16,.10)+.24*g2(d,.11)+.15*g2(d-.17,.10)+.05*g2(d,.45);return h*(.85+.3*fbm3(vec2(x*9.,1.)));}",
+    "float towers(vec2 p,out float tv){tv=0.;float base=HZ+.075,m=0.;for(int i=0;i<9;i++){float fi=float(i);",
+    " float xi=CX+(fi-4.)*.045+(h1(vec2(fi,2.))-.5)*.012,hi=.05+.09*h1(vec2(fi,5.))+.06*g2(fi-4.,2.),wi=.010+.008*h1(vec2(fi,9.)),t=(p.y-base)/hi;",
+    " if(t>0.&&t<1.18){float w=t<.42?wi:wi*pow(max(0.,1.-(t-.42)/.58),.75);if(t>1.)w=.0012;if(abs(p.x-xi)<w){m=1.;tv=(p.x-xi)/max(w,.001);}}}return m;}",
+    "vec3 skyc(vec2 p){float y=p.y-HZ;vec3 top=mix(vec3(.015,.03,.06),vec3(.05,.12,.22),D),mid=mix(vec3(.07,.12,.18),vec3(.25,.35,.45),D),hor=mix(vec3(.95,.45,.18),vec3(1.,.72,.45),D);",
+    " vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=mix(c,top,smoothstep(.18,.62,y));vec2 v=p-SUN;float d=length(v*vec2(1.,1.15));",
+    " c+=vec3(1.,.55,.25)*exp(-d*3.2)*.7+vec3(1.,.82,.55)*exp(-d*14.)*.9+vec3(1.,.95,.85)*smoothstep(.034,.028,d);",
+    " vec2 dir=normalize(v+1e-4);float rays=pow(n2(dir*7.+vec2(T*.03,0.)),4.)*exp(-d*1.6);c+=vec3(1.,.68,.38)*rays*.5*smoothstep(-.05,.1,y);return c;}",
+    "vec3 clouds(vec2 p,vec3 c,float hq){float y=p.y-HZ;if(y<0.)return c;vec2 q=vec2(p.x*.9+T*.006,y*2.6);",
+    " float den=hq>.5?fbm(q*vec2(1.6,3.)+vec2(T*.004,0.)):fbm3(q*vec2(1.6,3.));den+=.22*smoothstep(-.1,.5,p.x-CX+.3)*(1.-D*.7);",
+    " float cov=smoothstep(.55+D*.12,.95,den)*smoothstep(.03,.14,y);float d2=fbm3(q*vec2(1.6,3.)+normalize(SUN-p)*vec2(.25,.6));",
+    " float lit=clamp((den-d2)*3.+.35,0.,1.),sd=length(p-SUN);vec3 cc=mix(vec3(.03,.05,.08),vec3(.55,.42,.38),lit*.6)+vec3(1.,.55,.25)*lit*exp(-sd*2.2)*1.4;",
+    " float storm=smoothstep(0.,.4,p.x-CX+.25),bolt=step(.93,h1(vec2(floor(T*2.5),11.)))*(1.-D);cc+=vec3(1.,.28,.12)*storm*den*(.18+bolt*1.2*n2(q*4.));return mix(c,cc,cov*.92);}",
+    "vec3 land(vec2 p,vec3 c){float fy=HZ+.018+.03*fbm3(vec2(p.x*3.5,7.));if(p.y<fy)c=mix(c,vec3(.13,.16,.22)+vec3(.9,.5,.3)*.25*exp(-abs(p.x-SUN.x)*3.),.85);",
+    " float my=HZ+mtn(p.x),mk=smoothstep(-.0025,.0025,my-p.y);if(mk>0.){float rim=exp(-max(my-p.y,0.)*90.)*smoothstep(0.,.3,CX-p.x+.2);vec3 mc=vec3(.012,.018,.028)+vec3(1.,.6,.3)*rim*.55;",
+    "  mc+=vec3(.8,.18,.06)*exp(-length((p-vec2(CX,HZ+.08))*vec2(1.,2.))*6.)*.35*(1.-D*.6);c=mix(c,mc,mk);}",
+    " float tv;float tw=towers(p,tv);float base=HZ+.075;bool wall=abs(p.y-base+.004)<.012&&abs(p.x-CX)<.21;",
+    " if(tw>.5||wall){float yy=p.y-base;vec3 g=mix(vec3(.35,.18,.04),vec3(1.,.75,.3),clamp(yy*7.+.3,0.,1.));g*=.55+.45*smoothstep(1.,-1.,tv);g+=vec3(1.,.85,.5)*pow(max(0.,-tv),6.)*.8;",
+    "  vec2 wc=floor(vec2(p.x*260.,p.y*190.));float win=step(.82,h1(wc))*(.6+.4*sin(T*3.+h1(wc+3.)*30.))*step(.3,fract(p.x*260.))*step(.3,fract(p.y*190.));g+=vec3(1.,.8,.45)*win*.8;c=wall?g*.55:g;}",
+    " c+=vec3(1.,.55,.2)*exp(-length((p-vec2(CX,base+.04))*vec2(.9,2.2))*7.)*.22;c=mix(c,vec3(.6,.45,.38),exp(-(p.y-HZ)*28.)*.3);return c;}",
+    "vec3 above(vec2 p,float hq){vec3 c=skyc(p);c=clouds(p,c,hq);return land(p,c);}",
+    "float wav(vec2 w){float t=T*.5;return n2(w*vec2(2.,5.)+vec2(t*.2,t))*.6+n2(w*vec2(6.,14.)+vec2(-t*.3,t*1.6))*.3+n2(w*vec2(15.,30.)+vec2(t,t*2.))*.1;}",
+    "void main(){vec2 uv=gl_FragCoord.xy/R;A=R.x/R.y;float hw=max(.5*A,.625);vec2 p=vec2((uv.x-.5)*2.*hw,uv.y);SUN=vec2(-.6*hw,HZ+.045+D*.09);CX=.52*hw;A=2.*hw;vec3 c;",
+    " if(p.y>=HZ)c=above(p,1.);else{float dy=HZ-p.y,z=.05/dy;vec2 w=vec2(p.x*z,z);float e=.02,h0=wav(w);vec2 n=vec2(h0-wav(w+vec2(e,0.)),h0-wav(w+vec2(0.,e)))/e;",
+    "  vec2 rp=vec2(p.x+n.x*.012,max(HZ+dy+n.y*.01*(.2+dy),HZ+.001));vec3 rc=above(rp,0.);float fres=.25+.75*pow(1.-clamp(dy*2.2,0.,1.),5.);c=mix(vec3(.006,.03,.045),rc,fres);",
+    "  float gx=abs(p.x-SUN.x)/(.02+dy*.9);c+=vec3(1.,.72,.4)*pow(max(0.,1.-gx),2.)*smoothstep(.55,.9,n2(w*vec2(8.,20.)+T*.8))*1.6;",
+    "  c+=vec3(1.,.6,.25)*pow(max(0.,1.-abs(p.x-CX)/.18),2.)*smoothstep(.6,.95,n2(w*vec2(10.,25.)-T*.6))*.5*exp(-dy*6.);",
+    "  float bx=CX-.02+(-.62*A-CX)*pow(clamp(dy/HZ,0.,1.),.85),bw=.006+dy*.42,lx=(p.x-bx)/bw;",
+    "  if(abs(lx)<1.){vec2 sc=vec2(lx*2.2,z*14.),id=floor(sc),f=fract(sc)-.5;f.x+=(h1(id)-.5)*.2;float r=length(f*vec2(1.,1.25)),st=smoothstep(.48,.36,r);",
+    "   vec3 s3=mix(vec3(.05,.06,.07),vec3(.32,.27,.22),clamp(.6-f.y*1.4,0.,1.))+vec3(1.,.62,.3)*smoothstep(.1,-.4,f.y)*.35*exp(-abs(p.x-SUN.x)*1.5);",
+    "   s3+=vec3(1.,.75,.35)*smoothstep(.09,0.,abs(r-.18))*.25*step(.55,h1(id+7.));c=mix(c,s3,st*(1.-exp(-dy*40.)*.6));}",
+    "  c=mix(c,vec3(.28,.18,.12),exp(-dy*40.)*.5);}",
+    " for(int L=0;L<2;L++){float fl=float(L);vec2 q=p*vec2(26.+fl*14.)+vec2(fl*7.,-T*(.9+fl*.5)),id=floor(q),f=fract(q)-.5;float r=h1(id+fl*13.);",
+    "  if(r>.93){vec2 o=vec2(h1(id+1.)-.5,h1(id+2.)-.5)*.6;float d=length(f-o);c+=vec3(1.,.5,.15)*exp(-d*d*120.)*smoothstep(0.,.35,p.x-CX+.3)*(.6+.4*sin(T*6.+r*40.))*(1.-D*.5);}}",
+    " c+=F*vec3(1.,.85,.6)*.6;c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);float l=dot(c,vec3(.299,.587,.114));c=mix(c*vec3(.86,.98,1.12),c*vec3(1.08,1.,.9),smoothstep(.05,.6,l));",
+    " vec2 vv=uv-.5;c*=1.-dot(vv,vv)*.9;c+=(h1(uv*R+fract(T)*100.)-.5)*.03;gl_FragColor=vec4(clamp(c,0.,1.),1.);}"
+  ].join("\n");
   RAMA.forEach(function (h, i) {
     h.title = "Head " + (i + 1) + " of 10: " + h.v + " (" + h.en + ")";
     h.msg = h.msg || h.en.toUpperCase() + " DEFEATED";
@@ -272,7 +324,7 @@
 
     box.innerHTML =
       '<div class="br">' +
-      '<canvas class="br-sky" aria-hidden="true"></canvas>' +
+      '<canvas class="br-sky" aria-hidden="true"></canvas><canvas class="br-gl" aria-hidden="true"></canvas>' +
       '<div class="br-menu"></div>' +
       '<div class="br-play" hidden>' +
       '<div class="br-top"><button type="button" class="br-back" aria-label="Leave the game (Esc)">‹ Menu</button>' +
@@ -299,7 +351,36 @@
     var h = function (k) { return $('[data-h="' + k + '"]', root); };
     $(".br-ravana", root).innerHTML = ravanaSvg();
     var isRama = function () { return root.classList.contains("br-rama"); };
-    function drawRavana() { each(".rv-h", function (g, i) { g.classList.toggle("rv-down", i < (save.rama || 0) && i !== head); g.classList.toggle("rv-cur", i === head); }, root); }
+    function drawRavana() { each(".rv-h", function (g) { var i = +g.getAttribute("data-i"); g.classList.toggle("rv-down", i < (save.rama || 0) && i !== head); g.classList.toggle("rv-cur", i === head); }, root); }
+    var glCv = $(".br-gl", root), gl = null, glU = null, glScale = 0.75, glSlow = 0;
+    glCv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); gl = false; root.classList.remove("br-webgl"); });
+    function glOn() {
+      if (gl !== null) return gl;
+      gl = false;
+      try {
+        var g = glCv.getContext("webgl", { antialias: false, depth: false, alpha: false, powerPreference: "high-performance" });
+        if (!g) return gl;
+        var mk = function (type, src) { var sh = g.createShader(type); g.shaderSource(sh, src); g.compileShader(sh); if (!g.getShaderParameter(sh, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(sh)); return sh; };
+        var pr = g.createProgram(); g.attachShader(pr, mk(g.VERTEX_SHADER, GLV)); g.attachShader(pr, mk(g.FRAGMENT_SHADER, GLF)); g.linkProgram(pr);
+        if (!g.getProgramParameter(pr, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(pr));
+        g.useProgram(pr);
+        g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+        var loc = g.getAttribLocation(pr, "a"); g.enableVertexAttribArray(loc); g.vertexAttribPointer(loc, 2, g.FLOAT, false, 0, 0);
+        glU = { R: g.getUniformLocation(pr, "R"), T: g.getUniformLocation(pr, "T"), D: g.getUniformLocation(pr, "D"), F: g.getUniformLocation(pr, "F") };
+        gl = g;
+      } catch (e) { if (window.console) console.warn("BREAK RSA: WebGL scene unavailable, using the 2D scene.", e && e.message); }
+      return gl;
+    }
+    function lankaGL(t) {
+      var g = glOn(); if (!g) return false;
+      root.classList.add("br-webgl");
+      g.viewport(0, 0, glCv.width, glCv.height);
+      g.uniform2f(glU.R, glCv.width, glCv.height); g.uniform1f(glU.T, reduced ? 20 : t / 1000);
+      g.uniform1f(glU.D, Math.min(1, (save.rama || 0) / 10)); g.uniform1f(glU.F, skyFlash);
+      skyFlash = skyFlash > 0.01 ? skyFlash * 0.86 : 0;
+      g.drawArrays(g.TRIANGLES, 0, 3);
+      return true;
+    }
 
     function paintAudio() {
       each("[data-snd]", function (b) {
@@ -376,7 +457,7 @@
     }
     function sky(t) {
       var W = skyCv.width, H = skyCv.height, hz = H * 0.62; if (!W) return;
-      if (full && mode === "ramayana") return lanka(t);
+      if (full && mode === "ramayana") { if (lankaGL(t)) return; root.classList.remove("br-webgl"); return lanka(t); }
       warm += ((feverOn || (full && mode === "ramayana") ? 1 : 0) - warm) * 0.04;
       var hue = 255 + warm * 125, beat = 0;
       if (music.playing && snd.ctx && !reduced) beat = Math.pow(1 - ((snd.ctx.currentTime - music.t0) / (60 / music.bpm) % 1 + 1) % 1, 3);
@@ -431,6 +512,7 @@
       rafId = 0;
       if (!vis || document.hidden) return;
       var dt = lastT ? Math.min(3, (t - lastT) / 16.67) : 1; lastT = t;
+      if (gl && full && mode === "ramayana") { glSlow = dt > 1.4 ? glSlow + 1 : 0; if (glSlow > 40 && glScale > 0.46) { glScale *= 0.8; glSlow = 0; resize(); } } // auto quality: lower the scene's resolution while frames are slow
       sky(t); drawParts(dt);
       rafId = requestAnimationFrame(frame);
     }
@@ -439,6 +521,7 @@
       var r = root.getBoundingClientRect(); if (!r.width) return;
       skyCv.width = Math.ceil(r.width / 2); skyCv.height = Math.ceil(r.height / 2);
       fx.width = Math.ceil(r.width * DPR); fx.height = Math.ceil(r.height * DPR);
+      var gs = Math.min(glScale, Math.sqrt(520000 / (r.width * r.height))); glCv.width = Math.ceil(r.width * gs); glCv.height = Math.ceil(r.height * gs);
       if (reduced) sky(0);
     }
     function slowmo(stopMs, slowMs) { if (reduced) return; clearTimeout(tsT); TS = 0; tsT = setTimeout(function () { TS = 0.22; tsT = setTimeout(function () { TS = 1; }, slowMs); }, stopMs); }
@@ -450,17 +533,26 @@
     function drawLock(label, tint, fissures) {
       var small = label.length > 6, hex = "60,8 105,34 105,86 60,112 15,86 15,34";
       var fis = FIS.slice(0, fissures || 0).map(function (d) { return '<path class="br-fis" d="' + d + '"/>'; }).join(""), petals = "";
-      for (var pk = 0; pk < 12; pk++) petals += '<path transform="rotate(' + pk * 30 + ' 60 60)" d="M60,5 Q70,16 60,29 Q50,16 60,5 Z" fill="url(#brg)" stroke="' + tint + '" stroke-width="1"/>';
-      var body = isRama() ? petals + '<circle cx="60" cy="60" r="34" fill="url(#brg)" stroke="#FDE68A" stroke-width="2"/><circle cx="60" cy="60" r="27" fill="rgba(30,8,6,.6)" stroke="rgba(253,230,138,.6)" stroke-dasharray="3 3"/>' + fis : '<polygon points="' + hex + '" fill="url(#brg)" stroke="' + tint + '" stroke-width="1.5"/>' +
+      var rama = isRama(), ticks = "";
+      for (var pk = 0; pk < 8; pk++) petals += '<path transform="rotate(' + (pk * 45 + 22.5) + ' 60 60)" d="M60,4 C71,14 71,25 60,33 C49,25 49,14 60,4 Z" fill="url(#lkp)" stroke="url(#lkm)" stroke-width="1"/>';
+      for (pk = 0; pk < 48; pk++) ticks += '<line x1="60" y1="' + (pk % 6 ? 1.5 : 0) + '" x2="60" y2="3.5" transform="rotate(' + pk * 7.5 + ' 60 60)" stroke="rgba(255,214,150,' + (pk % 6 ? 0.35 : 0.85) + ')" stroke-width="' + (pk % 6 ? 0.6 : 1.2) + '"/>';
+      var body = rama ? petals + '<circle cx="60" cy="60" r="38" fill="none" stroke="url(#lkm)" stroke-width="5"/><circle cx="60" cy="60" r="33" fill="url(#lkc)" stroke="rgba(255,226,160,.45)" stroke-width=".6"/>' +
+        '<path d="M39,49 A23,23 0 0 1 81,49" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="3" stroke-linecap="round"/>' + fis : '<polygon points="' + hex + '" fill="url(#brg)" stroke="' + tint + '" stroke-width="1.5"/>' +
         '<polygon points="60,8 105,34 60,60" fill="rgba(255,255,255,.2)"/><polygon points="15,34 60,8 60,60" fill="rgba(255,255,255,.08)"/>' +
         '<polygon points="60,60 105,86 60,112" fill="rgba(0,0,0,.28)"/><polygon points="15,86 60,60 60,112" fill="rgba(0,0,0,.12)"/>' +
         '<polyline points="15,34 60,60 105,34" fill="none" stroke="rgba(255,255,255,.3)"/><line x1="60" y1="60" x2="60" y2="112" stroke="rgba(255,255,255,.2)"/>' +
         FIS.slice(0, fissures || 0).map(function (d) { return '<path class="br-fis" d="' + d + '"/>'; }).join("");
       lockEl.innerHTML = '<svg viewBox="0 0 120 120"><defs><linearGradient id="brg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="' + tint + '" stop-opacity=".65"/><stop offset="1" stop-color="#0B1030"/></linearGradient>' +
+        (rama ? '<linearGradient id="lkm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF4C9"/><stop offset=".28" stop-color="#E2A944"/><stop offset=".5" stop-color="#7A4E10"/><stop offset=".72" stop-color="#F3CD78"/><stop offset="1" stop-color="#5C3A0C"/></linearGradient>' +
+          '<linearGradient id="lkp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF3D6" stop-opacity=".6"/><stop offset=".55" stop-color="#F2C276" stop-opacity=".2"/><stop offset="1" stop-color="#FF9A3C" stop-opacity=".45"/></linearGradient>' +
+          '<radialGradient id="lkc" cx=".5" cy=".38" r=".65"><stop offset="0" stop-color="#1E3442"/><stop offset=".7" stop-color="#0A141C"/><stop offset="1" stop-color="#03070B"/></radialGradient>' +
+          '<linearGradient id="lks" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
+          '<clipPath id="lkclip"><circle cx="60" cy="60" r="33"/></clipPath>' : "") +
         '<clipPath id="brl"><rect x="0" y="0" width="60" height="120"/></clipPath><clipPath id="brr"><rect x="60" y="0" width="60" height="120"/></clipPath></defs>' +
-        '<g class="br-dial"><circle cx="60" cy="60" r="57" fill="none" stroke="rgba(169,184,255,.25)" stroke-width="1" stroke-dasharray="2 4"/></g>' +
+        '<g class="br-dial">' + (rama ? ticks : '<circle cx="60" cy="60" r="57" fill="none" stroke="rgba(169,184,255,.25)" stroke-width="1" stroke-dasharray="2 4"/>') + "</g>" +
         '<g class="br-half br-left"><g clip-path="url(#brl)">' + body + "</g></g>" +
         '<g class="br-half br-right"><g clip-path="url(#brr)">' + body + "</g></g>" +
+        (rama ? '<g class="br-sheen" clip-path="url(#lkclip)"><rect x="-40" y="0" width="34" height="120" fill="url(#lks)"/></g>' : "") +
         (small ? "" : '<text x="60" y="68" text-anchor="middle" class="br-lockn">' + esc(label) + "</text>") + "</svg>";
       lockEl.style.setProperty("--tint", tint);
       lockEl.dataset.n = label;
@@ -691,7 +783,7 @@
       var orb = document.createElement("span"), x0 = a.left - s.left, y0 = a.top - s.top;
       var arrow = isRama(), dx = c.x - (x0 + a.width / 2), dy = c.y - (y0 + a.height / 2), live = true, ang = Math.atan2(dx, -dy) * 57.2958;
       orb.className = arrow ? "br-arrow br-flying" : "br-atom br-flying"; orb.textContent = arrow ? "" : label; orb.style.setProperty("--h", colour);
-      orb.style.left = (arrow ? x0 + a.width / 2 - 3 : x0) + "px"; orb.style.top = (arrow ? y0 + a.height / 2 - 30 : y0) + "px";
+      orb.style.left = (arrow ? x0 + a.width / 2 - 1.5 : x0) + "px"; orb.style.top = (arrow ? y0 + a.height / 2 - 42 : y0) + "px";
       if (arrow) colour = "#FFB347";
       layer.appendChild(orb);
       sfx.throw();
@@ -962,7 +1054,8 @@
       if (mode === "ramayana") {
         if (head + 1 > (save.rama || 0)) { save.rama = head + 1; store.set(save); xp = 50; }
         map();
-        var hd = root.querySelectorAll(".rv-h")[head]; if (hd) { hd.classList.remove("rv-cur"); hd.classList.add("rv-down"); }
+        var hd = root.querySelector('.rv-h[data-i="' + head + '"]');
+        if (hd) { var hp = rel(hd); burst(hp.x, hp.y, "#FFB347", 70); burst(hp.x, hp.y, "#FF4A1C", 30); ring(hp.x, hp.y, "#FFD58A", 120); hd.classList.remove("rv-cur"); hd.classList.add("rv-down"); }
         if (head === 9) { award("lanka"); if (!reduced) setTimeout(function () { splash("VICTORY", "Dharma prevails", 2600); confetti(200); }, 700); }
       }
       var plain = R ? decode(R.cipher.map(function (c) { return modPow(c, modInv(R.e, R.phi), R.n); }), R.k) : "";
