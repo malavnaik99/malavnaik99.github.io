@@ -6,6 +6,7 @@
 // Arcade layer: a title screen, full-screen play (Esc or Back leaves), Blitz (60 s, combos, fever), XP ranks,
 // achievements, a synthesised synthwave music loop and canvas effects. All of it is visual; the rules above are unchanged.
 (function () {
+  var SELF = (document.currentScript && document.currentScript.src) || ""; // to find rsa-lanka3d.js next to this file
   var B = BigInt, ALPH = " ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   // Published challenge numbers. RSA-896: factored 19 Sep 2026, https://saweis.net/posts/rsa-896.html (factors verified to
   // multiply back exactly). RSA-2048: RSA Laboratories challenge number, not publicly factored as of 30 Nov 2026.
@@ -324,7 +325,7 @@
 
     box.innerHTML =
       '<div class="br">' +
-      '<canvas class="br-sky" aria-hidden="true"></canvas><canvas class="br-gl" aria-hidden="true"></canvas>' +
+      '<canvas class="br-sky" aria-hidden="true"></canvas><canvas class="br-gl" aria-hidden="true"></canvas><canvas class="br-3d" aria-hidden="true"></canvas>' +
       '<div class="br-menu"></div>' +
       '<div class="br-play" hidden>' +
       '<div class="br-top"><button type="button" class="br-back" aria-label="Leave the game (Esc)">‹ Menu</button>' +
@@ -351,7 +352,7 @@
     var h = function (k) { return $('[data-h="' + k + '"]', root); };
     $(".br-ravana", root).innerHTML = ravanaSvg();
     var isRama = function () { return root.classList.contains("br-rama"); };
-    function drawRavana() { each(".rv-h", function (g) { var i = +g.getAttribute("data-i"); g.classList.toggle("rv-down", i < (save.rama || 0) && i !== head); g.classList.toggle("rv-cur", i === head); }, root); }
+    function drawRavana() { each(".rv-h", function (g) { var i = +g.getAttribute("data-i"); g.classList.toggle("rv-down", i < (save.rama || 0) && i !== head); g.classList.toggle("rv-cur", i === head); }, root); if (L3) L3.setHeads(save.rama || 0, head); }
     var glCv = $(".br-gl", root), gl = null, glU = null, glScale = 0.75, glSlow = 0;
     glCv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); gl = false; root.classList.remove("br-webgl"); });
     function glOn() {
@@ -370,6 +371,22 @@
         gl = g;
       } catch (e) { if (window.console) console.warn("BREAK RSA: WebGL scene unavailable, using the 2D scene.", e && e.message); }
       return gl;
+    }
+    // Siege of Lanka in 3D: loaded on first use from rsa-lanka3d.js (Three.js). Until it is ready, or if it fails, the
+    // shader scene above is shown instead, so the game never depends on it.
+    var cv3 = $(".br-3d", root), L3 = null, L3load = null;
+    function want3d() {
+      if (L3 || L3load || !SELF || !window.WebGL2RenderingContext) return;
+      L3load = import(new URL("rsa-lanka3d.js", SELF).href).then(function (m) {
+        L3 = m.create(cv3, { reduced: reduced, defeated: save.rama || 0, onLost: function () { L3 = null; root.classList.remove("br-3d-on"); } });
+        L3.setHeads(save.rama || 0, head);
+        if (full && mode === "ramayana") { root.classList.add("br-3d-on"); wake(); }
+      }).catch(function (e) { L3 = null; if (window.console) console.warn("BREAK RSA: 3D Lanka unavailable, keeping the 2D scene.", e && e.message); });
+    }
+    function headRects(rr) {
+      var out = [];
+      each(".rv-h", function (g) { var b = g.getBoundingClientRect(); out[+g.getAttribute("data-i")] = { x: (b.left + b.width / 2 - rr.left) / rr.width, y: (b.top + b.height / 2 - rr.top) / rr.height, h: b.height / rr.height }; }, root);
+      return out;
     }
     function lankaGL(t) {
       var g = glOn(); if (!g) return false;
@@ -457,7 +474,9 @@
     }
     function sky(t) {
       var W = skyCv.width, H = skyCv.height, hz = H * 0.62; if (!W) return;
-      if (full && mode === "ramayana") { if (lankaGL(t)) return; root.classList.remove("br-webgl"); return lanka(t); }
+      if (full && mode === "ramayana") {
+        if (L3 && root.classList.contains("br-3d-on")) { var rr = root.getBoundingClientRect(); L3.render(t, headRects(rr), Math.round(rr.width), Math.round(rr.height)); return; }
+        if (lankaGL(t)) return; root.classList.remove("br-webgl"); return lanka(t); }
       warm += ((feverOn || (full && mode === "ramayana") ? 1 : 0) - warm) * 0.04;
       var hue = 255 + warm * 125, beat = 0;
       if (music.playing && snd.ctx && !reduced) beat = Math.pow(1 - ((snd.ctx.currentTime - music.t0) / (60 / music.bpm) % 1 + 1) % 1, 3);
@@ -565,6 +584,7 @@
       var now = performance.now();
       if (now - lastFlash > 350) { lastFlash = now; skyFlash = 1; var f = document.createElement("div"); f.className = "br-flash"; layer.appendChild(f); f.animate([{ opacity: 0.35 }, { opacity: 0 }], { duration: 160 }).onfinish = function () { f.remove(); }; }
       play.classList.remove("br-quake"); void play.offsetWidth; play.classList.add("br-quake");
+      if (L3) L3.hit();
     }
     function crack(colour) { if (isRama()) colour = "#FFC94A"; lockEl.classList.add("br-crack"); var c = lockCentre(); burst(c.x, c.y, colour, 70); burst(c.x, c.y, "#ffffff", 30); shards(c.x, c.y, colour, 18); ring(c.x, c.y, colour, 160); impactFrame(); }
     function deflect(orb, dx, dy) {
@@ -654,7 +674,7 @@
     function leave() { if (history.state && history.state.br) history.back(); else exitFull(); }
     function exitFull() {
       run.stop = true; if (G) G.done = true; G = null; clearInterval(blitzTimer); fever(false);
-      root.classList.remove("br-rama"); music.raga = false;
+      root.classList.remove("br-rama", "br-3d-on"); music.raga = false;
       full = false; root.classList.remove("br-full"); document.documentElement.classList.remove("br-noscroll");
       play.hidden = true; menu.hidden = false; music.stop(); parts = [];
       renderMenu(); resize(); wake();
@@ -710,6 +730,7 @@
     function reset() {
       run.stop = true; run = { stop: false }; clearInterval(blitzTimer); fever(false);
       root.classList.toggle("br-rama", mode === "ramayana"); music.raga = mode === "ramayana";
+      root.classList.toggle("br-3d-on", mode === "ramayana" && !!L3); if (mode === "ramayana") want3d();
       win.hidden = true; panel.hidden = true; panel.innerHTML = ""; found.innerHTML = ""; say("");
       h("time").textContent = "0:00";
       map();
@@ -1056,6 +1077,7 @@
         map();
         var hd = root.querySelector('.rv-h[data-i="' + head + '"]');
         if (hd) { var hp = rel(hd); burst(hp.x, hp.y, "#FFB347", 70); burst(hp.x, hp.y, "#FF4A1C", 30); ring(hp.x, hp.y, "#FFD58A", 120); hd.classList.remove("rv-cur"); hd.classList.add("rv-down"); }
+        if (L3) L3.headDown(head);
         if (head === 9) { award("lanka"); if (!reduced) setTimeout(function () { splash("VICTORY", "Dharma prevails", 2600); confetti(200); }, 700); }
       }
       var plain = R ? decode(R.cipher.map(function (c) { return modPow(c, modInv(R.e, R.phi), R.n); }), R.k) : "";

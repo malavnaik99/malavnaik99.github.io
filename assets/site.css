@@ -889,6 +889,11 @@ html.br-noscroll, html.br-noscroll body { overflow: hidden; }
 /* Siege of Lanka theme (class br-rama on the game while that mode plays): cinematic teal and gold, glass UI */
 .br > .br-gl { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; display: none; pointer-events: none; }
 .br-rama.br-webgl > .br-gl { display: block; }
+.br > .br-3d { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; display: none; pointer-events: none; }
+.br-rama.br-3d-on > .br-3d { display: block; }
+.br-3d-on .br-ravana { visibility: hidden; }
+.br-full.br-3d-on > .br-play { background: linear-gradient(rgba(2,6,10,.55), rgba(2,6,10,0) 30%, rgba(2,6,10,0) 62%, rgba(2,6,10,.6)); }
+.br-3d-on .rv-in { transition: none; transform: none; }
 .br.br-rama { background: #03070B; }
 .br-rama .br-lockwrap { position: relative; --Wr: min(780px, 100vw); --L: clamp(170px, 38vw, 250px); padding-top: calc(var(--Wr) * .4); overflow-x: clip; }
 .br-ravana { display: none; position: absolute; left: 50%; width: min(780px, 100vw); top: calc(min(780px, 100vw) * .4 + clamp(170px, 38vw, 250px) / 2 - min(780px, 100vw) * .58); opacity: .94; transform: translateX(-50%); pointer-events: none; z-index: 0;
