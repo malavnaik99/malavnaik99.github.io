@@ -8,7 +8,7 @@ description: "Through the Hatch, an Android escape-room game co-developed by Dat
 order: 9
 # Project card (/work/)
 icon: /images/icons/through-the-hatch.svg   # 64×64, same style as the others in images/icons/
-# Share preview (LinkedIn, X, WhatsApp), made by scripts/make_og_images.py
+# Share preview (LinkedIn, X, messaging apps), made by scripts/make_og_images.py
 image: { path: /images/og/through-the-hatch.png, width: 1200, height: 630, alt: "Through the Hatch: a two-room escape game: An escape game played from both sides of a wall. By Malav Naik, malavnaik.com" }
 category: apps
 meta: "Android game · Kotlin · 2026"

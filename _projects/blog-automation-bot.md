@@ -9,7 +9,7 @@ order: 6
 # Project row (home page and /work/)
 oneline: "Writes nothing until I approve on Telegram, then publishes each post to my blog, DEV and LinkedIn."
 icon: /images/icons/blog-automation-bot.svg   # 64×64, same style as the others in images/icons/
-# Share preview (LinkedIn, X, WhatsApp), made by scripts/make_og_images.py
+# Share preview (LinkedIn, X, messaging apps), made by scripts/make_og_images.py
 image: { path: /images/og/blog-automation-bot.png, width: 1200, height: 630, alt: "Blog automation bot with Telegram approval: Nothing goes public until I approve it. By Malav Naik, malavnaik.com" }
 category: automation
 meta: "Automation · GitHub Actions · Telegram"

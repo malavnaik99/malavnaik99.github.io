@@ -4,7 +4,7 @@ title: Labs
 permalink: /labs/
 wide: true
 description: "Three sandboxes and a game by Malav Naik, Data & GenAI Engineer, that run in your browser: BREAK RSA, a 3D encryption game, plus a content moderation threshold, keyword vs vector search over the EU Digital Services Act, and SQL over a tested Dublin bikes data pipeline."
-# Share preview (LinkedIn, X, WhatsApp), made by scripts/make_og_images.py
+# Share preview (LinkedIn, X, messaging apps), made by scripts/make_og_images.py
 image: { path: /images/og/labs.png, width: 1200, height: 630, alt: "Labs: three sandboxes you can use right here: Real results from my projects, in your browser. By Malav Naik, malavnaik.com" }
 ---
 <p class="label">Labs</p>

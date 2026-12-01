@@ -9,7 +9,7 @@ order: 8
 # Project row (home page and /work/)
 oneline: "Which Irish sectors and employers sponsor work permits, and when: a dashboard of the official 2025 data."
 icon: /images/icons/permits-2025.svg   # 64×64, same style as the others in images/icons/
-# Share preview (LinkedIn, X, WhatsApp), made by scripts/make_og_images.py
+# Share preview (LinkedIn, X, messaging apps), made by scripts/make_og_images.py
 image: { path: /images/og/permits-2025.png, width: 1200, height: 630, alt: "Employment Permits 2025 dashboard: Who sponsors work permits in Ireland, and when. By Malav Naik, malavnaik.com" }
 category: tools
 meta: "Dashboard · Chart.js · 2025 data"

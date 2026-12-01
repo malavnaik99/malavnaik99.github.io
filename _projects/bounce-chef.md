@@ -8,7 +8,7 @@ description: "Bounce Chef, an Android brick-breaker puzzle game co-developed by 
 order: 10
 # Project card (/work/)
 icon: /images/icons/bounce-chef.svg   # 64×64, same style as the others in images/icons/
-# Share preview (LinkedIn, X, WhatsApp), made by scripts/make_og_images.py
+# Share preview (LinkedIn, X, messaging apps), made by scripts/make_og_images.py
 image: { path: /images/og/bounce-chef.png, width: 1200, height: 630, alt: "Bounce Chef: a brick-breaker where every level is a recipe: Bounce, aim, cook: every level is a dish. By Malav Naik, malavnaik.com" }
 category: apps
 meta: "Android game · Kotlin · 2026"

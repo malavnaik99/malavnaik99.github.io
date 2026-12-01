@@ -9,7 +9,7 @@ order: 4
 # Project row (home page and /work/)
 oneline: "Type a job title and see the skills real job ads ask for: a tested rebuild of my MSc project."
 icon: /images/icons/skillbot.svg   # 64×64, same style as the others in images/icons/
-# Share preview (LinkedIn, X, WhatsApp), made by scripts/make_og_images.py
+# Share preview (LinkedIn, X, messaging apps), made by scripts/make_og_images.py
 image: { path: /images/og/skillbot.png, width: 1200, height: 630, alt: "SkillBot: from job title to the skills it needs: From a job title to the skills it needs. By Malav Naik, malavnaik.com" }
 category: genai
 meta: "LLMs · Knowledge graphs · MSc research"

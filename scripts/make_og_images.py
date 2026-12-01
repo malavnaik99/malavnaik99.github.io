@@ -1,4 +1,4 @@
-"""Make the share-preview images (what LinkedIn, X and WhatsApp show when someone shares a link).
+"""Make the share-preview images (what LinkedIn, X and messaging apps show when someone shares a link).
 
 One 1200x630 PNG per project, read from each _projects/*.md file (icon, title, tagline, first fixed number), plus the
 Work, Labs and Dublin Bikes pages (listed in PAGES below). Saved to images/og/<name>.png; each page's `image:` front matter
@@ -17,7 +17,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "images/og"
-W, H, M = 1200, 630, 80          # size, and the margin kept clear (LinkedIn and WhatsApp crop the edges)
+W, H, M = 1200, 630, 80          # size, and the margin kept clear (LinkedIn and messaging apps crop the edges)
 BG, TEXT, SUB, MUTED, EM, ACCENT, LINE = "#05060A", "#E9ECF5", "#B4BBCB", "#8C94A8", "#A9B8FF", "#5B7CFF", "#1E2130"
 HEAD = ROOT / "assets/fonts/inter-tight-latin-wght-normal.woff2"   # the site's own fonts
 BODY = ROOT / "assets/fonts/inter-latin-wght-normal.woff2"

@@ -9,7 +9,7 @@ order: 1
 # Project row (home page and /work/)
 oneline: "A toxicity classifier trained on 1.8 million public comments, with review thresholds and a fairness check by identity group."
 icon: /images/icons/moderation-classifier.svg   # 64×64, same style as the others in images/icons/
-# Share preview (LinkedIn, X, WhatsApp), made by scripts/make_og_images.py
+# Share preview (LinkedIn, X, messaging apps), made by scripts/make_og_images.py
 image: { path: /images/og/moderation-classifier.png, width: 1200, height: 630, alt: "Content moderation classifier + fairness check: A toxicity classifier with a fairness check by identity group. By Malav Naik, malavnaik.com" }
 category: genai
 meta: "Machine learning · DistilBERT · scikit-learn"
