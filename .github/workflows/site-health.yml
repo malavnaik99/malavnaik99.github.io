@@ -42,11 +42,13 @@ jobs:
           jobSummary: false
           # Sites that refuse automated visitors (403/429/999) or are briefly overloaded (502/503/504, e.g. GitHub
           # slowing down robots) are counted as working, to avoid false alarms. Dead links (404, 410, no such site) still fail.
+          # youtube.com answers this link checker with an HTTP/2 error, not a page. The channel is still checked daily
+          # by the "Profile no longer links to malavnaik.com" check (backlinks/tracker.csv), which loads it normally.
           args: >-
             --no-progress --max-retries 3 --timeout 30 --max-concurrency 8
             --accept 200..=299,403,429,502,503,504,999
             --exclude "translate\.goog" --exclude "linkedin\.com/sharing" --exclude "x\.com/intent"
-            --exclude "/cdn-cgi/" --exclude "fonts\.(googleapis|gstatic)\.com" --exclude "gc\.zgo\.at"
+            --exclude "/cdn-cgi/" --exclude "fonts\.(googleapis|gstatic)\.com" --exclude "gc\.zgo\.at" --exclude "youtube\.com"
             ${{ steps.pages.outputs.list }}
 
       - name: Run the seven checks and open, update or close issues

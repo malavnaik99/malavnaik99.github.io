@@ -438,18 +438,6 @@ html:has(.sky-explore[open]) { overflow: hidden; }
 @media (max-width: 860px) { .toolkit { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 560px) { .constellation text { font-size: 19px; } }
 
-/* Cadentiq (featured product): home card, blog-post box and Google Play badge. Copy lives in _data/cadentiq.yml. */
-.cq-card { display: grid; grid-template-columns: minmax(0, 240px) 1fr; gap: clamp(1.25rem, 4vw, 2.5rem); align-items: center; }
-.cq-card h2 { margin-bottom: .5rem; }
-.cq-shot { display: block; width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--line); }
-.cq-actions { align-items: center; margin-top: 1rem; }
-.cq-badge { display: inline-flex; border-radius: 8px; }
-.cq-badge img { display: block; height: 60px; width: auto; }
-.cq-tm { margin: .5rem 0 0; }
-.cq-compact { margin: 2.5rem 0; }
-.cq-compact .label { margin-bottom: .5rem; }
-.cq-compact p { margin: 0; } .cq-compact .cq-actions { margin-top: .75rem; } .cq-compact .cq-tm { margin-top: .5rem; }
-@media (max-width: 640px) { .cq-card { grid-template-columns: 1fr; } .cq-shot { max-width: 200px; } }
 
 /* Journey steps (About page cards; on the home page they become a timeline, below). */
 .journey { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; list-style: none; padding: 0; margin: 0; }
@@ -704,7 +692,6 @@ ul.plain { list-style: none; padding: 0; } ul.plain li { margin: 0 0 1rem; }
   .journey-section .journey .card { padding-bottom: 1.1rem; } .journey-section .photo-card { margin-bottom: 1.1rem; }
   .row summary { min-height: 128px; }
   .featured .flow { display: none; } /* the same five steps are drawn on the project page */
-  .cq-card .cq-shot { display: none; }
   .post-cards li:nth-child(n+3) { display: none; } /* two latest posts on phones; all posts are one tap away */
   .hero-demo .demo-key { display: none; } /* the full sandbox explains each measure */
   .journey-section .journey p:last-child:not(.where) { display: none; } /* the full text of each step is on the About page */

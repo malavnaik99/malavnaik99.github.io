@@ -33,7 +33,6 @@ description: "Malav Naik, Data & GenAI Engineer in Dublin, Ireland: tested data 
   <li><span class="k">Ask the EU Digital Services Act</span> <b>84% top-3 hit rate</b></li>
   {% if lab %}<li><span class="k">blog bot</span> <b>{{ lab.posts_published }}</b> <span class="k">posts published</span></li>
   <li><b>{{ lab.posts_queued }}</b> <span class="k">queued</span></li>{% endif %}
-  <li>{% include cadentiq-cta.html variant="link" placement="ticker" %}</li>
   {% for post in site.posts limit: 1 %}<li><span class="k">{{ post.date | date: "%-d %b %Y" }}</span> <b>{{ post.title }}</b></li>{% endfor %}
 {% endcapture %}
 <section class="ticker" aria-labelledby="ticker-title">
@@ -200,4 +199,3 @@ description: "Malav Naik, Data & GenAI Engineer in Dublin, Ireland: tested data 
   </ul>
 </section>
 
-{% include cadentiq-cta.html variant="card" placement="home_card" %}

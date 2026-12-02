@@ -7,7 +7,7 @@ result: "Live on Google Play, with 32 rooms across 4 houses and no forced ads."
 description: "Through the Hatch, an Android escape-room game co-developed by Data & GenAI Engineer Malav Naik with Bhoomin Naik: two locked rooms, one hatch, 32 rooms across 4 houses."
 order: 9
 # Project card (/work/)
-icon: /images/icons/through-the-hatch.svg   # 64×64, same style as the others in images/icons/
+icon: /images/icons/through-the-hatch.png   # the official Google Play icon, 128×128 with rounded corners
 # Share preview (LinkedIn, X, messaging apps), made by scripts/make_og_images.py
 image: { path: /images/og/through-the-hatch.png, width: 1200, height: 630, alt: "Through the Hatch: a two-room escape game: An escape game played from both sides of a wall. By Malav Naik, malavnaik.com" }
 category: apps
@@ -19,6 +19,9 @@ stats:
   - { value: "32", label: "rooms to escape" }
   - { value: "4", label: "houses" }
   - { value: "0", label: "forced ads" }
+screenshots:
+  - { src: /images/projects/through-the-hatch/through-the-hatch-1.webp, width: 132, height: 297, alt: "Through the Hatch title screen: two arched doors joined by a glowing hatch. Two rooms. Two friends. One way out." }
+  - { src: /images/projects/through-the-hatch/through-the-hatch-2.webp, width: 132, height: 297, alt: "Through the Hatch map of the houses: The Clockmaker's House, The Lighthouse, The Old Theatre and The Greenhouse." }
 try_url: "https://play.google.com/store/apps/details?id=game.throughthehatch&referrer=utm_source%3Dmalavnaik%26utm_medium%3Dwork%26utm_campaign%3Dthrough-the-hatch"
 try_label: "Get it on Google Play"
 demo_url: "https://play.google.com/store/apps/details?id=game.throughthehatch&referrer=utm_source%3Dmalavnaik%26utm_medium%3Dproject%26utm_campaign%3Dthrough-the-hatch"
