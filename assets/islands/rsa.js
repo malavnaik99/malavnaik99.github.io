@@ -744,12 +744,19 @@
       if (m === "blitz") startBlitz(); else start();
       $(".br-title", root).focus({ preventScroll: true });
     }
+    // A phone in "Desktop site" mode lays the page out about 980 px wide and shrinks it to the screen, so the game's
+    // buttons become too small to tap; enlarge the game to compensate.
+    function phoneZoom() {
+      var z = navigator.maxTouchPoints > 0 && screen.width < 700 && innerWidth > screen.width * 1.4 ? Math.min(2, Math.max(1, innerWidth / screen.width * 0.7)) : 1;
+      play.style.zoom = z > 1 ? z.toFixed(2) : "";
+    }
+    window.addEventListener("resize", function () { if (full) phoneZoom(); });
     function enter() {
       if (!full) {
         full = true; root.classList.add("br-full"); document.documentElement.classList.add("br-noscroll");
         try { history.pushState({ br: 1 }, ""); } catch (e) {}
       }
-      menu.hidden = true; play.hidden = false; play.scrollTop = 0;
+      menu.hidden = true; play.hidden = false; play.scrollTop = 0; phoneZoom();
       resize(); if (snd.on) unlockAudio(true); music.start(); wake();
     }
     function leave() { if (history.state && history.state.br) history.back(); else exitFull(); }
@@ -1235,9 +1242,9 @@
     // offers two tests (the game's sound system, and a plain audio file), so a screenshot shows where sound is blocked.
     if (st && st.get("debug") === "audio") {
       var dbg = document.createElement("div"); dbg.className = "br-debug";
-      dbg.innerHTML = '<p><b>Sound check</b></p><pre></pre><p><button type="button" data-t="game">Test 1: game sound</button> <button type="button" data-t="plain">Test 2: plain audio file</button></p><p class="br-debug-r"></p>';
+      dbg.innerHTML = '<p><b>Sound check</b></p><pre></pre><p><button type="button" data-t="game">Test 1: game sound</button> <button type="button" data-t="plain">Test 2: plain audio file</button> <button type="button" data-t="beep">Test 3: simple beep</button> <button type="button" data-t="copy">Copy results</button></p><p class="br-debug-r"></p>';
       card.appendChild(dbg);
-      var out = $("pre", dbg), res = $(".br-debug-r", dbg), say2 = function (t) { res.textContent = t; };
+      var out = $("pre", dbg), res = $(".br-debug-r", dbg), log2 = [], say2 = function (t) { log2.push(t); res.textContent = log2.join("\n"); };
       setInterval(function () {
         var c = snd.ctx, n = Object.keys(bank).reduce(function (a, k) { return a + bank[k].length; }, 0);
         out.textContent = "Sound switch: " + (snd.on ? "on" : "off") + " · Music switch: " + (music.on ? "on" : "off") + " · music playing: " + music.playing +
@@ -1248,7 +1255,18 @@
       dbg.addEventListener("click", function (e) {
         var b = e.target.closest("[data-t]"); if (!b) return;
         if (b.dataset.t === "game") { unlockAudio(true); var c = ac(); if (!c) return say2("Test 1: the game's sound system could not start (" + (snd.err || "no detail") + ")."); Promise.resolve(c.resume()).then(function () { tone([523, 659, 784, 1047], 0.6, "triangle", 0.2); say2("Test 1 played a 4-note chime through the game's sound system. Audio engine: " + c.state + "."); }).catch(function (er) { say2("Test 1 failed: " + er); }); }
-        else { var a = new Audio(new URL("../audio/fluidr3/flute/D5.mp3", SELF).href); a.play().then(function () { say2("Test 2 is playing a flute note as a plain audio file."); }).catch(function (er) { say2("Test 2 was blocked: " + (er && er.name) + " " + (er && er.message)); }); }
+        else if (b.dataset.t === "plain") { var a = new Audio(new URL("../audio/fluidr3/flute/D5.mp3", SELF).href); a.play().then(function () { say2("Test 2 is playing a flute note as a plain audio file."); }).catch(function (er) { say2("Test 2 was blocked: " + (er && er.name) + " " + (er && er.message)); }); }
+        else if (b.dataset.t === "beep") { // a one-second 660 Hz tone written as a WAV file in memory: no download, no file format question
+          var n3 = 22050, buf3 = new ArrayBuffer(44 + n3 * 2), v3 = new DataView(buf3), w3 = function (o, t) { for (var i = 0; i < t.length; i++) v3.setUint8(o + i, t.charCodeAt(i)); };
+          w3(0, "RIFF"); v3.setUint32(4, 36 + n3 * 2, true); w3(8, "WAVEfmt "); v3.setUint32(16, 16, true); v3.setUint16(20, 1, true); v3.setUint16(22, 1, true);
+          v3.setUint32(24, 22050, true); v3.setUint32(28, 44100, true); v3.setUint16(32, 2, true); v3.setUint16(34, 16, true); w3(36, "data"); v3.setUint32(40, n3 * 2, true);
+          for (var k3 = 0; k3 < n3; k3++) v3.setInt16(44 + k3 * 2, Math.sin(k3 / 22050 * 660 * 6.2832) * 12000 * Math.min(1, (n3 - k3) / 2000), true);
+          var a3 = new Audio(URL.createObjectURL(new Blob([buf3], { type: "audio/wav" })));
+          a3.play().then(function () { say2("Test 3 is playing a one-second beep."); }).catch(function (er) { say2("Test 3 was blocked: " + (er && er.name) + " " + (er && er.message)); });
+        }
+        else { var txt = out.textContent + "\n" + res.textContent, done = function () { b.textContent = "Copied"; };
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done).catch(function () { window.prompt("Copy these results:", txt); });
+          else window.prompt("Copy these results:", txt); }
       });
     }
     if (st && !card.querySelector(".share")) card.appendChild(st.link(card));
