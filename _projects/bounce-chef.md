@@ -7,7 +7,7 @@ result: "Live on Google Play, with 100 levels across 10 kitchens and no lives to
 description: "Bounce Chef, an Android brick-breaker puzzle game co-developed by Data & GenAI Engineer Malav Naik with Bhoomin Naik: 100 levels, each one a dish, across 10 kitchens."
 order: 10
 # Project card (/work/)
-icon: /images/icons/bounce-chef.svg   # 64×64, same style as the others in images/icons/
+icon: /images/icons/bounce-chef.png   # the official Google Play icon, 128×128 with rounded corners
 # Share preview (LinkedIn, X, messaging apps), made by scripts/make_og_images.py
 image: { path: /images/og/bounce-chef.png, width: 1200, height: 630, alt: "Bounce Chef: a brick-breaker where every level is a recipe: Bounce, aim, cook: every level is a dish. By Malav Naik, malavnaik.com" }
 category: apps

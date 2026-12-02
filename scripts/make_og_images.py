@@ -49,6 +49,9 @@ def front_matter(path):
 
 
 def icon(slug, size):
+    raster = ROOT / f"images/icons/{slug}.png"   # official app icons (the games) are PNGs; the rest are drawn SVGs
+    if raster.exists():
+        return Image.open(raster).convert("RGBA").resize((size, size), Image.LANCZOS)
     png = cairosvg.svg2png(url=str(ROOT / f"images/icons/{slug}.svg"), output_width=size, output_height=size)
     return Image.open(io.BytesIO(png)).convert("RGBA")
 

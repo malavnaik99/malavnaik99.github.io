@@ -7,7 +7,7 @@ result: "Live on Google Play, with worlds of 25 levels that each end in a boss l
 description: "Last Trail, an Android physics puzzle game co-developed by Data & GenAI Engineer Malav Naik with Bhoomin Naik: every trail you leave stays on the board, 25 levels per world, 12 balls to unlock."
 order: 11
 # Project card (/work/)
-icon: /images/icons/last-trail.svg   # 64×64, same style as the others in images/icons/
+icon: /images/icons/last-trail.png   # the official Google Play icon, 128×128 with rounded corners
 # Share preview (LinkedIn, X, messaging apps), made by scripts/make_og_images.py
 image: { path: /images/og/last-trail.png, width: 1200, height: 630, alt: "Last Trail: a physics puzzle where every shot leaves a path: Your last shot builds your next one. By Malav Naik, malavnaik.com" }
 category: apps
