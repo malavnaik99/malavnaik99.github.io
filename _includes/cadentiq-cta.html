@@ -1,7 +1,7 @@
 {%- comment -%}
 Featured product (Cadentiq). Copy and the Google Play switch live in _data/cadentiq.yml.
 Params: variant = card | compact | text | link, placement = utm_medium for tracking.
-Never phrase this as Malav's own app: it is a featured product only.
+Cadentiq is co-developed by Malav with Bhoomin Naik; its full card is on /work/ (_projects/cadentiq.md). The home page card was removed on 2 Dec 2026.
 {%- endcomment -%}
 {%- assign c = site.data.cadentiq -%}
 {%- assign play_url = "https://play.google.com/store/apps/details?id=" | append: c.play_id | append: "&referrer=utm_source%3Dmalavnaik%26utm_medium%3D" | append: include.placement | append: "%26utm_campaign%3Dfeatured" | escape -%}

@@ -200,4 +200,3 @@ description: "Malav Naik, Data & GenAI Engineer in Dublin, Ireland: tested data 
   </ul>
 </section>
 
-{% include cadentiq-cta.html variant="card" placement="home_card" %}
