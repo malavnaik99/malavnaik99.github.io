@@ -36,7 +36,7 @@ re-run it, and how to undo a bad update. You never need to edit code to follow i
 | Email from GitHub: *"Run failed: Rent tool refresh"*, and a red ❌ in **Actions** | This week's refresh failed. **The live site is fine**: it keeps the last good data. |
 | Issue **Rent tool: weekly refresh failed** | Same thing. The issue quotes the reason (look for `CHECK FAILED`) and closes itself after the next good run. |
 | Issue **Rent tool: update the tax rates** | It's a new year and the tax rates need updating. See "Update the tax rates" below. Rents still refresh. |
-| The page's "Data last changed" date is old | Usually normal: the CSO hasn't published new rents yet. Check https://data.cso.ie/table/RIH02. If it has a newer half-year than the page's "Latest rents", something is wrong: re-run (below). |
+| The page's "Data updated" date is old (it is the date the CSO last published new rents) | Usually normal: the CSO hasn't published new rents yet. Check https://data.cso.ie/table/RIH02. If it has a newer half-year than the page's "Latest rents", something is wrong: re-run (below). |
 | No **Rent tool refresh** run for weeks | GitHub pauses scheduled workflows after 60 days without repo activity. **Actions → Rent tool refresh → Enable workflow**. |
 
 ## How to re-run it

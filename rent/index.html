@@ -1,7 +1,7 @@
 ---
 layout: default
 title: "Irish Rent Reality Check"
-description: "What does renting really cost where you live in Ireland? Average new-tenancy rents for every county, town and Dublin postal district, 2008 to today, from official RTB data. Free tool by Malav Naik."
+description: "Average new-tenancy rents for every Irish county, town and Dublin district, latest figures July–December 2025, from official RTB data. Free tool by Malav Naik."
 wide: true
 image: { path: /images/rent/og.png, width: 1200, height: 630, alt: "Irish Rent Reality Check: average new rents in every Irish county, town and Dublin district, at malavnaik.com/rent" }
 # JSON-LD (see _includes/schema.html): the tool itself, and the data it is built on.
@@ -90,7 +90,7 @@ Chart.js is the pinned copy in assets/vendor (same as /permits-2025/). All place
   <li><strong>Cheapest county to rent in:</strong> <a href="{{ '/rent/' | append: low.id | append: '/' | relative_url }}">{{ low.name }}</a>, average {{ low.rent_eur }} a month.</li>
   <li><strong>Most expensive county:</strong> <a href="{{ '/rent/' | append: top.id | append: '/' | relative_url }}">{{ top.name }}</a>, average {{ top.rent_eur }} a month, about {{ top.share_pct }}% of typical take-home pay there.</li>
 </ul>
-<p class="small muted">Data last updated: {{ R.data_updated }} · Source: RTB via CSO (<a href="https://data.cso.ie/table/RIH02">RIH02</a>), earnings CSO (<a href="https://data.cso.ie/table/DEA05">DEA05</a>) · Licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+<p class="small muted">Data updated: <time datetime="{{ R.data_updated_iso }}">{{ R.data_updated }}</time> · latest figures: {{ R.latest_label }} · Source: RTB via CSO (<a href="https://data.cso.ie/table/RIH02">RIH02</a>), earnings CSO (<a href="https://data.cso.ie/table/DEA05">DEA05</a>) · Licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
 
 <div class="rent-grid">
   <section class="card" aria-labelledby="pick-title">
@@ -207,7 +207,7 @@ document.querySelectorAll("table[data-sortable]").forEach(function (t) {
     <li><strong>Rents</strong> are the Residential Tenancies Board's average monthly rent for <strong>new tenancies</strong> registered in each half-year, from <a href="https://data.cso.ie/table/RIH02">CSO table RIH02</a>. They are not what every tenant pays: people in long-running tenancies usually pay less. They are not adjusted for inflation.</li>
     <li><strong>Gaps are real.</strong> The RTB doesn't publish an average when too few new tenancies were registered, so some areas and bedroom counts have no figure for some half-years. Nothing is filled in or guessed.</li>
     <li><strong>Pay</strong> is the median weekly earnings of employees in each county, from <a href="https://data.cso.ie/table/DEA05">CSO table DEA05</a>. Take-home pay is an estimate for one person on PAYE; see "How this is worked out" above.</li>
-    <li><strong>Latest rents:</strong> <span id="metaLatest">{{ R.latest_label }}</span>. <strong>Data last changed:</strong> <span id="metaUpdated">{{ R.site_changed }}</span>. The site checks the CSO for new figures every week.</li>
+    <li><strong>Latest figures:</strong> {{ R.latest_label }}, published by the CSO on {{ R.data_updated }}. The site checks the CSO for new figures every week.</li>
     <li><strong>Licence:</strong> © Central Statistics Office and Residential Tenancies Board, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. You're free to reuse these figures with credit.</li>
     <li><strong>The full cleaned dataset</strong> (every property type and bedroom count): <a href="https://www.kaggle.com/datasets/malavnaik/irish-rents-rtb">Kaggle</a> · <a href="https://huggingface.co/datasets/Malavnaik/irish-rents-rtb">Hugging Face</a> · <a href="{{ '/projects/irish-rents/' | relative_url }}">project write-up</a>.</li>
   </ul>
@@ -515,10 +515,6 @@ document.querySelectorAll("table[data-sortable]").forEach(function (t) {
     sc.onload = renderChart;
     document.head.appendChild(sc);
     new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    fetch("{{ '/data/rent/meta.json' | relative_url }}").then(function (r) { return r.json(); }).then(function (m) {
-      $("metaLatest").textContent = when(m.latest_period);
-      $("metaUpdated").textContent = new Date(m.last_updated + "T12:00:00").toLocaleDateString("en-IE", { day: "numeric", month: "long", year: "numeric" });
-    }).catch(function () {});
   }).catch(function () {
     $("rentNow").textContent = "Couldn't load the data";
     $("rentWhere").textContent = "Please refresh the page. If it keeps happening, the data file may be missing.";

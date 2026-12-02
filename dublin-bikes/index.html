@@ -27,7 +27,7 @@ A living page: every number comes from _data/bikes/<YYYY-MM>.json, one file per 
 <p class="eyebrow"><a href="{{ '/projects/dublin-bikes-pipeline/' | relative_url }}">Dublin bikes pipeline</a> / Statistics</p>
 <h1>Dublin Bikes Statistics ({{ r.month | slice: 0, 4 }}): Busiest Stations, Peak Hours &amp; Rain Effect</h1>
 <p class="lead">During {{ r.period.label }}, Dublinbikes saw about <strong>{% include num.html n=r.estimated_pickups_per_day %} estimated pickups a day</strong>. The busiest hour was {{ r.busiest_hour.label }} and the busiest station was {{ top.station }}.</p>
-<p class="small muted">Last updated: {{ r.period.last_day | date: "%-d %B %Y" }} (latest data) · Source: Dublinbikes feed (Dublin City Council / JCDecaux) and Met Éireann, recorded by my <a href="{{ '/projects/dublin-bikes-pipeline/' | relative_url }}">open data pipeline</a></p>
+<p class="small muted">Updated: <time datetime="{{ r.period.last_day }}">{{ r.period.last_day | date: "%-d %B %Y" }}</time> (latest data: {{ r.period.label }}) · Source: Dublinbikes feed (Dublin City Council / JCDecaux) and Met Éireann, recorded by my <a href="{{ '/projects/dublin-bikes-pipeline/' | relative_url }}">open data pipeline</a></p>
 
 <h2 id="pickups-per-month">Estimated pickups per month</h2>
 <table>

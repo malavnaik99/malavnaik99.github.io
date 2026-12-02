@@ -77,7 +77,9 @@
       "url": {{ page.dataset.url | jsonify }},
 {% if page.dataset.license %}      "license": {{ page.dataset.license | jsonify }},
 {% endif %}{%- comment -%} When the data itself last changed: the CSO's own update date for rent pages, else the page's last commit. {%- endcomment %}
-{% assign ds_mod = site.data.lastmod[page.path] | default: site.time | date: "%Y-%m-%d" %}{% if page.url contains "/rent/" %}{% assign ds_mod = site.data.rent_summary.data_updated_iso %}{% endif %}      "dateModified": {{ ds_mod | jsonify }},
+{%- comment -%} temporalCoverage: the period the data covers, from the data files themselves. On /dublin-bikes/, both dates match the visible "Updated" line. {%- endcomment %}
+{% assign ds_mod = site.data.lastmod[page.path] | default: site.time | date: "%Y-%m-%d" %}{% assign ds_cov = page.dataset.temporal %}{% if page.url contains "/rent/" %}{% assign ds_mod = site.data.rent_summary.data_updated_iso %}{% assign ds_cov = site.data.rent_summary.temporal_coverage %}{% elsif page.url == "/dublin-bikes/" %}{% assign bm = site.data.bikes | sort %}{% assign b0 = bm | first %}{% assign b1 = bm | last %}{% assign ds_mod = b1[1].period.last_day %}{% assign ds_cov = b0[1].period.first_day | append: "/" | append: b1[1].period.last_day %}{% endif %}      "dateModified": {{ ds_mod | jsonify }},{% if ds_cov %}
+      "temporalCoverage": {{ ds_cov | jsonify }},{% endif %}
       "sameAs": {{ page_url | jsonify }},
       "keywords": {{ page.dataset.keywords | join: ", " | jsonify }},
       "spatialCoverage": {{ page.dataset.place | jsonify }},

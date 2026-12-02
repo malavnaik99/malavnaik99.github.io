@@ -193,6 +193,7 @@ description: "Malav Naik, Data & GenAI Engineer in Dublin, Ireland: tested data 
 <section class="section" aria-labelledby="writing-title">
   <p class="label"><b>05</b> / Writing &amp; Automation Lab</p>
   <div class="section-head"><h2 id="writing-title">Latest writing</h2><a href="{{ '/writing/' | relative_url }}">All posts →</a></div>
+  <p>Living in Ireland or planning a move? My free <a href="{{ '/ireland-guides/' | relative_url }}">Ireland Guides</a> cover rents in every county, Dublin Bikes statistics and what each immigration stamp lets you do.</p>
   <ul class="post-list post-cards">
     {% for post in site.posts limit: 6 %}<li data-series="{{ post.series }}"><a href="{{ post.url | relative_url }}"><span class="pd">{{ post.date | date: "%-d %b %Y" }}</span><span class="pt">{{ post.title }}</span></a></li>
     {% endfor %}

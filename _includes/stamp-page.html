@@ -12,6 +12,7 @@ A row's summary shows only when reviewed; otherwise just its official link. Word
 <h1>{{ page.title }}</h1>
 <p class="lead">What {{ S.name }} lets you do in Ireland, topic by topic, and the official page to check for each. Whether you can get a payment or service usually depends on more than your stamp: for example your PRSI contributions, the Habitual Residence Condition, a means test, or the conditions of your permission.</p>
 {% include living-notice.html %}
+{% assign shown = modified | default: page.published %}<p class="small muted">Updated: <time datetime="{{ shown }}">{{ shown | date: "%-d %B %Y" }}</time></p>
 <nav aria-label="Topics on this page" class="small"><p>{% for t in D.topics %}<a href="#{{ t.id }}">{{ t.short }}</a>{% unless forloop.last %} · {% endunless %}{% endfor %}{% if page.stamp == "2" %} · <a href="#first-90-days">First 90 days</a>{% endif %} · <a href="#faq">FAQ</a></p></nav>
 
 {% for t in D.topics %}{% assign r = rows | where: "topic", t.id | first %}
@@ -20,6 +21,7 @@ A row's summary shows only when reviewed; otherwise just its official link. Word
   {% if r and r.reviewed %}<p>{{ r.summary }}</p>{% endif %}
   {% if r and r.official_url != "" %}<p>{% if r.reviewed %}Check the official page{% else %}Official page to check{% endif %}: <a href="{{ r.official_url }}">{{ r.source_name }}</a>{% if r.reviewed %}<br><span class="small muted">Last verified: {{ r.last_verified | date: "%-d %B %Y" }}</span>{% endif %}</p>
   {% else %}<p class="muted">Official source being added. Until then, the free services below can help with your situation.</p>{% endif %}
+  {% if t.id == "housing" %}<p>Renting? Compare the average new rent in every county, town and Dublin district in the <a href="{{ '/rent/' | relative_url }}">Irish Rent Reality Check</a>.</p>{% endif %}
 </section>
 {% endfor %}
 

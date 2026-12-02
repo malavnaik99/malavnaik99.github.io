@@ -306,6 +306,11 @@ def pct_text(p):
     return "–" if p is None else f"{'+' if p >= 0 else '−'}{abs(p)}%"
 
 
+def coverage(P):
+    """schema.org temporalCoverage for the half-years in P, e.g. '2008-01/2025-12'."""
+    return f"{P[0][:4]}-{'01' if P[0].endswith('1') else '07'}/{P[-1][:4]}-{'06' if P[-1].endswith('1') else '12'}"
+
+
 def summary(out, meta):
     """One row per county, most expensive first. The /rent/ hub (via _data/rent_summary.json) and the county pages read it."""
     P, rent, inc = out["periods"], out["rent"], out["income"]
@@ -323,7 +328,7 @@ def summary(out, meta):
         r["rank"] = k
     updated = nice_date(meta.get("cso_updated") or meta["last_updated"])
     return {"latest_period": P[-1], "latest_label": when(P[-1]), "year": P[-1][:4],
-            "data_updated": updated, "data_updated_iso": meta.get("cso_updated") or meta["last_updated"], "site_changed": nice_date(meta["last_updated"]),
+            "data_updated": updated, "data_updated_iso": meta.get("cso_updated") or meta["last_updated"], "temporal_coverage": coverage(P),
             "earnings_year": inc["year"], "tax_year": inc["tax_year"],
             "median_rent": round(statistics.median(r["rent"] for r in rows)),
             "median_eur": f"€{round(statistics.median(r['rent'] for r in rows)):,}", "counties": rows,
@@ -364,7 +369,7 @@ def county_page(c, out, meta, summ):
     share, salary, med = me["share_pct"], salary_needed(now), summ["median_rent"]
     nbrs = sorted((by[n] for n in NEIGHBOURS[c]), key=lambda r: (-r["rent"], r["name"]))
     close = min(nbrs, key=lambda r: (abs(r["rent"] - now), r["name"]))  # the most interesting "is it cheaper than…"
-    source = (f'Data last updated: {summ["data_updated"]} · Source: RTB via CSO (<a href="https://data.cso.ie/table/RIH02">RIH02</a>), '
+    source = (f'Data updated: <time datetime="{summ["data_updated_iso"]}">{summ["data_updated"]}</time> · latest figures: {period} · Source: RTB via CSO (<a href="https://data.cso.ie/table/RIH02">RIH02</a>), '
               f'earnings CSO (<a href="https://data.cso.ie/table/DEA05">DEA05</a>) · '
               f'Licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>')
 
@@ -412,7 +417,8 @@ def county_page(c, out, meta, summ):
     vs_mid = ("exactly the middle county's" if gap == 0 else
               f"€{abs(gap):,} ({abs(round(gap / med * 100))}%) {'above' if gap > 0 else 'below'} the middle county's")
 
-    title = f"Average Rent in {c} {yr}: €{now:,}/month"
+    title = f"Average Rent in {c} {yr}: €{now:,} a month (RTB data)"  # the layout adds " | Malav Naik"
+    glance = county_glance(c, out, summ, areas)
     desc = (f"The average new rent in County {c} is €{now:,} a month ({period})"
             + (f", {ch1.split(' (')[0]} on a year" if ch1 else "")
             + f". By bedrooms, property type and town, rent vs pay, neighbouring counties and FAQs, from official RTB data.")
@@ -440,6 +446,11 @@ faq: {fm([{"q": q, "a": a} for q, a in faq])}
 <p class="small muted">{source}</p>
 <p style="max-width:46rem">{e(c)} is the {'most' if me['rank'] == 1 else ordinal(me['rank']) + ' most'} expensive of Ireland's 26 counties for new rents{f", and rents are {ch10} on ten years earlier" if ch10 else ""}. On typical pay in Co. {e(c)}, the average rent takes about {share}% of take-home pay.</p>
 <p><a class="btn btn-accent" href="/rent/?area={cid}">Explore {e(c)} in the rent tool</a></p>
+
+<section style="margin:1.5rem 0;max-width:46rem" aria-labelledby="glance-title">
+  <h2 id="glance-title">Rent in {e(c)} at a glance</h2>
+  {glance}
+</section>
 
 <section class="card" style="margin:1.5rem 0" aria-labelledby="beds-title">
   <h2 id="beds-title">By number of bedrooms, {when(P[-1])}</h2>
@@ -489,18 +500,90 @@ Sources: <a href="https://data.cso.ie/table/RIH02">CSO table RIH02</a> and <a hr
 """
 
 
+def nth(k, n, most, least):
+    """'the biggest', 'the 3rd biggest' ... 'the smallest': rank k of n in words."""
+    return f"the {most}" if k == 1 else f"the {least}" if k == n else f"the {ordinal(k)} {most}"
+
+
+def county_glance(c, out, summ, areas):
+    """150+ words that differ on every county page, all worked out from the data: dearest and cheapest areas,
+    change since 2020, rent against the local median wage, rank among the 26 counties, nearby counties."""
+    P, rent, e = out["periods"], out["rent"], html.escape
+    i, period, by = len(P) - 1, when(P[-1]), {r["name"]: r for r in summ["counties"]}
+    me, inc = by[c], out["income"]["counties"][c]
+    s, now = rent[slug(c)]["all"], by[c]["rent"]
+    link = lambda r: f'<a href="/rent/{r["id"]}/">{e(r["name"])}</a> (€{r["rent"]:,})'
+    paras = []
+
+    # 1. Dearest and cheapest areas, from areas with a figure for the latest half-year only, so they compare like with like.
+    fresh = sorted(((v, p) for v, p, w in areas if w == P[-1]), key=lambda r: (-r[0], r[1]["name"]))
+    if len(fresh) >= 2:
+        (hv, hp), (lv, lp) = fresh[0], fresh[-1]
+        paras.append(f"Of the {len(fresh)} towns and areas in {e(c)} with a published figure for {period}, the dearest is "
+                     f"{e(hp['name'])} at €{hv:,} a month and the cheapest is {e(lp['name'])} at €{lv:,}, a gap of €{hv - lv:,} a month. "
+                     f"The county-wide average of €{now:,} sits between the two.")
+    else:
+        paras.append(f"The RTB published a {period} figure for {'only one town or area' if fresh else 'no individual town or area'} in {e(c)}, "
+                     f"usually because too few new tenancies were registered, so the county-wide average of €{now:,} a month is the best guide here.")
+
+    # 2. Change since the same half-year of 2020, and how that compares with the other counties.
+    years = int(P[-1][:4]) - 2020
+    since = change(s, i, years)
+    if since:
+        j = i - 2 * years
+        rises = sorted((rent[slug(k)]["all"][i] / rent[slug(k)]["all"][j] - 1 for k in COUNTIES if rent[slug(k)]["all"][j]), reverse=True)
+        mine = s[i] / s[j] - 1
+        paras.append(f"Since {when(P[j])}, the average new rent in {e(c)} is {since}. That is {nth(rises.index(mine) + 1, len(rises), 'biggest', 'smallest')} "
+                     f"rise of the {len(rises)} counties over the same period, where the middle county's rise was "
+                     f"{round(statistics.median(rises) * 100)}%.")
+
+    # 3. Rent against the local median wage (before tax), and against estimated take-home pay.
+    gross = inc["weekly"] * 52 / 12
+    share_rank = sorted((r["share_pct"] for r in summ["counties"]), reverse=True).index(me["share_pct"]) + 1
+    paras.append(f"Median pay in Co. {e(c)} is €{inc['weekly']:,.2f} a week before tax ({out['income']['year']}, CSO), about €{round(gross):,} a month. "
+                 f"The average new rent is {round(now / gross * 100)}% of that, or about {me['share_pct']}% of estimated take-home pay, "
+                 f"{nth(share_rank, 26, 'highest', 'lowest')} share of take-home pay among the 26 counties.")
+
+    # 4. Rank, nearby counties (the 3 closest in price, linked) and the Rent Tax Credit.
+    near = sorted((by[n] for n in NEIGHBOURS[c]), key=lambda r: (abs(r["rent"] - now), r["name"]))[:3]
+    dearer = me["rank"] - 1
+    paras.append(f"On price, {e(c)} ranks {ordinal(me['rank'])} of Ireland's 26 counties for new rents: {dearer} "
+                 f"{'county is' if dearer == 1 else 'counties are'} dearer and {26 - me['rank']} {'is' if 26 - me['rank'] == 1 else 'are'} cheaper. "
+                 f"Neighbouring counties closest in price: {', '.join(link(r) for r in near[:-1])}{' and ' if len(near) > 1 else ''}{link(near[-1])}. "
+                 f'If you rent your home, you may be able to claim the Rent Tax Credit: see <a href="/rent-tax-credit/">what it is worth against '
+                 f"rents in every county</a>.")
+    return "\n  ".join(f"<p>{p}</p>" for p in paras)
+
+
+def hub_front_matter(summ):
+    """Keep the /rent/ hub's meta description and dataset name naming the latest period (front matter can't read data)."""
+    path = os.path.join(ROOT, "rent", "index.html")
+    t = open(path, encoding="utf-8").read()
+    desc = (f'description: "Average new-tenancy rents for every Irish county, town and Dublin district, latest figures '
+            f'{summ["latest_label"]}, from official RTB data. Free tool by Malav Naik."')
+    new = re.sub(r"^description: .*$", lambda m: desc, t, count=1, flags=re.M)
+    new = re.sub(r'(name: "Irish rents 2008–)\d{4}', lambda m: m.group(1) + summ["year"], new, count=1)
+    assert summ["latest_label"] in new, "couldn't update the /rent/ description"
+    if new != t:
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(new)
+
+
 def write_pages(out, meta):
     """Write rent/<county>/index.html for all 26 counties and _data/rent_summary.json for the hub.
     Same data in, same files out, so git only sees real changes."""
     summ = summary(out, meta)
     for c in COUNTIES:
         page = county_page(c, out, meta, summ)
-        assert f"€{out['rent'][slug(c)]['all'][-1]:,}" in page and page.count("<h3>") >= 4 and "Data last updated" in page, c
+        assert f"€{out['rent'][slug(c)]['all'][-1]:,}" in page and page.count("<h3>") >= 4 and "Data updated" in page, c
+        glance = page.split('id="glance-title"')[1].split("</section>")[0]
+        assert len(re.sub(r"<[^>]+>", " ", glance).split()) >= 150, f"{c}: the at-a-glance text is under 150 words"
         os.makedirs(os.path.join(ROOT, "rent", slug(c)), exist_ok=True)
         with open(os.path.join(ROOT, "rent", slug(c), "index.html"), "w", encoding="utf-8") as f:
             f.write(page)
     with open(os.path.join(ROOT, "_data", "rent_summary.json"), "w", encoding="utf-8") as f:
         f.write(json.dumps(summ, indent=1, ensure_ascii=False) + "\n")
+    hub_front_matter(summ)
     print(f"Wrote {len(COUNTIES)} county pages in rent/ and _data/rent_summary.json (latest {out['periods'][-1]}).")
 
 
@@ -534,6 +617,9 @@ def self_test():
     rows = [{"name": "Dublin", "rent": 2000, "rent_eur": "€2,000"}, {"name": "Leitrim", "rent": 900, "rent_eur": "€900"}]
     f = hub_faq(rows, "July–December 2025", "14 May 2026")
     assert "€2,000" in f[0]["a"] and f[1]["a"].startswith("Leitrim") and "14 May 2026" in f[3]["a"], f
+    assert nth(1, 26, "biggest", "smallest") == "the biggest" and nth(26, 26, "a", "the lowest").endswith("lowest")
+    assert nth(3, 26, "highest", "lowest") == "the 3rd highest"
+    assert coverage(["2008H1", "2025H2"]) == "2008-01/2025-12" and coverage(["2008H2", "2026H1"]) == "2008-07/2026-06"
     print("Self-test passed.")
 
 
