@@ -19,6 +19,9 @@ stats:
   - { value: "32", label: "rooms to escape" }
   - { value: "4", label: "houses" }
   - { value: "0", label: "forced ads" }
+screenshots:
+  - { src: /images/projects/through-the-hatch/through-the-hatch-1.webp, width: 132, height: 297, alt: "Through the Hatch title screen: two arched doors joined by a glowing hatch. Two rooms. Two friends. One way out." }
+  - { src: /images/projects/through-the-hatch/through-the-hatch-2.webp, width: 132, height: 297, alt: "Through the Hatch map of the houses: The Clockmaker's House, The Lighthouse, The Old Theatre and The Greenhouse." }
 try_url: "https://play.google.com/store/apps/details?id=game.throughthehatch&referrer=utm_source%3Dmalavnaik%26utm_medium%3Dwork%26utm_campaign%3Dthrough-the-hatch"
 try_label: "Get it on Google Play"
 demo_url: "https://play.google.com/store/apps/details?id=game.throughthehatch&referrer=utm_source%3Dmalavnaik%26utm_medium%3Dproject%26utm_campaign%3Dthrough-the-hatch"
