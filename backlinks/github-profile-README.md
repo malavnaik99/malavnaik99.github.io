@@ -21,4 +21,4 @@
 #### Toolkit
 SQL · SQL Server · SSIS · Azure SQL · dbt · DuckDB · Python · pandas · Power BI · LLMs · RAG · Knowledge graphs · Prompt engineering · Claude API · Hugging Face · PyTorch · GitHub Actions
 
-📫 [malavnaik.com](https://malavnaik.com) · [malav@malavnaik.com](mailto:malav@malavnaik.com) · [LinkedIn](https://www.linkedin.com/in/malav-naik) · [Hugging Face](https://huggingface.co/Malavnaik) · [Kaggle](https://www.kaggle.com/malavnaik)
+📫 [malavnaik.com](https://malavnaik.com) · [malav@malavnaik.com](mailto:malav@malavnaik.com) · [LinkedIn](https://www.linkedin.com/in/malav-naik) · [YouTube](https://www.youtube.com/@Malavnaik99) · [Hugging Face](https://huggingface.co/Malavnaik) · [Kaggle](https://www.kaggle.com/malavnaik)
