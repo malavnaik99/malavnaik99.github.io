@@ -37,6 +37,8 @@ faq:
   - q: "Where can I get it?"
     a: "On [Google Play](https://play.google.com/store/apps/details?id=com.cadentiq.app&referrer=utm_source%3Dmalavnaik%26utm_medium%3Dfaq%26utm_campaign%3Dcadentiq), for Android. More about it at [cadentiq.si](https://cadentiq.si/)."
 ---
+{% include cadentiq-card.html %}
+
 ## What it is
 A daily-discipline app for Android. **Habits, walks, workouts and focus** live in one app, with a **focus garden**, **one-tap reminders** and **Health Connect**. On the Today screen, habits are grouped into goals.
 

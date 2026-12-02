@@ -1,0 +1,8 @@
+# YouTube videos shown in the "Watch on YouTube" box (_includes/youtube.html).
+# To add a video: paste its ID (the 11 characters after "v=" in the YouTube link, or after "shorts/" for a Short)
+# between the quotes next to the page name, then commit. Leave it empty to show only the "Subscribe" link.
+#   Example: https://www.youtube.com/shorts/AbCdEfGhIjK  ->  rent: "AbCdEfGhIjK"
+rent: ""             # /rent/ and every county rent page
+rent_tax_credit: ""  # /rent-tax-credit/
+dublin_bikes: ""     # /dublin-bikes/
+rsa: ""              # /labs/rsa/ (the BREAK RSA game)

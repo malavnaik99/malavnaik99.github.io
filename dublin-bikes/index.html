@@ -82,3 +82,5 @@ A living page: every number comes from _data/bikes/<YYYY-MM>.json, one file per 
     <ul>{% for e in editions %}<li><a href="{{ e.url | relative_url }}">{{ e.title | remove: "Dublin Bikes in numbers: " }}</a></li>{% endfor %}</ul>
   </li>
 </ul>
+
+{% include youtube.html key="dublin_bikes" %}

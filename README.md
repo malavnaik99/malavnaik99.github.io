@@ -53,6 +53,14 @@ jekyll serve
 
 Then open <http://localhost:4000>. GitHub Pages builds the live site with the same plugins.
 
+## Add a YouTube video to a page
+
+1. To add a video, paste its ID into `_data/videos.yml` next to the page name.
+2. The ID is the 11 characters after `v=` in a YouTube link, or after `shorts/` for a Short.
+3. Page names: `rent` (/rent/ and every county page), `rent_tax_credit`, `dublin_bikes`, `rsa` (the BREAK RSA game).
+4. Commit the change; the video appears on the next deploy, privacy-enhanced and loaded only when scrolled to.
+5. Leave the ID empty to show just the "Subscribe on YouTube" link (an ID that isn't 11 characters is ignored the same way).
+
 ## Share images (link previews)
 
 Each project, and the Work, Labs and Dublin Bikes pages, has its own 1200×630 share image in `images/og/`, made from the project files. To make share images for a new project (or after changing a title, tagline or first number):

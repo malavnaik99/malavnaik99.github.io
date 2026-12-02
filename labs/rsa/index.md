@@ -20,6 +20,8 @@ description: "A browser game by Malav Naik: try to break RSA encryption level by
   </div>
 </div>
 
+{% include youtube.html key="rsa" %}
+
 <section class="lab" aria-labelledby="rsa-real">
   <h2 id="rsa-real">What's real here, and what's simplified</h2>
   <ul>

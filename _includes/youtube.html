@@ -1,0 +1,17 @@
+{%- comment -%}
+"Watch on YouTube" box: {% include youtube.html key="rent" %}. The video ID comes from _data/videos.yml.
+With an ID: the video, embedded from youtube-nocookie.com (YouTube's privacy-enhanced mode) and loaded only when
+scrolled near, plus a Subscribe link. Without one (or with an ID that isn't 11 characters): just the Subscribe link.
+{%- endcomment -%}
+{%- assign yt = site.data.videos[include.key] | strip -%}
+{%- assign sub = "https://www.youtube.com/@Malavnaik99?sub_confirmation=1" -%}
+<section class="card" style="margin:1.5rem 0" aria-label="Video">
+  {%- if yt.size == 11 %}
+  <div style="position:relative;aspect-ratio:16/9;max-width:40rem">
+    <iframe src="https://www.youtube-nocookie.com/embed/{{ yt | url_encode }}" title="Video by Malav Naik on YouTube" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:10px" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+  </div>
+  <p style="margin:.8rem 0 0"><a class="btn btn-accent" href="{{ sub }}">Subscribe on YouTube</a></p>
+  {%- else %}
+  <p style="margin:0"><a href="{{ sub }}"><strong>Subscribe on YouTube</strong></a></p>
+  {%- endif %}
+</section>
