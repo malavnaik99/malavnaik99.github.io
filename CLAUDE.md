@@ -48,7 +48,7 @@ Fixed identity — use exactly, everywhere
    * Data Analyst at Bright Info Solutions (2015–2019)
    * MSc Data Analytics, National College of Ireland (2025)
 * Target roles (say "open to", never claim I've held them): AI Engineer, Applied AI Engineer, Forward Deployed Engineer, in Dublin.
-* Side project I co-developed (with Bhoomin Naik): Cadentiq (cadentiq.si), an Android daily-discipline app. Show it only as a featured product; never call me its founder or co-founder.
+* Side project I co-developed (with Bhoomin Naik): Cadentiq (cadentiq.si), an Android daily-discipline app. Show it only as a featured product; my role is co-developer, never anything grander.
 * Single source of truth: `identity/identity.json`. All pages, schema and profile texts read from or copy it. Never hard-code a different version.
 
 Never do

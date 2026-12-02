@@ -5,7 +5,7 @@
 - 🔭 Now: Escalation Operations Analyst at Accenture, working with a global technology client
 - 📚 MSc Data Analytics, National College of Ireland (2025)
 - 🏗️ Before: Data Analyst & ETL Developer at S&P Global Market Intelligence (2019–2024), Data Analyst at Bright Info Solutions (2015–2019)
-- 📱 Co-founder of [Cadentiq](https://cadentiq.si), an Android daily-discipline app
+- 📱 Co-developer of [Cadentiq](https://cadentiq.si), an Android daily-discipline app
 - 🎯 Open to AI Engineer, Applied AI Engineer and Forward Deployed Engineer roles in Dublin
 
 #### Projects (each has a write-up with the problem, approach and measured result)

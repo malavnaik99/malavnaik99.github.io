@@ -41,6 +41,6 @@ Peerlist (profile),Developer profile,https://peerlist.io/,https://peerlist.io/ma
 From then on, the Monday health check opens a `Site health: Profile no longer links to malavnaik.com` issue if that profile ever loses the link.
 
 ## When to post on Peerlist
-- **Launchpad:** Mondays only (UTC day), with a verified profile. One real project every 3–4 weeks, never the portfolio itself. Order: Ask the DSA → moderation classifier demo → SkillBot explorer → Cadentiq (if your co-founder agrees).
+- **Launchpad:** Mondays only (UTC day), with a verified profile. One real project every 3–4 weeks, never the portfolio itself. Order: Ask the DSA → moderation classifier demo → SkillBot explorer → Cadentiq (if Bhoomin agrees).
 - **Regular Peerlist posts ("Scroll"):** whenever a new blog post goes live, at most once a week: one sentence on what you learned plus the link.
 - Reply to every comment on launch day; it matters more than the launch text.

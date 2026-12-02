@@ -141,9 +141,9 @@ A free public profile tied to your email. Many sites (GitHub comments, WordPress
 - Link type: `UNVERIFIED`.
 
 ## 13. Indie Hackers: for Cadentiq (≈15 min)
-Founders' community. Put your link on your **Cadentiq** presence, not as a portfolio advert.
+A community for people building products. Put your link on your **Cadentiq** presence, not as a portfolio advert.
 1. https://www.indiehackers.com → sign up → profile: name, short bio, website `https://malavnaik.com`.
-2. Add **Cadentiq** as a product (website `https://cadentiq.si`) and list yourself as co-founder, if your co-founder agrees.
+2. Add **Cadentiq** as a product (website `https://cadentiq.si`) and list yourself as co-developer, if Bhoomin agrees.
 3. Post only genuine milestones or lessons from building Cadentiq.
 - Free status and link type: `UNVERIFIED` (their site blocks automated checks).
 
@@ -208,7 +208,7 @@ Before posting, replace the lessons with ones you actually saw. Never post claim
   1. Ask the EU Digital Services Act (tryable in the browser)
   2. Content moderation classifier demo (Hugging Face Space)
   3. SkillBot skills explorer
-  4. Cadentiq, only if your co-founder agrees and it hasn't been launched there already
+  4. Cadentiq, only if Bhoomin agrees and it hasn't been launched there already
 - Sources: [Peerlist launch guide](https://help.peerlist.io/individual/launchpad/how-to-launch-a-project-on-peerlist-launchpad), [rules](https://help.peerlist.io/individual/spotlight/guidelines-faqs). I couldn't open these pages directly (blocked), so the details come from search summaries.
 
 **Draft: first launch (Ask the EU Digital Services Act)**
