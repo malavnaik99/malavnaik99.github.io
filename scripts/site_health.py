@@ -22,7 +22,7 @@ CLIENT_HASH_ANY_CASE = {
     "ec8202b6f9fb16f9e26b66367afa4e037752f3c09a18cefab426165e06a424b1",
 }
 CLIENT_HASH_CAPITALISED = "ea3bd73e2b506e00527232b3ed743c066da83a8e3066f62a71e75eb9b4aa1db6"  # only as a capitalised word: the lowercase form is an HTML tag
-BOT_BLOCKING_HOSTS = ("linkedin.com",)  # these refuse automated visits, so their tracker rows are listed but not checked
+BOT_BLOCKING_HOSTS = ("linkedin.com", "medium.com")  # these refuse automated visits, so their tracker rows are listed but not checked
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
