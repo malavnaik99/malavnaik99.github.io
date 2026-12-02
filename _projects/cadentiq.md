@@ -7,7 +7,7 @@ result: "Live on Google Play, with its own site at cadentiq.si."
 description: "Cadentiq, an Android daily-discipline app co-developed by Data & GenAI Engineer Malav Naik with Bhoomin Naik: habits, walks, workouts, a focus garden and one-tap reminders, with Health Connect."
 order: 12
 # Project card (/work/)
-icon: /images/icons/cadentiq.svg   # 64×64, same style as the others in images/icons/
+icon: /images/icons/cadentiq.png   # the official Google Play icon, 128×128 with rounded corners
 # Share preview (LinkedIn, X, messaging apps), made by scripts/make_og_images.py
 image: { path: /images/og/cadentiq.png, width: 1200, height: 630, alt: "Cadentiq: habits, walks, workouts and focus in one app: Habits, walks, workouts and focus in one Android app. By Malav Naik, malavnaik.com" }
 category: apps
@@ -17,6 +17,10 @@ tagline: "Habits, walks, workouts and focus <em>in one Android app</em>."
 oneline: "Walks, workouts, a focus garden and one-tap reminders, with Health Connect. Minimums and freezes carry you through bad days."
 screenshots:
   - { src: /images/cadentiq/today.webp, width: 540, height: 1212, alt: "Cadentiq's Today screen with habits grouped into goals" }
+  - { src: /images/cadentiq/cadentiq-1.webp, width: 167, height: 298, alt: "Cadentiq's walk screen: steps, distance and route for a 1.99 km walk. Caption: Walk right in the app." }
+  - { src: /images/cadentiq/cadentiq-2.webp, width: 167, height: 298, alt: "Cadentiq's focus screen: a tree grows during a 25-minute focus session. Caption: Focus, and grow a tree." }
+  - { src: /images/cadentiq/cadentiq-3.webp, width: 167, height: 298, alt: "A Cadentiq reminder with Done and Minimum buttons. Caption: Keep it with one tap." }
+  - { src: /images/cadentiq/cadentiq-4.webp, width: 167, height: 298, alt: "Cadentiq's new habit screen, where you describe a habit in words. Caption: Describe it. AI sets it up." }
 try_url: "https://play.google.com/store/apps/details?id=com.cadentiq.app&referrer=utm_source%3Dmalavnaik%26utm_medium%3Dwork%26utm_campaign%3Dcadentiq"
 try_label: "Get it on Google Play"
 demo_url: "https://cadentiq.si/?utm_source=malavnaik&utm_medium=project&utm_campaign=cadentiq"
