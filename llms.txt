@@ -13,7 +13,7 @@ permalink: /llms.txt
 - Current role: {{ id.current_role.public_wording }}
 - Previously: {% for r in id.past_roles %}{{ r.title }} at {{ r.organization }} ({{ r.start }}–{{ r.end }}){% unless forloop.last %}; {% endunless %}{% endfor %}
 - Education: {% for e in id.education %}{{ e.degree }}, {{ e.institution }} ({{ e.year }}){% unless forloop.last %}; {% endunless %}{% endfor %}
-- Co-founder of [Cadentiq]({{ id.side_projects[0].url }}): {{ id.side_projects[0].description }}
+- Co-developer of [Cadentiq]({{ id.side_projects[0].url }}): {{ id.side_projects[0].description }}
 - Contact: {{ id.email }}
 
 ## Pages
