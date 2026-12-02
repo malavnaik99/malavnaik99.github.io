@@ -19,10 +19,16 @@ stats:
   - { value: "100", label: "levels, each one a dish" }
   - { value: "10", label: "kitchens" }
   - { value: "0", label: "lives to wait for" }
+screenshots:
+  - { src: /images/projects/bounce-chef/bounce-chef-1.webp, width: 169, height: 298, alt: "Bounce Chef: balls smash rows of ingredient blocks with a 'Boom!' and 'Tasty!'. Caption: Smash the ingredients!" }
+  - { src: /images/projects/bounce-chef/bounce-chef-2.webp, width: 169, height: 298, alt: "Bounce Chef: a 'Tomato Salad cooked!' screen with three stars. Caption: Cook 100 tasty dishes." }
+  - { src: /images/projects/bounce-chef/bounce-chef-3.webp, width: 169, height: 298, alt: "Bounce Chef: a dotted aiming line from the pan up to the ingredient blocks. Caption: Aim. Bounce. Cook!" }
+  - { src: /images/projects/bounce-chef/bounce-chef-4.webp, width: 169, height: 298, alt: "Bounce Chef: balls passing through purple portals between ingredient blocks. Caption: Tricky portals." }
 try_url: "https://play.google.com/store/apps/details?id=game.bouncechef&referrer=utm_source%3Dmalavnaik%26utm_medium%3Dwork%26utm_campaign%3Dbounce-chef"
 try_label: "Get it on Google Play"
 demo_url: "https://play.google.com/store/apps/details?id=game.bouncechef&referrer=utm_source%3Dmalavnaik%26utm_medium%3Dproject%26utm_campaign%3Dbounce-chef"
 featured: true
+video_url: "https://www.youtube.com/watch?v=lqcmKdPn1rQ"   # on the YouTube channel; a link, not an embed (no cookies)
 tech: [Kotlin, Android, Game design]
 # Questions, shown at the end of the page and as FAQPage schema (_includes/faq.html). Only facts already on this page.
 faq:

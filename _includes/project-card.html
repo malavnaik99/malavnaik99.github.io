@@ -1,6 +1,6 @@
 {%- comment -%}
 One project card on /work/. Every word and number comes from the project's _projects/*.md front matter
-(icon, category, meta, status, tagline, oneline, stats, try_url, code_url, chart, sandbox, screenshots), so editing that file updates the card.
+(icon, category, meta, status, tagline, oneline, stats, try_url, code_url, video_url, chart, sandbox, screenshots), so editing that file updates the card.
 Params: project; compact=true for the small "Also built" version.
 The card's id is the project's slug, so /work/#<slug> opens the page at this card (assets/work.js adds a short highlight).
 Right panel: tabs for "Results" (the chart, shown first), "Try it" (the Labs sandbox, which only loads once its tab is opened)
@@ -13,6 +13,7 @@ and "Screens" (only if the project lists screenshots). Without JavaScript every 
   {%- if p.try_url or p.sandbox %}<a class="btn btn-accent small" href="{{ try_href }}"{% if p.sandbox %} data-try{% endif %}>{{ p.try_label | default: "Try it" }}<span class="sr-only">: {{ p.title }}</span></a> {% endif -%}
   <a class="btn small" href="{{ p.url | relative_url }}">Case study<span class="sr-only">: {{ p.title }}</span></a>
   {%- if p.code_url %} <a class="btn small" href="{{ p.code_url }}">Code<span class="sr-only">: {{ p.title }} on GitHub</span></a>{% endif %}
+  {%- if p.video_url %} <a class="btn small" href="{{ p.video_url }}" target="_blank" rel="noopener">Watch video<span class="sr-only">: {{ p.title }} on YouTube (opens in a new tab)</span></a>{% endif %}
   <button class="btn small no-js-hide" type="button" data-copy-card aria-live="polite">Copy link<span class="sr-only"> to {{ p.title }}</span></button>
 {%- endcapture -%}
 {%- if include.compact %}
