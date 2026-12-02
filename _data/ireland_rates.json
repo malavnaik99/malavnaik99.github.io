@@ -1,0 +1,41 @@
+{
+ "_note": "Official figures for /rent-tax-credit/ and /rent-vs-minimum-wage/. Change them only from the official source linked next to each one, then update `checked`. In January, the weekly rent refresh opens the issue 'Rent tool: update the tax rates' if `year` is behind; see MAINTENANCE.md.",
+ "year": 2027,
+ "rent_tax_credit": {
+  "year": 2027,
+  "rate_pct": 20,
+  "max_single": 1150,
+  "max_couple": 2300,
+  "previous_max_single": 1000,
+  "previous_max_couple": 2000,
+  "available_to": 2028,
+  "source_amount": {
+   "name": "Department of Finance, Budget 2027: Tax Policy Changes, section 3.1 (page 11)",
+   "url": "https://assets.gov.ie/static/documents/c6792805/20261012_Budget_2027_Tax_Policy_Changes_Book.pdf",
+   "quote": "The Rent Tax Credit is being increased by €150 to €1,150 for a single claimant, or €300 to €2,300 in the case of a jointly assessed couple. The increased value applies to the 2027 and 2028 tax years.",
+   "checked": "2026-12-02"
+  },
+  "source_rules": {
+   "name": "Revenue: Rent Tax Credit",
+   "url": "https://www.revenue.ie/en/personal-tax-credits-reliefs-and-exemptions/land-and-property/rent-credit/index.aspx",
+   "checked": "2026-12-02"
+  }
+ },
+ "minimum_wage": {
+  "from": "2027-01-01",
+  "hourly": 14.94,
+  "previous_hourly": 14.15,
+  "source": {
+   "name": "Department of Finance, Budget 2027: Tax Policy Changes (pages 9 and 27)",
+   "url": "https://assets.gov.ie/static/documents/c6792805/20261012_Budget_2027_Tax_Policy_Changes_Book.pdf",
+   "quote": "the NMW increase from €14.15 to €14.94 per hour from 1 January 2027",
+   "checked": "2026-12-02"
+  },
+  "source_lpc": {
+   "name": "Low Pay Commission, Recommendations for the National Minimum Wage, July 2026",
+   "url": "https://assets.gov.ie/static/documents/14a24e70/Low_Pay_Commission_Annual_Report_2026.pdf",
+   "quote": "The Low Pay Commission recommends that the National Minimum Wage is increased by 79 cents from €14.15 to €14.94 per hour from 1st January 2027.",
+   "checked": "2026-12-02"
+  }
+ }
+}

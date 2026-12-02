@@ -1,0 +1,107 @@
+---
+layout: default
+title: "How many hours on minimum wage pay the rent in each county (2027)"
+seo_title: "Hours on Minimum Wage to Pay Rent, by County (2027)"
+breadcrumb: "Rent vs minimum wage"
+description: "How many hours a month a worker on Ireland's 2027 minimum wage (€14.94 an hour) needs to pay the average new rent in each of the 26 counties, before tax. Chart, sortable table and a shareable image."
+image: { path: /images/og/rent-vs-minimum-wage.png, width: 1200, height: 630, alt: "How many hours on minimum wage pay the rent in each county (2027). By Malav Naik, malavnaik.com" }
+wide: true
+sources:
+  - name: "Department of Finance: Budget 2027, Tax Policy Changes (pages 9 and 27)"
+    url: https://assets.gov.ie/static/documents/c6792805/20261012_Budget_2027_Tax_Policy_Changes_Book.pdf
+    note: "the national minimum wage rises from €14.15 to €14.94 an hour from 1 January 2027"
+  - name: "Low Pay Commission: Recommendations for the National Minimum Wage, July 2026"
+    url: https://assets.gov.ie/static/documents/14a24e70/Low_Pay_Commission_Annual_Report_2026.pdf
+    note: "the recommendation the new rate follows"
+  - name: "CSO table RIH02: RTB Average Monthly Rent Report"
+    url: https://data.cso.ie/table/RIH02
+    note: "average monthly rent of new tenancies, © CSO and RTB, CC BY 4.0"
+---
+{%- comment -%}
+Hours of work a month = average new monthly rent ÷ hourly minimum wage. Rents come from _data/rent_summary.json (refreshed
+weekly by the "Rent tool refresh" workflow); the wage from _data/ireland_rates.json (update it after each Budget, from the
+official source it links to). Nothing here is typed by hand. R.counties is already most expensive first, so the chart is
+most hours first. The share image is drawn in the browser, like the rent tool's.
+{%- endcomment -%}
+{%- assign W = site.data.ireland_rates.minimum_wage -%}{%- assign R = site.data.rent_summary -%}
+{%- assign dub = R.counties | where: "id", "dublin" | first -%}{%- assign top = R.counties | first -%}{%- assign low = R.counties | last -%}
+{%- assign h_dub = dub.rent | divided_by: W.hourly | round -%}{%- assign h_top = top.rent | divided_by: W.hourly | round -%}{%- assign h_low = low.rent | divided_by: W.hourly | round -%}
+{%- assign wage_year = W.from | slice: 0, 4 -%}
+{%- assign updated = W.source.checked -%}{%- if R.data_updated_iso > updated -%}{%- assign updated = R.data_updated_iso -%}{%- endif -%}
+<style>
+.mw-chart { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: .35rem; }
+.mw-chart li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) 4.5rem; align-items: center; gap: .6rem; font-size: .9rem; }
+.mw-chart .bar { height: 14px; border-radius: 4px; background: var(--accent); }
+.mw-chart b { text-align: right; font-variant-numeric: tabular-nums; }
+</style>
+<div class="prose">
+<p class="eyebrow"><a href="{{ '/ireland-guides/' | relative_url }}">Ireland Guides</a> / Rent vs minimum wage</p>
+<h1>How many hours on minimum wage pay the rent in each county ({{ wage_year }})</h1>
+<p class="lead">In Dublin, a minimum-wage worker needs <strong>{{ h_dub }} hours a month</strong> to pay the average new rent of {{ dub.rent_eur }}, at €{{ W.hourly }} an hour before tax. {% if top.id != "dublin" %}{{ top.name }} needs the most, {{ h_top }} hours. {% endif %}{{ low.name }} needs the fewest: {{ h_low }} hours for {{ low.rent_eur }}.</p>
+<p class="small muted">Updated: <time datetime="{{ updated }}">{{ updated | date: "%-d %B %Y" }}</time> · Rents: {{ R.latest_label }} (RTB via CSO) · Minimum wage from {{ W.from | date: "%-d %B %Y" }}: €{{ W.hourly }} an hour</p>
+<p><strong>Before tax, new tenancies only.</strong> These are hours of pay before tax, USC and PRSI, so the real hours are higher for anyone paying them. The rents are averages for <strong>new</strong> tenancies; people in long-running tenancies usually pay less.</p>
+</div>
+
+<section class="card" style="margin:1.5rem 0" aria-labelledby="chart-title">
+  <h2 id="chart-title">Hours of minimum-wage work to pay a month's rent</h2>
+  <p class="small muted">Average new monthly rent ÷ €{{ W.hourly }} an hour, {{ R.latest_label }} rents. Most hours first.</p>
+  <ol class="mw-chart">{% for c in R.counties %}{% assign h = c.rent | divided_by: W.hourly %}
+    <li><a href="{{ '/rent/' | append: c.id | append: '/' | relative_url }}">{{ c.name }}</a><span class="bar" style="width:{{ h | times: 100.0 | divided_by: h_top | round: 1 }}%" aria-hidden="true"></span><b>{{ h | round }} h</b></li>{% endfor %}
+  </ol>
+  <p><button class="btn" type="button" id="mwShare">Download this chart as an image</button> <span class="small muted">1200 × 630 PNG, for social posts and slides. Please credit malavnaik.com.</span></p>
+</section>
+
+<section class="card" style="margin:1.5rem 0" aria-labelledby="table-title">
+  <h2 id="table-title">Every county</h2>
+  <p class="small muted">Select a column heading to sort. "Weeks of a 39-hour job" divides the hours by 39.</p>
+  <div style="overflow-x:auto"><table class="rent-sort" data-sortable>
+    <thead><tr><th scope="col"><button type="button">County</button></th><th scope="col" class="r"><button type="button">Average monthly rent</button></th><th scope="col" class="r" aria-sort="descending"><button type="button">Hours a month</button></th><th scope="col" class="r"><button type="button">Weeks of a 39-hour job</button></th></tr></thead>
+    <tbody>{% for c in R.counties %}{% assign h = c.rent | divided_by: W.hourly %}
+      <tr><td data-v="{{ c.name }}"><a href="{{ '/rent/' | append: c.id | append: '/' | relative_url }}">{{ c.name }}</a></td><td class="r" data-v="{{ c.rent }}">{{ c.rent_eur }}</td><td class="r" data-v="{{ h | round: 1 }}">{{ h | round }}</td><td class="r" data-v="{{ h | divided_by: 39 | round: 2 }}">{{ h | divided_by: 39 | round: 1 }}</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% include sortable-table.html %}
+
+<div class="prose">
+<h2 id="method">How this is worked out</h2>
+<ul>
+  <li><strong>Rent:</strong> the Residential Tenancies Board's average monthly rent for new tenancies in each county, all homes, {{ R.latest_label }}, published by the CSO. It updates by itself when the CSO publishes new figures.</li>
+  <li><strong>Wage:</strong> the national minimum wage of €{{ W.hourly }} an hour from {{ W.from | date: "%-d %B %Y" }} (up from €{{ W.previous_hourly }}), as stated in the Department of Finance's <a href="{{ W.source.url }}">Budget {{ wage_year }} Tax Policy Changes</a>. The minimum wage is the same in every county.</li>
+  <li><strong>Hours</strong> = monthly rent ÷ hourly wage, before tax. Rounded to the nearest hour.</li>
+</ul>
+<p>Want after-tax figures on typical pay instead? Each <a href="{{ '/rent/' | relative_url }}">county rent page</a> shows the rent as a share of take-home pay on the county's median wage. If you rent your home, you may be able to claim the <a href="{{ '/rent-tax-credit/' | relative_url }}">Rent Tax Credit</a>.</p>
+</div>
+
+{% include sources.html %}
+
+<script>
+// Share image: 1200×630 PNG of the chart, drawn in fixed light colours (same style as the rent tool's), two columns of 13 counties.
+(function () {
+  var C = [{% for c in R.counties %}[{{ c.name | jsonify }}, {{ c.rent | divided_by: W.hourly | round }}]{% unless forloop.last %},{% endunless %}{% endfor %}];
+  var INK = { bg: "#FFFFFF", text: "#0B0D1A", muted: "#4A5175", accent: "#2F4BEA" };
+  function draw() {
+    var c = document.createElement("canvas"), g = c.getContext("2d"), max = C[0][1], half = Math.ceil(C.length / 2);
+    c.width = 1200; c.height = 630;
+    g.fillStyle = INK.bg; g.fillRect(0, 0, 1200, 630);
+    g.fillStyle = INK.accent; g.font = "600 22px 'JetBrains Mono', monospace"; g.fillText("RENT VS MINIMUM WAGE, {{ wage_year }}", 60, 64);
+    g.fillStyle = INK.text; g.font = "700 34px 'Inter Tight', Inter, sans-serif"; g.fillText("Hours of work a month to pay the average new rent", 60, 110);
+    g.fillStyle = INK.muted; g.font = "500 20px Inter, sans-serif"; g.fillText("At €{{ W.hourly }} an hour, before tax · rents {{ R.latest_label }}, new tenancies", 60, 142);
+    C.forEach(function (r, i) {
+      var x = i < half ? 60 : 630, y = 186 + (i % half) * 30, w = 300 * r[1] / max;
+      g.fillStyle = INK.text; g.font = "500 18px Inter, sans-serif"; g.textAlign = "left"; g.fillText(r[0], x, y + 15);
+      g.fillStyle = INK.accent; g.fillRect(x + 120, y, w, 18);
+      g.fillStyle = INK.text; g.font = "700 18px Inter, sans-serif"; g.fillText(r[1] + " h", x + 128 + w, y + 15);
+    });
+    g.fillStyle = INK.accent; g.font = "700 26px 'Inter Tight', Inter, sans-serif"; g.fillText("malavnaik.com/rent-vs-minimum-wage", 60, 600);
+    g.fillStyle = INK.muted; g.font = "500 16px Inter, sans-serif"; g.textAlign = "right"; g.fillText("Rents: CSO / RTB, CC BY 4.0", 1140, 598);
+    c.toBlob(function (blob) {
+      var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "rent-vs-minimum-wage-{{ wage_year }}.png";
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    }, "image/png");
+  }
+  document.getElementById("mwShare").onclick = function () {  // wait for the site's fonts first, as the rent tool does
+    Promise.all(["700 34px 'Inter Tight'", "500 20px Inter", "600 22px 'JetBrains Mono'"].map(function (f) { return document.fonts.load(f); })).then(draw, draw);
+  };
+})();
+</script>

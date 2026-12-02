@@ -4,7 +4,7 @@ title: "Ireland Guides: Rent, Dublin Bikes and Living in Ireland"
 seo_title: "Ireland Guides: Rent, Dublin Bikes & More"
 breadcrumb: "Ireland Guides"
 permalink: /ireland-guides/
-description: "Free guides to living in Ireland by Malav Naik: average rents in every county from official RTB data and Dublin Bikes statistics from open data."
+description: "Free guides to living in Ireland by Malav Naik: rents in every county, the Rent Tax Credit, rent vs minimum wage, Dublin Bikes statistics and a first-30-days checklist, from official and open data."
 # A guide is listed only once its page exists, so nothing here links to a page that isn't built yet.
 guides:
   - url: /rent/
@@ -13,6 +13,18 @@ guides:
   - url: /dublin-bikes/
     name: "Dublin Bikes statistics"
     text: "Estimated pickups per month, the busiest and quietest stations, the busiest hours and how rain changes use. Updated monthly from open Dublinbikes and Met Éireann data."
+  - url: /rent-tax-credit/
+    name: "Rent Tax Credit 2027: what it's worth in your county"
+    text: "What the 2027 Rent Tax Credit is worth against the average rent in every county, a calculator, who can claim and how to claim it in myAccount, from Revenue and Budget 2027."
+  - url: /rent-vs-minimum-wage/
+    name: "Rent vs minimum wage, by county"
+    text: "How many hours a month on the 2027 minimum wage it takes to pay the average new rent in each of the 26 counties, with a chart you can download."
+  - url: /blog/dublin-bikes-before-it-ends/
+    name: "Dublin Bikes before it ends"
+    text: "The busiest and quietest stations, the busiest hours, the rain effect and the stations most often empty or full, before the current scheme's contract ends in September 2027."
+  - url: /living-in-ireland/first-30-days/
+    name: "Your first 30 days in Ireland: a checklist by stamp"
+    text: "The first things to do after you arrive, in order, each with its official page: immigration registration, PPS number, Revenue myAccount, your first job, a GP and getting around."
   - url: /living-in-ireland/
     needs_review: true  # listed only once a row in _data/stamps.yml is reviewed
     name: "Living in Ireland: stamp by stamp"
@@ -22,7 +34,7 @@ guides:
 <h1>Ireland Guides</h1>
 <p class="lead">Free, practical guides for anyone living in Ireland or planning a move here, built from official and open data. Each one shows where its numbers come from and when they were last updated.</p>
 
-{% for g in page.guides %}{% assign live = site.html_pages | where: "url", g.url | first %}{% if g.needs_review %}{% include stamps-live.html %}{% unless stamps_live %}{% assign live = nil %}{% endunless %}{% endif %}{% if live %}
+{% for g in page.guides %}{% assign live = site.html_pages | concat: site.posts | where: "url", g.url | first %}{% if g.needs_review %}{% include stamps-live.html %}{% unless stamps_live %}{% assign live = nil %}{% endunless %}{% endif %}{% if live %}
 ## [{{ g.name }}]({{ g.url | relative_url }})
 {{ g.text }}
 {% endif %}{% endfor %}

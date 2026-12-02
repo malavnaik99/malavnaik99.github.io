@@ -1,0 +1,80 @@
+---
+layout: default
+title: "Your first 30 days in Ireland: a checklist by stamp"
+seo_title: "First 30 Days in Ireland: Checklist by Stamp"
+breadcrumb: "First 30 days"
+description: "A first-month checklist for newcomers to Ireland, in order: registering your immigration permission, PPS number, Revenue myAccount, registering your job, finding a GP and getting around. Each step links to the official page."
+image: { path: /images/og/first-30-days.png, width: 1200, height: 630, alt: "Your first 30 days in Ireland: a checklist by stamp. By Malav Naik, malavnaik.com" }
+# The date every official page below was last opened and checked. Update it when you re-check them.
+checked: "2026-12-02"
+steps:
+  - when: "Week 1"
+    step: "Book your immigration registration, if you're from outside the EU and Switzerland"
+    text: "Immigration Service Delivery says that once you have permission to stay, you must register it within 90 days. First-time registrations are at Burgh Quay in Dublin, and your Irish Residence Permit (IRP) card then arrives by post. If you can't get an appointment in time, keep proof that you tried."
+    stamp: true
+    name: "Immigration Service Delivery: immigration permission stamps"
+    url: https://www.irishimmigration.ie/registering-your-immigration-permission/information-on-registering/immigration-permission-stamps/
+  - when: "Week 1"
+    step: "Get a PPS number"
+    text: "Revenue says your Personal Public Service Number (PPSN) is needed for all dealings with public service agencies, including Revenue. PPS numbers are issued by the Department of Social Protection."
+    name: "Revenue: Personal Public Service Number (PPSN)"
+    url: https://www.revenue.ie/en/jobs-and-pensions/personal-public-service-number/index.aspx
+  - when: "Week 1"
+    step: "Find a GP"
+    text: "Use the HSE's Find a GP search to look for a family doctor near where you live, before you need one."
+    name: "HSE: Find a GP"
+    url: https://www2.hse.ie/services/find-a-gp/
+  - when: "Week 1"
+    step: "Sort out public transport"
+    text: "If you'll use public transport, look at the TFI Leap Card on its official site."
+    name: "TFI Leap Card"
+    url: https://www.leapcard.ie/
+  - when: "Before your first payday"
+    step: "Register for Revenue myAccount"
+    text: "Revenue says that when you start your first job, you should tell Revenue as soon as possible or you may pay emergency tax, and that to do this you need to register for myAccount."
+    stamp: true
+    name: "Revenue: starting your first job"
+    url: https://www.revenue.ie/en/jobs-and-pensions/starting-your-first-job/index.aspx
+  - when: "Before your first payday"
+    step: "Register your job in myAccount"
+    text: "In myAccount, choose 'Add Job or Pension Details' under PAYE Services. Revenue says you'll be asked for your employer's Tax Registration Number, your start date and how often you're paid."
+    stamp: true
+    name: "Revenue: starting your first job, what you should do"
+    url: https://www.revenue.ie/en/jobs-and-pensions/starting-your-first-job/what-you-should-do.aspx
+---
+{%- comment -%}
+Every step is from an official page opened on the `checked` date; only what that page says is written here.
+Wording rule (as on the stamp pages): "may… check here", never "you are entitled to".
+Left out because their official pages couldn't be checked: opening a bank account and MyGovID (see the January 2027 handover).
+{%- endcomment -%}
+{%- assign D = site.data.stamps -%}
+<div class="prose">
+<p class="eyebrow"><a href="{{ '/living-in-ireland/' | relative_url }}">Living in Ireland</a> / First 30 days</p>
+<h1>Your first 30 days in Ireland: a checklist by stamp</h1>
+<p class="lead">The first things to sort out after you arrive, in a sensible order. Each step is one line and a link to the official page. Which steps apply to you can depend on your immigration stamp: steps marked <strong>depends on your stamp</strong> link to the stamp pages below.</p>
+<p class="small muted">Updated: <time datetime="{{ page.checked }}">{{ page.checked | date: "%-d %B %Y" }}</time> (every official page below was checked on this date)</p>
+<div class="card" style="border-left:4px solid var(--dg-warn)" role="note">
+  <p style="margin:0"><strong>Information only, not tax or legal advice. Check the official source.</strong> Rules change, and your situation may differ: the official page always has the final word.</p>
+</div>
+
+<h2 id="checklist">The checklist</h2>
+<ol>{% for s in page.steps %}
+  <li><p><strong>{{ s.when }}: {{ s.step }}.</strong>{% if s.stamp %} <span class="small muted">(depends on your stamp)</span>{% endif %} {{ s.text }} Check: <a href="{{ s.url }}">{{ s.name }}</a>.</p></li>{% endfor %}
+  <li><p><strong>If you're renting: check the rent and the Rent Tax Credit.</strong> Compare a rent with the average for the area in the <a href="{{ '/rent/' | relative_url }}">Irish Rent Reality Check</a> before paying anything. If you pay Income Tax and rent your home, you may be able to claim the <a href="{{ '/rent-tax-credit/' | relative_url }}">Rent Tax Credit</a>.</p></li>
+</ol>
+
+<h2 id="by-stamp">What depends on your stamp</h2>
+<p>Your stamp is stated on your Irish Residence Permit (IRP) card. It affects whether, and how much, you may work, and so whether the Revenue steps apply to you yet. Each stamp page lists, topic by topic, the official page to check for work, registration, healthcare, tax, social welfare, housing, family and citizenship.</p>
+<ul>{% for s in D.stamps %}
+  <li><a href="{{ '/living-in-ireland/stamp-' | append: s.id | append: '/' | relative_url }}">{{ s.name }}</a>: <a href="{{ '/living-in-ireland/stamp-' | append: s.id | append: '/#work' | relative_url }}">work</a> · <a href="{{ '/living-in-ireland/stamp-' | append: s.id | append: '/#register' | relative_url }}">registering</a></li>{% endfor %}
+</ul>
+<p>Not sure which stamp you have? See <a href="{{ '/living-in-ireland/' | relative_url }}">Living in Ireland: every stamp, every topic</a>.</p>
+
+<h2 id="related">Related</h2>
+<ul>
+  <li><a href="{{ '/ireland-guides/' | relative_url }}">All Ireland Guides</a></li>
+  <li><a href="{{ '/rent-vs-minimum-wage/' | relative_url }}">How many hours on minimum wage pay the rent in each county</a></li>
+</ul>
+</div>
+
+{% include sources.html items=page.steps %}

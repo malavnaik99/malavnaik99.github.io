@@ -69,7 +69,7 @@ jobs:
           grep -q "::warning::" build.log || exit 0
           open=$(gh issue list --state open --search "in:title \"$TAX_TITLE\"" --json title --jq "map(select(.title == \"$TAX_TITLE\")) | length")
           [ "${open:-0}" != "0" ] && exit 0  # an issue is already open
-          gh issue create --title "$TAX_TITLE" --body "**What happened:** it's a new year, and the income tax, USC and PRSI rates in \`scripts/rent_build.py\` (the \`TAX\` block) are still last year's. The rent tool still works and its rents are up to date; only the \"Can you afford it?\" take-home pay estimate uses the old rates.
+          gh issue create --title "$TAX_TITLE" --body "**What happened:** it's a new year, and the income tax, USC and PRSI rates in \`scripts/rent_build.py\` (the \`TAX\` block) are still last year's. The rent tool still works and its rents are up to date; only the \"Can you afford it?\" take-home pay estimate uses the old rates. If the run log also mentions \`_data/ireland_rates.json\`, the Rent Tax Credit and minimum wage figures (used by /rent-tax-credit/ and /rent-vs-minimum-wage/) need this year's official values too.
 
           **How to fix it:** see \"Update the tax rates\" in \`docs/rent-tool-runbook.md\`, or open Claude Code on this repo and say: \"Update the TAX block in scripts/rent_build.py to this year's Irish tax rates, verified on revenue.ie and gov.ie.\"
 

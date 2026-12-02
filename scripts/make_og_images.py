@@ -35,6 +35,20 @@ PAGES = {
                      "tagline": "Busiest stations, peak hours and <em>the rain effect</em>, updated monthly from open data.",
                      "stat": {"value": "15 min", "label": "between snapshots of every station"},
                      "icons": ["dublin-bikes-pipeline"]},
+    # Guides whose numbers refresh by themselves: no number in the picture (stat False), so it never goes out of date.
+    # The key is the file name; the page's address is in its `image:` line.
+    "rent-tax-credit": {"title": "Rent Tax Credit 2027: what it's worth in your county",
+                        "tagline": "A calculator, every county's rent, and <em>how to claim it</em> in myAccount.",
+                        "stat": False, "icons": ["irish-rents"]},
+    "rent-vs-minimum-wage": {"title": "How many hours on minimum wage pay the rent?",
+                             "tagline": "Every county, at the 2027 minimum wage, <em>before tax</em>.",
+                             "stat": False, "icons": ["irish-rents"]},
+    "dublin-bikes-before-it-ends": {"title": "Dublin Bikes before it ends",
+                                    "tagline": "What the data says about <em>115 stations</em>.",
+                                    "stat": False, "icons": ["dublin-bikes-pipeline"]},
+    "first-30-days": {"title": "Your first 30 days in Ireland",
+                      "tagline": "A checklist by stamp, <em>each step with its official page</em>.",
+                      "stat": False, "icons": []},
 }
 
 
@@ -144,7 +158,7 @@ def main():
         made.append((f"/projects/{slug}/",) + card(slug, fm["title"], fm.get("tagline") or fm["oneline"], stat, [slug], identity))
     for name, pg in PAGES.items():
         icons = [p.stem for p in projects] if pg["icons"] == "all" else pg["icons"]
-        stat = pg["stat"] or {"value": str(len(projects)), "label": "projects, each with its own case study"}
+        stat = pg["stat"] if pg["stat"] is not None else {"value": str(len(projects)), "label": "projects, each with its own case study"}
         made.append((f"/{name}/",) + card(name, pg["title"], pg["tagline"], stat, icons, identity))
     for url, path, alt in made:
         with Image.open(path) as im:

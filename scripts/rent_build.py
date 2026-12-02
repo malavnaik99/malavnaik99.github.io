@@ -124,6 +124,10 @@ def earnings_by_county(table, previous_meta=None):
         # GitHub shows this as a yellow warning; the refresh workflow turns it into an issue.
         print(f"::warning::The tax rates in scripts/rent_build.py are for {TAX['year']}. Update TAX for "
               f"{datetime.date.today().year} (see docs/rent-tool-runbook.md).")
+    rates = json.load(open(os.path.join(ROOT, "_data", "ireland_rates.json"), encoding="utf-8"))
+    if datetime.date.today().year > rates["year"]:  # the Rent Tax Credit and minimum wage pages read this file
+        print(f"::warning::_data/ireland_rates.json (Rent Tax Credit, minimum wage) is for {rates['year']}. Update it for "
+              f"{datetime.date.today().year} from the official sources it links to (see MAINTENANCE.md).")
     counties = {c: {"weekly": round(pay[c], 2), "take_home": round(take_home_monthly(pay[c]))} for c in sorted(COUNTIES)}
     return {"table": "DEA05", "year": year, "tax_year": TAX["year"], "counties": counties}
 
