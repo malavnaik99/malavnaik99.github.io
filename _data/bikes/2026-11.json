@@ -1,0 +1,250 @@
+{
+  "month": "2026-11",
+  "period": {
+    "first_snapshot_utc": "2026-11-01T00:00:58+00:00",
+    "last_snapshot_utc": "2026-11-30T23:45:42+00:00",
+    "first_day": "2026-11-01",
+    "last_day": "2026-11-30",
+    "label": "November 2026"
+  },
+  "coverage": {
+    "snapshots": 2831,
+    "stations_in_feed": 115,
+    "stations_reported": 113
+  },
+  "estimated_pickups_total": 87319,
+  "estimated_pickups_per_day": 2912,
+  "busiest_hour": {
+    "local_hour": 8,
+    "label": "08:00–09:00",
+    "avg_estimated_pickups": 332
+  },
+  "by_local_hour": [
+    {
+      "local_hour": 0,
+      "avg_estimated_pickups": 36
+    },
+    {
+      "local_hour": 1,
+      "avg_estimated_pickups": 0
+    },
+    {
+      "local_hour": 2,
+      "avg_estimated_pickups": 0
+    },
+    {
+      "local_hour": 3,
+      "avg_estimated_pickups": 0
+    },
+    {
+      "local_hour": 4,
+      "avg_estimated_pickups": 0
+    },
+    {
+      "local_hour": 5,
+      "avg_estimated_pickups": 33
+    },
+    {
+      "local_hour": 6,
+      "avg_estimated_pickups": 120
+    },
+    {
+      "local_hour": 7,
+      "avg_estimated_pickups": 175
+    },
+    {
+      "local_hour": 8,
+      "avg_estimated_pickups": 332
+    },
+    {
+      "local_hour": 9,
+      "avg_estimated_pickups": 233
+    },
+    {
+      "local_hour": 10,
+      "avg_estimated_pickups": 157
+    },
+    {
+      "local_hour": 11,
+      "avg_estimated_pickups": 142
+    },
+    {
+      "local_hour": 12,
+      "avg_estimated_pickups": 165
+    },
+    {
+      "local_hour": 13,
+      "avg_estimated_pickups": 180
+    },
+    {
+      "local_hour": 14,
+      "avg_estimated_pickups": 155
+    },
+    {
+      "local_hour": 15,
+      "avg_estimated_pickups": 163
+    },
+    {
+      "local_hour": 16,
+      "avg_estimated_pickups": 219
+    },
+    {
+      "local_hour": 17,
+      "avg_estimated_pickups": 261
+    },
+    {
+      "local_hour": 18,
+      "avg_estimated_pickups": 179
+    },
+    {
+      "local_hour": 19,
+      "avg_estimated_pickups": 138
+    },
+    {
+      "local_hour": 20,
+      "avg_estimated_pickups": 107
+    },
+    {
+      "local_hour": 21,
+      "avg_estimated_pickups": 84
+    },
+    {
+      "local_hour": 22,
+      "avg_estimated_pickups": 86
+    },
+    {
+      "local_hour": 23,
+      "avg_estimated_pickups": 69
+    }
+  ],
+  "busiest_stations": [
+    {
+      "station": "Charlemont Place",
+      "estimated_pickups": 2055,
+      "pct_docks_with_bike": 45.3
+    },
+    {
+      "station": "Grand Canal Dock",
+      "estimated_pickups": 1860,
+      "pct_docks_with_bike": 53.4
+    },
+    {
+      "station": "Princes Street / O'Connell Street",
+      "estimated_pickups": 1508,
+      "pct_docks_with_bike": 69.2
+    },
+    {
+      "station": "Fownes Street Upper",
+      "estimated_pickups": 1476,
+      "pct_docks_with_bike": 68.3
+    },
+    {
+      "station": "Benson Street",
+      "estimated_pickups": 1463,
+      "pct_docks_with_bike": 27.2
+    }
+  ],
+  "quietest_stations": [
+    {
+      "station": "Grangegorman Lower (Central)",
+      "estimated_pickups": 108,
+      "pct_docks_with_bike": 3.9
+    },
+    {
+      "station": "Kilmainham Lane",
+      "estimated_pickups": 203,
+      "pct_docks_with_bike": 18.9
+    },
+    {
+      "station": "Grangegorman Lower (North)",
+      "estimated_pickups": 212,
+      "pct_docks_with_bike": 5.1
+    },
+    {
+      "station": "Mount Brown",
+      "estimated_pickups": 248,
+      "pct_docks_with_bike": 20.2
+    },
+    {
+      "station": "Hardwicke Place",
+      "estimated_pickups": 257,
+      "pct_docks_with_bike": 5.9
+    }
+  ],
+  "fullest_stations": [
+    {
+      "station": "Dame Street",
+      "estimated_pickups": 721,
+      "pct_docks_with_bike": 73.9
+    },
+    {
+      "station": "Smithfield North",
+      "estimated_pickups": 737,
+      "pct_docks_with_bike": 70.5
+    },
+    {
+      "station": "Barrow Street",
+      "estimated_pickups": 1365,
+      "pct_docks_with_bike": 70.3
+    },
+    {
+      "station": "Custom House",
+      "estimated_pickups": 1088,
+      "pct_docks_with_bike": 69.4
+    },
+    {
+      "station": "Princes Street / O'Connell Street",
+      "estimated_pickups": 1508,
+      "pct_docks_with_bike": 69.2
+    }
+  ],
+  "emptiest_stations": [
+    {
+      "station": "Grangegorman Lower (Central)",
+      "estimated_pickups": 108,
+      "pct_docks_with_bike": 3.9
+    },
+    {
+      "station": "Grangegorman Lower (South)",
+      "estimated_pickups": 369,
+      "pct_docks_with_bike": 4.4
+    },
+    {
+      "station": "Grangegorman Lower (North)",
+      "estimated_pickups": 212,
+      "pct_docks_with_bike": 5.1
+    },
+    {
+      "station": "Eccles Street East",
+      "estimated_pickups": 329,
+      "pct_docks_with_bike": 5.4
+    },
+    {
+      "station": "Hardwicke Place",
+      "estimated_pickups": 257,
+      "pct_docks_with_bike": 5.9
+    }
+  ],
+  "rain": {
+    "wet_hours": 96,
+    "dry_hours": 430,
+    "wet_avg_estimated_pickups_per_hour": 106,
+    "dry_avg_estimated_pickups_per_hour": 143,
+    "pct_change_vs_dry_same_hour": -14.1
+  },
+  "month_on_month": {
+    "previous_month": "2026-10",
+    "previous_estimated_pickups_per_day": 3142,
+    "pct_change_estimated_pickups_per_day": -7.3
+  },
+  "method": {
+    "estimated_pickups": "Sum of drops in available bikes between consecutive snapshots of a station (about 15 minutes apart, gaps over 30 minutes skipped). Includes bikes removed by rebalancing vans.",
+    "stations_excluded": "Stations with no capacity or that never had a bike in the period.",
+    "pct_docks_with_bike": "Average available bikes divided by station capacity.",
+    "rain": "Wet hour: at least 0.1 mm at Dublin Airport (Met Éireann). Dry hour: 0 mm. Trace hours (0.01 mm) and hours with no reading are left out. pct_change_vs_dry_same_hour compares rainy hours with the dry-hour average at the same hour of day, weekdays and weekends matched separately.",
+    "sources": [
+      "https://huggingface.co/datasets/Malavnaik/dublin-bikes-weather-raw",
+      "https://huggingface.co/datasets/Malavnaik/dublin-bikes-weather-marts"
+    ]
+  }
+}
