@@ -3,6 +3,7 @@ layout: default
 title: "BREAK RSA: the encryption challenge"
 seo_title: "BREAK RSA: an encryption game"
 permalink: /labs/rsa/
+redirect_from: /rsa/   # short address to say in videos: malavnaik.com/rsa
 wide: true
 description: "A browser game by Malav Naik: try to break RSA encryption level by level, from a four-digit number you can crack by hand to the real 617-digit RSA-2048 challenge. Real maths, measured on your device."
 ---
