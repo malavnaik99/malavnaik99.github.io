@@ -49,6 +49,9 @@ PAGES = {
     "first-30-days": {"title": "Your first 30 days in Ireland",
                       "tagline": "A checklist by stamp, <em>each step with its official page</em>.",
                       "stat": False, "icons": []},
+    "rent-tool-that-updates-itself": {"title": "A rent tool that updates itself",
+                                      "tagline": "Weekly official data, <em>checked before it goes live</em>.",
+                                      "stat": False, "icons": ["irish-rents"]},
 }
 
 
