@@ -112,6 +112,7 @@ Source: CSO table [RIH02](https://data.cso.ie/table/RIH02), "RTB Average Monthly
 
 ## Links
 - [Irish Rent Reality Check](/rent/): the free rent tool built on this data
+- [How the rent tool updates itself](/blog/rent-tool-that-updates-itself/): the weekly refresh, its checks and its alerts
 - [Dataset on Kaggle](https://www.kaggle.com/datasets/malavnaik/irish-rents-rtb)
 - [Cleaning notebook on Kaggle](https://www.kaggle.com/code/malavnaik/cleaning-irish-rents-rtb)
 - [Dataset on Hugging Face](https://huggingface.co/datasets/Malavnaik/irish-rents-rtb)
