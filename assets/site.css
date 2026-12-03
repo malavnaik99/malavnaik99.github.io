@@ -1000,3 +1000,10 @@ html.br-noscroll, html.br-noscroll body { overflow: hidden; }
 .br-debug { margin-top: 1rem; padding: .8rem 1rem; border: 2px dashed var(--accent); border-radius: 12px; font-size: .85rem; }
 .br-debug pre { white-space: pre-wrap; overflow-wrap: anywhere; font: .75rem/1.5 var(--font-mono); margin: .4rem 0; }
 .br-debug-r { font-weight: 700; }
+/* BREAK RSA layout on tall or wide screens: centre the tray, and centre the game vertically when there is spare
+   height (the top bar and level selector stay at the top; with no spare height the spacers shrink to nothing) */
+.br-tray { justify-content: safe center; }
+.br-full > .br-play { display: flex; flex-direction: column; }
+.br-full > .br-play > .br-top, .br-full > .br-play > .br-map { order: -1; }
+.br-full > .br-play > * { flex-shrink: 0; } /* never squeeze game sections: when content is taller than the screen, it scrolls */
+.br-full > .br-play::before, .br-full > .br-play::after { content: ""; flex: 1 0 0; }
