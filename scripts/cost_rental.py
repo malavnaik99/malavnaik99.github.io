@@ -5,6 +5,9 @@
     python3 scripts/cost_rental.py export          _data/cost_rental_build.json for the pages: status, Irish dates, rent
                                                    comparison (every deploy, after check; not committed)
     python3 scripts/cost_rental.py watch           3 times a day: did an official page change? (one issue per page)
+    python3 scripts/cost_rental.py notify          after each check: free alerts for schemes on the live site
+                                                   (Telegram channel post + a WhatsApp draft issue), each sent once
+    python3 scripts/cost_rental.py notify-test @x  post a sample alert to a test Telegram channel (nothing logged)
     python3 scripts/cost_rental.py fetch URL ...   print a page's text and links, to add a scheme from GitHub's servers
 
 A scheme is one file, _cost_rental/<name>.md, whose front matter holds only facts checked on the landlord's own
@@ -36,8 +39,9 @@ ROOT = Path(__file__).resolve().parent.parent
 RENTS = ROOT / "data/rent/rents.json"      # RTB/CSO average rents, refreshed weekly by scripts/rent_build.py
 RULES = ROOT / "_data/ireland_rates.json"  # income limits and the 35% test, each with its official quote
 BUILD = ROOT / "_data/cost_rental_build.json"
+ALERTS_LOG = ROOT / "docs/ireland-living/alerts-log.json"  # every alert ever sent: what makes each one go out once
+SETTINGS = ROOT / "_data/cost_rental.yml"
 SCHEMES = ROOT / "_cost_rental"
-SOURCES = ROOT / "_data/cost_rental.yml"
 CACHE = ROOT / ".cache/cost-rental"
 IRL = ZoneInfo("Europe/Dublin")
 SITE = "https://malavnaik.com"
@@ -313,7 +317,7 @@ def watch():
     now = dt.datetime.now(dt.timezone.utc)
     existing = open_issues("Cost Rental watch: ") if live else {}
     unreadable = []
-    for src in yaml.safe_load(SOURCES.read_text(encoding="utf-8"))["sources"]:
+    for src in yaml.safe_load(SETTINGS.read_text(encoding="utf-8"))["sources"]:
         if src.get("check") != "auto" or src["id"].startswith("_"):
             continue
         sid, url, st = src["id"], src["url"], state.setdefault(src["id"], {})
@@ -399,6 +403,168 @@ def fetch_print(urls):
                 print(f"LINK {text[:80]} -> {urllib.parse.urljoin(final, href)}")
 
 
+# ---------- free alerts: Telegram channel, WhatsApp drafts ----------
+#
+# Events, each sent at most once (the key is scheme|event|added date, so a scheme listed again later, with a new
+# `added` date, gets new alerts):
+#   listed   a scheme open or opening soon was added in the last 3 days
+#   opened   applications opened in the last day (only if it was announced while still "opening soon")
+#   closing  applications close in 1 to 48 hours (only if it was announced more than a day before)
+# Before sending, an event is saved as "pending" in docs/ireland-living/alerts-log.json and pushed; after sending it
+# becomes "sent". A "pending" or "failed" one left by a run that stopped halfway is never resent automatically:
+# an issue asks a person to look, because a resend could reach every follower twice.
+
+DAY = dt.timedelta(days=1)
+
+
+def due_events(schemes, data, log, now):
+    done = {e["key"] for e in log}
+    sent_at = {e["key"]: dt.datetime.fromisoformat(e["at"]) for e in log if e["state"] == "sent"}
+    out = []
+    for slug, s in schemes.items():
+        st, added = data["schemes"][slug]["status"], s["added"]
+        key = lambda ev: f"{slug}|{ev}|{added}"  # noqa: E731
+        if key("listed") not in done:
+            if st in ("open", "opening soon") and now - dt.datetime.combine(added, dt.time(0), IRL) < 3 * DAY:
+                out.append((slug, "listed", key("listed")))
+            continue
+        announced = sent_at.get(key("listed"))
+        if not announced or st != "open":
+            continue
+        if s.get("opens") and key("opened") not in done and announced < when(s["opens"]) <= now < when(s["opens"]) + DAY:
+            out.append((slug, "opened", key("opened")))
+        elif (s.get("closes") and key("closing") not in done and now - announced > DAY
+              and when(s["closes"], True) - 2 * DAY <= now < when(s["closes"], True) - dt.timedelta(hours=1)):
+            out.append((slug, "closing", key("closing")))
+    return out
+
+
+def message(event, s, b, url):
+    """The alert text: only checked facts, and always the official route to apply."""
+    head = {"listed": "New Cost Rental homes" if b["status"] == "open" else "Cost Rental homes opening soon",
+            "opened": "Applications now open", "closing": "Closing soon"}[event]
+    when_line = (f"Applications open {b['opens_label']}\n" if b["status"] == "opening soon" and b["opens_label"] else "") + \
+        (f"Applications close {b['closes_label']} (Irish time)" if b["closes_label"] else "No closing date published yet")
+    homes = f" ({s['homes']} home{'s' if s['homes'] != 1 else ''})" if s.get("homes") else ""
+    where = "a Dublin council area" if b["dublin"] else "outside Dublin"
+    return (f"{head}: {s['name']}, {s['place']}\n\n"
+            f"Landlord: {s['provider']}\n"
+            f"{b['sizes'][:1].upper()}{b['sizes'][1:]} from €{b['from']} a month{homes}\n"
+            f"Income limit: €{b['cap']:,} net household income a year ({where})\n"
+            f"{when_line}\n\n"
+            f"Rents, the income you need and the official link to apply: {url}\n"
+            "Independent guide. Apply only on the landlord's official page.")
+
+
+def telegram(chat, text):
+    """Post to a Telegram channel as its bot (an admin of the channel). Returns the message id. The token comes only
+    from the TELEGRAM_BOT_TOKEN secret and is never printed."""
+    import urllib.request
+    token = os.environ["TELEGRAM_BOT_TOKEN"]
+    body = json.dumps({"chat_id": chat, "text": text}).encode()
+    for attempt in (1, 2):
+        req = urllib.request.Request(f"https://api.telegram.org/bot{token}/sendMessage", data=body,
+                                     headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.loads(r.read())["result"]["message_id"]
+        except urllib.error.HTTPError as e:
+            info = json.loads(e.read() or "{}")
+            wait = info.get("parameters", {}).get("retry_after")
+            if e.code == 429 and wait and attempt == 1 and wait <= 60:  # Telegram asks us to slow down: do so once
+                import time
+                time.sleep(wait)
+                continue
+            raise RuntimeError(f"Telegram said {e.code}: {info.get('description', '')}") from None
+
+
+def chat_of(link):
+    """https://t.me/CostRentalIreland → @CostRentalIreland (the channel's public name)."""
+    m = re.fullmatch(r"https://t\.me/([A-Za-z0-9_]{5,32})/?", link or "")
+    return f"@{m.group(1)}" if m else ""
+
+
+def save_log(log, why, live):
+    ALERTS_LOG.write_text(json.dumps(log, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    if not live:
+        return
+    import subprocess
+    run = lambda *a: subprocess.run(a, check=True, cwd=ROOT)  # noqa: E731
+    run("git", "add", str(ALERTS_LOG))
+    run("git", "-c", "user.name=github-actions[bot]", "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com",
+        "commit", "-q", "-m", f"Cost Rental alerts: {why}")
+    run("git", "pull", "-q", "--rebase", "origin", "main")
+    run("git", "push", "-q", "origin", "HEAD:main")  # if this fails, the run stops before sending anything
+
+
+def notify():
+    live = bool(os.environ.get("GITHUB_TOKEN")) and os.environ.get("GITHUB_REF_NAME") == "main"
+    alerts = yaml.safe_load(SETTINGS.read_text(encoding="utf-8")).get("alerts") or {}
+    chat, whatsapp = chat_of(alerts.get("telegram")), bool(alerts.get("whatsapp"))
+    if not chat and not whatsapp:
+        print("Alerts: no Telegram or WhatsApp channel set in _data/cost_rental.yml yet, so nothing to send.")
+        return 0
+    if chat and not os.environ.get("TELEGRAM_BOT_TOKEN"):
+        print("::error::The TELEGRAM_BOT_TOKEN secret is missing (GitHub → Settings → Secrets → Actions).")
+        return 1
+    now = dt.datetime.now(dt.timezone.utc)
+    schemes = load_schemes()
+    data = page_data(schemes, json.loads(RULES.read_text(encoding="utf-8"))["cost_rental"], now)
+    log = json.loads(ALERTS_LOG.read_text(encoding="utf-8")) if ALERTS_LOG.exists() else []
+    existing = open_issues("Cost Rental alerts: ") if live else {}
+    stuck = [e for e in log if e["state"] in ("pending", "failed")]
+    title = "Cost Rental alerts: an alert may not have gone out"
+    if stuck and title not in existing:
+        report(title, "**What happened:** the alert run stopped before it could confirm these alerts were sent:\n"
+               + "\n".join(f"- `{e['key']}` ({e['state']}{': ' + e['error'] if e.get('error') else ''})" for e in stuck)
+               + "\n\n**Why it isn't resent automatically:** if it did go out, resending would reach every follower twice."
+               "\n\n**What to do:** look at the Telegram channel. If the post is there, or it's too late to matter, "
+               "ask Claude to \"mark the stuck Cost Rental alerts as handled\". To send it again, ask Claude to \"resend "
+               f"the stuck Cost Rental alert\".\n\nRun log: {RUN_URL}", live, existing)
+    due = []
+    for slug, event, key in due_events(schemes, data, log, now):
+        url = f"{SITE}/cost-rental/{slug}/"
+        st, _, body = fetch(url)
+        if st != "ok" or schemes[slug]["name"] not in body.replace("&amp;", "&"):
+            print(f"{key}: not live on the site yet ({st}), waiting for the next run")  # merged but not deployed yet
+            continue
+        due.append((slug, event, key, url))
+    if not due:
+        print("Alerts: nothing due.")
+        return 0
+    for slug, event, key, url in due:
+        log.append({"key": key, "state": "pending", "at": now.isoformat()})
+    save_log(log, f"sending {len(due)}", live)  # recorded before sending, so a crash can't cause a double post
+    failed = 0
+    for slug, event, key, url in due:
+        entry = next(e for e in log if e["key"] == key)
+        text = message(event, schemes[slug], data["schemes"][slug], url)
+        print(f"\n--- {key}\n{text}")
+        try:
+            if chat and live:
+                entry["telegram"] = telegram(chat, text)
+            if whatsapp and live:
+                gh("POST", "/issues", {"title": f"WhatsApp post: {schemes[slug]['name']} ({event})", "body":
+                   "Copy this into the WhatsApp Channel (WhatsApp → **Updates** → your channel → paste → send), "
+                   "then close this issue.\n\n```text\n" + text + "\n```"})
+            entry.update(state="sent", at=dt.datetime.now(dt.timezone.utc).isoformat())
+        except Exception as e:  # noqa: BLE001  (reported in the issue below, never retried blindly)
+            entry.update(state="failed", error=str(e)[:200])
+            failed += 1
+    save_log(log, f"{len(due) - failed} sent" + (f", {failed} failed" if failed else ""), live)
+    return 1 if failed else 0
+
+
+def notify_test(chat):
+    """A sample alert to a test channel, so the bot and channel can be checked without touching the public one."""
+    now = dt.datetime.now(dt.timezone.utc)
+    schemes = load_schemes()
+    data = page_data(schemes, json.loads(RULES.read_text(encoding="utf-8"))["cost_rental"], now)
+    slug = (data["order"]["open"] + data["order"]["opening soon"] + list(schemes))[0]
+    text = "TEST (please ignore)\n\n" + message("listed", schemes[slug], data["schemes"][slug], f"{SITE}/cost-rental/{slug}/")
+    print(f"Message {telegram(chat, text)} posted to {chat}:\n{text}")
+
+
 # ---------- self-test ----------
 
 def self_test():
@@ -465,6 +631,33 @@ def self_test():
     d = page_data({"a": {**no_close, "rents": {"2-bed": 1346.59}}, "b": good}, rules, dt.datetime(2026, 12, 8, tzinfo=utc))
     assert d["order"]["open"] == ["b", "a"] and d["schemes"]["a"]["closes_label"] == ""
     assert d["schemes"]["a"]["rows"][0]["rent"] == "1,346.59" and d["schemes"]["a"]["rows"][0]["min_net"] == 46169
+    # alerts: each event once, only recent, never resent after a pending/failed record
+    sch = {"x": good}
+    def due(now, log=()):
+        return [e[1] for e in due_events(sch, page_data(sch, rules, now), list(log), now)]
+    def sent(ev, at):
+        return {"key": f"x|{ev}|2026-12-07", "state": "sent", "at": at.isoformat()}
+    t7, t8 = dt.datetime(2026, 12, 7, 15, tzinfo=utc), dt.datetime(2026, 12, 8, 16, tzinfo=utc)
+    assert due(t7) == ["listed"]                                                 # added on the 7th, open
+    assert due(dt.datetime(2026, 12, 10, 1, tzinfo=utc)) == []                   # 3 days later: too old to announce
+    assert due(t7, [{"key": "x|listed|2026-12-07", "state": "pending", "at": t7.isoformat()}]) == []  # never resent
+    assert due(t8, [sent("listed", t7)]) == ["closing"]                          # closes 9 Dec 12:00: within 48 hours
+    assert due(t8, [sent("listed", t7), sent("closing", t8)]) == []
+    assert due(dt.datetime(2026, 12, 9, 11, 30, tzinfo=utc), [sent("listed", t7)]) == []   # under an hour left
+    assert due(dt.datetime(2026, 12, 7, 20, tzinfo=utc), [sent("listed", t7)]) == []       # announced < a day ago
+    soon = {**good, "opens": "2026-12-08T14:00:00+00:00"}
+    sch = {"x": soon}
+    assert due(t7) == ["listed"]                                                 # announced while opening soon
+    assert due(dt.datetime(2026, 12, 8, 15, tzinfo=utc), [sent("listed", t7)]) == ["opened"]
+    assert due(dt.datetime(2026, 12, 9, 15, tzinfo=utc), [sent("listed", t7)]) == []       # closed by then
+    sch = {"x": {**good, "added": dt.date(2026, 11, 25)}}
+    assert due(t7) == []                                                         # an old scheme: no alert burst
+    b0 = page_data({"x": good}, rules, t7)["schemes"]["x"]
+    msg = message("listed", good, b0, "https://malavnaik.com/cost-rental/x/")
+    assert msg.startswith("New Cost Rental homes: The Crossings, Adamstown, Co. Dublin") and "€66,000" in msg
+    assert "Applications close Wednesday 9 December 2026 at 12:00 (Irish time)" in msg and "official page" in msg
+    assert chat_of("https://t.me/CostRentalIreland") == "@CostRentalIreland" and chat_of("") == ""
+    assert chat_of("https://t.me/+AbCdEf123") == ""                              # an invite link isn't a channel name
     # change detection shows the new lines and the links in them
     added, removed = changed_lines("Schemes\nApplications closed\nOld Scheme\n", "Schemes\nApplications open\nNew Scheme\n")
     assert added == ["Applications open", "New Scheme"] and removed == ["Applications closed", "Old Scheme"]
@@ -481,6 +674,10 @@ if __name__ == "__main__":
         sys.exit(check())
     elif cmd == "export":
         export()
+    elif cmd == "notify":
+        sys.exit(notify())
+    elif cmd == "notify-test":
+        notify_test(sys.argv[2])
     elif cmd == "watch":
         sys.exit(watch())
     elif cmd == "fetch":

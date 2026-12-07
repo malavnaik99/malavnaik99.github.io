@@ -7,20 +7,30 @@
 # - a page can't be read for 2 days → one issue, which closes itself when every page reads again.
 # - a scheme opened or closed since the last run → starts "Deploy site to Pages", so the list, the scheme pages and
 #   the RSS feed show the new status (visitors with JavaScript already see it update on time).
+# - a scheme on the live site is new, has just opened or closes within 48 hours → a free alert: a post on the
+#   Telegram channel and a ready-to-paste WhatsApp draft (an issue), each sent once (docs/ireland-living/alerts-log.json).
+#   It also runs right after every deploy, so a newly merged scheme is announced within minutes.
 # - the watcher itself fails → an issue "Cost Rental watch: the watcher failed", closed after the next good run.
-# It never commits anything. Its memory (the last copy of each page) lives in the Actions cache, not the repo.
+# The only thing it commits is the alerts log. Its memory of each page lives in the Actions cache, not the repo.
 name: Cost Rental watch
 
 on:
   schedule:
     - cron: "17 6,12,18 * * *"   # 06:17, 12:17, 18:17 UTC: just after the usual 12:00 and 17:00 closing times
   workflow_dispatch:              # the "Run workflow" button
+    inputs:
+      test_chat:
+        description: "Only to test the Telegram bot: a test channel's name, like @my_test_channel (posts one sample, nothing else runs)"
+        required: false
+  workflow_run:                   # right after each deploy, so a newly merged scheme is announced quickly
+    workflows: ["Deploy site to Pages"]
+    types: [completed]
   push:                           # while the product is built on its branch (test mode: no issues, no deploys)
     branches: [claude/nifty-hypatia-7qebbg]
     paths: [scripts/cost_rental.py, _data/cost_rental.yml, _cost_rental/**, .github/workflows/cost-rental.yml]
 
 permissions:
-  contents: read
+  contents: write  # save the alerts log (who was told what), so no alert is ever sent twice
   issues: write    # open / close the watch issues
   actions: write   # start the deploy workflow
 
@@ -34,7 +44,21 @@ env:
   GITHUB_TOKEN: ${{ github.token }}
 
 jobs:
+  telegram-test:
+    if: github.event_name == 'workflow_dispatch' && inputs.test_chat != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyyaml
+      - name: Post one sample alert to the test channel
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TEST_CHAT: ${{ inputs.test_chat }}
+        run: python3 scripts/cost_rental.py export && python3 scripts/cost_rental.py notify-test "$TEST_CHAT"
+
   watch:
+    if: github.event_name != 'workflow_dispatch' || inputs.test_chat == ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -67,6 +91,12 @@ jobs:
       - name: Rebuild the site when a scheme opened or closed
         if: steps.watch.outputs.rebuild == 'yes' && github.ref_name == 'main'
         run: gh workflow run static.yml --ref main
+
+      - name: Send the free alerts that are due (Telegram, WhatsApp draft)
+        shell: bash
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: python3 scripts/cost_rental.py notify 2>&1 | tee -a watch.log
 
       - name: "Branch only: print official scheme pages, to add schemes from GitHub's servers"
         if: github.event_name == 'push'
