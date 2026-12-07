@@ -1007,3 +1007,14 @@ html.br-noscroll, html.br-noscroll body { overflow: hidden; }
 .br-full > .br-play > .br-top, .br-full > .br-play > .br-map { order: -1; }
 .br-full > .br-play > * { flex-shrink: 0; } /* never squeeze game sections: when content is taller than the screen, it scrolls */
 .br-full > .br-play::before, .br-full > .br-play::after { content: ""; flex: 1 0 0; }
+
+/* Cost Rental checker (/cost-rental/eligibility/): one question per group, 44px tap targets. */
+.cr fieldset { border: 0; padding: 0; margin: 0 0 1.3rem; }
+.cr legend { font-weight: 600; margin-bottom: .3rem; }
+.cr label { display: block; padding: .5rem 0; }
+.cr [hidden] { display: none; }
+.cr input[type=number], .cr select { display: block; min-height: 44px; width: 100%; max-width: 16rem; padding: 0 .7rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: 400 1rem var(--font); }
+.cr input[type=radio], .cr input[type=checkbox] { width: 20px; height: 20px; margin: 0 .5rem 0 0; vertical-align: -4px; accent-color: var(--accent); }
+.cr-result:focus { outline: none; }
+.cr-verdict { padding: .6rem .9rem; border-radius: 10px; border-left: 4px solid var(--dg-ok); background: var(--dg-ok-bg); }
+.cr-verdict.cr-no { border-left-color: var(--dg-bad); background: var(--dg-bad-bg); }

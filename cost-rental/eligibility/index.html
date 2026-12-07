@@ -1,0 +1,116 @@
+---
+layout: default
+title: "Cost Rental eligibility checker"
+seo_title: "Cost Rental Eligibility Checker: Am I Under the Income Limit?"
+breadcrumb: "Eligibility checker"
+description: "Free Cost Rental eligibility checker for Ireland: add up your net household income the way the rules do, compare it with the €66,000 (Dublin) or €59,000 limit, see the most rent that passes the 35% test and which home sizes suit you. Runs in your browser; nothing is saved."
+web_app:
+  name: "Cost Rental eligibility checker"
+  category: "UtilitiesApplication"
+  sources: [https://www.irishstatutebook.ie/eli/2023/si/374/made/en/print, https://www.irishstatutebook.ie/eli/2021/si/755/made/en/print, https://lda.ie/homes/lda-cost-rental]
+faq:
+  - q: "What is the income limit for Cost Rental?"
+    a: "Your household's combined net income must not be more than €66,000 a year if the home is in the Dublin City, Dún Laoghaire-Rathdown, Fingal or South Dublin council areas, or €59,000 a year anywhere else in Ireland (S.I. No. 374/2023, in force since 1 August 2023). The limit depends on where the **home** is, not where you live now."
+  - q: "What counts as net household income?"
+    a: "Gross income minus income tax, USC, PRSI and pension (superannuation) contributions (S.I. No. 755/2021, Regulation 11). Dublin City Council says it is the net income of each household member aged 18 and over, added together. Landlords ask you to show how you worked it out."
+  - q: "What is the 35% rule?"
+    a: "Landlords such as the Land Development Agency check that the rent is no more than 35% of your net household income. So a home renting at €1,400 a month needs a net household income of at least €48,000 a year. Other landlords may apply their own affordability test."
+  - q: "Can I apply if I get HAP or own a property?"
+    a: "No. Cost Rental is for households that don't get social housing support (including HAP and Rent Supplement) and don't own a property. The LDA says this means a property in Ireland or elsewhere."
+  - q: "Is there a waiting list?"
+    a: "No. Each scheme is advertised online for at least 7 days and you apply to that scheme. If more people apply than there are homes, the landlord picks applicants by an independently verifiable lottery, so applying on the first day gives no advantage."
+sources:
+  - name: "S.I. No. 374/2023: Affordable Housing Act 2021 (Cost Rental Eligibility) Regulations 2023"
+    url: https://www.irishstatutebook.ie/eli/2023/si/374/made/en/print
+    note: "the €66,000 and €59,000 limits"
+  - name: "S.I. No. 755/2021: Affordable Housing Act 2021 (Cost Rental Letting and Eligibility) Regulations 2021"
+    url: https://www.irishstatutebook.ie/eli/2021/si/755/made/en/print
+    note: "what net income means, the 7-day advert, the lottery"
+  - name: "Land Development Agency: LDA Cost Rental"
+    url: https://lda.ie/homes/lda-cost-rental
+    note: "the 35% test, property and HAP rules, home-size guidelines"
+  - name: "Dublin City Council: Cost Rental Scheme"
+    url: https://www.dublincity.ie/housing/housing-supports/starter-homes-programme/cost-rental-scheme
+    note: "household members aged 18 and over"
+---
+{%- comment -%}
+Every rule comes from _data/ireland_rates.json (cost_rental), each with its official quote and the date it was checked.
+The tax rates for "estimate from gross pay" come from _data/tax.json, which the deploy exports from scripts/rent_build.py.
+The checker is assets/cost-rental.js (self-tested in the deploy). It runs in the browser and sends nothing anywhere.
+{%- endcomment -%}
+{%- assign C = site.data.ireland_rates.cost_rental -%}
+<div class="prose">
+<p class="eyebrow"><a href="{{ '/ireland-guides/' | relative_url }}">Ireland Guides</a> / <a href="{{ '/cost-rental/' | relative_url }}">Cost Rental</a> / Eligibility</p>
+<h1>Cost Rental eligibility checker</h1>
+<p class="lead">Cost Rental homes (now also called "Starter Homes for Renters") are rented at least 25% below market rent to households under an income limit. Check where you stand in two minutes: this works out your <strong>net</strong> household income the way the rules count it.</p>
+<p class="small muted">Rules checked: <time datetime="{{ C.source_caps.checked }}">{{ C.source_caps.checked | date: "%-d %B %Y" }}</time> against the official regulations</p>
+<div class="card" style="border-left:4px solid var(--dg-warn)" role="note">
+  <p style="margin:0"><strong>An independent guide, not an official decision.</strong> The landlord of each scheme (a council, the Land Development Agency or a housing body) decides who is eligible. Always read the scheme's own rules before you apply. Nothing you type here leaves your device.</p>
+</div>
+
+<h2 id="rules">The rules in short</h2>
+<ul>
+  <li><strong>Income limit:</strong> combined net household income of no more than <strong>€{% include num.html n=C.cap_dublin %}</strong> a year for a home in the four Dublin council areas, or <strong>€{% include num.html n=C.cap_elsewhere %}</strong> anywhere else.</li>
+  <li><strong>Net income</strong> means gross income minus income tax, USC, PRSI and pension contributions, for each adult (18+) in the household, added together.</li>
+  <li><strong>Affordability:</strong> landlords such as the LDA check the rent is no more than {{ C.afford_pct }}% of your net income.</li>
+  <li><strong>No social housing support</strong> (including HAP and Rent Supplement), and <strong>no property owned</strong>.</li>
+  <li><strong>Household size must suit the home.</strong> A one-bed won't go to a family of three, and a two-bed won't go to one adult.</li>
+</ul>
+</div>
+
+<section class="card cr" style="margin:1.5rem auto;max-width:760px" aria-labelledby="check-title">
+  <h2 id="check-title" style="margin-top:0">Check your household</h2>
+  <noscript><p><strong>The checker needs JavaScript.</strong> The rules above are everything it checks.</p></noscript>
+  <form data-cost-rental
+        data-rules='{"cap_dublin":{{ C.cap_dublin }},"cap_elsewhere":{{ C.cap_elsewhere }},"afford_pct":{{ C.afford_pct }}}'
+        data-tax='{{ site.data.tax | jsonify }}'>
+    <fieldset><legend>Where is the home you want to apply for?</legend>
+      <label><input type="radio" name="where" value="dublin"> Dublin City, Dún Laoghaire-Rathdown, Fingal or South Dublin (limit €{% include num.html n=C.cap_dublin %})</label>
+      <label><input type="radio" name="where" value="elsewhere"> Anywhere else in Ireland (limit €{% include num.html n=C.cap_elsewhere %})</label>
+    </fieldset>
+    <fieldset><legend>Who would live there?</legend>
+      <label for="cr-adults">Adults (18 and over)</label>
+      <select id="cr-adults" name="adults"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+      <label for="cr-children">Children (under 18)</label>
+      <select id="cr-children" name="children"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+      <label data-couple-row hidden><input type="checkbox" name="couple"> Two of the adults are a couple</label>
+    </fieldset>
+    <fieldset><legend>Each adult's yearly income</legend>
+      <label><input type="radio" name="kind" value="net" checked> I know their take-home pay (after tax, USC, PRSI and pension)</label>
+      <label data-gross-option><input type="radio" name="kind" value="gross"> I only know their gross salary: estimate it for me</label>
+      <div data-adults>
+        {%- for i in (0..3) %}
+        <div data-adult{% if i > 0 %} hidden{% endif %} class="cr-row">
+          <label for="cr-pay{{ i }}">Adult {{ i | plus: 1 }}: yearly pay (€)</label>
+          <input id="cr-pay{{ i }}" name="pay{{ i }}" type="number" inputmode="numeric" min="0" step="100">
+          <span data-pension hidden><label for="cr-pension{{ i }}">Adult {{ i | plus: 1 }}: yearly pension contributions (€)</label>
+          <input id="cr-pension{{ i }}" name="pension{{ i }}" type="number" inputmode="numeric" min="0" step="100" value="0"></span>
+        </div>
+        {%- endfor %}
+      </div>
+      <p class="small muted">Self-employed or on social welfare? Enter yearly income after income tax, USC and PRSI. Landlords ask you to show how you worked it out.</p>
+    </fieldset>
+    <fieldset><legend>Does anyone in the household own a property (in Ireland or elsewhere)?</legend>
+      <label><input type="radio" name="owns" value="no" checked> No</label>
+      <label><input type="radio" name="owns" value="yes"> Yes</label>
+    </fieldset>
+    <fieldset><legend>Does the household get social housing support, such as HAP or Rent Supplement?</legend>
+      <label><input type="radio" name="support" value="no" checked> No</label>
+      <label><input type="radio" name="support" value="yes"> Yes</label>
+    </fieldset>
+    <p><button class="btn btn-accent" type="submit">Check</button></p>
+    <div data-result tabindex="-1" aria-live="polite" class="cr-result"></div>
+  </form>
+  <p class="small muted">The gross-pay estimate treats each adult as a single PAYE employee at {{ site.data.tax.year }} tax rates, so it is only a guide. Your payslip or Revenue's Employment Detail Summary shows the real figures.</p>
+</section>
+
+<div class="prose">
+<h2 id="next">What to do next</h2>
+<ul>
+  <li>See <a href="{{ '/cost-rental/' | relative_url }}">Cost Rental schemes open now</a>, with each scheme's rents and closing date.</li>
+  <li>Read <a href="{{ '/cost-rental/how-to-apply/' | relative_url }}">how to apply</a>: the documents to have ready before you're drawn in the lottery.</li>
+</ul>
+{% include faq.html %}
+{% include sources.html %}
+</div>
+<script src="{{ '/assets/cost-rental.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>

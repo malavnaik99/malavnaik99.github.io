@@ -42,6 +42,10 @@ jobs:
         run: python3 scripts/make_receipts.py --check
       - name: Check the Rent Tax Credit calculator (20% of rent, capped at the maximum)
         run: node assets/rent-credit.js --test
+      - name: Check the Cost Rental checker, and give it the site's one set of tax rates (scripts/rent_build.py)
+        run: |
+          python3 -c "import json, sys; sys.path.insert(0, 'scripts'); from rent_build import TAX; json.dump(TAX, open('_data/tax.json', 'w'))"
+          node assets/cost-rental.js --test
       - uses: actions/jekyll-build-pages@v1
       - name: Check every image has alt text
         run: |

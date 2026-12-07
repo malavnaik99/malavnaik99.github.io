@@ -1,5 +1,5 @@
 {
- "_note": "Official figures for /rent-tax-credit/ and /rent-vs-minimum-wage/. Change them only from the official source linked next to each one, then update `checked`. In January, the weekly rent refresh opens the issue 'Rent tool: update the tax rates' if `year` is behind; see MAINTENANCE.md.",
+ "_note": "Official figures for /rent-tax-credit/, /rent-vs-minimum-wage/ and /cost-rental/. Change them only from the official source linked next to each one, then update `checked`. In January, the weekly rent refresh opens the issue 'Rent tool: update the tax rates' if `year` is behind; see MAINTENANCE.md.",
  "year": 2027,
  "rent_tax_credit": {
   "year": 2027,
@@ -36,6 +36,49 @@
    "url": "https://assets.gov.ie/static/documents/14a24e70/Low_Pay_Commission_Annual_Report_2026.pdf",
    "quote": "The Low Pay Commission recommends that the National Minimum Wage is increased by 79 cents from €14.15 to €14.94 per hour from 1st January 2027.",
    "checked": "2026-12-02"
+  }
+ },
+ "cost_rental": {
+  "_note": "Cost Rental rules used by /cost-rental/eligibility/ (assets/cost-rental.js). Change only from the source quoted, then update checked. Budget time and January: re-check that the limits haven't changed.",
+  "cap_dublin": 66000,
+  "cap_elsewhere": 59000,
+  "dublin_councils": [
+   "Dublin City Council",
+   "Dún Laoghaire-Rathdown County Council",
+   "Fingal County Council",
+   "South Dublin County Council"
+  ],
+  "afford_pct": 35,
+  "min_advert_days": 7,
+  "source_caps": {
+   "name": "S.I. No. 374/2023, Affordable Housing Act 2021 (Cost Rental Eligibility) Regulations 2023, in force from 1 August 2023",
+   "url": "https://www.irishstatutebook.ie/eli/2023/si/374/made/en/print",
+   "quote": "The combined annual total net income of all prospective members of the household in a cost rental dwelling which is located — (a) in the administrative area of Dublin City Council, Dún Laoghaire-Rathdown County Council, Fingal County Council or South Dublin County Council, shall not exceed €66,000, or (b) elsewhere in the State, shall not exceed €59,000, in order to be considered as a qualified household.",
+   "checked": "2026-12-07"
+  },
+  "source_net": {
+   "name": "S.I. No. 755/2021, Affordable Housing Act 2021 (Cost Rental Letting and Eligibility) Regulations 2021, Regulations 3, 5 and 11",
+   "url": "https://www.irishstatutebook.ie/eli/2021/si/755/made/en/print",
+   "quote": "For the purposes of the assessment under Regulation 10, annual total net income means that income tax, universal social charge, pay-related social insurance and superannuation contributions are deducted from the relevant assessable gross income.",
+   "quote_advert": "the landlord shall advertise online the available tenancy for a period of not less than 7 days, during which period the landlord of the cost rental dwelling concerned shall accept applications from prospective tenants.",
+   "quote_lottery": "the landlord shall, through means of an independently verifiable lottery, select from the total number of applicants a number of applicants equal to the number of tenancies available.",
+   "checked": "2026-12-07"
+  },
+  "source_adults": {
+   "name": "Dublin City Council: Cost Rental Scheme",
+   "url": "https://www.dublincity.ie/housing/housing-supports/starter-homes-programme/cost-rental-scheme",
+   "quote": "Net household income is calculated by adding together the net income for each household member aged 18 and over.",
+   "checked": "2026-12-07"
+  },
+  "source_lda": {
+   "name": "Land Development Agency: LDA Cost Rental (Am I eligible?, Property Size)",
+   "url": "https://lda.ie/homes/lda-cost-rental",
+   "quote": "Affordability is a key criteria and is measured as rent being no more than 35% of your Net Income.",
+   "quote_support": "You are not in receipt of any social housing supports (including Rent Supplement or HAP).",
+   "quote_owns": "You do not own a property in Ireland or elsewhere.",
+   "quote_residence": "Applicants must be permanent residents and tax domicile in Ireland.",
+   "quote_documents": "will have 72 hours to complete this process after which time the offer will be revoked",
+   "checked": "2026-12-07"
   }
  }
 }
