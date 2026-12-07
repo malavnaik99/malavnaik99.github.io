@@ -6,7 +6,8 @@ Made by `scripts/source_check.py` on GitHub's servers. Facts only; page text is 
 
 | Page | Answer | Title | robots.txt | Terms-type links |
 |---|---|---|---|---|
-| https://www.newstarterhomes.ie/rent/ | [Errno -2] Name or service not known |  | robots.txt not readable ([Errno -2] Name or service not known) |  |
+| https://www.affordablehomes.ie/ | ok → https://newstarterhomes.ie/ | New Starter Homes | Cost Rental Scheme | allowed | https://newstarterhomes.ie/privacy-policy/<br>https://newstarterhomes.ie/accessibility-statement/<br>https://newstarterhomes.ie/disclaimer/ |
+| https://www.housingagency.ie/housing-information/cost-rental | ok → https://www.housingagency.ie/ | Home - The Housing Agency | allowed | https://www.housingagency.ie/disclaimer/<br>https://www.housingagency.ie/privacy/<br>https://www.housingagency.ie/terms-of-service/ |
 | https://lda.ie/homes/lda-cost-rental | ok | LDA Cost Rental - lda | allowed | https://lda.ie/privacy-notice/ |
 | https://www.tuathhousing.ie/cost-rental | HTTP 403 |  | robots.txt not readable (HTTP 403) |  |
 | https://www.cluid.ie/cost-rental/ | ok | Cost rental - Clúid Housing | allowed | https://www.cluid.ie/privacy-policy/<br>https://www.cluid.ie/terms-and-conditions/ |
@@ -452,15 +453,15 @@ Made by `scripts/source_check.py` on GitHub's servers. Facts only; page text is 
 
 | What | Count |
 |---|---|
-| all car parks | no answer (JSONDecodeError: Expecting value: line 1 column 1 (char 0)) |
-| fee=no | 4801 |
-| fee=yes | 1221 |
+| all car parks | 35398 |
+| fee=no | no answer (JSONDecodeError: Expecting value: line 1 column 1 (char 0)) |
+| fee=yes | no answer (JSONDecodeError: Expecting value: line 1 column 1 (char 0)) |
 | fee not tagged | no answer (JSONDecodeError: Expecting value: line 1 column 1 (char 0)) |
 | fee=no and access=customers | 1717 |
-| fee=no and access=private | 514 |
-| fee=no with maxstay | no answer (JSONDecodeError: Expecting value: line 1 column 1 (char 0)) |
-| with fee:conditional | no answer (JSONDecodeError: Expecting value: line 1 column 1 (char 0)) |
-| with check_date | 37 |
-| park_ride tagged | 75 |
-| Dublin area (bounding box): all car parks | no answer (JSONDecodeError: Expecting value: line 1 column 1 (char 0)) |
+| fee=no and access=private | no answer (JSONDecodeError: Expecting value: line 1 column 1 (char 0)) |
+| fee=no with maxstay | 54 |
+| with fee:conditional | 50 |
+| with check_date | no answer (JSONDecodeError: Expecting value: line 1 column 1 (char 0)) |
+| park_ride tagged | no answer (JSONDecodeError: Expecting value: line 1 column 1 (char 0)) |
+| Dublin area (bounding box): all car parks | 10481 |
 | Dublin area (bounding box): fee=no | no answer (JSONDecodeError: Expecting value: line 1 column 1 (char 0)) |
