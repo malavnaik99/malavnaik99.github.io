@@ -112,11 +112,28 @@ def centre(geom):
 
 
 def street(props):
-    """The most useful place description a council's record has."""
+    """The most useful place description a council's record has (Fingal's is in capitals, under WHERE_)."""
     for k, v in props.items():
-        if v and re.search(r"street|road|location|address|name|desc", k, re.I) and not re.search(r"id$|^fid", k, re.I):
-            return clean_name(str(v))
+        if v and re.search(r"street|road|location|address|name|desc|where", k, re.I) and not re.search(r"id$|^fid", k, re.I):
+            v = str(v)
+            return clean_name(v.title() if v.isupper() else v)
     return ""
+
+
+def spaces(props):
+    """How many bays a council's record says the spot has, or None."""
+    for k, v in props.items():
+        if re.search(r"no_of_spaces", k, re.I) and isinstance(v, int) and v > 0:
+            return v
+    return None
+
+
+def text_of(raw):
+    """A downloaded file as text: UTF-8, or Windows encoding (Dublin City Council's accessible bays file uses it)."""
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return raw.decode("cp1252", errors="replace")
 
 
 def inside_ireland(y, x):
@@ -176,14 +193,17 @@ def build_official():
         url = geojson_url(pkg)
         if not url:
             raise RuntimeError(f"Dataset '{ds}' ({publisher}) no longer has a GeoJSON file on data.gov.ie")
-        feats = json.loads(get(url))["features"]
+        feats = json.loads(text_of(get(url)))["features"]
         n = 0
         for f in feats:
             c = centre(f["geometry"]) if f.get("geometry") else None
             if not c or not inside_ireland(c[1], c[0]):
                 continue
-            out.append({"y": round(c[1], 5), "x": round(c[0], 5), "c": "accessible", "n": street(f.get("properties") or {}),
-                        "s": len(sets)})
+            props = f.get("properties") or {}
+            rec = {"y": round(c[1], 5), "x": round(c[0], 5), "c": "accessible", "n": street(props), "s": len(sets)}
+            if spaces(props):
+                rec["k"] = spaces(props)
+            out.append(rec)
             n += 1
         if feats and not n:
             raise RuntimeError(f"Dataset '{ds}' has {len(feats)} records but none with usable coordinates "
@@ -248,7 +268,7 @@ def probe():
                 print(f"   {r.get('format')}: {r['url']}")
             url = geojson_url(pkg)
             if url:
-                feats = json.loads(get(url))["features"]
+                feats = json.loads(text_of(get(url)))["features"]
                 print(f"   {len(feats)} features; first: {json.dumps(feats[0], ensure_ascii=False)[:600] if feats else '-'}")
         except Exception as e:  # noqa: BLE001  (a probe reports and carries on)
             print(f"   failed: {type(e).__name__}: {e}")
@@ -283,6 +303,9 @@ def self_test():
     assert centre({"type": "Polygon", "coordinates": [[[0, 0], [2, 0], [2, 2], [0, 2]]]}) == [1, 1]
     assert centre({"type": "MultiPoint", "coordinates": []}) is None
     assert street({"OBJECTID": 4, "Street_Name": "Dame Street"}) == "Dame Street"
+    assert street({"ID": 1, "WHERE_": "CHAPEL STREET"}) == "Chapel Street"
+    assert spaces({"No_of_Spaces": 3}) == 3 and spaces({"No_Of_Spaces": 0}) is None and spaces({}) is None
+    assert text_of("Sráid".encode("utf-8")) == "Sráid" and text_of("Sráid".encode("cp1252")) == "Sráid"
     assert inside_ireland(53.35, -6.26) and not inside_ireland(706000, 734000)       # Irish Grid metres aren't lat/lon
     # the checks stop a broken download from replacing good data
     ok = [{"y": 53.3, "x": -6.2, "c": "free"}] * 5000
