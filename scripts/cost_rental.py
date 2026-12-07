@@ -9,6 +9,7 @@
                                                    (Telegram channel post + a WhatsApp draft issue), each sent once
     python3 scripts/cost_rental.py notify-test @x  post a sample alert to a test Telegram channel (nothing logged)
     python3 scripts/cost_rental.py fetch URL ...   print a page's text and links, to add a scheme from GitHub's servers
+                                                   (add --grep WORD to also see the raw HTML around WORD)
 
 A scheme is one file, _cost_rental/<name>.md, whose front matter holds only facts checked on the landlord's own
 page (see docs/ireland-living/RUNBOOK.md for the fields). Nothing is published without a person checking it:
@@ -387,6 +388,8 @@ def rebuild_due(schemes, since, now):
 
 
 def fetch_print(urls):
+    grep = urls[urls.index("--grep") + 1] if "--grep" in urls else ""  # show the raw HTML around a word, e.g. a link
+    urls = [u for u in urls if u.startswith("https://")]
     for url in urls:
         if not robots_ok(url):
             print(f"\n===== {url} (robots.txt asks robots not to read it: skipped) =====")
@@ -401,6 +404,8 @@ def fetch_print(urls):
             text = re.sub(r"<[^>]+>|\s+", " ", text).strip()
             if text:
                 print(f"LINK {text[:80]} -> {urllib.parse.urljoin(final, href)}")
+        for m in re.finditer(re.escape(grep), body, re.I) if grep else ():
+            print("HTML …" + re.sub(r"\s+", " ", body[max(0, m.start() - 300):m.end() + 100]) + "…")
 
 
 # ---------- free alerts: Telegram channel, WhatsApp drafts ----------

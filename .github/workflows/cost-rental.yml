@@ -101,12 +101,9 @@ jobs:
       - name: "Branch only: print official scheme pages, to add schemes from GitHub's servers"
         if: github.event_name == 'push'
         run: >-
-          python3 scripts/cost_rental.py fetch
-          https://newstarterhomes.ie/rent/parkstreet/
-          https://lda.ie/homes/lda-cost-rental/the-crossings
-          https://lda.ie/homes/lda-cost-rental/the-crossings-adamstown
-          https://lda.ie/homes/the-crossings
-          https://lda.ie/the-crossings
+          python3 scripts/cost_rental.py fetch --grep crossings
+          https://lda.ie/homes/lda-cost-rental
+          https://monaghan.ie/housing/cost-rentals/
 
       - name: Close the failure issue after a good run
         if: github.ref_name == 'main'
