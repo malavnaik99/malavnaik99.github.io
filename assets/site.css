@@ -1018,3 +1018,17 @@ html.br-noscroll, html.br-noscroll body { overflow: hidden; }
 .cr-result:focus { outline: none; }
 .cr-verdict { padding: .6rem .9rem; border-radius: 10px; border-left: 4px solid var(--dg-ok); background: var(--dg-ok-bg); }
 .cr-verdict.cr-no { border-left-color: var(--dg-bad); background: var(--dg-bad-bg); }
+/* Cost Rental schemes: /cost-rental/ and /cost-rental/<scheme>/ */
+.cr-badge { display: inline-block; font: 600 .8rem/1.6 var(--font-mono); border-radius: 99px; padding: 0 .65rem; border: 1px solid var(--dg-n); color: var(--dg-n); background: var(--dg-n-bg); }
+.cr-open { border-color: var(--dg-ok); color: var(--dg-ok); background: var(--dg-ok-bg); }
+.cr-opening-soon { border-color: var(--dg-warn); color: var(--dg-warn); background: var(--dg-warn-bg); }
+.cr-postponed, .cr-withdrawn { border-color: var(--dg-bad); color: var(--dg-bad); background: var(--dg-bad-bg); }
+.cr-top { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; margin: 0 0 .5rem; }
+.cr-hub { max-width: 1100px; margin: 1.5rem auto; }
+.cr-list { margin-bottom: 2rem; }
+.cr-card h3 { margin: .2rem 0; font-size: 1.15rem; }
+.cr-card p { margin: .35rem 0; }
+.cr-card[hidden], .cr-filter[hidden], [data-empty][hidden] { display: none; }
+.cr-filter select { min-height: 44px; margin-left: .5rem; padding: 0 .7rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: 400 1rem var(--font); }
+.cr-facts th { width: 12rem; color: var(--muted); font-weight: 500; }
+.cr-alerts { margin: 1.25rem 0; }

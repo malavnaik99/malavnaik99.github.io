@@ -17,6 +17,7 @@
   {% if page.image_alt %}<meta property="og:image:alt" content="{{ page.image_alt | escape }}">{% endif %}
   {% if page.collection == "posts" %}<meta property="article:modified_time" content="{{ page.last_modified_at | default: page.date | date_to_xmlschema }}">{% endif %}
   {% feed_meta %}
+  {% if page.url contains "/cost-rental/" %}<link rel="alternate" type="application/rss+xml" title="Cost Rental homes in Ireland" href="{{ '/cost-rental/feed.xml' | absolute_url }}">{% endif %}
   <link rel="icon" href="{{ '/favicon.ico' | relative_url }}" sizes="any">
   <link rel="icon" type="image/png" sizes="192x192" href="{{ '/icon-192.png' | relative_url }}">
   <link rel="icon" type="image/png" sizes="32x32" href="{{ '/favicon-32x32.png' | relative_url }}">

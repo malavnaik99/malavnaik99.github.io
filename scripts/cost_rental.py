@@ -2,6 +2,8 @@
 
     python3 scripts/cost_rental.py --self-test     offline tests (run in every deploy)
     python3 scripts/cost_rental.py check           every scheme in _cost_rental/ is complete and sensible (every deploy)
+    python3 scripts/cost_rental.py export          _data/cost_rental_build.json for the pages: status, Irish dates, rent
+                                                   comparison (every deploy, after check; not committed)
     python3 scripts/cost_rental.py watch           3 times a day: did an official page change? (one issue per page)
     python3 scripts/cost_rental.py fetch URL ...   print a page's text and links, to add a scheme from GitHub's servers
 
@@ -14,6 +16,7 @@ cache, never committed), because some landlords' terms forbid storing copies of 
 """
 import datetime as dt
 import difflib
+from decimal import ROUND_CEILING, Decimal
 import json
 import os
 import re
@@ -30,6 +33,9 @@ from rent_build import COUNTIES  # noqa: E402  (one county list for the whole si
 from stamps_check import fetch, fingerprint, main_text  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
+RENTS = ROOT / "data/rent/rents.json"      # RTB/CSO average rents, refreshed weekly by scripts/rent_build.py
+RULES = ROOT / "_data/ireland_rates.json"  # income limits and the 35% test, each with its official quote
+BUILD = ROOT / "_data/cost_rental_build.json"
 SCHEMES = ROOT / "_cost_rental"
 SOURCES = ROOT / "_data/cost_rental.yml"
 CACHE = ROOT / ".cache/cost-rental"
@@ -39,8 +45,10 @@ RUN_URL = f"{os.environ.get('GITHUB_SERVER_URL', '')}/{os.environ.get('GITHUB_RE
 DUBLIN_COUNCILS = {"Dublin City Council", "Dún Laoghaire-Rathdown County Council", "Fingal County Council",
                    "South Dublin County Council"}
 SIZES = ("studio", "1-bed", "2-bed", "3-bed", "4-bed")
-REQUIRED = ("name", "place", "county", "council", "provider", "rents", "closes", "apply_url", "source_url", "verified")
-OPTIONAL = ("opens", "homes", "rent_place", "allocation_plan", "status", "history")
+REQUIRED = ("title", "description", "name", "place", "county", "council", "provider", "rents", "apply_url", "source_url",
+            "verified", "added")
+OPTIONAL = ("opens", "closes", "homes", "rent_place", "allocation_plan", "note", "status", "history")
+STATUSES = ("postponed", "withdrawn", "closed")  # set by hand only when the dates can't say (e.g. no closing date)
 RESERVED = {"eligibility", "how-to-apply", "feed", "index"}  # page names already used under /cost-rental/
 WHEN = re.compile(r"^\d{4}-\d\d-\d\d(T\d\d:\d\d(:\d\d)?[+-]\d\d:\d\d)?$")  # a date, or a date and Irish time with offset
 LINK_RE = re.compile(r"""<a\b[^>]*href=["']([^"'#]+)["'][^>]*>(.*?)</a>""", re.S | re.I)
@@ -76,7 +84,7 @@ def status(s, now):
         return s["status"]
     if s.get("opens") and now < when(s["opens"]):
         return "opening soon"
-    return "open" if now <= when(s["closes"], end_of_day=True) else "closed"
+    return "open" if not s.get("closes") or now <= when(s["closes"], end_of_day=True) else "closed"
 
 
 def problems_in(slug, s, today=None):
@@ -97,8 +105,9 @@ def problems_in(slug, s, today=None):
         for size, rent in rents.items():
             if size not in SIZES:
                 out.append(f"rent size '{size}' must be one of {', '.join(SIZES)}")
-            if not isinstance(rent, int) or not 200 <= rent <= 5000:
-                out.append(f"rent for {size} ({rent}) must be a whole number of euro a month between 200 and 5000")
+            if (not isinstance(rent, (int, float)) or isinstance(rent, bool) or not 200 <= rent <= 5000
+                    or round(rent, 2) != rent):
+                out.append(f"rent for {size} ({rent}) must be euro a month between 200 and 5000, like 1380 or 1346.59")
     if s.get("county") and s["county"] not in COUNTIES:
         out.append(f"county '{s['county']}' must be one of the 26 counties, written like 'Dublin'")
     if s.get("council") and s.get("county") == "Dublin" and s["council"] not in DUBLIN_COUNCILS:
@@ -120,11 +129,14 @@ def problems_in(slug, s, today=None):
                        f"(should be {t.astimezone(IRL).strftime('%z')[:3]}:00)")
     if s.get("opens") and s.get("closes") and not out and when(s["opens"]) >= when(s["closes"], True):
         out.append("'opens' must be before 'closes'")
-    v = s.get("verified")
-    if v and (not isinstance(v, dt.date) or v > today):
-        out.append("'verified' must be the date you checked the official page, like 2026-12-07, and not in the future")
-    if s.get("status") not in (None, "postponed", "withdrawn"):
-        out.append("'status' can only be postponed or withdrawn (open/closed come from the dates)")
+    for k in ("verified", "added"):
+        v = s.get(k)
+        if v and (not isinstance(v, dt.date) or v > today):
+            out.append(f"'{k}' must be a date like 2026-12-07 (the day it was checked / added), not in the future")
+    if s.get("rent_place") and s["rent_place"] not in rent_places():
+        out.append(f"'rent_place' '{s['rent_place']}' isn't a place id in data/rent/rents.json (e.g. clondalkin-dublin-22)")
+    if s.get("status") not in (None,) + STATUSES:
+        out.append(f"'status' can only be {', '.join(STATUSES)} (open and closed normally come from the dates)")
     if s.get("homes") is not None and (not isinstance(s["homes"], int) or s["homes"] < 1):
         out.append("'homes' must be the number of homes, a whole number")
     return out
@@ -142,6 +154,98 @@ def check():
         bad += bool(probs)
     print(f"Cost Rental: {len(list(SCHEMES.glob('*.md')))} scheme files checked, {bad} with problems.")
     return 1 if bad else 0
+
+
+# ---------- the data the pages show (written before each Jekyll build) ----------
+
+_RENTS = {}
+
+
+def rents_data():
+    if not _RENTS and RENTS.exists():
+        _RENTS.update(json.loads(RENTS.read_text(encoding="utf-8")))
+    return _RENTS
+
+
+def rent_places():
+    return {p["id"]: p for p in rents_data().get("places", [])}
+
+
+def period_label(period):
+    """'2025H2' → 'July–December 2025' (the rent tool's wording)."""
+    return f"{'January–June' if period.endswith('H1') else 'July–December'} {period[:4]}"
+
+
+def market_rent(place, size):
+    """The RTB average monthly rent for new tenancies of this size in this place, from the latest half-year that has
+    one (within the last year), as (rent, period); None if there's no figure (the RTB has no studio category)."""
+    if not place or size == "studio":
+        return None
+    R = rents_data()
+    series = R.get("rent", {}).get(place, {}).get(size.split("-")[0])
+    if not series:
+        return None
+    for i in (-1, -2):
+        if len(series) >= -i and series[i]:
+            return round(series[i]), R["periods"][i]
+    return None
+
+
+def label(value, end_of_day=False):
+    """'Wednesday 9 December 2026 at 12:00' in Irish time; just the day when the official page gives no time."""
+    t = when(value, end_of_day).astimezone(IRL)
+    return f"{t:%A} {t.day} {t:%B %Y}" + (f" at {t:%H:%M}" if "T" in str(value) else "")
+
+
+def euro(n):
+    """1375 → '1,375'; 1346.59 → '1,346.59' (cents only when the official rent has them)."""
+    return f"{int(n):,}" if n == int(n) else f"{n:,.2f}"
+
+
+def page_data(schemes, rules, now):
+    cap = {True: rules["cap_dublin"], False: rules["cap_elsewhere"]}
+    out, order = {}, {"open": [], "opening soon": [], "closed": [], "postponed": [], "withdrawn": []}
+    for slug, s in schemes.items():
+        dublin = s["council"] in DUBLIN_COUNCILS
+        rows = []
+        for size in SIZES:
+            rent = s["rents"].get(size)
+            if rent is None:
+                continue
+            least = Decimal(str(rent)) * 1200 / rules["afford_pct"]  # the least net income that passes the test
+            row = {"size": size, "label": "Studio" if size == "studio" else size.replace("-", " "), "rent": euro(rent),
+                   "min_net": int(least.to_integral_value(ROUND_CEILING))}
+            row["over_cap"] = row["min_net"] > cap[dublin]  # no household under the limit passes a 35% test
+            m = market_rent(s.get("rent_place"), size)
+            if m:
+                row.update(market=m[0], diff=round(m[0] - rent))
+            rows.append(row)
+        periods = {period_label(m[1]) for size in SIZES if s["rents"].get(size)
+                   for m in [market_rent(s.get("rent_place"), size)] if m}
+        st = status(s, now)
+        order[st].append(slug)
+        out[slug] = {
+            "status": st, "dublin": dublin, "cap": cap[dublin], "rows": rows, "from": euro(min(s["rents"].values())),
+            "sizes": ", ".join(r["label"] for r in rows),
+            "opens_label": label(s["opens"]) if s.get("opens") else "",
+            "closes_label": label(s["closes"], True) if s.get("closes") else "",
+            "opens_ms": int(when(s["opens"]).timestamp() * 1000) if s.get("opens") else 0,
+            "closes_ms": int(when(s["closes"], True).timestamp() * 1000) if s.get("closes") else 0,
+            "market_place": rent_places().get(s.get("rent_place"), {}).get("name", "") if periods else "",
+            "market_period": " and ".join(sorted(periods)),
+        }
+    order["open"].sort(key=lambda x: out[x]["closes_ms"] or 9e15)   # closing soonest first; no date given: last
+    order["opening soon"].sort(key=lambda x: out[x]["opens_ms"])
+    order["closed"].sort(key=lambda x: -out[x]["closes_ms"])        # most recently closed first
+    return {"built": now.isoformat(), "schemes": out, "order": order,
+            "counties": sorted({s["county"] for s in schemes.values()})}
+
+
+def export():
+    rules = json.loads(RULES.read_text(encoding="utf-8"))["cost_rental"]
+    data = page_data(load_schemes(), rules, dt.datetime.now(dt.timezone.utc))
+    BUILD.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"Wrote {BUILD.relative_to(ROOT)}: " + ", ".join(f"{len(v)} {k}" for k, v in data["order"].items() if v))
 
 
 # ---------- watching the official pages ----------
@@ -303,7 +407,8 @@ def self_test():
             "council": "South Dublin County Council", "provider": "Land Development Agency",
             "rents": {"studio": 1024, "1-bed": 1380}, "opens": "2026-11-25", "closes": "2026-12-09T12:00:00+00:00",
             "apply_url": "https://lda.ie/x", "source_url": "https://lda.ie/homes/lda-cost-rental",
-            "verified": dt.date(2026, 12, 7)}
+            "verified": dt.date(2026, 12, 7), "added": dt.date(2026, 12, 7),
+            "title": "The Crossings, Adamstown: Cost Rental homes", "description": "Rents and closing date."}
     assert problems_in("the-crossings", good, today) == [], problems_in("the-crossings", good, today)
     def bad(**kw):
         return problems_in("the-crossings", {**good, **kw}, today)
@@ -315,7 +420,6 @@ def self_test():
     assert bad(opens="2026-12-10")                                                   # opens after it closes
     assert bad(verified=dt.date(2026, 12, 8)) and bad(name="<script>") and bad(status="open") and bad(colour="red")
     assert problems_in("eligibility", good, today) and problems_in("The Crossings", good, today)
-    assert [p for p in problems_in("x", {k: v for k, v in good.items() if k != "closes"}, today) if "closes" in p]
     # status from the dates; a date-only close means the end of that day in Ireland
     utc = dt.timezone.utc
     assert status(good, dt.datetime(2026, 11, 24, 23, 0, tzinfo=utc)) == "opening soon"
@@ -333,6 +437,34 @@ def self_test():
     assert rebuild_due(s, nov(24, 18), nov(25, 6))              # opened on 25 Nov (date only: 00:00 Irish time)
     assert not rebuild_due(s, nov(25, 6), nov(25, 12))
     assert not rebuild_due(s, t(9, 13), t(9, 13))
+    # the data the pages show
+    rules = {"cap_dublin": 66000, "cap_elsewhere": 59000, "afford_pct": 35}
+    _RENTS.clear(); _RENTS.update({"periods": ["2025H1", "2025H2"], "places": [{"id": "lucan-dublin", "name": "Lucan, Dublin"}],
+                                   "rent": {"lucan-dublin": {"1": [1900.4, 1950.6], "2": [2300, None]}}})
+    d = page_data({"x": {**good, "rent_place": "lucan-dublin", "rents": {"studio": 1024, "1-bed": 1395, "2-bed": 1600}}},
+                  rules, dt.datetime(2026, 12, 8, tzinfo=utc))
+    x = d["schemes"]["x"]
+    assert x["status"] == "open" and x["cap"] == 66000 and d["order"]["open"] == ["x"]
+    assert [r["min_net"] for r in x["rows"]] == [35109, 47829, 54858]           # LDA's band for €1,395: from €47,829
+    assert x["from"] == "1,024" and x["rows"][1]["rent"] == "1,395" and not x["rows"][2]["over_cap"]
+    y = page_data({"y": {**good, "council": "Cork City Council", "county": "Cork", "rents": {"3-bed": 1739}}}, rules,
+                  dt.datetime(2026, 12, 8, tzinfo=utc))["schemes"]["y"]
+    assert y["cap"] == 59000 and y["rows"][0]["min_net"] == 59623 and y["rows"][0]["over_cap"]
+    assert "market" not in x["rows"][0]                                          # no RTB figure for studios
+    assert (x["rows"][1]["market"], x["rows"][1]["diff"]) == (1951, 556)
+    assert x["rows"][2]["market"] == 2300                                        # latest half-year empty: the one before
+    assert x["market_period"] == "January–June 2025 and July–December 2025" and x["market_place"] == "Lucan, Dublin"
+    assert x["closes_label"] == "Wednesday 9 December 2026 at 12:00" and x["opens_label"] == "Wednesday 25 November 2026"
+    assert label("2027-06-09T17:00:00+01:00") == "Wednesday 9 June 2027 at 17:00"
+    assert problems_in("x", {**good, "rent_place": "lucan-dublin"}, today) == [] and bad(rent_place="lucan")
+    assert bad(added=dt.date(2026, 12, 8)) and bad(added=None) and bad(status="open")
+    # cents, and no closing date published yet (open until the page says otherwise, listed last)
+    assert not bad(rents={"2-bed": 1346.59}) and bad(rents={"2-bed": 1346.591}) and bad(rents={"2-bed": True})
+    no_close = {k: v for k, v in good.items() if k != "closes"}
+    assert problems_in("x", no_close, today) == [] and status(no_close, dt.datetime(2030, 1, 1, tzinfo=utc)) == "open"
+    d = page_data({"a": {**no_close, "rents": {"2-bed": 1346.59}}, "b": good}, rules, dt.datetime(2026, 12, 8, tzinfo=utc))
+    assert d["order"]["open"] == ["b", "a"] and d["schemes"]["a"]["closes_label"] == ""
+    assert d["schemes"]["a"]["rows"][0]["rent"] == "1,346.59" and d["schemes"]["a"]["rows"][0]["min_net"] == 46169
     # change detection shows the new lines and the links in them
     added, removed = changed_lines("Schemes\nApplications closed\nOld Scheme\n", "Schemes\nApplications open\nNew Scheme\n")
     assert added == ["Applications open", "New Scheme"] and removed == ["Applications closed", "Old Scheme"]
@@ -347,6 +479,8 @@ if __name__ == "__main__":
         self_test()
     elif cmd == "check":
         sys.exit(check())
+    elif cmd == "export":
+        export()
     elif cmd == "watch":
         sys.exit(watch())
     elif cmd == "fetch":

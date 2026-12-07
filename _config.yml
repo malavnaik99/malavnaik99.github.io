@@ -26,6 +26,9 @@ collections:
   projects:
     output: true
     permalink: /projects/:name/
+  cost_rental:   # one file per Cost Rental scheme, facts only (scripts/cost_rental.py checks them in every deploy)
+    output: true
+    permalink: /cost-rental/:name/
 defaults:
   # Default share image for every page; posts and pages with their own `image` keep theirs.
   - scope: { path: "" }
@@ -35,6 +38,8 @@ defaults:
     values: { layout: post }
   - scope: { path: "", type: projects }
     values: { layout: project }
+  - scope: { path: "", type: cost_rental }
+    values: { layout: scheme }
 twitter:
   username: malavnaik99
   card: summary_large_image

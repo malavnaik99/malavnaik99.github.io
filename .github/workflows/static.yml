@@ -46,6 +46,11 @@ jobs:
         run: |
           python3 -c "import json, sys; sys.path.insert(0, 'scripts'); from rent_build import TAX; json.dump(TAX, open('_data/tax.json', 'w'))"
           node assets/cost-rental.js --test
+      - name: Check every Cost Rental scheme file, and work out each one's status, dates and rent comparison
+        run: |
+          python3 scripts/cost_rental.py --self-test
+          python3 scripts/cost_rental.py check
+          python3 scripts/cost_rental.py export
       - uses: actions/jekyll-build-pages@v1
       - name: Check every image has alt text
         run: |

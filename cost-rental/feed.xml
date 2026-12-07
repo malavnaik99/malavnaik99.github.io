@@ -1,0 +1,28 @@
+---
+layout: null
+---
+{%- comment -%}
+RSS feed of Cost Rental schemes on malavnaik.com, newest first (by the date each was added to the site). One item per
+scheme; its link never changes, so feed readers don't show a scheme twice when its details are updated.
+{%- endcomment -%}
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+<title>Cost Rental homes in Ireland | malavnaik.com</title>
+<link>{{ '/cost-rental/' | absolute_url }}</link>
+<atom:link href="{{ '/cost-rental/feed.xml' | absolute_url }}" rel="self" type="application/rss+xml"/>
+<description>New Cost Rental (Starter Homes for Renters) schemes in Ireland, with rents, closing dates and the official link to apply. Each one checked against the landlord's own page. An independent guide, not official.</description>
+<language>en-ie</language>
+<lastBuildDate>{{ site.time | date_to_rfc822 }}</lastBuildDate>
+{%- assign docs = site.cost_rental | sort: "added" | reverse %}
+{%- for d in docs limit: 50 %}{% assign B = site.data.cost_rental_build.schemes[d.slug] %}
+<item>
+<title>{{ d.name | xml_escape }}, {{ d.place | xml_escape }}: {{ B.sizes | xml_escape }} from €{{ B.from }} a month</title>
+<link>{{ d.url | absolute_url }}</link>
+<guid isPermaLink="true">{{ d.url | absolute_url }}</guid>
+<pubDate>{{ d.added | date_to_rfc822 }}</pubDate>
+<description>{{ d.provider | xml_escape }}{% if d.homes %}, {{ d.homes }} home{% if d.homes != 1 %}s{% endif %}{% endif %}. {% if B.opens_label != "" %}Applications open {{ B.opens_label }}. {% endif %}{% if B.closes_label != "" %}Applications close {{ B.closes_label }} (Irish time).{% else %}No closing date published yet.{% endif %} Income limit €{% include num.html n=B.cap %} net a year. Apply only on the official page: {{ d.apply_url | xml_escape }}</description>
+</item>
+{%- endfor %}
+</channel>
+</rss>

@@ -72,16 +72,11 @@ jobs:
         if: github.event_name == 'push'
         run: >-
           python3 scripts/cost_rental.py fetch
-          https://newstarterhomes.ie/rent/
-          https://newstarterhomes.ie/coming-soon/
-          https://newstarterhomes.ie/rent/oscar/
-          https://newstarterhomes.ie/rent/kilcarberygrange5/
-          https://newstarterhomes.ie/rent/parklandsparade3/
-          https://newstarterhomes.ie/rent/swiftbanks2/
-          https://newstarterhomes.ie/rent/waterfallheights/
-          https://www.cluid.ie/property/oscar-traynor-woods-phase-two/
-          https://www.respond.ie/properties/waterfall-heights-cork/
-          https://lda.ie/homes/lda-cost-rental
+          https://newstarterhomes.ie/rent/parkstreet/
+          https://lda.ie/homes/lda-cost-rental/the-crossings
+          https://lda.ie/homes/lda-cost-rental/the-crossings-adamstown
+          https://lda.ie/homes/the-crossings
+          https://lda.ie/the-crossings
 
       - name: Close the failure issue after a good run
         if: github.ref_name == 'main'
