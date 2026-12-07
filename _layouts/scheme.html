@@ -1,0 +1,69 @@
+---
+layout: default
+---
+{%- comment -%}
+One Cost Rental scheme: /cost-rental/<file name>/, from _cost_rental/<file name>.md (facts only, checked against the
+official page, see docs/ireland-living/RUNBOOK.md). Status, Irish-time dates, the 35% figures and the private-rent
+comparison come from _data/cost_rental_build.json, written by `python3 scripts/cost_rental.py export` in the deploy.
+{%- endcomment -%}
+{%- assign B = site.data.cost_rental_build.schemes[page.slug] -%}
+{%- assign C = site.data.ireland_rates.cost_rental -%}
+<article class="prose">
+<p class="eyebrow"><a href="{{ '/ireland-guides/' | relative_url }}">Ireland Guides</a> / <a href="{{ '/cost-rental/' | relative_url }}">Cost Rental</a> / {{ page.name }}</p>
+<h1>{{ page.name }}: Cost Rental homes in {{ page.place }}</h1>
+{%- unless B %}<p><strong>Build data missing:</strong> run <code>python3 scripts/cost_rental.py export</code> before building.</p>{% endunless %}
+<p class="cr-top" data-scheme data-opens="{{ B.opens_ms }}" data-closes="{{ B.closes_ms }}" data-fixed="{{ page.status }}"><span class="cr-badge cr-{{ B.status | replace: ' ', '-' }}" data-badge>{{ B.status | capitalize }}</span> <span data-left></span></p>
+<p class="lead">{{ page.provider }} is letting {% if page.homes %}{{ page.homes }} {% endif %}Cost Rental home{% if page.homes != 1 %}s{% endif %} here ({{ B.sizes }}), from €{{ B.from }} a month. {% if B.closes_label != "" %}Applications close {{ B.closes_label }}.{% else %}No closing date was published when this was checked.{% endif %}</p>
+
+<p class="actions">{% if B.status == "closed" or B.status == "withdrawn" %}<a class="btn" href="{{ page.source_url }}">See the official page</a>{% else %}<a class="btn btn-accent" href="{{ page.apply_url }}">Apply on the official page</a>{% if page.source_url != page.apply_url %} <a class="btn" href="{{ page.source_url }}">Official listing</a>{% endif %}{% endif %}
+  <a class="btn" href="{{ '/cost-rental/eligibility/' | relative_url }}">Check if you qualify</a></p>
+
+<table class="cr-facts">
+  <tr><th scope="row">Landlord</th><td>{{ page.provider }}</td></tr>
+  <tr><th scope="row">Where</th><td>{{ page.place }} ({{ page.council }} area)</td></tr>
+  {%- if page.homes %}<tr><th scope="row">Homes</th><td>{{ page.homes }}</td></tr>{% endif %}
+  {%- if B.opens_label != "" %}<tr><th scope="row">Applications open</th><td>{{ B.opens_label }}</td></tr>{% endif %}
+  <tr><th scope="row">Applications close</th><td>{% if B.closes_label != "" %}{{ B.closes_label }} (Irish time){% else %}Not published yet: check the official page{% endif %}</td></tr>
+  <tr><th scope="row">Income limit</th><td>€{% include num.html n=B.cap %} net household income a year ({% if B.dublin %}a home in a Dublin council area{% else %}a home outside the four Dublin council areas{% endif %})</td></tr>
+  {%- if page.allocation_plan %}<tr><th scope="row">Allocation plan</th><td>{{ page.allocation_plan }}</td></tr>{% endif %}
+</table>
+
+<h2 id="rents">Rents</h2>
+<table>
+  <thead><tr><th scope="col">Home</th><th scope="col">Rent a month{% if page.rents_from %} (from){% endif %}</th><th scope="col">Net income needed ({{ C.afford_pct }}% test)</th>{% if B.market_period != "" %}<th scope="col">Average private rent nearby</th>{% endif %}</tr></thead>
+  <tbody>{% assign over = false %}{% for r in B.rows %}{% if r.over_cap %}{% assign over = true %}{% endif %}
+    <tr><td>{{ r.label | capitalize }}</td><td>{% if page.rents_from %}From {% endif %}€{{ r.rent }}</td><td>{% if r.over_cap %}€{% include num.html n=r.min_net %}: above the €{% include num.html n=B.cap %} limit{% else %}€{% include num.html n=r.min_net %} to €{% include num.html n=B.cap %}{% endif %}</td>{% if B.market_period != "" %}<td>{% if r.market %}€{% include num.html n=r.market %}: {% if r.diff > 0 %}this rent is €{% include num.html n=r.diff %} less{% elsif r.diff < 0 %}this rent is €{% assign more = r.diff | abs %}{% include num.html n=more %} more{% else %}the same{% endif %}{% else %}No figure{% endif %}</td>{% endif %}</tr>{% endfor %}
+  </tbody>
+</table>
+<p class="small muted"><strong>{{ C.afford_pct }}% test:</strong> the least net household income for which the rent is no more than {{ C.afford_pct }}% of it. The Land Development Agency uses this test; other landlords check affordability their own way, so read the official page.{% if page.rents_from %} The rents are the landlord's starting prices, so the figures are for the cheapest home of each size.{% endif %}{% if over %} Where the figure is above the income limit, no household under the limit would pass a {{ C.afford_pct }}% test: ask the landlord how it checks affordability.{% endif %}{% if B.market_period != "" %}
+<br><strong>Average private rent nearby:</strong> the Residential Tenancies Board's average monthly rent for new tenancies of that size in {{ B.market_place }} ({{ B.market_period }}), for homes of every age and type, published by the CSO. A rough guide, not a valuation.{% endif %}</p>
+
+{%- if page.note %}
+<h2 id="good-to-know">Good to know</h2>
+<p>{{ page.note }}</p>
+{%- endif %}
+
+<h2 id="apply">Before you apply</h2>
+<ul>
+  <li><a href="{{ '/cost-rental/eligibility/' | relative_url }}">Check you're under the income limit</a> and which home sizes suit your household.</li>
+  <li><a href="{{ '/cost-rental/how-to-apply/' | relative_url }}">Get your documents ready</a>: some landlords give you only 72 hours after the lottery.</li>
+  <li>Applying early gives no advantage: if more people apply than there are homes, the landlord picks by lottery.</li>
+</ul>
+
+{%- if page.history %}
+<h2 id="history">Changes</h2>
+<ul>{% for h in page.history %}<li>{{ h.date | date: "%-d %B %Y" }}: {{ h.change }}</li>{% endfor %}</ul>
+{%- endif %}
+
+<div class="card" style="border-left:4px solid var(--dg-warn)" role="note"><p style="margin:0">Facts checked against the <a href="{{ page.source_url }}">official page</a> on <time datetime="{{ page.verified | date: '%Y-%m-%d' }}">{{ page.verified | date: "%-d %B %Y" }}</time>. This is an independent guide, not the landlord: the official page always comes first, and only the landlord decides who qualifies.</p></div>
+
+{% include cr-alerts.html %}
+
+{%- assign others = site.data.cost_rental_build.order.open | where_exp: "s", "s != page.slug" %}
+{%- if others.size > 0 %}
+<h2 id="more">Other Cost Rental schemes open now</h2>
+<ul>{% for slug in others limit: 6 %}{% assign o = site.cost_rental | where: "slug", slug | first %}<li><a href="{{ o.url | relative_url }}">{{ o.name }}, {{ o.place }}</a></li>{% endfor %}</ul>
+<p><a href="{{ '/cost-rental/' | relative_url }}">Every scheme, opening soon and recently closed</a></p>
+{%- endif %}
+</article>
+<script src="{{ '/assets/cost-rental.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>

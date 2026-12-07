@@ -1,0 +1,10 @@
+{%- comment -%} One Cost Rental scheme as a card on /cost-rental/. include.d is the scheme (a _cost_rental document);
+its status, dates and rents come from _data/cost_rental_build.json (scripts/cost_rental.py export). {%- endcomment -%}
+{%- assign d = include.d -%}{%- assign B = site.data.cost_rental_build.schemes[d.slug] -%}
+<li class="card cr-card" data-scheme data-opens="{{ B.opens_ms }}" data-closes="{{ B.closes_ms }}" data-fixed="{{ d.status }}" data-county="{{ d.county }}">
+  <p class="cr-top"><span class="cr-badge cr-{{ B.status | replace: ' ', '-' }}" data-badge>{{ B.status | capitalize }}</span> <span class="small" data-left></span></p>
+  <h3><a href="{{ d.url | relative_url }}">{{ d.name }}</a></h3>
+  <p class="small muted">{{ d.place }} · {{ d.provider }}</p>
+  <p>{{ B.sizes | capitalize }} from <strong>€{{ B.from }}</strong> a month{% if d.homes %} · {{ d.homes }} home{% if d.homes != 1 %}s{% endif %}{% endif %}</p>
+  <p class="small">{% if B.opens_label != "" %}Opens {{ B.opens_label }}<br>{% endif %}{% if B.closes_label != "" %}Closes {{ B.closes_label }}{% else %}No closing date published yet{% endif %}</p>
+</li>

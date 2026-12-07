@@ -1,0 +1,75 @@
+---
+layout: default
+title: "Cost Rental homes open now in Ireland"
+seo_title: "Cost Rental Ireland: Homes Open Now, Rents and Closing Dates"
+breadcrumb: "Cost Rental"
+description: "Every Cost Rental (Starter Homes for Renters) scheme taking applications in Ireland, with rents, closing dates, the income you need and the official link to apply. Each one checked against the landlord's own page. Free alerts."
+faq:
+  - q: "What is Cost Rental?"
+    a: "Cost Rental homes are let by councils, the Land Development Agency and housing bodies at rents based on the cost of building and running them, which must be at least 25% below the local market rent. They're for households that earn too much for social housing: a combined net income of up to €66,000 a year for a home in the four Dublin council areas, or €59,000 elsewhere."
+  - q: "How do I find Cost Rental homes that are open now?"
+    a: "Each landlord advertises its own schemes; there is no waiting list. This page lists every scheme taking applications that has been checked against its official page, with the closing date. The Housing Agency's newstarterhomes.ie lists them nationally too."
+  - q: "Is Cost Rental first come, first served?"
+    a: "No. Each scheme is advertised for at least 7 days, and if more people apply than there are homes, the landlord picks applicants by an independently verifiable lottery. Applying on the last day counts the same as the first, as long as it's before the closing time."
+  - q: "Are Starter Homes for Renters the same as Cost Rental?"
+    a: "Yes. The Government now groups Cost Rental homes under the name \"Starter Homes for Renters\". The rules and income limits are the same."
+  - q: "How do I get told about new schemes?"
+    a: "Use the free alerts linked on this page, such as the RSS feed, which works in any feed reader with no sign-up. New schemes are added after they've been checked against the official page. You don't need to be first to apply, because places are given by lottery."
+sources:
+  - name: "S.I. No. 374/2023: Cost Rental eligibility regulations"
+    url: https://www.irishstatutebook.ie/eli/2023/si/374/made/en/print
+    note: "the €66,000 and €59,000 income limits"
+  - name: "S.I. No. 755/2021: Cost Rental letting and eligibility regulations"
+    url: https://www.irishstatutebook.ie/eli/2021/si/755/made/en/print
+    note: "the 7-day advert and the lottery"
+  - name: "New Starter Homes (the Housing Agency)"
+    url: https://newstarterhomes.ie/rent/
+    note: "the national listing of Cost Rental homes"
+  - name: "Dublin City Council: Cost Rental Scheme"
+    url: https://www.dublincity.ie/housing/housing-supports/starter-homes-programme/cost-rental-scheme
+    note: "rents at least 25% below market, no waiting list"
+---
+{%- comment -%}
+The list of Cost Rental schemes. Each scheme is a file in _cost_rental/ (facts checked against its official page);
+which list it's in comes from _data/cost_rental_build.json (scripts/cost_rental.py export, run in every deploy), and
+assets/cost-rental.js moves it to the right list on time in the visitor's browser between builds.
+{%- endcomment -%}
+{%- assign K = site.data.cost_rental_build -%}
+{%- assign C = site.data.ireland_rates.cost_rental -%}
+<div class="prose">
+<p class="eyebrow"><a href="{{ '/ireland-guides/' | relative_url }}">Ireland Guides</a> / Cost Rental</p>
+<h1>Cost Rental homes open now</h1>
+<p class="lead">Cost Rental homes, now also called "Starter Homes for Renters", are let at least 25% below the local market rent to households with a net income of up to €{% include num.html n=C.cap_dublin %} a year in Dublin or €{% include num.html n=C.cap_elsewhere %} elsewhere. Here is every scheme taking applications, each checked against the landlord's own page before it's listed.</p>
+<div class="card" style="border-left:4px solid var(--dg-warn)" role="note"><p style="margin:0"><strong>An independent guide, not an official site.</strong> Apply only through the landlord's own website, linked on each scheme. The landlord decides who qualifies, and its official page always comes first.</p></div>
+<p class="actions"><a class="btn btn-accent" href="{{ '/cost-rental/eligibility/' | relative_url }}">Check if you qualify</a> <a class="btn" href="{{ '/cost-rental/how-to-apply/' | relative_url }}">How to apply</a></p>
+{% include cr-alerts.html %}
+</div>
+
+<section class="cr-hub" aria-label="Cost Rental schemes">
+  <p class="cr-filter" hidden><label for="cr-county">Show schemes in</label>
+    <select id="cr-county" data-county-filter><option value="">All counties</option>{% for c in K.counties %}<option value="{{ c }}">Co. {{ c }}</option>{% endfor %}</select></p>
+  {%- assign closed = K.order.closed | concat: K.order.postponed | concat: K.order.withdrawn %}
+  {%- assign groups = "open|Open for applications|No scheme is taking applications right now. Follow the free alerts above to hear when a new one is listed.;soon|Opening soon|Nothing announced yet.;closed|Recently closed|None yet." | split: ";" %}
+  {%- for g in groups %}{% assign p = g | split: "|" %}
+  {%- if p[0] == "open" %}{% assign slugs = K.order.open %}{% elsif p[0] == "soon" %}{% assign slugs = K.order["opening soon"] %}{% else %}{% assign slugs = closed %}{% endif %}
+  <h2 id="{{ p[0] }}">{{ p[1] }}</h2>
+  <p class="muted" data-empty="{{ p[0] }}"{% if slugs.size > 0 %} hidden{% endif %}>{{ p[2] }}</p>
+  <ul class="grid cr-list" data-list="{{ p[0] }}">
+    {%- for slug in slugs %}{% assign d = site.cost_rental | where: "slug", slug | first %}{% include cr-card.html d=d %}{% endfor %}
+  </ul>
+  {%- endfor %}
+</section>
+
+<div class="prose">
+<h2 id="what">What is Cost Rental?</h2>
+<p>Rents are set to cover what the homes cost to build, finance and run, not for profit, and must be at least 25% below comparable market rents. Tenancies are long-term and secure, and rents can only rise each year in line with inflation. You apply to each scheme separately: there's no waiting list.</p>
+<p>To qualify, your household's combined <strong>net</strong> income (after tax, USC, PRSI and pension contributions) must be no more than the limit for where the <strong>home</strong> is, you can't own a property or get social housing support (including HAP), and your household must suit the size of the home. Landlords such as the LDA also check the rent is no more than {{ C.afford_pct }}% of your net income. The <a href="{{ '/cost-rental/eligibility/' | relative_url }}">eligibility checker</a> works it all out for you.</p>
+
+<h2 id="where">Where this comes from</h2>
+<p>Each landlord publishes its own schemes, and there's no official data feed. A robot reads these official pages three times a day and flags any change; a person then checks each scheme against its official page before it's listed here. Each scheme shows the date it was checked.</p>
+<ul>{% for s in site.data.cost_rental.sources %}<li><a href="{{ s.url }}">{{ s.name }}</a>{% if s.check == "manual" %} <span class="small muted">(checked by hand: the site doesn't allow automated visits)</span>{% endif %}</li>{% endfor %}</ul>
+<p class="small muted">Something wrong or missing? Email <a href="mailto:{{ site.data.identity.email }}">{{ site.data.identity.email }}</a> and it will be checked against the official page.</p>
+{% include faq.html %}
+{% include sources.html %}
+</div>
+<script src="{{ '/assets/cost-rental.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>

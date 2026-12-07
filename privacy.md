@@ -1,0 +1,44 @@
+---
+layout: default
+title: "Privacy"
+permalink: /privacy/
+description: "Privacy notice for malavnaik.com: no cookies, no accounts and no forms. Cookie-free visit counting, tools that run only in your browser, and how the Telegram alerts work."
+---
+<div class="prose">
+
+# Privacy
+
+<p class="lead">This site has no accounts, no sign-up forms and no cookies. The tools run in your browser, and what you type into them never leaves your device.</p>
+<p class="small muted">Updated 7 December 2026 · Run by {{ site.data.identity.name | default: "Malav Naik" }}, Dublin, Ireland · <a href="mailto:{{ site.data.identity.email }}">{{ site.data.identity.email }}</a></p>
+
+## Visit counting
+
+The site counts visits with [GoatCounter](https://www.goatcounter.com/), which uses no cookies. It records which pages are visited and how people arrived, so I can see what's useful. GoatCounter says the IP address and browser details it uses to tell one visit from the next are kept only in memory for a few hours and "never stored to the database or disk". There is no advertising or tracking across other sites.
+
+## The tools
+
+- **Cost Rental eligibility checker, rent calculators:** the sums happen in your browser. Your income, household details and answers are not sent to this site or anyone else, and not saved.
+- **Free parking map, "near me":** your location is used only after you tap the button and only inside your browser, to sort the list. It is never sent or stored. The map itself works without it.
+
+## Alerts
+
+Cost Rental alerts go out on a public Telegram channel and an RSS feed. If you follow the channel, Telegram holds that under its own privacy policy; this site holds no list of followers and never contacts followers one by one. You can stop following at any time in the app. The RSS feed needs no sign-up at all.
+
+## Other services some pages use
+
+Like any website, these receive your IP address when your browser loads something from them:
+
+- **Hosting:** GitHub Pages and Cloudflare deliver and protect the site.
+- **Map images:** OpenStreetMap or CARTO, only when you open a map.
+- **Videos:** YouTube's privacy-enhanced mode, loaded when you scroll to a video.
+- **Live data:** Hugging Face, on the Dublin Bikes and data project pages.
+
+## Email
+
+If you email me, I use your message only to reply, and I don't add you to any list.
+
+## Your rights
+
+You can ask what information I hold about you (from this site, that is normally none) and ask for it to be deleted, by emailing the address above. You can also complain to Ireland's [Data Protection Commission](https://www.dataprotection.ie/).
+
+</div>

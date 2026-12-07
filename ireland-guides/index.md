@@ -1,12 +1,24 @@
 ---
 layout: default
-title: "Ireland Guides: Rent, Dublin Bikes and Living in Ireland"
+title: "Ireland Guides: Rent, Cost Rental, Parking, Dublin Bikes and Living in Ireland"
 seo_title: "Ireland Guides: Rent, Dublin Bikes & More"
 breadcrumb: "Ireland Guides"
 permalink: /ireland-guides/
-description: "Free guides to living in Ireland by Malav Naik: rents in every county, the Rent Tax Credit, rent vs minimum wage, Dublin Bikes statistics and a first-30-days checklist, from official and open data."
+description: "Free guides to living in Ireland by Malav Naik: Cost Rental homes open now and an eligibility checker, a free parking finder, rents in every county, the Rent Tax Credit, rent vs minimum wage, Dublin Bikes statistics and a first-30-days checklist, from official and open data."
 # A guide is listed only once its page exists, so nothing here links to a page that isn't built yet.
 guides:
+  - url: /cost-rental/
+    name: "Cost Rental homes open now"
+    text: "Every Cost Rental (Starter Homes for Renters) scheme taking applications in Ireland, with rents, closing dates and the official link to apply, checked against each landlord's own page."
+  - url: /cost-rental/eligibility/
+    name: "Cost Rental eligibility checker"
+    text: "Work out your net household income the way the rules count it, compare it with the €66,000 (Dublin) or €59,000 limit, and see the most rent that passes the 35% test."
+  - url: /cost-rental/how-to-apply/
+    name: "How to apply for Cost Rental"
+    text: "The steps from advert to keys, the lottery, the 72-hour document deadline, the documents to get ready now and the mistakes that get applications rejected."
+  - url: /free-parking/
+    name: "Free parking map"
+    text: "Car parks marked free near any town in Ireland, from OpenStreetMap, plus the accessible parking bays the Dublin councils and Galway City publish. Each one says where the information comes from."
   - url: /rent/
     name: "Irish Rent Reality Check"
     text: "The average new rent in every county, town and Dublin district since 2008, how much of a typical wage it takes, and a page for each of the 26 counties. Official RTB data via the CSO, refreshed weekly."

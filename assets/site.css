@@ -1007,3 +1007,45 @@ html.br-noscroll, html.br-noscroll body { overflow: hidden; }
 .br-full > .br-play > .br-top, .br-full > .br-play > .br-map { order: -1; }
 .br-full > .br-play > * { flex-shrink: 0; } /* never squeeze game sections: when content is taller than the screen, it scrolls */
 .br-full > .br-play::before, .br-full > .br-play::after { content: ""; flex: 1 0 0; }
+
+/* Cost Rental checker (/cost-rental/eligibility/): one question per group, 44px tap targets. */
+.cr fieldset { border: 0; padding: 0; margin: 0 0 1.3rem; }
+.cr legend { font-weight: 600; margin-bottom: .3rem; }
+.cr label { display: block; padding: .5rem 0; }
+.cr [hidden] { display: none; }
+.cr input[type=number], .cr select { display: block; min-height: 44px; width: 100%; max-width: 16rem; padding: 0 .7rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: 400 1rem var(--font); }
+.cr input[type=radio], .cr input[type=checkbox] { width: 20px; height: 20px; margin: 0 .5rem 0 0; vertical-align: -4px; accent-color: var(--accent); }
+.cr-result:focus { outline: none; }
+.cr-verdict { padding: .6rem .9rem; border-radius: 10px; border-left: 4px solid var(--dg-ok); background: var(--dg-ok-bg); }
+.cr-verdict.cr-no { border-left-color: var(--dg-bad); background: var(--dg-bad-bg); }
+/* Cost Rental schemes: /cost-rental/ and /cost-rental/<scheme>/ */
+.cr-badge { display: inline-block; font: 600 .8rem/1.6 var(--font-mono); border-radius: 99px; padding: 0 .65rem; border: 1px solid var(--dg-n); color: var(--dg-n); background: var(--dg-n-bg); }
+.cr-open { border-color: var(--dg-ok); color: var(--dg-ok); background: var(--dg-ok-bg); }
+.cr-opening-soon { border-color: var(--dg-warn); color: var(--dg-warn); background: var(--dg-warn-bg); }
+.cr-postponed, .cr-withdrawn { border-color: var(--dg-bad); color: var(--dg-bad); background: var(--dg-bad-bg); }
+.cr-top { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; margin: 0 0 .5rem; }
+.cr-hub { max-width: 1100px; margin: 1.5rem auto; }
+.cr-list { margin-bottom: 2rem; }
+.cr-card h3 { margin: .2rem 0; font-size: 1.15rem; }
+.cr-card p { margin: .35rem 0; }
+.cr-card[hidden], .cr-filter[hidden], [data-empty][hidden] { display: none; }
+.cr-filter select { min-height: 44px; margin-left: .5rem; padding: 0 .7rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: 400 1rem var(--font); }
+.cr-facts th { width: 12rem; color: var(--muted); font-weight: 500; }
+.cr-alerts { margin: 1.25rem 0; }
+
+/* Free parking finder (assets/islands/parkingmap.js) */
+.pk-finder { margin: 1.25rem 0 .5rem; }
+.pk-find label { display: block; font-weight: 600; margin-bottom: .35rem; }
+.pk-row { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pk-row input { flex: 1 1 14rem; min-height: 44px; padding: .5rem .75rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text); font: inherit; }
+.pk-cats { border: 1px solid var(--line); border-radius: 10px; margin: 1rem 0 .5rem; padding: .5rem .9rem .7rem; display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; }
+.pk-cats legend { font-weight: 600; padding: 0 .3rem; }
+.pk-cat { display: inline-flex; align-items: center; gap: .35rem; min-height: 32px; font-size: .925rem; }
+.pk-list { list-style: none; padding: 0; margin: .5rem 0; counter-reset: pk; }
+.pk-item { counter-increment: pk; border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: .7rem .9rem; margin: .5rem 0; }
+.pk-item p { margin: .15rem 0; }
+.pk-name::before { content: counter(pk) ". "; color: var(--muted); font-weight: 600; }
+.pk-badge { display: inline-block; font: 600 .78rem/1.6 var(--font-mono); border-radius: 99px; padding: 0 .6rem; border: 1px solid var(--line); color: var(--sub); }
+.pk-free .pk-badge, .pk-free-limited .pk-badge { border-color: var(--live); color: var(--live); }
+.pk-conditional .pk-badge { border-color: var(--dg-warn); color: var(--dg-warn); }
+.pk-map-view { height: clamp(320px, 55vw, 460px); border: 1px solid var(--line); border-radius: 14px; }

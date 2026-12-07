@@ -23,5 +23,8 @@ seo/
 # Build-time copy of identity/identity.json (the real file)
 _data/identity.json
 _data/lastmod.json
+_data/tax.json
+_data/cost_rental_build.json
+.cache/
 __pycache__/
 share-kits/.issue.md

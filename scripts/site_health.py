@@ -81,6 +81,22 @@ def site_pages():
     return [u for u in re.findall(r"<loc>(.*?)</loc>", body) if not u.lower().endswith(".pdf")]
 
 
+def scheme_closed_long_ago(front, now):
+    """True for a Cost Rental scheme file closed (or withdrawn) over 7 days ago: landlords often take its pages down, and
+    that's expected, so its page is left out of the broken-link check. `front` is the file's text."""
+    if re.search(r"^status:\s*(closed|withdrawn)\s*$", front, re.M):
+        return True
+    m = re.search(r'^closes:\s*"?(\d{4}-\d\d-\d\d)', front, re.M)
+    return bool(m) and datetime.date.fromisoformat(m.group(1)) < now.date() - datetime.timedelta(days=7)
+
+
+def pages_to_link_check():
+    now = datetime.datetime.now(datetime.timezone.utc)
+    old = {f"{SITE}/cost-rental/{f.stem}/" for f in (ROOT / "_cost_rental").glob("*.md")
+           if scheme_closed_long_ago(f.read_text(encoding="utf-8"), now)}
+    return [u for u in site_pages() if u not in old]
+
+
 # ---------- the seven checks: each returns a list of problems (empty = passed) ----------
 
 def check_https():
@@ -317,6 +333,9 @@ def main(only=None):
 
 
 def self_test():
+    d = datetime.datetime(2026, 12, 20, tzinfo=datetime.timezone.utc)
+    assert scheme_closed_long_ago('closes: "2026-12-09T12:00:00+00:00"', d) and not scheme_closed_long_ago('closes: "2026-12-15"', d)
+    assert scheme_closed_long_ago("status: withdrawn\ncloses: 2027-01-09", d) and not scheme_closed_long_ago("name: x", d)
     assert page_title("<html><title>A &amp; B</title></html>") == "A & B"
     full = "Malav Naik | Data & GenAI Engineer | Dublin, Ireland"
     assert title_ok(SITE + "/", full, full) and title_ok(SITE + "/about/", full, full)
@@ -337,6 +356,6 @@ if __name__ == "__main__":
     elif "--only" in sys.argv:  # one check by name, e.g. the hourly bike-sky check
         sys.exit(main(only=sys.argv[sys.argv.index("--only") + 1]))
     elif "--print-pages" in sys.argv:
-        print(" ".join(site_pages()))
+        print(" ".join(pages_to_link_check()))
     else:
         sys.exit(main())

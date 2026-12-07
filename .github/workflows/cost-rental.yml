@@ -1,0 +1,136 @@
+# Cost Rental watch (scripts/cost_rental.py). What to do when it breaks: docs/ireland-living/RUNBOOK.md.
+#
+# Three times a day it reads each official Cost Rental page in _data/cost_rental.yml:
+# - a page changed → an issue "Cost Rental watch: <landlord> page changed" with the changed lines. You ask Claude to
+#   add or update the scheme; Claude prepares the change; you check it against the official page and merge it.
+#   Nothing reaches the site without that check.
+# - a page can't be read for 2 days → one issue, which closes itself when every page reads again.
+# - a scheme opened or closed since the last run → starts "Deploy site to Pages", so the list, the scheme pages and
+#   the RSS feed show the new status (visitors with JavaScript already see it update on time).
+# - a scheme on the live site is new, has just opened or closes within 48 hours → a free alert: a post on the
+#   Telegram channel (and, if switched on, an issue with the text to paste by hand), each sent once (docs/ireland-living/alerts-log.json).
+#   It also runs right after every deploy, so a newly merged scheme is announced within minutes.
+# - the watcher itself fails → an issue "Cost Rental watch: the watcher failed", closed after the next good run.
+# The only thing it commits is the alerts log. Its memory of each page lives in the Actions cache, not the repo.
+name: Cost Rental watch
+
+on:
+  schedule:
+    - cron: "17 6,12,18 * * *"   # 06:17, 12:17, 18:17 UTC: just after the usual 12:00 and 17:00 closing times
+  workflow_dispatch:              # the "Run workflow" button
+    inputs:
+      test_chat:
+        description: "Only to test the Telegram bot: a test channel's name, like @my_test_channel (posts one sample, nothing else runs)"
+        required: false
+      fetch:
+        description: "Only to add a scheme: official page addresses, separated by spaces, to print in the run log (nothing else runs)"
+        required: false
+  workflow_run:                   # right after each deploy, so a newly merged scheme is announced quickly
+    workflows: ["Deploy site to Pages"]
+    types: [completed]
+
+permissions:
+  contents: write  # save the alerts log (who was told what), so no alert is ever sent twice
+  issues: write    # open / close the watch issues
+  actions: write   # start the deploy workflow
+
+concurrency:
+  group: cost-rental
+  cancel-in-progress: false
+
+env:
+  FAIL_TITLE: "Cost Rental watch: the watcher failed"
+  GH_TOKEN: ${{ github.token }}
+  GITHUB_TOKEN: ${{ github.token }}
+
+jobs:
+  telegram-test:
+    if: github.event_name == 'workflow_dispatch' && inputs.test_chat != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyyaml
+      - name: Post one sample alert to the test channel
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TEST_CHAT: ${{ inputs.test_chat }}
+        run: python3 scripts/cost_rental.py export && python3 scripts/cost_rental.py notify-test "$TEST_CHAT"
+
+  fetch:   # GitHub's servers can reach Irish sites that Claude's cloud workspace can't: this prints a page's text and links
+    if: github.event_name == 'workflow_dispatch' && inputs.fetch != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyyaml
+      - name: Print the official pages (obeys each site's robots.txt)
+        env:
+          URLS: ${{ inputs.fetch }}
+        run: read -ra U <<< "$URLS" && python3 scripts/cost_rental.py fetch "${U[@]}"
+
+  watch:
+    if: github.event_name != 'workflow_dispatch' || (inputs.test_chat == '' && inputs.fetch == '')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyyaml
+      - name: Check the watcher itself, and every scheme file
+        run: |
+          python3 scripts/cost_rental.py --self-test
+          python3 scripts/cost_rental.py check
+
+      - name: Restore the last copy of each page
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/cost-rental
+          key: cost-rental-${{ github.ref_name }}-${{ github.run_id }}
+          restore-keys: cost-rental-${{ github.ref_name }}-
+
+      - name: Read the official pages
+        id: watch
+        shell: bash   # runs with pipefail, so a watcher failure still fails this step
+        run: python3 scripts/cost_rental.py watch 2>&1 | tee watch.log
+
+      - name: Keep this copy for the next run
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/cost-rental
+          key: cost-rental-${{ github.ref_name }}-${{ github.run_id }}
+
+      - name: Rebuild the site when a scheme opened or closed
+        if: steps.watch.outputs.rebuild == 'yes' && github.ref_name == 'main'
+        run: gh workflow run static.yml --ref main
+
+      - name: Send the free alerts that are due (Telegram, copy-paste drafts)
+        shell: bash
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: python3 scripts/cost_rental.py notify 2>&1 | tee -a watch.log
+
+      - name: Close the failure issue after a good run
+        if: github.ref_name == 'main'
+        shell: bash
+        run: |
+          for n in $(gh issue list --state open --search "in:title \"$FAIL_TITLE\"" --json number,title --jq ".[] | select(.title == \"$FAIL_TITLE\") | .number"); do
+            gh issue close "$n" --comment "Fixed: the watcher ran fine on $(date -u +%Y-%m-%d) ($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
+          done
+
+      - name: Report the failure as an issue
+        if: failure() && github.ref_name == 'main'
+        shell: bash
+        run: |
+          { echo "**What happened:** the Cost Rental watcher failed on $(date -u +%Y-%m-%d). **The live site is fine**, but new schemes aren't being noticed until this is fixed."
+            echo
+            echo "**The reason, from the run:**"
+            echo '```'
+            tail -n 15 watch.log 2>/dev/null || echo "(no log: a check before the watcher failed; open the run link below and look for the red step)"
+            echo '```'
+            echo "**What to do:** if a scheme file is named (\`_cost_rental/...\`), it has a mistake: open Claude Code on this repo and paste this issue. If it looks like a network problem, wait for the next run (they're 6 hours apart). See \"Cost Rental watch\" in \`MAINTENANCE.md\`."
+            echo
+            echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. This issue closes itself after the next good run."
+          } > issue.md
+          n=$(gh issue list --state open --search "in:title \"$FAIL_TITLE\"" --json number,title --jq "map(select(.title == \"$FAIL_TITLE\")) | .[0].number // empty")
+          if [ -n "$n" ]; then gh issue comment "$n" --body-file issue.md; else gh issue create --title "$FAIL_TITLE" --body-file issue.md; fi
