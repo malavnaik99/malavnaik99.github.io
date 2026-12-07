@@ -1,9 +1,16 @@
 ---
 layout: default
-title: "Free parking in Dublin: free car parks and accessible bays"
+title: "Free parking in Dublin: free car parks, sunset spots and accessible bays"
 seo_title: "Free Parking in Dublin: Free Car Parks Near You"
 breadcrumb: "Dublin"
-description: "Find car parks marked free in and around Dublin, with hours, time limits and directions, plus every accessible parking bay that Dublin City, Dún Laoghaire-Rathdown, Fingal and South Dublin councils publish. Free, updated weekly."
+description: "Find car parks marked free in and around Dublin, with hours, time limits and directions, free spots near viewpoints and beaches for sunrise and sunset, and every accessible bay the four Dublin councils publish. Updated weekly."
+wide: true
+image: /assets/free-parking/og.png
+image_alt: "Free Parking Ireland logo, a blue parking sign with a setting sun, and the line: free car parks near you, and free spots to watch the sunrise or sunset"
+app:
+  name: "Free Parking"
+  manifest: /free-parking/manifest.webmanifest
+  touch_icon: /assets/free-parking/apple-touch-icon.png
 web_app:
   name: "Free parking finder: Dublin"
   category: "TravelApplication"
@@ -13,6 +20,8 @@ faq:
     a: "The finder on this page starts in the city centre and lists the nearest car parks that OpenStreetMap marks as free, with how far away each one is, its hours and any time limit. Always check the signs: they override any map."
   - q: "Where are the accessible parking bays in Dublin?"
     a: "Tick \"Accessible parking bay\" in the finder. It shows the bays that Dublin City, Dún Laoghaire-Rathdown, Fingal and South Dublin councils publish as open data. Only a vehicle showing a Disabled Person's Parking Permit can use them, parked for the permit holder."
+  - q: "Where can I park for free to watch the sunrise in Dublin?"
+    a: "Tap Sunrise in the finder. It lists free car parks within 40 km of the city centre that are next to a viewpoint or beach, with tomorrow's or today's sunrise time and direction. Views that OpenStreetMap records as facing the sunrise come first."
   - q: "Can I see whether a space is free right now?"
     a: "No. This finder doesn't have live information; it shows where car parks are and what they charge, as recorded in OpenStreetMap and council open data, updated weekly."
 sources:
@@ -25,11 +34,11 @@ sources:
 ---
 {%- assign P = site.data.parking_summary -%}
 {%- assign dub_bays = 0 -%}{%- for d in P.datasets -%}{%- unless d.publisher contains "Galway" -%}{%- assign dub_bays = dub_bays | plus: d.count -%}{%- endunless -%}{%- endfor -%}
-<div class="prose">
 <p class="eyebrow"><a href="{{ '/ireland-guides/' | relative_url }}">Ireland Guides</a> / <a href="{{ '/free-parking/' | relative_url }}">Free parking</a> / Dublin</p>
-<h1>Free parking in Dublin</h1>
-<p class="lead">The nearest car parks marked free to anywhere in Dublin, with hours, time limits and directions.{% if P %} In and around Dublin the map lists {% assign f = P.dublin.free | plus: P.dublin.free-limited %}{% include num.html n=f %} car parks marked free and open to the public, {% include num.html n=P.dublin.paid %} paid ones and {% include num.html n=dub_bays %} accessible parking bays from the four Dublin councils.{% endif %}</p>
-{% include parking-finder.html start="53.3498,-6.2603,Dublin city centre" %}
+{% include parking-finder.html title="Free parking in Dublin" tagline="Free car parks near you, and free spots to watch the sunrise or sunset." start="53.3498,-6.2603,Dublin city centre" %}
+<div class="prose">
+<h2 id="about">What this app does</h2>
+<p>It starts in Dublin city centre and lists the nearest car parks marked free, with hours, time limits and directions.{% if P %} In and around Dublin it knows {% assign f = P.dublin.free | plus: P.dublin.free-limited %}{% include num.html n=f %} car parks marked free and open to the public, {% include num.html n=P.dublin.paid %} paid ones and {% include num.html n=dub_bays %} accessible parking bays from the four Dublin councils.{% endif %} Search any area, or tap Near me.</p>
 <p>Somewhere else? <a href="{{ '/free-parking/' | relative_url }}">Find free parking anywhere in Ireland</a>.</p>
 {% include parking-notes.html %}
 {% include faq.html %}

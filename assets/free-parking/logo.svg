@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Free Parking Ireland">
+  <rect width="64" height="64" rx="14" fill="#1452A6"/>
+  <rect x="3.5" y="3.5" width="57" height="57" rx="10.5" fill="none" stroke="#fff" stroke-width="2.5"/>
+  <path fill="#fff" fill-rule="evenodd" d="M14 12H33a13 13 0 0 1 0 26H24V51H14ZM24 20H32a5 5 0 0 1 0 10H24Z"/>
+  <path fill="#FFB020" d="M35 51a9 9 0 0 1 18 0Z"/>
+  <path stroke="#fff" stroke-width="2.5" stroke-linecap="round" d="M29 51H55"/>
+</svg>

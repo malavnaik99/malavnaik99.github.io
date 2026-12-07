@@ -1033,19 +1033,94 @@ html.br-noscroll, html.br-noscroll body { overflow: hidden; }
 .cr-facts th { width: 12rem; color: var(--muted); font-weight: 500; }
 .cr-alerts { margin: 1.25rem 0; }
 
-/* Free parking finder (assets/islands/parkingmap.js) */
-.pk-finder { margin: 1.25rem 0 .5rem; }
-.pk-find label { display: block; font-weight: 600; margin-bottom: .35rem; }
-.pk-row { display: flex; flex-wrap: wrap; gap: .5rem; }
-.pk-row input { flex: 1 1 14rem; min-height: 44px; padding: .5rem .75rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text); font: inherit; }
-.pk-cats { border: 1px solid var(--line); border-radius: 10px; margin: 1rem 0 .5rem; padding: .5rem .9rem .7rem; display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; }
-.pk-cats legend { font-weight: 600; padding: 0 .3rem; }
-.pk-cat { display: inline-flex; align-items: center; gap: .35rem; min-height: 32px; font-size: .925rem; }
-.pk-list { list-style: none; padding: 0; margin: .5rem 0; counter-reset: pk; }
-.pk-item { counter-increment: pk; border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: .7rem .9rem; margin: .5rem 0; }
-.pk-item p { margin: .15rem 0; }
-.pk-name::before { content: counter(pk) ". "; color: var(--muted); font-weight: 600; }
-.pk-badge { display: inline-block; font: 600 .78rem/1.6 var(--font-mono); border-radius: 99px; padding: 0 .6rem; border: 1px solid var(--line); color: var(--sub); }
-.pk-free .pk-badge, .pk-free-limited .pk-badge { border-color: var(--live); color: var(--live); }
-.pk-conditional .pk-badge { border-color: var(--dg-warn); color: var(--dg-warn); }
-.pk-map-view { height: clamp(320px, 55vw, 460px); border: 1px solid var(--line); border-radius: 14px; }
+/* Free Parking Ireland (/free-parking/, assets/islands/parkingmap.js). Its colours are Irish road signs: the blue of a
+   parking sign for free parking, the brown of a tourist sign for viewpoints and beaches, warning-sign yellow for
+   "the signs come first". Chips with a white inner line are drawn like sign plates. */
+.pk-app { --pk-blue: #1452A6; --pk-brown: #7A4422; --pk-sun: #FFC24A; --pk-yellow: #FFC72C; margin: .25rem 0 2.5rem; }
+.pk-bar { display: flex; align-items: center; gap: 1rem; margin: 0 0 1.1rem; }
+.pk-logo { width: 56px; height: 56px; flex: none; }
+.pk-bar h1 { margin: 0; font: 800 clamp(1.7rem, 4.6vw, 2.6rem)/1.05 var(--font-head); letter-spacing: -.025em; }
+.pk-tagline { margin: .3rem 0 0; color: var(--sub); font-size: 1rem; line-height: 1.4; }
+.pk-icon { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pk-finder { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "search" "modes" "sky" "status" "map" "list" "more";
+  gap: .85rem; align-items: start; min-height: 30rem; padding: .9rem; background: var(--card); border: 1px solid var(--line); border-radius: 22px; }
+.pk-search { grid-area: search; display: flex; flex-wrap: wrap; gap: .5rem; }
+.pk-field { flex: 1 1 15rem; min-width: 0; display: flex; align-items: center; gap: .45rem; padding: 0 .3rem 0 .85rem; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; color: var(--muted); }
+.pk-field:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--soft); }
+.pk-field input { flex: 1; width: 0; min-width: 0; min-height: 50px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 1.05rem; outline: none; }
+.pk-field .btn { min-height: 40px; border-radius: 10px; }
+.pk-near { border-radius: 14px; min-height: 52px; }
+@media (max-width: 479px) { .pk-search { flex-wrap: nowrap; } .pk-field { flex-basis: auto; } .pk-near { width: 52px; padding: 0; }
+  .pk-near-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+.pk-modes { grid-area: modes; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 0; padding: 4px; border: 0; background: var(--bg); border-radius: 14px; }
+.pk-modes label { position: relative; }
+.pk-modes input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.pk-modes span { display: flex; align-items: center; justify-content: center; gap: .45rem; min-height: 44px; border-radius: 10px; color: var(--sub); font-weight: 600; }
+.pk-modes input:checked + span { background: var(--card); color: var(--text); box-shadow: 0 0 0 1px var(--line); }
+.pk-modes input:checked + span .pk-icon { color: var(--label); }
+.pk-modes input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* The sun panel: always a dusk sky, in both themes, with the horizon glowing at the bottom. */
+.pk-sky { grid-area: sky; padding: .8rem 1rem 0; border-radius: 16px; color: #fff; background: linear-gradient(180deg, #0E1A3A 0%, #26234B 68%, #5A3047 88%, #9B5532 100%); }
+.pk-sky[hidden] { display: none; }
+.pk-sky-head { margin: 0; color: #D9DDF5; font-size: .9rem; }
+.pk-sky-head strong { color: #fff; }
+.pk-sky-body { display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: "rise set" "arc arc"; align-items: end; column-gap: .6rem; }
+.pk-ev--rise { grid-area: rise; } .pk-ev--set { grid-area: set; } .pk-arc-wrap { grid-area: arc; margin: 0 -1rem; }
+.pk-ev { display: grid; gap: .15rem; padding: .6rem 0 .3rem; }
+.pk-ev--set { justify-items: end; text-align: right; }
+.pk-ev-name { color: #CFD4F0; font-size: .82rem; }
+.pk-ev-time { font: 750 clamp(1.5rem, 5vw, 2rem)/1 var(--font-head); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.pk-sky--rise .pk-ev--rise .pk-ev-time, .pk-sky--set .pk-ev--set .pk-ev-time { color: var(--pk-sun); }
+.pk-ev-way { display: inline-flex; align-items: center; gap: .4rem; color: #E6E9F7; font-size: .82rem; }
+.pk-needle { width: 0; height: 0; border: 4px solid transparent; border-top: 0; border-bottom: 11px solid var(--pk-sun); }
+.pk-arc-wrap svg { display: block; width: 100%; height: 56px; }
+.pk-arc-path { fill: none; stroke: rgba(255,255,255,.4); stroke-width: 1.5; stroke-dasharray: 3 4; }
+.pk-arc-ground { stroke: rgba(255,255,255,.75); stroke-width: 1.5; }
+.pk-arc-sun { fill: var(--pk-sun); filter: drop-shadow(0 0 6px rgba(255,190,80,.85)); }
+.pk-status { grid-area: status; margin: 0; color: var(--sub); font-size: .95rem; }
+.pk-mapcol { grid-area: map; }
+.pk-map-ask { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .9rem; margin: 0; padding: .75rem .9rem; border: 1px dashed var(--line); border-radius: 14px; color: var(--sub); font-size: .9rem; }
+.pk-map-ask p { flex: 1 1 12rem; margin: 0; }
+.pk-map-ask .pk-icon { width: 1.6rem; height: 1.6rem; color: var(--muted); }
+.pk-map-view { height: clamp(320px, 62vh, 640px); border: 1px solid var(--line); border-radius: 14px; }
+.pk-map-note { margin: .4rem 0 0; color: var(--muted); font-size: .8rem; }
+.pk-list { grid-area: list; margin: 0; padding: 0; list-style: none; }
+.pk-item { padding: .95rem 0; border-top: 1px solid var(--line); }
+.pk-item-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .75rem; align-items: start; }
+.pk-num { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--bg); border: 1px solid var(--line); color: var(--sub); font: 700 .8rem/1 var(--font); font-variant-numeric: tabular-nums; }
+.pk-name { margin: 0; font: 700 1.05rem/1.3 var(--font-head); overflow-wrap: anywhere; }
+.pk-dist { padding-top: .1rem; font-weight: 700; font-size: .95rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pk-chips { display: flex; flex-wrap: wrap; gap: .35rem; margin: .45rem 0 0; }
+.pk-chip { display: inline-flex; align-items: center; min-height: 24px; padding: .1rem .55rem; border-radius: 6px; font: 600 .78rem/1.3 var(--font); }
+.pk-chip--free { background: var(--pk-blue); color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.9); }
+.pk-chip--scenic { background: var(--pk-brown); color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.9); }
+.pk-chip--sun { background: var(--pk-sun); color: #2B1A00; }
+.pk-chip--warn { background: var(--dg-warn-bg); color: var(--dg-warn); box-shadow: inset 0 0 0 1px currentColor; }
+.pk-chip--plain { color: var(--sub); box-shadow: inset 0 0 0 1px var(--line); }
+.pk-facts { display: flex; flex-wrap: wrap; gap: .15rem 1rem; margin: .45rem 0 0; color: var(--sub); font-size: .88rem; overflow-wrap: anywhere; }
+.pk-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: .65rem 0 0 2.5rem; }
+.pk-actions-label { margin-right: .2rem; color: var(--muted); font-size: .85rem; }
+.pk-source { margin: .45rem 0 0 2.5rem; color: var(--muted); font-size: .8rem; }
+.pk-more { grid-area: more; padding-top: .3rem; border-top: 1px solid var(--line); }
+.pk-more[hidden] { display: none; }
+.pk-more summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; cursor: pointer; }
+.pk-cats { display: flex; flex-direction: column; gap: .15rem; margin: 0; padding: 0 0 .4rem; border: 0; }
+.pk-cat { display: flex; align-items: center; gap: .5rem; min-height: 36px; font-size: .92rem; }
+.pk-signs { display: flex; align-items: flex-start; gap: .7rem; max-width: 46rem; margin: 1rem 0 0; color: var(--sub); font-size: .92rem; }
+.pk-signs strong { color: var(--text); }
+.pk-diamond { position: relative; isolation: isolate; display: grid; place-items: center; flex: none; width: 28px; height: 28px; color: #1A1A1A; font: 900 .85rem/1 var(--font); }
+.pk-diamond::before { content: ""; position: absolute; inset: 4px; z-index: -1; transform: rotate(45deg); background: var(--pk-yellow); border: 2px solid #1A1A1A; border-radius: 3px; }
+@media (max-width: 959px) { .pk-map-ask { padding: 0; border: 0; } .pk-map-ask p, .pk-map-ask > .pk-icon { display: none; } }
+@media (min-width: 600px) {
+  .pk-logo { width: 64px; height: 64px; } .pk-finder { padding: 1.1rem; }
+  .pk-sky-body { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "rise arc set"; }
+  .pk-ev { padding-bottom: .9rem; } .pk-arc-wrap { margin: 0; } .pk-arc-wrap svg { height: auto; max-height: 84px; }
+}
+@media (min-width: 960px) {
+  .pk-finder { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); grid-template-rows: auto auto auto auto 1fr auto;
+    grid-template-areas: "search map" "modes map" "sky map" "status map" "list map" "more map"; column-gap: 1.5rem; padding: 1.25rem; }
+  .pk-mapcol { position: sticky; top: 84px; }
+  .pk-map-ask { flex-direction: column; justify-content: center; min-height: 440px; text-align: center;
+    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 44px 44px; }
+  .pk-map-ask p { flex: none; max-width: 18rem; }
+}

@@ -4,7 +4,7 @@ title: "Ireland Guides: Rent, Cost Rental, Parking, Dublin Bikes and Living in I
 seo_title: "Ireland Guides: Rent, Dublin Bikes & More"
 breadcrumb: "Ireland Guides"
 permalink: /ireland-guides/
-description: "Free guides to living in Ireland by Malav Naik: Cost Rental homes open now and an eligibility checker, a free parking finder, rents in every county, the Rent Tax Credit, rent vs minimum wage, Dublin Bikes statistics and a first-30-days checklist, from official and open data."
+description: "Free guides to living in Ireland by Malav Naik: Cost Rental homes open now and an eligibility checker, a free parking finder with sunrise and sunset spots, rents in every county, the Rent Tax Credit, rent vs minimum wage, Dublin Bikes statistics and a first-30-days checklist, from official and open data."
 # A guide is listed only once its page exists, so nothing here links to a page that isn't built yet.
 guides:
   - url: /cost-rental/
@@ -17,8 +17,8 @@ guides:
     name: "How to apply for Cost Rental"
     text: "The steps from advert to keys, the lottery, the 72-hour document deadline, the documents to get ready now and the mistakes that get applications rejected."
   - url: /free-parking/
-    name: "Free parking map"
-    text: "Car parks marked free near any town in Ireland, from OpenStreetMap, plus the accessible parking bays the Dublin councils and Galway City publish. Each one says where the information comes from."
+    name: "Free Parking Ireland"
+    text: "Car parks marked free near any town in Ireland, and free car parks next to viewpoints and beaches for the sunrise or sunset, with today's times. From OpenStreetMap, plus the accessible parking bays the Dublin councils and Galway City publish."
   - url: /rent/
     name: "Irish Rent Reality Check"
     text: "The average new rent in every county, town and Dublin district since 2008, how much of a typical wage it takes, and a page for each of the 26 counties. Official RTB data via the CSO, refreshed weekly."

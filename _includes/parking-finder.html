@@ -1,12 +1,22 @@
 {%- comment -%}
-The free parking finder and the notes every parking page shows. Used by /free-parking/ and /free-parking/dublin/.
+The Free Parking Ireland app: logo bar, finder, sunrise and sunset panel. Used by /free-parking/ and /free-parking/dublin/.
+include.title: the page's h1. include.tagline: the line under it.
 include.start: "lat,lon,name" to show the nearest car parks to a place straight away (optional).
 Data: data/parking/*.json, rebuilt every Monday by .github/workflows/parking-refresh.yml (scripts/parking_build.py).
+The finder itself is assets/islands/parkingmap.js; sunrise and sunset times come from assets/sun.js.
 {%- endcomment -%}
-<div class="card" style="border-left:4px solid var(--dg-warn)" role="note"><p style="margin:0"><strong>The signs on the street always come first.</strong> This map is built from community and council data that can be out of date, and it can't tell you whether a space is free right now. If a sign, road marking or notice says something different, follow the sign.</p></div>
-
-<div class="island pk-finder" data-island="parkingmap" data-osm="{{ '/data/parking/osm.json' | relative_url }}" data-official="{{ '/data/parking/official.json' | relative_url }}"{% if include.start %} data-start="{{ include.start }}"{% endif %}>
-  <button class="btn btn-accent" type="button" data-island-load>Find parking</button>
-  <noscript><p class="small">The finder needs JavaScript. The data itself is open: <a href="{{ '/data/parking/osm.json' | relative_url }}">car parks from OpenStreetMap</a> and <a href="{{ '/data/parking/official.json' | relative_url }}">council accessible bays</a> (JSON files).</p></noscript>
-</div>
-<p class="small muted">"Near me" uses your location only after you tap it, only inside your browser: it is never sent to this site or stored. The street map loads only when you ask for it.</p>
+<section class="pk-app" aria-labelledby="pk-title">
+  <header class="pk-bar">
+    <img class="pk-logo" src="{{ '/assets/free-parking/logo.svg' | relative_url }}" alt="" width="64" height="64">
+    <div>
+      <h1 id="pk-title">{{ include.title }}</h1>
+      <p class="pk-tagline">{{ include.tagline }}</p>
+    </div>
+  </header>
+  <div class="island pk-finder" data-island="parkingmap" data-osm="{{ '/data/parking/osm.json' | relative_url }}" data-official="{{ '/data/parking/official.json' | relative_url }}"{% if include.start %} data-start="{{ include.start }}"{% endif %}>
+    <button class="btn btn-accent" type="button" data-island-load>Open the finder</button>
+    <noscript><p class="small">The finder needs JavaScript. The data itself is open: <a href="{{ '/data/parking/osm.json' | relative_url }}">car parks from OpenStreetMap</a> and <a href="{{ '/data/parking/official.json' | relative_url }}">council accessible bays</a> (JSON files).</p></noscript>
+  </div>
+  <p class="pk-signs" role="note"><span class="pk-diamond" aria-hidden="true">!</span><span><strong>The signs on the street always come first.</strong> This is community and council data, not live: it can be out of date and can't tell you whether a space is free right now.</span></p>
+</section>
+<script src="{{ '/assets/sun.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
