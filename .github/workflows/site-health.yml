@@ -46,12 +46,14 @@ jobs:
           # by the "Profile no longer links to malavnaik.com" check (backlinks/tracker.csv), which loads it normally.
           # leapcard.ie (a cookie test) and Revenue's ros.ie sign-in page answer robots with endless redirects, but open
           # fine in a browser; check them by hand when you re-check /living-in-ireland/first-30-days/ (see MAINTENANCE.md).
+          # newstarterhomes.ie cuts this link checker off (connection reset) but lets the Cost Rental watcher in: the
+          # watcher reads its listing pages 3 times a day and opens an issue if it can't for 2 days (cost-rental.yml).
           args: >-
             --no-progress --max-retries 3 --timeout 30 --max-concurrency 8
             --accept 200..=299,403,429,502,503,504,999
             --exclude "translate\.goog" --exclude "linkedin\.com/sharing" --exclude "x\.com/intent"
             --exclude "/cdn-cgi/" --exclude "fonts\.(googleapis|gstatic)\.com" --exclude "gc\.zgo\.at" --exclude "youtube\.com"
-            --exclude "leapcard\.ie" --exclude "ros\.ie/myaccount-web"
+            --exclude "leapcard\.ie" --exclude "ros\.ie/myaccount-web" --exclude "newstarterhomes\.ie"
             ${{ steps.pages.outputs.list }}
 
       - name: Run the seven checks and open, update or close issues
