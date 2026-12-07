@@ -1043,7 +1043,7 @@ html.br-noscroll, html.br-noscroll body { overflow: hidden; }
 .pk-tagline { margin: .3rem 0 0; color: var(--sub); font-size: 1rem; line-height: 1.4; }
 .pk-icon { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .pk-finder { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "search" "modes" "sky" "status" "map" "list" "more";
-  gap: .85rem; align-items: start; min-height: 30rem; padding: .9rem; background: var(--card); border: 1px solid var(--line); border-radius: 22px; }
+  gap: .85rem; align-items: start; min-height: max(30rem, calc(100svh - 12rem)); /* room for the results from the start, so nothing below jumps */ padding: .9rem; background: var(--card); border: 1px solid var(--line); border-radius: 22px; }
 .pk-search { grid-area: search; display: flex; flex-wrap: wrap; gap: .5rem; }
 .pk-field { flex: 1 1 15rem; min-width: 0; display: flex; align-items: center; gap: .45rem; padding: 0 .3rem 0 .85rem; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; color: var(--muted); }
 .pk-field:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--soft); }
@@ -1085,6 +1085,9 @@ html.br-noscroll, html.br-noscroll body { overflow: hidden; }
 .pk-map-view { height: clamp(320px, 62vh, 640px); border: 1px solid var(--line); border-radius: 14px; }
 .pk-map-note { margin: .4rem 0 0; color: var(--muted); font-size: .8rem; }
 .pk-list { grid-area: list; margin: 0; padding: 0; list-style: none; }
+.pk-empty { grid-area: list; display: flex; align-items: center; gap: .9rem; margin: 0; padding: 1.25rem 0; color: var(--muted); }
+.pk-empty[hidden] { display: none; }
+.pk-empty img { width: 44px; height: 44px; opacity: .55; }
 .pk-item { padding: .95rem 0; border-top: 1px solid var(--line); }
 .pk-item-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .75rem; align-items: start; }
 .pk-num { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--bg); border: 1px solid var(--line); color: var(--sub); font: 700 .8rem/1 var(--font); font-variant-numeric: tabular-nums; }
@@ -1106,7 +1109,7 @@ html.br-noscroll, html.br-noscroll body { overflow: hidden; }
 .pk-more summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; cursor: pointer; }
 .pk-cats { display: flex; flex-direction: column; gap: .15rem; margin: 0; padding: 0 0 .4rem; border: 0; }
 .pk-cat { display: flex; align-items: center; gap: .5rem; min-height: 36px; font-size: .92rem; }
-.pk-signs { display: flex; align-items: flex-start; gap: .7rem; max-width: 46rem; margin: 1rem 0 0; color: var(--sub); font-size: .92rem; }
+.pk-signs { display: flex; align-items: flex-start; gap: .7rem; max-width: 46rem; margin: 0 0 1rem; color: var(--sub); font-size: .92rem; }
 .pk-signs strong { color: var(--text); }
 .pk-diamond { position: relative; isolation: isolate; display: grid; place-items: center; flex: none; width: 28px; height: 28px; color: #1A1A1A; font: 900 .85rem/1 var(--font); }
 .pk-diamond::before { content: ""; position: absolute; inset: 4px; z-index: -1; transform: rotate(45deg); background: var(--pk-yellow); border: 2px solid #1A1A1A; border-radius: 3px; }

@@ -13,10 +13,10 @@ The finder itself is assets/islands/parkingmap.js; sunrise and sunset times come
       <p class="pk-tagline">{{ include.tagline }}</p>
     </div>
   </header>
+  <p class="pk-signs" role="note"><span class="pk-diamond" aria-hidden="true">!</span><span><strong>The signs on the street always come first.</strong> This is community and council data, not live: it can be out of date and can't tell you whether a space is free right now.</span></p>
   <div class="island pk-finder" data-island="parkingmap" data-osm="{{ '/data/parking/osm.json' | relative_url }}" data-official="{{ '/data/parking/official.json' | relative_url }}"{% if include.start %} data-start="{{ include.start }}"{% endif %}>
     <button class="btn btn-accent" type="button" data-island-load>Open the finder</button>
     <noscript><p class="small">The finder needs JavaScript. The data itself is open: <a href="{{ '/data/parking/osm.json' | relative_url }}">car parks from OpenStreetMap</a> and <a href="{{ '/data/parking/official.json' | relative_url }}">council accessible bays</a> (JSON files).</p></noscript>
   </div>
-  <p class="pk-signs" role="note"><span class="pk-diamond" aria-hidden="true">!</span><span><strong>The signs on the street always come first.</strong> This is community and council data, not live: it can be out of date and can't tell you whether a space is free right now.</span></p>
 </section>
 <script src="{{ '/assets/sun.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>

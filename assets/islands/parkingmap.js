@@ -67,7 +67,7 @@
     box.innerHTML =
       '<form class="pk-search" role="search" novalidate>' +
       '<label class="sr-only" for="pk-place">Town or area</label>' +
-      '<div class="pk-field">' + icon("search") + '<input id="pk-place" type="text" list="pk-places" autocomplete="off" placeholder="Search a town or area" disabled>' +
+      '<div class="pk-field">' + icon("search") + '<input id="pk-place" type="text" list="pk-places" autocomplete="off" placeholder="Town or area" disabled>' +
       '<button class="btn btn-accent" type="submit" disabled>Find</button></div>' +
       '<datalist id="pk-places"></datalist>' +
       '<button class="btn pk-near" type="button" data-near disabled>' + icon("near") + '<span class="pk-near-text">Near me</span></button></form>' +
@@ -80,19 +80,20 @@
       '<div class="pk-mapcol" data-mapbox><div class="pk-map-ask">' + icon("map") +
       '<p>The map loads only when you ask for it, to keep this page fast.</p>' +
       '<button class="btn" type="button" data-map disabled>' + icon("map") + 'Show the map</button></div></div>' +
+      '<p class="pk-empty" data-empty><img src="/assets/free-parking/logo.svg" alt="" width="44" height="44">Your nearest free car parks will show here.</p>' +
       '<ol class="pk-list" data-list></ol>' +
       '<details class="pk-more" data-more><summary>Other kinds of parking</summary><fieldset class="pk-cats"><legend class="sr-only">Kinds of parking to show</legend></fieldset></details>';
     var form = box.querySelector("form"), input = box.querySelector("#pk-place"), cats = box.querySelector(".pk-cats");
     var status = box.querySelector("[data-status]"), list = box.querySelector("[data-list]"), skyBox = box.querySelector("[data-sky]");
     var mapBox = box.querySelector("[data-mapbox]"), mapBtn = box.querySelector("[data-map]"), near = box.querySelector("[data-near]");
-    var more = box.querySelector("[data-more]");
+    var more = box.querySelector("[data-more]"), empty = box.querySelector("[data-empty]");
 
     Promise.all([box.dataset.osm, box.dataset.official].map(function (u) {
       return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
     })).then(function (r) {
       var osm = r[0], off = r[1];
       labels = osm.categories; labels.accessible = "Accessible parking bay (Disabled Person's Parking Permit only)";
-      places = label(osm.places); sets = off.datasets; built = (osm.built || "").slice(0, 10);
+      places = label(osm.places); sets = off.datasets; built = osm.built ? new Date(osm.built).toLocaleDateString("en-IE", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Dublin" }) : "";
       spots = osm.spots.concat(off.spots);
       var dl = box.querySelector("datalist");
       places.forEach(function (p) { var o = document.createElement("option"); o.value = p[0]; dl.appendChild(o); });
@@ -174,6 +175,7 @@
       sky();
       more.hidden = mode() !== "park";
       if (!here) return;
+      empty.hidden = true;
       var m = mode(), on = ticked(), az = m === "park" || !sun ? null : sun[m].az;
       var rows = spots.filter(function (s) { return m === "park" ? on[s.c] : s.v && ON[s.c]; })
         .map(function (s) { return { s: s, k: km(s.y, s.x, here.y, here.x), f: az != null && !!s.v[3] && window.Sun.faces(az, s.v[3]) }; })
