@@ -38,7 +38,6 @@ sources:
     url: https://www.sdcc.ie/en/services/housing/cost-rental-homes/
     note: "the deposit, assessment at the point of entry"
 ---
-<div class="prose">
 <p class="eyebrow"><a href="{{ '/ireland-guides/' | relative_url }}">Ireland Guides</a> / <a href="{{ '/cost-rental/' | relative_url }}">Cost Rental</a> / How to apply</p>
 
 # How to apply for Cost Rental
@@ -105,4 +104,3 @@ Dublin City Council says Cost Rental tenancies must be registered with the Resid
 
 {% include faq.html %}
 {% include sources.html %}
-</div>
