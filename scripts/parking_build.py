@@ -233,12 +233,16 @@ def overpass(query):
     for attempt in range(TRIES):
         server = OVERPASS[attempt % len(OVERPASS)]
         try:
-            answer = whole(json.loads(get(server, urllib.parse.urlencode({"data": query}).encode(), timeout=400)))
+            body = get(server, urllib.parse.urlencode({"data": query}).encode(), timeout=400)
+            try:
+                answer = whole(json.loads(body))
+            except ValueError:  # an error page instead of data: show its start, so the log says what the server said
+                raise RuntimeError("not data: " + re.sub(r"<[^>]+>|\s+", " ", body[:600].decode("utf-8", "replace")).strip()[:160])
             print(f"Overpass: {server} answered with {len(answer.get('elements', []))} items", flush=True)
             return answer
         except Exception as e:  # busy, down or a partial answer: wait and try the next server
             err = f"{server}: {type(e).__name__}: {e}"
-            print(f"Overpass try {attempt + 1} failed ({err[:120]})", flush=True)
+            print(f"Overpass try {attempt + 1} failed ({err[:260]})", flush=True)
             if attempt < TRIES - 1:
                 time.sleep(60 * (attempt + 1))  # 1, 2, 3 … minutes: busy servers usually recover within a few
     raise RuntimeError(f"OpenStreetMap's Overpass servers didn't answer after {TRIES} tries. Last error: {err[:200]}")
