@@ -11,6 +11,12 @@
   "free-limited": 24
  },
  "accessible": 2251,
+ "scenic": {
+  "free_near_view": 372,
+  "view_direction_recorded": 56,
+  "viewpoints": 724,
+  "beaches": 1647
+ },
  "dublin": {
   "free": 388,
   "free-limited": 4,
