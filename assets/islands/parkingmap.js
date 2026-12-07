@@ -200,12 +200,29 @@
     }
 
     function chip(text, kind) { return el("span", "pk-chip pk-chip--" + kind, text); }
+    function title(s) { return s.n || (s.c === "accessible" ? "Accessible bay" : "Car park without a name"); }
+    // Driving directions to a car park, used in the list and in the map's pop-ups.
+    // Google's link opens the Google Maps app where it's installed (Android, and iPhone if added), else the website.
+    // Apple devices also get Apple Maps (Apple's unified Maps link: iOS 18.4 / macOS 15.4 and later), first.
+    function directions(s) {
+      var act = el("p", "pk-actions");
+      act.appendChild(el("span", "pk-actions-label", "Directions"));
+      if (APPLE) {
+        var ap = el("a", "btn small", "Apple Maps");
+        ap.href = "https://maps.apple.com/directions?mode=driving&destination=" + s.y + "," + s.x; ap.rel = "noopener";
+        act.appendChild(ap);
+      }
+      var go = el("a", "btn small", "Google Maps");
+      go.href = "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=" + s.y + "," + s.x; go.rel = "noopener";
+      act.appendChild(go);
+      return act;
+    }
     function item(r, n, m) {
       var s = r.s, li = el("li", "pk-item");
       var top = el("div", "pk-item-top");
       top.appendChild(el("span", "pk-num", String(n)));
       var main = el("div", "pk-item-main");
-      main.appendChild(el("p", "pk-name", s.n || (s.c === "accessible" ? "Accessible bay" : "Car park without a name")));
+      main.appendChild(el("p", "pk-name", title(s)));
       var chips = el("p", "pk-chips");
       chips.appendChild(chip(SHORT[s.c], CHIP[s.c] || "plain"));
       if (s.m) chips.appendChild(chip("Longest stay " + s.m, "plain"));
@@ -233,19 +250,7 @@
       top.appendChild(main);
       top.appendChild(el("span", "pk-dist", dist(r.k)));
       li.appendChild(top);
-      // Google's link opens the Google Maps app where it's installed (Android, and iPhone if added), else the website.
-      // Apple devices also get Apple Maps (Apple's unified Maps link: iOS 18.4 / macOS 15.4 and later), first.
-      var act = el("p", "pk-actions");
-      act.appendChild(el("span", "pk-actions-label", "Directions"));
-      var go = el("a", "btn small", "Google Maps");
-      go.href = "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=" + s.y + "," + s.x; go.rel = "noopener";
-      if (APPLE) {
-        var ap = el("a", "btn small", "Apple Maps");
-        ap.href = "https://maps.apple.com/directions?mode=driving&destination=" + s.y + "," + s.x; ap.rel = "noopener";
-        act.appendChild(ap);
-      }
-      act.appendChild(go);
-      li.appendChild(act);
+      li.appendChild(directions(s));
       var src = el("p", "pk-source");
       if (s.c === "accessible") {
         var ds = sets[s.s] || {};
@@ -282,10 +287,14 @@
       shown.forEach(function (r, i) {
         var s = r.s, free = !!ON[s.c] || s.c === "accessible";
         var colour = r.f ? "#E8960C" : s.v && mode() !== "park" ? "#7A4422" : "#1452A6";
-        var tip = el("span", null, (i + 1) + ". " + (s.n || "Car park") + ": " + SHORT[s.c] + ", " + dist(r.k));
+        var pop = el("div", "pk-pop");
+        pop.appendChild(el("p", "pk-pop-name", (i + 1) + ". " + title(s)));
+        pop.appendChild(el("p", "pk-pop-meta", SHORT[s.c] + ", " + dist(r.k) + " away"));
+        if (s.v) pop.appendChild(el("p", "pk-pop-meta", (s.v[0] === "viewpoint" ? "Viewpoint" : "Beach") + (s.v[1] ? " (" + s.v[1] + ")" : "") + " " + s.v[2] + " m away"));
+        pop.appendChild(directions(s));
         L.circleMarker([s.y, s.x], free ? { radius: 8, color: "#fff", weight: 2, fillColor: colour, fillOpacity: 1 }
           : { radius: 6, color: ink, weight: 2, fillOpacity: 0 })
-          .bindTooltip(tip).bindPopup(tip.cloneNode(true)).addTo(layer);
+          .bindPopup(pop, { minWidth: 220, maxWidth: 280 }).addTo(layer);
         pts.push([s.y, s.x]);
       });
       map.fitBounds(pts, { padding: [24, 24], maxZoom: 16 });
