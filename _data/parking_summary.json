@@ -1,0 +1,65 @@
+{
+ "built": "2026-12-07",
+ "osm_total": 35403,
+ "counts": {
+  "free": 2482,
+  "conditional": 47,
+  "paid": 1003,
+  "customers": 3183,
+  "permit": 139,
+  "park-ride": 63,
+  "free-limited": 24
+ },
+ "accessible": 2251,
+ "dublin": {
+  "free": 388,
+  "free-limited": 4,
+  "conditional": 4,
+  "paid": 266,
+  "customers": 1105,
+  "permit": 91,
+  "park-ride": 26
+ },
+ "datasets": [
+  {
+   "id": "accessible-parking-spaces-dcc",
+   "publisher": "Dublin City Council",
+   "title": "Accessible Parking Spaces DCC",
+   "url": "https://data.gov.ie/dataset/accessible-parking-spaces-dcc",
+   "modified": "2026-09-22",
+   "count": 501
+  },
+  {
+   "id": "accessible-parking-bays-dlr",
+   "publisher": "Dún Laoghaire-Rathdown County Council",
+   "title": "Accessible Parking Spaces DLR",
+   "url": "https://data.gov.ie/dataset/accessible-parking-bays-dlr",
+   "modified": "2026-09-22",
+   "count": 322
+  },
+  {
+   "id": "accessible-parking-spaces-sdcc4",
+   "publisher": "South Dublin County Council",
+   "title": "Accessible Parking Spaces SDCC",
+   "url": "https://data.gov.ie/dataset/accessible-parking-spaces-sdcc4",
+   "modified": "2026-11-25",
+   "count": 65
+  },
+  {
+   "id": "accessible_parking_spaces_fcc",
+   "publisher": "Fingal County Council",
+   "title": "Accessible_Parking_Spaces_FCC",
+   "url": "https://data.gov.ie/dataset/accessible_parking_spaces_fcc",
+   "modified": "2026-11-25",
+   "count": 1212
+  },
+  {
+   "id": "accessibleparkingbays",
+   "publisher": "Galway City Council",
+   "title": "AccessibleParkingBays",
+   "url": "https://data.gov.ie/dataset/accessibleparkingbays",
+   "modified": "2026-12-07",
+   "count": 151
+  }
+ ]
+}
