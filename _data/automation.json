@@ -1,15 +1,15 @@
 {
- "posts_published": 17,
- "posts_queued": 36,
+ "posts_published": 18,
+ "posts_queued": 35,
  "platforms": {
-  "Blog": 17,
+  "Blog": 18,
   "DEV": 10,
-  "LinkedIn": 17,
+  "LinkedIn": 18,
   "Medium": 5
  },
  "last_post": {
-  "title": "Fine-Tuning vs RAG: A Decision Guide from a Project That Used Both",
-  "url": "https://malavnaik.com/blog/fine-tuning-vs-rag/"
+  "title": "Root-Cause Analysis Across Global Operations Centres: A Practical Framework",
+  "url": "https://malavnaik.com/blog/root-cause-analysis-across-operations/"
  },
  "updated": "2026-12-07"
 }
