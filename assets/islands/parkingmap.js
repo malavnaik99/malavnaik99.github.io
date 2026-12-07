@@ -212,7 +212,8 @@
       if (s.v) {
         chips.appendChild(chip((s.v[0] === "viewpoint" ? "Viewpoint" : "Beach") + " " + s.v[2] + " m away", "scenic"));
         if (s.v[3]) {
-          var faces = r.f ? EVENT[m] : window.Sun && sun ? (window.Sun.faces(sun.set.az, s.v[3]) ? "sunset" : window.Sun.faces(sun.rise.az, s.v[3]) ? "sunrise" : null) : null;
+          // in Sunrise/Sunset only the chosen event is named, so a sunrise list never says "Faces the sunset"
+          var faces = r.f ? EVENT[m] : m === "park" && window.Sun && sun ? (window.Sun.faces(sun.set.az, s.v[3]) ? "sunset" : window.Sun.faces(sun.rise.az, s.v[3]) ? "sunrise" : null) : null;
           chips.appendChild(faces ? chip("Faces the " + faces, "sun") : chip("View faces " + looks(s.v[3]), "plain"));
         }
       }
