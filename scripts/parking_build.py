@@ -5,7 +5,10 @@
     python3 scripts/parking_build.py               download, sort, check, and write the files below
 
 Two files, kept apart because their licences differ:
-  data/parking/osm.json       car parks from OpenStreetMap (ODbL 1.0, "© OpenStreetMap contributors"): community data
+  data/parking/osm.json       car parks from OpenStreetMap (ODbL 1.0, "© OpenStreetMap contributors"): community data.
+                              A free car park within SCENIC_M of a viewpoint or beach also gets "v": that place, how far
+                              it is, and which way the view faces (if OpenStreetMap records it), for the sunrise and
+                              sunset spots.
   data/parking/official.json  accessible parking bays from council open data on data.gov.ie (CC BY 4.0)
   _data/parking_summary.json  counts for the pages (built from the two files)
 
@@ -55,6 +58,10 @@ CATEGORIES = {  # code: what the map calls it
     "permit": "Permit holders only",
     "park-ride": "Park & Ride",
 }
+SCENIC_M = 400   # a viewpoint or beach this close (straight line, about a 5-minute walk) makes a free car park scenic
+FREE_KINDS = ("free", "free-limited", "conditional")
+# Compass points OpenStreetMap uses in direction=, in degrees clockwise from north.
+WINDS = {w: i * 22.5 for i, w in enumerate("N NNE NE ENE E ESE SE SSE S SSW SW WSW W WNW NW NNW".split())}
 MIN_FREE = 1000  # fewer free car parks than this in a new download means something broke (about 5,000+ expected)
 
 
@@ -73,6 +80,69 @@ def category(t):
     if fee == "no":
         return "free-limited" if t.get("maxstay") else "free"
     return "paid" if fee else None
+
+
+def view_dirs(value):
+    """A viewpoint's direction= tag as compass ranges [from, to], clockwise, or None if it's missing or unreadable.
+    "W" or "270" means a view about 90 degrees wide around that direction, "200-340" that range, "0-360" all round;
+    several can be given with ";"."""
+    def deg(v):
+        if v.upper() in WINDS:
+            return WINDS[v.upper()]
+        try:
+            d = float(v)
+        except ValueError:
+            return None
+        return d if 0 <= d <= 360 else None
+    out = []
+    for part in (value or "").replace(" ", "").split(";"):
+        ends = [deg(e) for e in part.split("-")] if part else [None]
+        if None in ends or len(ends) > 2:
+            return None
+        if len(ends) == 1:
+            out.append([round(ends[0] - 45) % 360, round(ends[0] + 45) % 360])
+        elif ends[0] % 360 == ends[1] % 360:
+            out.append([0, 360])  # "0-360": all round
+        else:
+            out.append([round(ends[0]) % 360, round(ends[1]) % 360])
+    return out or None
+
+
+def scenic(el):
+    """(kind, name, lat, lon, view ranges) for a viewpoint or beach, or None."""
+    t = el.get("tags", {})
+    kind = "viewpoint" if t.get("tourism") == "viewpoint" else "beach" if t.get("natural") == "beach" else None
+    lat, lon = (el["lat"], el["lon"]) if "lat" in el else (el.get("center", {}).get("lat"), el.get("center", {}).get("lon"))
+    if not kind or lat is None:
+        return None
+    return kind, clean_name(t.get("name")), lat, lon, view_dirs(t.get("direction")) if kind == "viewpoint" else None
+
+
+def metres(y1, x1, y2, x2):
+    dy, dx = y1 - y2, (x1 - x2) * math.cos(math.radians(y1))
+    return 111320 * math.hypot(dy, dx)
+
+
+def add_scenic(spots, places):
+    """Give each free car park the nearest viewpoint within SCENIC_M (a beach if there's no viewpoint) as
+    "v": [kind, name, metres, view ranges or null]. Returns how many got one."""
+    cell = lambda y, x: (int(y // 0.01), int(x // 0.015))  # noqa: E731  (cells of about 1.1 km by 1 km)
+    grid = {}
+    for p in places:
+        grid.setdefault(cell(p[2], p[3]), []).append(p)
+    n = 0
+    for s in spots:
+        if s["c"] not in FREE_KINDS:
+            continue
+        cy, cx = cell(s["y"], s["x"])
+        near = [(p[0] != "viewpoint", metres(s["y"], s["x"], p[2], p[3]), p)
+                for dy in (-1, 0, 1) for dx in (-1, 0, 1) for p in grid.get((cy + dy, cx + dx), [])]
+        near = [t for t in near if t[1] <= SCENIC_M]
+        if near:
+            _, m, p = min(near, key=lambda t: t[:2])
+            s["v"] = [p[0], p[1], int(round(m, -1)), p[4]]
+            n += 1
+    return n
 
 
 def clean_name(name):
@@ -163,12 +233,16 @@ def overpass(query):
     for attempt in range(TRIES):
         server = OVERPASS[attempt % len(OVERPASS)]
         try:
-            answer = whole(json.loads(get(server, urllib.parse.urlencode({"data": query}).encode(), timeout=400)))
+            body = get(server, urllib.parse.urlencode({"data": query}).encode(), timeout=400)
+            try:
+                answer = whole(json.loads(body))
+            except ValueError:  # an error page instead of data: show its start, so the log says what the server said
+                raise RuntimeError("not data: " + re.sub(r"<[^>]+>|\s+", " ", body[:600].decode("utf-8", "replace")).strip()[:160])
             print(f"Overpass: {server} answered with {len(answer.get('elements', []))} items", flush=True)
             return answer
         except Exception as e:  # busy, down or a partial answer: wait and try the next server
             err = f"{server}: {type(e).__name__}: {e}"
-            print(f"Overpass try {attempt + 1} failed ({err[:120]})", flush=True)
+            print(f"Overpass try {attempt + 1} failed ({err[:260]})", flush=True)
             if attempt < TRIES - 1:
                 time.sleep(60 * (attempt + 1))  # 1, 2, 3 … minutes: busy servers usually recover within a few
     raise RuntimeError(f"OpenStreetMap's Overpass servers didn't answer after {TRIES} tries. Last error: {err[:200]}")
@@ -196,7 +270,10 @@ def build_osm():
                      'node["place"~"^(city|town|suburb|village)$"](area.a);out;')["elements"]
     places = sorted({(clean_name(t["tags"].get("name")), round(t["lat"], 4), round(t["lon"], 4), t["tags"]["place"])
                      for t in towns if t.get("tags", {}).get("name")})
-    return len(els), spots, [list(p) for p in places if p[0]]
+    views = overpass('[out:json][timeout:180];area["ISO3166-1"="IE"][admin_level=2]->.a;'
+                     '(nwr["tourism"="viewpoint"](area.a);nwr["natural"="beach"](area.a););out center tags;')["elements"]
+    views = [v for v in (scenic(e) for e in views) if v]
+    return len(els), spots, [list(p) for p in places if p[0]], views
 
 
 def build_official():
@@ -226,8 +303,10 @@ def build_official():
     return out, sets
 
 
-def check(total, spots, places, official, sets, old_free):
+def check(total, spots, places, official, sets, old_free, views):
     problems = []
+    if len(views) < 500:
+        problems.append(f"only {len(views)} viewpoints and beaches came back from OpenStreetMap (a few thousand expected)")
     free = sum(s["c"] in ("free", "free-limited") for s in spots)
     if total < 20000:
         problems.append(f"only {total} car parks came back from OpenStreetMap (about 35,000 expected)")
@@ -247,9 +326,10 @@ def check(total, spots, places, official, sets, old_free):
 def main():
     now = dt.datetime.now(dt.timezone.utc)
     old = json.loads(SUMMARY.read_text()) if SUMMARY.exists() else {}
-    total, spots, places = build_osm()
+    total, spots, places, views = build_osm()
+    scenic_n = add_scenic(spots, views)
     official, sets = build_official()
-    problems = check(total, spots, places, official, sets, old.get("counts", {}).get("free"))
+    problems = check(total, spots, places, official, sets, old.get("counts", {}).get("free"), views)
     if problems:
         for p in problems:
             print(f"::error::CHECK FAILED: {p}")
@@ -259,7 +339,10 @@ def main():
     counts["free"] += counts.pop("free-limited")  # the pages show free and time-limited free together
     counts["free-limited"] = sum(s["c"] == "free-limited" for s in spots)
     dublin = [s for s in spots if 53.20 <= s["y"] <= 53.64 and -6.55 <= s["x"] <= -6.04]
+    scenic_dir = sum(bool(s.get("v") and s["v"][3]) for s in spots)
     summary = {"built": now.date().isoformat(), "osm_total": total, "counts": counts, "accessible": len(official),
+               "scenic": {"free_near_view": scenic_n, "view_direction_recorded": scenic_dir,
+                          "viewpoints": sum(v[0] == "viewpoint" for v in views), "beaches": sum(v[0] == "beach" for v in views)},
                "dublin": {c: sum(s["c"] == c for s in dublin) for c in CATEGORIES}, "datasets": sets}
     OUT.mkdir(parents=True, exist_ok=True)
     write = lambda p, d: p.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")  # noqa: E731
@@ -328,10 +411,30 @@ def self_test():
     assert inside_ireland(53.35, -6.26) and not inside_ireland(706000, 734000)       # Irish Grid metres aren't lat/lon
     # the checks stop a broken download from replacing good data
     ok = [{"y": 53.3, "x": -6.2, "c": "free"}] * 5000
-    sets = [{"id": "a", "count": 3}]
-    assert check(35000, ok, [["Cork", 51.9, -8.47, "city"]] * 300, [], sets, 5000) == []
-    assert check(35000, ok[:3000], [["Cork", 51.9, -8.47, "city"]] * 300, [], sets, 5000)   # fell by 40%
-    assert check(500, ok, [], [{"y": 0, "x": 0, "c": "accessible"}], [{"id": "a", "count": 0}], None)
+    sets, views = [{"id": "a", "count": 3}], [("beach", "", 53.3, -6.2, None)] * 600
+    assert check(35000, ok, [["Cork", 51.9, -8.47, "city"]] * 300, [], sets, 5000, views) == []
+    assert check(35000, ok[:3000], [["Cork", 51.9, -8.47, "city"]] * 300, [], sets, 5000, views)   # fell by 40%
+    assert check(500, ok, [], [{"y": 0, "x": 0, "c": "accessible"}], [{"id": "a", "count": 0}], None, views)
+    assert check(35000, ok, [["Cork", 51.9, -8.47, "city"]] * 300, [], sets, 5000, views[:10])     # views missing
+    # which way a viewpoint looks: only what OpenStreetMap records, never guessed
+    assert view_dirs("W") == [[225, 315]] and view_dirs("270") == [[225, 315]] and view_dirs("n") == [[315, 45]]
+    assert view_dirs("200-340") == [[200, 340]] and view_dirs("SW-NW") == [[225, 315]] and view_dirs("300-60") == [[300, 60]]
+    assert view_dirs("0-360") == [[0, 360]] and view_dirs("E;W") == [[45, 135], [225, 315]]
+    assert view_dirs(None) is None and view_dirs("") is None and view_dirs("sea") is None and view_dirs("400") is None
+    assert view_dirs("1-2-3") is None and view_dirs("E;up") is None
+    assert scenic({"type": "node", "id": 1, "lat": 53.3, "lon": -9.0, "tags": {"tourism": "viewpoint", "direction": "W"}}) \
+        == ("viewpoint", "", 53.3, -9.0, [[225, 315]])
+    assert scenic({"type": "way", "id": 2, "center": {"lat": 53.3, "lon": -9.0}, "tags": {"natural": "beach", "name": "Silver Strand",
+                   "direction": "W"}}) == ("beach", "Silver Strand", 53.3, -9.0, None)      # a beach's direction isn't read
+    assert scenic({"type": "node", "id": 3, "lat": 53.3, "lon": -9.0, "tags": {"tourism": "hotel"}}) is None
+    # the nearest viewpoint within 400 m wins over a nearer beach; paid car parks and far views get nothing
+    lots = [{"y": 53.3, "x": -9.0, "c": "free"}, {"y": 53.3, "x": -9.0, "c": "paid"}, {"y": 53.4, "x": -9.0, "c": "free"},
+            {"y": 53.5, "x": -9.0, "c": "conditional"}]
+    vs = [("beach", "Strand", 53.3005, -9.0, None), ("viewpoint", "Head", 53.302, -9.0, [[225, 315]]),
+          ("viewpoint", "Far", 53.406, -9.0, None), ("beach", "Bay", 53.5009, -9.0, None)]
+    assert add_scenic(lots, vs) == 2
+    assert lots[0]["v"] == ["viewpoint", "Head", 220, [[225, 315]]] and "v" not in lots[1] and "v" not in lots[2]
+    assert lots[3]["v"] == ["beach", "Bay", 100, None]
     print("parking_build self-test passed")
 
 

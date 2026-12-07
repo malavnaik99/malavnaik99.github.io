@@ -1,12 +1,30 @@
-// Free parking finder (/free-parking/ and /free-parking/dublin/). Opened by assets/site.js when the box scrolls into view.
-// A list first; the street map (Leaflet, pinned in assets/vendor) and its map pictures load only when the visitor taps
-// "Show these on a map". "Near me" asks the browser for the location only after a tap; the location stays in the
-// browser and is never sent or stored. Every name from the data is set with textContent, never read as HTML.
+// Free Parking Ireland (/free-parking/ and /free-parking/dublin/). Opened by assets/site.js when the box scrolls into view.
+// Three modes: Parking (the nearest car parks of the kinds ticked, free ones at the start), and Sunrise and Sunset
+// (free car parks next to a viewpoint or beach; views that OpenStreetMap records as facing that way come first).
+// Sunrise and sunset times and directions come from assets/sun.js, worked out in the browser.
+// The street map (Leaflet, pinned in assets/vendor) and its map pictures load only when the visitor taps "Show the map".
+// "Near me" asks for the location only after a tap; it stays in the browser and is never sent or stored.
+// Every name from the data is set with textContent, never read as HTML.
 (function () {
-  var VENDOR = "/assets/vendor/leaflet-1.9.4/", SHOW = 25, MAX_KM = 25;
-  var ON = { "free": 1, "free-limited": 1, "conditional": 1 }; // ticked at the start (the free kinds); the visitor can tick the rest
+  var VENDOR = "/assets/vendor/leaflet-1.9.4/", SHOW = 25, MAX_KM = 25, SCENIC_KM = 40;
+  var ON = { "free": 1, "free-limited": 1, "conditional": 1 }; // the free kinds: ticked at the start, and the only ones the sun modes use
   var OSM_TYPE = { n: "node", w: "way", r: "relation" };
   var APPLE = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent); // iPads report themselves as Macintosh
+  var START = { y: 53.4239, x: -7.9407, name: "Athlone" }; // the sun panel's place until the visitor picks one
+  var SHORT = { "free": "Free", "free-limited": "Free, time-limited", "conditional": "Free at some times", "paid": "Paid",
+    "customers": "Customers only", "permit": "Permit holders only", "park-ride": "Park & Ride", "accessible": "Accessible bay" };
+  var CHIP = { "free": "free", "free-limited": "free", "conditional": "warn", "accessible": "free" };
+  var EVENT = { rise: "sunrise", set: "sunset" };
+  // Icons: fixed markup written here, never data.
+  var ICON = {
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+    near: '<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="8"/>',
+    park: '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M10 17V7.5h3a2.75 2.75 0 0 1 0 5.5h-3"/>',
+    rise: '<path d="M3 19h18M7 19a5 5 0 0 1 10 0M12 4v6M9 7l3-3 3 3"/>',
+    set: '<path d="M3 19h18M7 19a5 5 0 0 1 10 0M12 10V4M9 7l3 3 3-3"/>',
+    map: '<path d="m9 4-6 2.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>'
+  };
+  function icon(name) { return '<svg class="pk-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + ICON[name] + "</svg>"; }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function script(src) {
     return new Promise(function (ok, fail) { var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = fail; document.head.appendChild(s); });
@@ -36,45 +54,60 @@
     }
     return null;
   }
+  // Which way a view looks, in words: the middle of its first recorded range ("west"), or "all round".
+  function looks(ranges) {
+    var r = ranges[0];
+    if (r[0] === 0 && r[1] === 360) return "all round";
+    return window.Sun.compass(r[0] + ((r[1] - r[0] + 360) % 360) / 2);
+  }
 
   window.islands = window.islands || {};
   window.islands.parkingmap = function (box) {
-    var labels, spots = [], places = [], sets = [], built = "", here = null, shown = [], map = null, layer = null;
+    var labels, spots = [], places = [], sets = [], built = "", here = null, shown = [], map = null, layer = null, sun = null;
     box.innerHTML =
-      '<form class="pk-find" role="search" novalidate>' +
-      '<label for="pk-place">Town or area</label>' +
-      '<div class="pk-row"><input id="pk-place" type="text" list="pk-places" autocomplete="off" placeholder="For example Galway, Swords or Tralee" disabled>' +
+      '<form class="pk-search" role="search" novalidate>' +
+      '<label class="sr-only" for="pk-place">Town or area</label>' +
+      '<div class="pk-field">' + icon("search") + '<input id="pk-place" type="text" list="pk-places" autocomplete="off" placeholder="Town or area" disabled>' +
+      '<button class="btn btn-accent" type="submit" disabled>Find</button></div>' +
       '<datalist id="pk-places"></datalist>' +
-      '<button class="btn btn-accent" type="submit" disabled>Find parking</button>' +
-      '<button class="btn" type="button" data-near disabled>Near me</button></div></form>' +
-      '<fieldset class="pk-cats"><legend>Show</legend></fieldset>' +
-      '<p class="small" role="status" data-status>Loading the parking data…</p>' +
+      '<button class="btn pk-near" type="button" data-near disabled>' + icon("near") + '<span class="pk-near-text">Near me</span></button></form>' +
+      '<fieldset class="pk-modes"><legend class="sr-only">Show</legend>' +
+      '<label><input type="radio" name="pk-mode" value="park" checked><span>' + icon("park") + "Parking</span></label>" +
+      '<label><input type="radio" name="pk-mode" value="rise"><span>' + icon("rise") + "Sunrise</span></label>" +
+      '<label><input type="radio" name="pk-mode" value="set"><span>' + icon("set") + "Sunset</span></label></fieldset>" +
+      '<div class="pk-sky" data-sky hidden></div>' +
+      '<p class="pk-status" role="status" data-status>Loading the parking data…</p>' +
+      '<div class="pk-mapcol" data-mapbox><div class="pk-map-ask">' + icon("map") +
+      '<p>The map loads only when you ask for it, to keep this page fast.</p>' +
+      '<button class="btn" type="button" data-map disabled>' + icon("map") + 'Show the map</button></div></div>' +
+      '<p class="pk-empty" data-empty><img src="/assets/free-parking/logo.svg" alt="" width="44" height="44">Your nearest free car parks will show here.</p>' +
       '<ol class="pk-list" data-list></ol>' +
-      '<p data-maprow hidden><button class="btn" type="button" data-map>Show these on a map</button></p>' +
-      '<div class="pk-map" data-mapbox hidden></div>';
+      '<details class="pk-more" data-more><summary>Other kinds of parking</summary><fieldset class="pk-cats"><legend class="sr-only">Kinds of parking to show</legend></fieldset></details>';
     var form = box.querySelector("form"), input = box.querySelector("#pk-place"), cats = box.querySelector(".pk-cats");
-    var status = box.querySelector("[data-status]"), list = box.querySelector("[data-list]"), mapRow = box.querySelector("[data-maprow]");
-    var mapBox = box.querySelector("[data-mapbox]"), near = box.querySelector("[data-near]");
+    var status = box.querySelector("[data-status]"), list = box.querySelector("[data-list]"), skyBox = box.querySelector("[data-sky]");
+    var mapBox = box.querySelector("[data-mapbox]"), mapBtn = box.querySelector("[data-map]"), near = box.querySelector("[data-near]");
+    var more = box.querySelector("[data-more]"), empty = box.querySelector("[data-empty]");
 
     Promise.all([box.dataset.osm, box.dataset.official].map(function (u) {
       return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
     })).then(function (r) {
       var osm = r[0], off = r[1];
       labels = osm.categories; labels.accessible = "Accessible parking bay (Disabled Person's Parking Permit only)";
-      places = label(osm.places); sets = off.datasets; built = (osm.built || "").slice(0, 10);
+      places = label(osm.places); sets = off.datasets; built = osm.built ? new Date(osm.built).toLocaleDateString("en-IE", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Dublin" }) : "";
       spots = osm.spots.concat(off.spots);
       var dl = box.querySelector("datalist");
       places.forEach(function (p) { var o = document.createElement("option"); o.value = p[0]; dl.appendChild(o); });
       Object.keys(labels).forEach(function (c) {
-        var id = "pk-c-" + c, lab = el("label", "pk-cat"), box2 = el("input");
-        box2.type = "checkbox"; box2.id = id; box2.value = c; box2.checked = !!ON[c];
-        box2.addEventListener("change", function () { if (here) show(); });
-        lab.appendChild(box2); lab.appendChild(document.createTextNode(" " + labels[c])); cats.appendChild(lab);
+        var lab = el("label", "pk-cat"), tick = el("input");
+        tick.type = "checkbox"; tick.id = "pk-c-" + c; tick.value = c; tick.checked = !!ON[c];
+        tick.addEventListener("change", function () { if (here) show(); });
+        lab.appendChild(tick); lab.appendChild(document.createTextNode(" " + labels[c])); cats.appendChild(lab);
       });
-      [].forEach.call(box.querySelectorAll("form [disabled]"), function (e) { e.disabled = false; });
-      status.textContent = "Type a town or area, or tap Near me. Data updated " + built + ".";
+      [].forEach.call(box.querySelectorAll("[disabled]"), function (e) { e.disabled = false; });
+      status.textContent = "Search a town or area, or tap Near me. Data updated " + built + ".";
       var start = box.dataset.start;
-      if (start) { var p = start.split(","); here = { y: +p[0], x: +p[1], name: p[2] }; show(); }
+      if (start) { var p = start.split(","); here = { y: +p[0], x: +p[1], name: p[2] }; }
+      show();
     }).catch(function () { status.textContent = "The parking data could not be loaded. Please try again later."; });
 
     form.addEventListener("submit", function (e) {
@@ -91,96 +124,171 @@
         here = { y: pos.coords.latitude, x: pos.coords.longitude, name: "you" }; show();
       }, function () { status.textContent = "Couldn't get your location. Type a town or area instead."; }, { timeout: 15000, maximumAge: 300000 });
     });
+    [].forEach.call(box.querySelectorAll("[name=pk-mode]"), function (r) { r.addEventListener("change", function () { show(); }); });
 
+    function mode() { return box.querySelector("[name=pk-mode]:checked").value; }
     function ticked() {
       var on = {};
       [].forEach.call(cats.querySelectorAll("input:checked"), function (c) { on[c.value] = 1; });
       return on;
     }
+    function place() { return here.name === "you" ? "you" : here.name; }
+
+    // The sun panel: the next sunrise and sunset where the visitor is looking, and the way the sun rises and sets.
+    function sky() {
+      if (!window.Sun) { skyBox.hidden = true; return; }
+      var p = here || START, now = new Date();
+      sun = window.Sun.next(now, p.y, p.x);
+      skyBox.hidden = false;
+      skyBox.className = "pk-sky pk-sky--" + mode();
+      skyBox.textContent = "";
+      var head = el("p", "pk-sky-head");
+      head.appendChild(el("strong", null, here ? (here.name === "you" ? "Where you are" : here.name) : "Athlone"));
+      head.appendChild(document.createTextNode(here ? (sun.up ? ": the sun is up" : ": the sun is down")
+        : ": pick a place to see its own times"));
+      skyBox.appendChild(head);
+      var body = el("div", "pk-sky-body");
+      body.appendChild(sunEvent("rise", "Sunrise", sun.rise));
+      var t = sun.today, f = (now - t.rise) / (t.set - t.rise);
+      var arc = '<svg class="pk-arc" viewBox="0 0 200 64" aria-hidden="true" focusable="false">' +
+        '<path class="pk-arc-path" d="M12 56A88 48 0 0 1 188 56"/><path class="pk-arc-ground" d="M2 56H198"/>';
+      if (sun.up) {
+        var a = Math.PI * (1 - f);
+        arc += '<circle class="pk-arc-sun" cx="' + (100 + 88 * Math.cos(a)).toFixed(1) + '" cy="' + (56 - 48 * Math.sin(a)).toFixed(1) + '" r="7"/>';
+      }
+      var holder = el("div", "pk-arc-wrap"); holder.innerHTML = arc + "</svg>"; body.appendChild(holder);
+      body.appendChild(sunEvent("set", "Sunset", sun.set));
+      skyBox.appendChild(body);
+    }
+    function sunEvent(cls, name, e) {
+      var d = el("div", "pk-ev pk-ev--" + cls);
+      d.appendChild(el("span", "pk-ev-name", name + (e.tomorrow ? " tomorrow" : " today")));
+      d.appendChild(el("strong", "pk-ev-time", window.Sun.clock(e.at)));
+      var way = el("span", "pk-ev-way");
+      var needle = el("span", "pk-needle"); needle.setAttribute("aria-hidden", "true"); needle.style.transform = "rotate(" + Math.round(e.az) + "deg)";
+      way.appendChild(needle); way.appendChild(document.createTextNode("in the " + window.Sun.compass(e.az)));
+      d.appendChild(way);
+      return d;
+    }
+
     function show() {
-      var on = ticked();
-      shown = spots.filter(function (s) { return on[s.c]; })
-        .map(function (s) { return { s: s, k: km(s.y, s.x, here.y, here.x) }; })
-        .filter(function (r) { return r.k <= MAX_KM; })
-        .sort(function (a, b) { return a.k - b.k; }).slice(0, SHOW);
+      sky();
+      more.hidden = mode() !== "park";
+      if (!here) return;
+      empty.hidden = true;
+      var m = mode(), on = ticked(), az = m === "park" || !sun ? null : sun[m].az;
+      var rows = spots.filter(function (s) { return m === "park" ? on[s.c] : s.v && ON[s.c]; })
+        .map(function (s) { return { s: s, k: km(s.y, s.x, here.y, here.x), f: az != null && !!s.v[3] && window.Sun.faces(az, s.v[3]) }; })
+        .filter(function (r) { return r.k <= (m === "park" ? MAX_KM : SCENIC_KM); })
+        .sort(function (a, b) { return (b.f - a.f) || (a.k - b.k); });
+      shown = rows.slice(0, SHOW);
       list.textContent = "";
-      shown.forEach(function (r) { list.appendChild(item(r.s, r.k)); });
-      status.textContent = shown.length
-        ? "The " + shown.length + " nearest to " + here.name + ", closest first. Check the signs when you get there."
-        : "Nothing of the kinds you ticked within " + MAX_KM + " km of " + here.name + ". Tick more kinds above, or try a nearby town.";
-      mapRow.hidden = !shown.length;
+      shown.forEach(function (r, i) { list.appendChild(item(r, i + 1, m)); });
+      if (m === "park") {
+        status.textContent = shown.length
+          ? "The " + shown.length + " nearest to " + place() + ", closest first."
+          : "Nothing of the kinds you chose within " + MAX_KM + " km of " + place() + ". Choose more under \"Other kinds of parking\", or try a nearby town.";
+      } else if (!shown.length) {
+        status.textContent = "No free car park within " + SCENIC_KM + " km of " + place() + " is next to a viewpoint or beach on OpenStreetMap yet. Try another place, or switch to Parking.";
+      } else {
+        var facing = shown.filter(function (r) { return r.f; }).length, ev = EVENT[m];
+        status.textContent = shown.length + " free car park" + (shown.length > 1 ? "s" : "") + " next to a viewpoint or beach, within " + SCENIC_KM + " km of " + place() + ". " +
+          (facing ? (facing > 1 ? "The " + facing + " whose views face" : "The one whose view faces") + " the " + ev + " (" + window.Sun.compass(sun[m].az) + ") come" + (facing > 1 ? "" : "s") + " first, then the nearest."
+            : "None of their views is recorded as facing the " + ev + ", so check the view when you get there.");
+      }
       if (map) draw();
     }
-    function item(s, k) {
-      var li = el("li", "pk-item pk-" + s.c), top = el("p", "pk-name");
-      top.appendChild(el("strong", null, s.n || (s.c === "accessible" ? "Accessible bay" : "Car park without a name")));
-      top.appendChild(document.createTextNode(" "));
-      top.appendChild(el("span", "pk-badge", labels[s.c]));
-      li.appendChild(top);
-      var facts = [dist(k) + " away"];
+
+    function chip(text, kind) { return el("span", "pk-chip pk-chip--" + kind, text); }
+    function item(r, n, m) {
+      var s = r.s, li = el("li", "pk-item");
+      var top = el("div", "pk-item-top");
+      top.appendChild(el("span", "pk-num", String(n)));
+      var main = el("div", "pk-item-main");
+      main.appendChild(el("p", "pk-name", s.n || (s.c === "accessible" ? "Accessible bay" : "Car park without a name")));
+      var chips = el("p", "pk-chips");
+      chips.appendChild(chip(SHORT[s.c], CHIP[s.c] || "plain"));
+      if (s.m) chips.appendChild(chip("Longest stay " + s.m, "plain"));
+      if (s.v) {
+        chips.appendChild(chip((s.v[0] === "viewpoint" ? "Viewpoint" : "Beach") + " " + s.v[2] + " m away", "scenic"));
+        if (s.v[3]) {
+          // in Sunrise/Sunset only the chosen event is named, so a sunrise list never says "Faces the sunset"
+          var faces = r.f ? EVENT[m] : m === "park" && window.Sun && sun ? (window.Sun.faces(sun.set.az, s.v[3]) ? "sunset" : window.Sun.faces(sun.rise.az, s.v[3]) ? "sunrise" : null) : null;
+          chips.appendChild(faces ? chip("Faces the " + faces, "sun") : chip("View faces " + looks(s.v[3]), "plain"));
+        }
+      }
+      main.appendChild(chips);
+      var facts = [];
+      if (s.v && s.v[1]) facts.push((s.v[0] === "viewpoint" ? "Viewpoint: " : "Beach: ") + s.v[1]);
       if (s.h) facts.push("Hours: " + s.h);
-      if (s.m) facts.push("Longest stay: " + s.m);
       if (s.f) facts.push("Charges: " + s.f);
       if (s.k) facts.push(s.k + " spaces");
       if (s.w) facts.push("Accessible spaces: " + s.w);
-      li.appendChild(el("p", "small", facts.join(" · ")));
-      var src = el("p", "small muted");
+      if (s.v && !s.v[3] && m !== "park") facts.push("Which way the view faces isn't recorded");
+      if (facts.length) {
+        var fp = el("p", "pk-facts");
+        facts.forEach(function (t) { fp.appendChild(el("span", null, t)); });
+        main.appendChild(fp);
+      }
+      top.appendChild(main);
+      top.appendChild(el("span", "pk-dist", dist(r.k)));
+      li.appendChild(top);
+      // Google's link opens the Google Maps app where it's installed (Android, and iPhone if added), else the website.
+      // Apple devices also get Apple Maps (Apple's unified Maps link: iOS 18.4 / macOS 15.4 and later), first.
+      var act = el("p", "pk-actions");
+      act.appendChild(el("span", "pk-actions-label", "Directions"));
+      var go = el("a", "btn small", "Google Maps");
+      go.href = "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=" + s.y + "," + s.x; go.rel = "noopener";
+      if (APPLE) {
+        var ap = el("a", "btn small", "Apple Maps");
+        ap.href = "https://maps.apple.com/directions?mode=driving&destination=" + s.y + "," + s.x; ap.rel = "noopener";
+        act.appendChild(ap);
+      }
+      act.appendChild(go);
+      li.appendChild(act);
+      var src = el("p", "pk-source");
       if (s.c === "accessible") {
         var ds = sets[s.s] || {};
-        src.textContent = "Official: " + (ds.publisher || "council") + " open data" + (ds.modified ? ", updated " + ds.modified : "") + ". ";
+        src.textContent = "Official: " + (ds.publisher || "council") + " open data" + (ds.modified ? ", updated " + ds.modified : "") + ".";
       } else {
         src.textContent = "Community data (OpenStreetMap)" + (s.d ? ", last checked " + s.d : "") + ". ";
-      }
-      // Google's link opens the Google Maps app where it's installed (Android, and iPhone if added), else the website.
-      // Apple devices also get Apple Maps (Apple's unified Maps link: iOS 18.4 / macOS 15.4 and later).
-      src.appendChild(document.createTextNode("Directions: "));
-      var go = el("a", null, "Google Maps");
-      go.href = "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=" + s.y + "," + s.x;
-      go.rel = "noopener"; src.appendChild(go);
-      if (APPLE) {
-        src.appendChild(document.createTextNode(" or "));
-        var ap = el("a", null, "Apple Maps");
-        ap.href = "https://maps.apple.com/directions?mode=driving&destination=" + s.y + "," + s.x;
-        ap.rel = "noopener"; src.appendChild(ap);
-      }
-      if (s.id) {
-        src.appendChild(document.createTextNode(" · "));
         var fix = el("a", null, "See or fix it on OpenStreetMap");
-        fix.href = "https://www.openstreetmap.org/" + OSM_TYPE[s.id[0]] + "/" + s.id.slice(1);
-        fix.rel = "noopener"; src.appendChild(fix);
+        fix.href = "https://www.openstreetmap.org/" + OSM_TYPE[s.id[0]] + "/" + s.id.slice(1); fix.rel = "noopener";
+        src.appendChild(fix);
       }
       li.appendChild(src);
       return li;
     }
 
-    box.querySelector("[data-map]").addEventListener("click", function () {
-      if (map) return mapBox.scrollIntoView({ block: "nearest" });
-      this.disabled = true; mapBox.hidden = false;
-      mapBox.innerHTML = '<p class="small muted">Loading the map…</p>';
+    mapBtn.addEventListener("click", function () {
+      if (map) return;
+      mapBox.innerHTML = '<p class="pk-map-ask">Loading the map…</p>';
       var css = document.createElement("link"); css.rel = "stylesheet"; css.href = VENDOR + "leaflet.css"; document.head.appendChild(css);
       (window.L ? Promise.resolve() : script(VENDOR + "leaflet.js")).then(function () {
         mapBox.innerHTML = '<div class="pk-map-view" role="region" aria-label="Street map of the car parks in the list"></div>' +
-          '<p class="small muted">Map pictures © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, loaded from OpenStreetMap\'s servers only now that you asked for the map.</p>';
+          '<p class="pk-map-note">Map pictures © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, loaded from OpenStreetMap\'s servers only now that you asked for the map.</p>';
+        mapBox.classList.add("pk-mapcol--on");
         map = L.map(mapBox.firstChild, { scrollWheelZoom: false });
         L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
         layer = L.layerGroup().addTo(map);
         draw();
-      }).catch(function () { mapBox.innerHTML = '<p class="small muted">The map could not be loaded. The list above has everything.</p>'; });
+      }).catch(function () { mapBox.innerHTML = '<p class="pk-map-ask">The map could not be loaded. The list has everything.</p>'; });
     });
     function draw() {
-      var st = getComputedStyle(document.documentElement), accent = st.getPropertyValue("--accent").trim(), warn = st.getPropertyValue("--dg-warn").trim(), ink = st.getPropertyValue("--text").trim();
+      var ink = getComputedStyle(document.documentElement).getPropertyValue("--text").trim();
       layer.clearLayers();
-      var pts = [[here.y, here.x]];
-      L.circleMarker([here.y, here.x], { radius: 5, color: ink, weight: 2, fillOpacity: 0 }).bindTooltip(here.name === "you" ? "You" : here.name).addTo(layer);
+      var p = here || START, pts = [[p.y, p.x]];
+      L.circleMarker([p.y, p.x], { radius: 5, color: ink, weight: 2, fillOpacity: 0 }).bindTooltip(here ? (here.name === "you" ? "You" : here.name) : "Athlone").addTo(layer);
       shown.forEach(function (r, i) {
-        var s = r.s, free = s.c === "free" || s.c === "free-limited" || s.c === "park-ride";
-        var tip = el("span", null, (i + 1) + ". " + (s.n || "Car park") + ": " + labels[s.c] + ", " + dist(r.k));
-        L.circleMarker([s.y, s.x], free ? { radius: 7, color: accent, weight: 1, fillColor: accent, fillOpacity: 0.7 }
-          : { radius: 6, color: s.c === "conditional" ? warn : ink, weight: 2, fillOpacity: 0 })
+        var s = r.s, free = !!ON[s.c] || s.c === "accessible";
+        var colour = r.f ? "#E8960C" : s.v && mode() !== "park" ? "#7A4422" : "#1452A6";
+        var tip = el("span", null, (i + 1) + ". " + (s.n || "Car park") + ": " + SHORT[s.c] + ", " + dist(r.k));
+        L.circleMarker([s.y, s.x], free ? { radius: 8, color: "#fff", weight: 2, fillColor: colour, fillOpacity: 1 }
+          : { radius: 6, color: ink, weight: 2, fillOpacity: 0 })
           .bindTooltip(tip).bindPopup(tip.cloneNode(true)).addTo(layer);
         pts.push([s.y, s.x]);
       });
-      map.fitBounds(pts, { padding: [20, 20], maxZoom: 16 });
+      map.fitBounds(pts, { padding: [24, 24], maxZoom: 16 });
     }
   };
 })();

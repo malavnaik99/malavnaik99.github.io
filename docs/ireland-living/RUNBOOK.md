@@ -88,5 +88,16 @@ again on every run) or `check: manual` if it refuses automated visits.
 - **Map pictures:** OpenStreetMap's own tile server, loaded only when a visitor taps "Show these on a map" (light use, as its
   usage policy asks). CARTO, the plan's first choice, needs an API key since autumn 2026, so it isn't used. If use grows
   a lot, switch to a provider with a free tier and no key, or self-hosted tiles.
+- **Sunrise and sunset spots:** the builder also downloads every viewpoint (`tourism=viewpoint`) and beach (`natural=beach`)
+  in the Republic. A free car park within 400 m of one (straight line) gets `"v": [kind, name, metres, view ranges]`. The
+  view ranges come only from the viewpoint's own `direction=` tag ("W", "270", "200-340", "0-360"; a single direction
+  means about 90° around it); a beach's direction is never guessed. The app compares them with the day's sunrise or
+  sunset direction from `assets/sun.js` (NOAA's solar calculation, in the browser; `node assets/sun.js --test` checks it
+  against reference times from the Astral library on every deploy). Fewer than 500 viewpoints and beaches in a download
+  fails the refresh, like the other checks.
+- **The app look:** logo `assets/free-parking/logo.svg` (a blue parking sign with a setting sun), icons and the share
+  picture beside it, home-screen settings in `free-parking/manifest.webmanifest` (pages pick them with `app:` in their
+  front matter, read by `_layouts/default.html`). The share picture and icons were drawn from the logo with a browser;
+  to change the logo, ask Claude to redraw them too.
 - **Not built yet (on purpose):** "free outside charging hours" for council paid zones (needs each council's bye-law hours
   checked by a person), EV chargers (the ESB dataset was last updated Dec 2024), real-time spaces (no verified live source).

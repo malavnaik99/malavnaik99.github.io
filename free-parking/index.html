@@ -1,9 +1,16 @@
 ---
 layout: default
-title: "Free parking in Ireland: find free car parks near you"
-seo_title: "Free Parking Ireland: Find Free Car Parks Near You"
+title: "Free Parking Ireland: free car parks, and free spots for sunrise and sunset"
+seo_title: "Free Parking Ireland: Free Car Parks and Sunset Spots"
 breadcrumb: "Free parking"
-description: "Find car parks marked free near any town in Ireland, with opening hours, time limits and directions, plus council accessible parking bays in Dublin and Galway City. Free, no sign-up, updated weekly from OpenStreetMap and council open data."
+description: "Find free car parks near any town in Ireland, with hours, time limits and directions, and free car parks next to viewpoints and beaches for watching the sunrise or sunset, with today's times. Free, no sign-up, updated weekly."
+wide: true
+image: /assets/free-parking/og.png
+image_alt: "Free Parking Ireland logo, a blue parking sign with a setting sun, and the line: free car parks near you, and free spots to watch the sunrise or sunset"
+app:
+  name: "Free Parking"
+  manifest: /free-parking/manifest.webmanifest
+  touch_icon: /assets/free-parking/apple-touch-icon.png
 web_app:
   name: "Free parking finder"
   category: "TravelApplication"
@@ -23,6 +30,12 @@ faq:
     a: "No. It's community and council data that can be out of date, and it can't show whether a space is free right now. If a sign, road marking or notice says something different, the sign is what counts."
   - q: "Why isn't a car park I know on the map?"
     a: "Car parks whose charges aren't recorded in OpenStreetMap are left out rather than guessed, and private car parks are never shown. Anyone can add the details on OpenStreetMap; the map picks up changes every Monday."
+  - q: "Where can I park for free to watch the sunset or sunrise?"
+    a: "Tap Sunset or Sunrise in the finder and pick a place. It lists free car parks within 40 km that are next to a viewpoint or beach, with the next sunset or sunrise time and the direction the sun sets or rises in. Viewpoints that OpenStreetMap records as facing that way come first."
+  - q: "How do you know which way a viewpoint faces?"
+    a: "Only from OpenStreetMap: people who map a viewpoint can record which way its view looks. When that's recorded, the finder compares it with the direction of the next sunrise or sunset. When it isn't, the finder says so instead of guessing."
+  - q: "Are the sunrise and sunset times accurate?"
+    a: "They are worked out in your browser with the standard NOAA solar calculation, for the place you picked, and are accurate to about a minute. Hills, buildings and cloud can still hide the sun."
   - q: "Can I get directions on my phone?"
     a: "Yes. Every car park in the list has a Google Maps link, which opens the Google Maps app if it's on your phone. On an iPhone, iPad or Mac there's an Apple Maps link too, which opens Apple Maps."
   - q: "Does the finder use my location?"
@@ -38,12 +51,13 @@ sources:
     note: "who can use an accessible parking bay"
 ---
 {%- assign P = site.data.parking_summary -%}
-<div class="prose">
 <p class="eyebrow"><a href="{{ '/ireland-guides/' | relative_url }}">Ireland Guides</a> / Free parking</p>
-<h1>Free parking in Ireland</h1>
-<p class="lead">Find the nearest car parks marked free near any town in Ireland, with their hours, time limits and directions.{% if P %} The map lists {% include num.html n=P.counts.free %} car parks marked free and open to the public across the country ({% include num.html n=P.counts.free-limited %} of them with a time limit), and {% include num.html n=P.accessible %} council accessible parking bays.{% endif %}</p>
-{% include parking-finder.html %}
-<p><a href="{{ '/free-parking/dublin/' | relative_url }}">Free parking in Dublin</a>: the same finder, starting in the city centre, with the Dublin councils' accessible bays.</p>
+{% include parking-finder.html title="Free Parking Ireland" tagline="Free car parks near you, and free spots to watch the sunrise or sunset." %}
+<div class="prose">
+<h2 id="about">What this app does</h2>
+<p>Search any town in Ireland, or tap Near me, to see the nearest car parks marked free, with their hours, time limits and directions in Google Maps or Apple Maps.{% if P %} It knows {% include num.html n=P.counts.free %} car parks marked free and open to the public across the country ({% include num.html n=P.counts.free-limited %} of them with a time limit) and {% include num.html n=P.accessible %} council accessible parking bays.{% endif %}</p>
+<p>Tap Sunrise or Sunset to see free car parks next to a viewpoint or beach{% if P.scenic %} ({% include num.html n=P.scenic.free_near_view %} across Ireland){% endif %}, with the next sunrise or sunset time and the direction the sun rises or sets in. Views that OpenStreetMap records as facing that way come first.</p>
+<p><a href="{{ '/free-parking/dublin/' | relative_url }}">Free parking in Dublin</a>: the same app, starting in the city centre, with the Dublin councils' accessible bays.</p>
 {% include parking-notes.html %}
 {% include faq.html %}
 {% include sources.html %}

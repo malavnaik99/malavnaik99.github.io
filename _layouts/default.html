@@ -22,8 +22,10 @@
   <link rel="icon" type="image/png" sizes="192x192" href="{{ '/icon-192.png' | relative_url }}">
   <link rel="icon" type="image/png" sizes="32x32" href="{{ '/favicon-32x32.png' | relative_url }}">
   <link rel="icon" type="image/png" sizes="16x16" href="{{ '/favicon-16x16.png' | relative_url }}">
-  <link rel="apple-touch-icon" sizes="180x180" href="{{ '/apple-touch-icon.png' | relative_url }}">
-  <link rel="manifest" href="{{ '/site.webmanifest' | relative_url }}">
+  {%- comment -%} A page that is its own app (app: in its front matter, e.g. /free-parking/) gets its own home-screen icon and name. {%- endcomment %}
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ page.app.touch_icon | default: '/apple-touch-icon.png' | relative_url }}">
+  <link rel="manifest" href="{{ page.app.manifest | default: '/site.webmanifest' | relative_url }}">
+  {% if page.app %}<meta name="apple-mobile-web-app-title" content="{{ page.app.name | escape }}">{% endif %}
   {%- comment -%} Fonts are served from this site (assets/fonts/, see its README), declared in site.css: no request to Google.
   Not preloaded on purpose: tested, preloading them delays the first paint on slow phone connections. {%- endcomment %}
   {%- comment -%} ?v= is this build's time: after a deploy, browsers and Cloudflare fetch the new files instead of a cached older copy. {%- endcomment %}
