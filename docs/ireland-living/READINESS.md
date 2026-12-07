@@ -42,6 +42,8 @@ Both report failures as plain-English issues that close themselves. Fixes are in
 | Lighthouse, 2 existing pages for comparison | Performance 94, Best practices 96 |
 | Regression: every existing page's text and links, `main` vs branch | Only intended changes: the footer Privacy link, and the new guides on Ireland Guides |
 | Employer's-client name scan (`site_health.py`) over the repo | 0 lines |
+| Keyboard only (finder) | Search with Enter, Tab to each control, Space to tick: works |
+| Parking safety check, for real | During testing a backup OpenStreetMap server sent incomplete data (1,724 free car parks instead of 2,482). The check refused it and nothing was saved. The builder now also refuses answers a server marks as partial |
 
 The 96 for best practices is the same on existing pages. It comes from the test machine blocking GoatCounter.
 
