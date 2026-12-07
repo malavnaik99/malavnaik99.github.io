@@ -33,6 +33,7 @@ SUMMARY = ROOT / "_data/parking_summary.json"
 UA = {"User-Agent": "malavnaik.com parking map builder (+https://malavnaik.com/contact/)"}
 OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter",
             "https://overpass.private.coffee/api/interpreter"]
+TRIES = 7  # about 21 minutes of waiting in all before the run gives up and keeps last week's data
 IE_BOX = (51.3, -10.7, 55.5, -5.9)  # the island of Ireland, to catch coordinates that went wrong
 # Council datasets on data.gov.ie (CC BY 4.0): accessible parking bays, the official layer shown at launch.
 OFFICIAL = {
@@ -159,7 +160,7 @@ def whole(answer):
 
 def overpass(query):
     err = ""
-    for attempt in range(6):
+    for attempt in range(TRIES):
         server = OVERPASS[attempt % len(OVERPASS)]
         try:
             answer = whole(json.loads(get(server, urllib.parse.urlencode({"data": query}).encode(), timeout=400)))
@@ -168,8 +169,8 @@ def overpass(query):
         except Exception as e:  # busy, down or a partial answer: wait and try the next server
             err = f"{server}: {type(e).__name__}: {e}"
             print(f"Overpass try {attempt + 1} failed ({err[:120]})", flush=True)
-            time.sleep(30)
-    raise RuntimeError(f"OpenStreetMap's Overpass servers didn't answer after 6 tries. Last error: {err[:200]}")
+            time.sleep(60 * (attempt + 1))  # 1, 2, 3 … minutes: busy servers usually recover within a few
+    raise RuntimeError(f"OpenStreetMap's Overpass servers didn't answer after {TRIES} tries. Last error: {err[:200]}")
 
 
 def ckan(dataset):
