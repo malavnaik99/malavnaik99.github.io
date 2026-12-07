@@ -4,7 +4,6 @@ title: "Privacy"
 permalink: /privacy/
 description: "Privacy notice for malavnaik.com: no cookies, no accounts and no forms. Cookie-free visit counting, tools that run only in your browser, and how the Telegram alerts work."
 ---
-<div class="prose">
 
 # Privacy
 
@@ -29,7 +28,7 @@ Cost Rental alerts go out on a public Telegram channel and an RSS feed. If you f
 Like any website, these receive your IP address when your browser loads something from them:
 
 - **Hosting:** GitHub Pages and Cloudflare deliver and protect the site.
-- **Map images:** OpenStreetMap or CARTO, only when you open a map.
+- **Map images:** OpenStreetMap, only when you open a map.
 - **Videos:** YouTube's privacy-enhanced mode, loaded when you scroll to a video.
 - **Live data:** Hugging Face, on the Dublin Bikes and data project pages.
 
@@ -41,4 +40,3 @@ If you email me, I use your message only to reply, and I don't add you to any li
 
 You can ask what information I hold about you (from this site, that is normally none) and ask for it to be deleted, by emailing the address above. You can also complain to Ireland's [Data Protection Commission](https://www.dataprotection.ie/).
 
-</div>
