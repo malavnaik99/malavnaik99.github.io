@@ -1104,6 +1104,15 @@ html.br-noscroll, html.br-noscroll body { overflow: hidden; }
 .pk-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: .65rem 0 0 2.5rem; }
 .pk-actions-label { margin-right: .2rem; color: var(--muted); font-size: .85rem; }
 .pk-source { margin: .45rem 0 0 2.5rem; color: var(--muted); font-size: .8rem; }
+/* Map pop-ups: Leaflet draws them white in both themes, so they use fixed light colours (the extra class beats Leaflet's own popup rules) */
+.leaflet-popup-content .pk-pop { color: #1B1F2A; font: 400 .85rem/1.4 var(--font); }
+.leaflet-popup-content .pk-pop p { margin: 0; }
+.leaflet-popup-content .pk-pop-name { font-weight: 700; font-size: .95rem; }
+.leaflet-popup-content .pk-pop .pk-pop-meta { margin-top: .15rem; color: #4A5163; }
+.leaflet-popup-content .pk-pop .pk-actions { margin: .65rem 0 0; }
+.leaflet-popup-content .pk-pop .pk-actions-label { color: #4A5163; }
+.leaflet-popup-content .pk-pop .btn { border-color: #1452A6; background: #fff; color: #1452A6; }
+.leaflet-popup-content .pk-pop .btn:hover { background: #EAF0FA; }
 .pk-more { grid-area: more; padding-top: .3rem; border-top: 1px solid var(--line); }
 .pk-more[hidden] { display: none; }
 .pk-more summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; cursor: pointer; }
