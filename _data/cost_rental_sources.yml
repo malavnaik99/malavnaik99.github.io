@@ -1,0 +1,46 @@
+# Official pages the Cost Rental watcher (scripts/cost_rental.py watch) reads three times a day, and that
+# /cost-rental/ lists under "Where this comes from". Each landlord publishes its own schemes; there is no official feed.
+#   check: auto    → read by the watcher; a change opens an issue so the new or changed scheme gets added
+#   check: manual  → the site refuses automated visits (robots or a 403), so it is listed for people to check by hand
+# Checked by scripts/source_check.py on 7 Dec 2026: robots.txt allows every "auto" page below.
+sources:
+  - id: lda
+    name: "Land Development Agency"
+    url: https://lda.ie/homes/lda-cost-rental
+    check: auto
+  - id: cluid
+    name: "Clúid Housing"
+    url: https://www.cluid.ie/cost-rental/
+    check: auto
+  - id: respond
+    name: "Respond"
+    url: https://www.respond.ie/cost-rental/
+    check: auto
+  - id: circle
+    name: "Circle Voluntary Housing Association"
+    url: https://circlevha.ie/cost-rental/
+    check: auto
+  - id: oaklee
+    name: "Oaklee"
+    url: https://www.oaklee.ie/how-to-apply-for-cost-rental
+    check: auto
+  - id: tuath
+    name: "Tuath Housing"
+    url: https://www.tuathhousing.ie/cost-rental
+    check: manual   # answered 403 to automated visits on 7 Dec 2026
+  - id: dcc
+    name: "Dublin City Council"
+    url: https://www.dublincity.ie/housing/housing-supports/starter-homes-programme/cost-rental-scheme
+    check: auto
+  - id: fingal
+    name: "Fingal County Council"
+    url: https://www.fingal.ie/Housing/CostRental
+    check: auto
+  - id: sdcc
+    name: "South Dublin County Council"
+    url: https://www.sdcc.ie/en/services/housing/cost-rental-homes/
+    check: auto
+  - id: corkcoco
+    name: "Cork County Council"
+    url: https://www.corkcoco.ie/en/resident/housing/cost-rental-schemes
+    check: auto

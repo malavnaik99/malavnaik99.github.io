@@ -31,6 +31,12 @@ sources:
   - name: "Dublin City Council: Cost Rental Scheme"
     url: https://www.dublincity.ie/housing/housing-supports/starter-homes-programme/cost-rental-scheme
     note: "no waiting list, tenancy rights, rents at least 25% below market"
+  - name: "Respond: Cost Rental"
+    url: https://www.respond.ie/cost-rental/
+    note: "documents uploaded before the lottery"
+  - name: "South Dublin County Council: Cost Rental Homes"
+    url: https://www.sdcc.ie/en/services/housing/cost-rental-homes/
+    note: "the deposit, assessment at the point of entry"
 ---
 <div class="prose">
 <p class="eyebrow"><a href="{{ '/ireland-guides/' | relative_url }}">Ireland Guides</a> / <a href="{{ '/cost-rental/' | relative_url }}">Cost Rental</a> / How to apply</p>
@@ -46,9 +52,12 @@ sources:
 1. **A scheme is advertised online.** By law the advert stays open for at least 7 days, and applications are taken during that time. See [schemes open now]({{ '/cost-rental/' | relative_url }}).
 2. **Check you qualify** before you apply: income limit, no property, no HAP or Rent Supplement, the right home size. Use the [eligibility checker]({{ '/cost-rental/eligibility/' | relative_url }}).
 3. **Apply on the landlord's own website**, once per household for each home type that suits you. The LDA doesn't accept applications by post, email or phone.
-4. **The lottery.** If there are more applicants than homes, applicants are picked at random by an independently verifiable lottery, shortly after applications close. Being picked is not an offer.
-5. **Documents and checks.** If picked, you upload your documents; the LDA and Oaklee give **72 hours**. The landlord checks your income, household and that you can afford the rent.
-6. **Viewing, offer and tenancy.** Approved applicants view the home, sign a Cost Rental tenancy agreement, pay a deposit and move in.
+4. **Documents and the lottery.** If there are more applicants than homes, applicants are picked at random by an independently verifiable lottery, shortly after applications close. The order differs by landlord:
+   - **The LDA and Oaklee** run the lottery first, then give the people picked **72 hours** to upload their documents.
+   - **Respond** asks eligible applicants to upload documents *before* a deadline to be entered into the lottery.
+   - Either way, being picked is not an offer.
+5. **Checks.** The landlord checks your income, household and that you can afford the rent.
+6. **Viewing, offer and tenancy.** Approved applicants view the home, sign a Cost Rental tenancy agreement, pay a deposit (South Dublin County Council asks for one month's rent less €50) and move in.
 
 ## Documents to get ready now
 
