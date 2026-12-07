@@ -1,9 +1,24 @@
-# Official pages the Cost Rental watcher (scripts/cost_rental.py watch) reads three times a day, and that
-# /cost-rental/ lists under "Where this comes from". Each landlord publishes its own schemes; there is no official feed.
+# Settings for /cost-rental/: the free alert channels, and the official pages the Cost Rental watcher
+# (scripts/cost_rental.py watch) reads three times a day and that /cost-rental/ lists under "Where this comes from".
+#
+# alerts: links shown on /cost-rental/ only once a channel exists. Leave a link empty ("") until then.
+alerts:
+  telegram: ""   # e.g. https://t.me/<channel name>, once you've created the channel
+  whatsapp: ""   # the channel's invite link, from WhatsApp → Updates → your channel → Share
+#
+# sources: there is no official feed, so the watcher reads these pages.
 #   check: auto    → read by the watcher; a change opens an issue so the new or changed scheme gets added
 #   check: manual  → the site refuses automated visits (robots or a 403), so it is listed for people to check by hand
-# Checked by scripts/source_check.py on 7 Dec 2026: robots.txt allows every "auto" page below.
+# Checked on 7 Dec 2026: robots.txt allows every "auto" page below, and the watcher checks it again on every run.
 sources:
+  - id: nsh-rent
+    name: "New Starter Homes (the Housing Agency): homes to rent"
+    url: https://newstarterhomes.ie/rent/
+    check: auto     # the national listing site, run by the Housing Agency for the Department of Housing
+  - id: nsh-soon
+    name: "New Starter Homes (the Housing Agency): coming soon"
+    url: https://newstarterhomes.ie/coming-soon/
+    check: auto
   - id: lda
     name: "Land Development Agency"
     url: https://lda.ie/homes/lda-cost-rental

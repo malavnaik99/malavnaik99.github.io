@@ -31,7 +31,7 @@ from stamps_check import fetch, fingerprint, main_text  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMES = ROOT / "_cost_rental"
-SOURCES = ROOT / "_data/cost_rental_sources.yml"
+SOURCES = ROOT / "_data/cost_rental.yml"
 CACHE = ROOT / ".cache/cost-rental"
 IRL = ZoneInfo("Europe/Dublin")
 SITE = "https://malavnaik.com"
@@ -43,6 +43,7 @@ REQUIRED = ("name", "place", "county", "council", "provider", "rents", "closes",
 OPTIONAL = ("opens", "homes", "rent_place", "allocation_plan", "status", "history")
 RESERVED = {"eligibility", "how-to-apply", "feed", "index"}  # page names already used under /cost-rental/
 WHEN = re.compile(r"^\d{4}-\d\d-\d\d(T\d\d:\d\d(:\d\d)?[+-]\d\d:\d\d)?$")  # a date, or a date and Irish time with offset
+LINK_RE = re.compile(r"""<a\b[^>]*href=["']([^"'#]+)["'][^>]*>(.*?)</a>""", re.S | re.I)
 FAIL_DAYS = 2  # a page unreadable for this long gets an issue (shorter outages are normal)
 
 
@@ -155,7 +156,7 @@ def changed_lines(old, new):
 def links_for(html, base, lines):
     """Links on the page whose text appears in the given lines: usually the new scheme's own page."""
     out = []
-    for href, text in re.findall(r'<a\b[^>]*href="([^"#]+)"[^>]*>(.*?)</a>', html, re.S | re.I):
+    for href, text in LINK_RE.findall(html):
         text = re.sub(r"<[^>]+>|\s+", " ", text).strip()
         if len(text) > 3 and any(text in line for line in lines):
             url = urllib.parse.urljoin(base, href)
@@ -214,7 +215,7 @@ def watch():
         sid, url, st = src["id"], src["url"], state.setdefault(src["id"], {})
         if not robots_ok(url):
             unreadable.append(f"{src['name']} ({url}): its robots.txt now asks robots not to read this page. "
-                              "Set its `check:` to `manual` in `_data/cost_rental_sources.yml`.")
+                              "Set its `check:` to `manual` in `_data/cost_rental.yml`.")
             continue
         status_, final, body = fetch(url)
         if status_ != "ok":
@@ -262,7 +263,7 @@ def watch():
                "wouldn't be noticed:\n" + "\n".join(f"- {u}" for u in unreadable) +
                "\n\n**Likely cause:** the site is down, moved the page, or now blocks automated visits.\n\n"
                "**How to fix it:** open each link. If the page moved, ask Claude to update its address in "
-               "`_data/cost_rental_sources.yml`. If it works in your browser, wait a day: short outages fix "
+               "`_data/cost_rental.yml`. If it works in your browser, wait a day: short outages fix "
                f"themselves. This issue closes itself once every page reads again.\n\nRun log: {RUN_URL}", live, existing)
     elif live and title in existing:
         gh("POST", f"/issues/{existing[title]}/comments", {"body": f"Fixed: every page read fine ({RUN_URL})."})
@@ -279,13 +280,16 @@ def rebuild_due(schemes, since, now):
 
 def fetch_print(urls):
     for url in urls:
+        if not robots_ok(url):
+            print(f"\n===== {url} (robots.txt asks robots not to read it: skipped) =====")
+            continue
         st, final, body = fetch(url)
         print(f"\n===== {url} ({st}) =====")
         if st != "ok":
             print(body)
             continue
         print(main_text(body)[:15000])
-        for href, text in re.findall(r'<a\b[^>]*href="([^"#]+)"[^>]*>(.*?)</a>', body, re.S | re.I):
+        for href, text in LINK_RE.findall(body):
             text = re.sub(r"<[^>]+>|\s+", " ", text).strip()
             if text:
                 print(f"LINK {text[:80]} -> {urllib.parse.urljoin(final, href)}")
@@ -332,7 +336,7 @@ def self_test():
     # change detection shows the new lines and the links in them
     added, removed = changed_lines("Schemes\nApplications closed\nOld Scheme\n", "Schemes\nApplications open\nNew Scheme\n")
     assert added == ["Applications open", "New Scheme"] and removed == ["Applications closed", "Old Scheme"]
-    html = '<a href="/homes/new-scheme">New Scheme</a> <a href="/about">About us</a>'
+    html = '<a href="/homes/new-scheme">New Scheme</a> <a class=x href=\'/about\'>About us</a> <a href=\'/x/y\'>New</a>'
     assert links_for(html, "https://lda.ie/homes/", added) == ["https://lda.ie/homes/new-scheme"]
     print("cost_rental self-test passed")
 

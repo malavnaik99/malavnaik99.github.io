@@ -1,6 +1,6 @@
 # Cost Rental watch (scripts/cost_rental.py). What to do when it breaks: docs/ireland-living/RUNBOOK.md.
 #
-# Three times a day it reads each official Cost Rental page in _data/cost_rental_sources.yml:
+# Three times a day it reads each official Cost Rental page in _data/cost_rental.yml:
 # - a page changed → an issue "Cost Rental watch: <landlord> page changed" with the changed lines. You ask Claude to
 #   add or update the scheme; Claude prepares the change; you check it against the official page and merge it.
 #   Nothing reaches the site without that check.
@@ -17,7 +17,7 @@ on:
   workflow_dispatch:              # the "Run workflow" button
   push:                           # while the product is built on its branch (test mode: no issues, no deploys)
     branches: [claude/nifty-hypatia-7qebbg]
-    paths: [scripts/cost_rental.py, _data/cost_rental_sources.yml, _cost_rental/**, .github/workflows/cost-rental.yml]
+    paths: [scripts/cost_rental.py, _data/cost_rental.yml, _cost_rental/**, .github/workflows/cost-rental.yml]
 
 permissions:
   contents: read
@@ -72,11 +72,16 @@ jobs:
         if: github.event_name == 'push'
         run: >-
           python3 scripts/cost_rental.py fetch
-          https://newstarterhomes.ie/
-          https://newstarterhomes.ie/disclaimer/
+          https://newstarterhomes.ie/rent/
+          https://newstarterhomes.ie/coming-soon/
+          https://newstarterhomes.ie/rent/oscar/
+          https://newstarterhomes.ie/rent/kilcarberygrange5/
+          https://newstarterhomes.ie/rent/parklandsparade3/
+          https://newstarterhomes.ie/rent/swiftbanks2/
+          https://newstarterhomes.ie/rent/waterfallheights/
+          https://www.cluid.ie/property/oscar-traynor-woods-phase-two/
+          https://www.respond.ie/properties/waterfall-heights-cork/
           https://lda.ie/homes/lda-cost-rental
-          https://www.cluid.ie/cost-rental/
-          https://www.respond.ie/cost-rental/
 
       - name: Close the failure issue after a good run
         if: github.ref_name == 'main'
