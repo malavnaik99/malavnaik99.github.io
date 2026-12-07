@@ -11,6 +11,9 @@ on:
   schedule:
     - cron: "41 4 * * 1"   # Mondays 04:41 UTC, a quiet time for OpenStreetMap's servers
   workflow_dispatch:        # the "Run workflow" button
+  push:   # TEMPORARY, removed in the next commit: one test run on the branch
+    branches: [claude/nifty-hypatia-7qebbg]
+    paths: [scripts/parking_build.py]
 
 permissions:
   contents: write   # commit the new data

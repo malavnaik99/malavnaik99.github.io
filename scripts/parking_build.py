@@ -148,13 +148,24 @@ def get(url, data=None, timeout=180):
         return r.read()
 
 
+def whole(answer):
+    """An Overpass answer, or an error if it's partial: a server that runs out of time or memory still answers "OK",
+    with only part of the data and a note ("remark") saying so."""
+    remark = answer.get("remark") or ""
+    if re.search(r"error|timed out|out of memory", remark, re.I):
+        raise RuntimeError(f"partial answer: {remark[:150]}")
+    return answer
+
+
 def overpass(query):
     err = ""
     for attempt in range(6):
         server = OVERPASS[attempt % len(OVERPASS)]
         try:
-            return json.loads(get(server, urllib.parse.urlencode({"data": query}).encode(), timeout=400))
-        except Exception as e:  # busy or down: wait and try the next server
+            answer = whole(json.loads(get(server, urllib.parse.urlencode({"data": query}).encode(), timeout=400)))
+            print(f"Overpass: {server} answered with {len(answer.get('elements', []))} items", flush=True)
+            return answer
+        except Exception as e:  # busy, down or a partial answer: wait and try the next server
             err = f"{server}: {type(e).__name__}: {e}"
             print(f"Overpass try {attempt + 1} failed ({err[:120]})", flush=True)
             time.sleep(30)
@@ -303,6 +314,12 @@ def self_test():
     assert centre({"type": "Polygon", "coordinates": [[[0, 0], [2, 0], [2, 2], [0, 2]]]}) == [1, 1]
     assert centre({"type": "MultiPoint", "coordinates": []}) is None
     assert street({"OBJECTID": 4, "Street_Name": "Dame Street"}) == "Dame Street"
+    assert whole({"elements": [1]}) == {"elements": [1]}
+    try:
+        whole({"elements": [], "remark": "runtime error: Query timed out in \"query\" at line 1 after 361 seconds."})
+        raise AssertionError("a partial answer must be refused")
+    except RuntimeError:
+        pass
     assert street({"ID": 1, "WHERE_": "CHAPEL STREET"}) == "Chapel Street"
     assert spaces({"No_of_Spaces": 3}) == 3 and spaces({"No_Of_Spaces": 0}) is None and spaces({}) is None
     assert text_of("Sráid".encode("utf-8")) == "Sráid" and text_of("Sráid".encode("cp1252")) == "Sráid"
