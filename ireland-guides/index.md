@@ -4,7 +4,7 @@ title: "Ireland Guides: Rent, Cost Rental, Parking, Dublin Bikes and Living in I
 seo_title: "Ireland Guides: Rent, Dublin Bikes & More"
 breadcrumb: "Ireland Guides"
 permalink: /ireland-guides/
-description: "Free guides to living in Ireland by Malav Naik: Cost Rental homes open now and an eligibility checker, rents in every county, the Rent Tax Credit, rent vs minimum wage, Dublin Bikes statistics and a first-30-days checklist, from official and open data."
+description: "Free guides to living in Ireland by Malav Naik: Cost Rental homes open now and an eligibility checker, a free parking finder, rents in every county, the Rent Tax Credit, rent vs minimum wage, Dublin Bikes statistics and a first-30-days checklist, from official and open data."
 # A guide is listed only once its page exists, so nothing here links to a page that isn't built yet.
 guides:
   - url: /cost-rental/

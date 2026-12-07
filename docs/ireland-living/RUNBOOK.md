@@ -16,6 +16,12 @@ Plain-English guide to the two Ireland Living products. Quick fixes are in `MAIN
    dates, the income each rent needs at the 35% test and the average private rent nearby (`export`). A broken file stops the
    deploy; the live site keeps its last good version.
 5. **Alerts** run after every deploy and with each watcher run (see "Alerts" below).
+6. **Closed schemes stay up** as "Recently closed". A week after closing, their pages drop out of the weekly broken-link
+   check (`scheme_closed_long_ago` in `scripts/site_health.py`), because landlords often take old pages down.
+
+Claude's cloud workspace can't open most Irish sites, so to read an official page Claude starts **Actions → Cost Rental
+watch → Run workflow** with `fetch` set to the page's address (`gh workflow run cost-rental.yml -f fetch=URL`) and reads
+the page text in the run log. You can do the same with the button.
 
 ### A scheme file
 Facts only, no copied text. Required: `title`, `description`, `name`, `place`, `county`, `council`, `provider`, `rents`,

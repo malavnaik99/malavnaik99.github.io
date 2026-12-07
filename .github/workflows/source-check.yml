@@ -6,9 +6,6 @@ name: Source check
 
 on:
   workflow_dispatch:   # the "Run workflow" button, e.g. once a year to re-check terms
-  push:                # while the products are being built on their branch
-    branches: [claude/nifty-hypatia-7qebbg]
-    paths: [scripts/source_check.py, .github/workflows/source-check.yml]
 
 permissions:
   contents: write   # save the report

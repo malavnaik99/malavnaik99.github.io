@@ -11,9 +11,6 @@ on:
   schedule:
     - cron: "41 4 * * 1"   # Mondays 04:41 UTC, a quiet time for OpenStreetMap's servers
   workflow_dispatch:        # the "Run workflow" button
-  push:                     # while the map is built on its branch (saves the data there; no issues, no deploys)
-    branches: [claude/nifty-hypatia-7qebbg]
-    paths: [scripts/parking_build.py, .github/workflows/parking-refresh.yml]
 
 permissions:
   contents: write   # commit the new data
@@ -36,10 +33,6 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check the rules that decide what's free
         run: python3 scripts/parking_build.py --self-test
-
-      - name: "Branch only: show each council dataset's files and fields"
-        if: github.event_name == 'push'
-        run: python3 scripts/parking_build.py probe
 
       - name: Download, sort and check the parking data
         shell: bash   # pipefail: a failed check fails this step
