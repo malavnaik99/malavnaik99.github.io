@@ -31,7 +31,7 @@
     var tests = [function (n) { return n === q; }, function (n) { return n.indexOf(q) === 0; }, function (n) { return n.indexOf(q) >= 0; }];
     for (var t = 0; t < tests.length; t++) {
       var hits = places.filter(function (p) { return tests[t](p[0].toLowerCase()); });
-      if (hits.length) return hits.sort(function (a, b) { return RANK[a[3]] - RANK[b[3]]; })[0];
+      if (hits.length) { hits.sort(function (a, b) { return RANK[a[3]] - RANK[b[3]]; }); hits[0].others = hits.length - 1; return hits[0]; }
     }
     return null;
   }
@@ -81,6 +81,7 @@
       var p = findPlace(places, input.value);
       if (!p) { status.textContent = "No town or area called \"" + input.value.trim() + "\" in the list. Try a nearby town."; return; }
       input.value = p[0]; here = { y: p[1], x: p[2], name: p[0] }; show();
+      if (p.others) status.textContent = "More than one place matches: showing " + p[0] + ". To choose another, start typing and pick it from the suggestions. " + status.textContent;
     });
     near.addEventListener("click", function () {
       if (!navigator.geolocation) { status.textContent = "This browser can't share your location. Type a town instead."; return; }

@@ -36,7 +36,7 @@ Both report failures as plain-English issues that close themselves. Fixes are in
 | `node assets/cost-rental.js --test` | Passed |
 | `parking_build.py --self-test` (what counts as "free") | Passed |
 | Test runs on GitHub's servers | Passed: watcher, alerts (nothing sent: no channel set), parking data build |
-| Finder in a real browser (11 checks) | All passed, no console errors: town search, same-named places, unknown town, Near me, kinds to show, accessible bays, map follows the list, Dublin start |
+| Finder in a real browser (12 checks) | All passed, no console errors: town search (1,624 cities, towns, suburbs and villages), same-named places, unknown town, Near me, kinds to show, accessible bays, map follows the list, Dublin start |
 | Accessibility (axe, WCAG 2.2 AA), 9 pages, light and dark | 0 violations |
 | Lighthouse, 4 new pages (local test server) | Performance 93–95, Accessibility 100, SEO 100, Best practices 96 |
 | Lighthouse, 2 existing pages for comparison | Performance 94, Best practices 96 |
