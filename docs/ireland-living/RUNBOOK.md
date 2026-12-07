@@ -29,7 +29,7 @@ Facts only, no copied text. Required: `title`, `description`, `name`, `place`, `
 `note`, `status`, `history`.
 
 - `rents`: `studio`, `1-bed` … `4-bed`, a number in euro a month (cents allowed: `1346.59`). If a landlord gives "from"
-  prices, use the lowest and say so in `note`.
+  prices or a range, use the lowest, add `rents_from: true` (the table then says "From"), and give the details in `note`.
 - `opens` / `closes`: Irish time with its offset, in quotes: `"2026-12-09T12:00:00+00:00"` in winter, `+01:00` in summer.
   A date alone (`2026-12-09`) means the end of that day. No `closes` = "no closing date published".
 - `council`: for a Dublin scheme, one of the four Dublin councils exactly (it decides the €66,000 / €59,000 limit).

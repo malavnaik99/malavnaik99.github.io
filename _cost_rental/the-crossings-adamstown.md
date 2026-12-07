@@ -7,6 +7,7 @@ place: "Adamstown, Co. Dublin"
 county: Dublin
 council: South Dublin County Council
 provider: Land Development Agency
+rents_from: true   # the landlord gives starting prices: some homes of each size cost more
 rents:
   studio: 1024
   1-bed: 1380

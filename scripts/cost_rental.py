@@ -52,7 +52,7 @@ DUBLIN_COUNCILS = {"Dublin City Council", "Dún Laoghaire-Rathdown County Counci
 SIZES = ("studio", "1-bed", "2-bed", "3-bed", "4-bed")
 REQUIRED = ("title", "description", "name", "place", "county", "council", "provider", "rents", "apply_url", "source_url",
             "verified", "added")
-OPTIONAL = ("opens", "closes", "homes", "rent_place", "allocation_plan", "note", "status", "history")
+OPTIONAL = ("opens", "closes", "homes", "rent_place", "allocation_plan", "note", "status", "history", "rents_from")
 STATUSES = ("postponed", "withdrawn", "closed")  # set by hand only when the dates can't say (e.g. no closing date)
 RESERVED = {"eligibility", "how-to-apply", "feed", "index"}  # page names already used under /cost-rental/
 WHEN = re.compile(r"^\d{4}-\d\d-\d\d(T\d\d:\d\d(:\d\d)?[+-]\d\d:\d\d)?$")  # a date, or a date and Irish time with offset
@@ -231,7 +231,7 @@ def page_data(schemes, rules, now):
             if rent is None:
                 continue
             least = Decimal(str(rent)) * 1200 / rules["afford_pct"]  # the least net income that passes the test
-            row = {"size": size, "label": "Studio" if size == "studio" else size.replace("-", " "), "rent": euro(rent),
+            row = {"size": size, "label": size.replace("-", " "), "rent": euro(rent),
                    "min_net": int(least.to_integral_value(ROUND_CEILING))}
             row["over_cap"] = row["min_net"] > cap[dublin]  # no household under the limit passes a 35% test
             m = market_rent(s.get("rent_place"), size)

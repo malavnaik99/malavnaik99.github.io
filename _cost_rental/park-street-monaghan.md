@@ -7,6 +7,7 @@ place: "Monaghan Town, Co. Monaghan"
 county: Monaghan
 council: Monaghan County Council
 provider: Monaghan County Council
+rents_from: true   # the landlord gives starting prices: some homes of each size cost more
 rents:
   1-bed: 673
   2-bed: 934
