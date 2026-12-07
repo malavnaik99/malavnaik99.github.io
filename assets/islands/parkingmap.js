@@ -6,6 +6,7 @@
   var VENDOR = "/assets/vendor/leaflet-1.9.4/", SHOW = 25, MAX_KM = 25;
   var ON = { "free": 1, "free-limited": 1, "conditional": 1 }; // ticked at the start (the free kinds); the visitor can tick the rest
   var OSM_TYPE = { n: "node", w: "way", r: "relation" };
+  var APPLE = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent); // iPads report themselves as Macintosh
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function script(src) {
     return new Promise(function (ok, fail) { var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = fail; document.head.appendChild(s); });
@@ -130,9 +131,18 @@
       } else {
         src.textContent = "Community data (OpenStreetMap)" + (s.d ? ", last checked " + s.d : "") + ". ";
       }
-      var go = el("a", null, "Directions");
-      go.href = "https://www.google.com/maps/dir/?api=1&destination=" + s.y + "," + s.x;
+      // Google's link opens the Google Maps app where it's installed (Android, and iPhone if added), else the website.
+      // Apple devices also get Apple Maps (Apple's unified Maps link: iOS 18.4 / macOS 15.4 and later).
+      src.appendChild(document.createTextNode("Directions: "));
+      var go = el("a", null, "Google Maps");
+      go.href = "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=" + s.y + "," + s.x;
       go.rel = "noopener"; src.appendChild(go);
+      if (APPLE) {
+        src.appendChild(document.createTextNode(" or "));
+        var ap = el("a", null, "Apple Maps");
+        ap.href = "https://maps.apple.com/directions?mode=driving&destination=" + s.y + "," + s.x;
+        ap.rel = "noopener"; src.appendChild(ap);
+      }
       if (s.id) {
         src.appendChild(document.createTextNode(" · "));
         var fix = el("a", null, "See or fix it on OpenStreetMap");
