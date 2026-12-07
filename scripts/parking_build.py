@@ -169,7 +169,8 @@ def overpass(query):
         except Exception as e:  # busy, down or a partial answer: wait and try the next server
             err = f"{server}: {type(e).__name__}: {e}"
             print(f"Overpass try {attempt + 1} failed ({err[:120]})", flush=True)
-            time.sleep(60 * (attempt + 1))  # 1, 2, 3 … minutes: busy servers usually recover within a few
+            if attempt < TRIES - 1:
+                time.sleep(60 * (attempt + 1))  # 1, 2, 3 … minutes: busy servers usually recover within a few
     raise RuntimeError(f"OpenStreetMap's Overpass servers didn't answer after {TRIES} tries. Last error: {err[:200]}")
 
 
