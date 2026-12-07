@@ -14,6 +14,7 @@ import datetime as dt
 import json
 import re
 import sys
+import time
 import urllib.parse
 import urllib.request
 import urllib.robotparser
@@ -28,7 +29,8 @@ BOT = "malavnaik.com source checker"  # the name robots.txt rules are checked ag
 
 PAGES = {
     "Cost Rental listings": [
-        "https://www.newstarterhomes.ie/rent/",
+        "https://www.affordablehomes.ie/",
+        "https://www.housingagency.ie/housing-information/cost-rental",
         "https://lda.ie/homes/lda-cost-rental",
         "https://www.tuathhousing.ie/cost-rental",
         "https://www.cluid.ie/cost-rental/",
@@ -66,6 +68,9 @@ TERMS_LINK = re.compile(r"(?i)terms|copyright|legal|disclaimer|conditions|re-?us
 TERMS_SENTENCE = re.compile(r"(?i)[^.\n]*\b(copy|copying|reproduc\w*|re-?use|automat\w*|scrap\w*|crawl\w*|robot\w*|"
                             r"commercial|permission|licen[cs]e\w*|database|extract\w*|all rights reserved)\b[^.\n]*[.\n]")
 CKAN = "https://data.gov.ie/api/3/action/package_search?q={q}&rows=100"
+CKAN_IDS = ["parking-meters-location-tariffs-and-zones-in-dublin-city", "esb-ev-public-charging-network",
+            "parking-meters-dlr", "multi-story-car-parking-space-availability"]  # looked up by name as well
+AMEND_LINK = re.compile(r'href="([^"]*(?:isbc|amend|affect)[^"]*)"', re.I)  # Statute Book "Amendments" links
 OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
 OSM_COUNTS = {  # label: Overpass filter, counted inside the Republic of Ireland
     "all car parks": '["amenity"="parking"]',
@@ -141,6 +146,10 @@ def main():
             lines.append(f"| {url} | {'ok' if ok else body[:40]}{' → ' + final if ok and final != url else ''} | "
                          f"{title_of(body) if ok else ''} | {robots_verdict(url)} | {'<br>'.join(links)} |")
             print(f"\n===== PAGE {url} ({status}) =====\n{main_text(body)[:8000] if ok else body}")
+            if ok and "irishstatutebook" in url:
+                for link in dict.fromkeys(AMEND_LINK.findall(body)):
+                    s3, _, b3 = fetch(urllib.parse.urljoin(final, link))
+                    print(f"\n===== AMENDMENTS {link} ({s3}) =====\n{main_text(b3)[:4000] if s3 == 'ok' else b3}")
             for t in links:
                 if not re.search(r"(?i)terms|copyright|legal|conditions|re-?use", t):
                     continue
@@ -157,12 +166,14 @@ def main():
 
     lines += ["## data.gov.ie parking-related datasets", "", "| Dataset | Publisher | Licence | Modified | Formats |",
               "|---|---|---|---|---|"]
-    for q in ("parking", "car+park", "park+and+ride", "electric+vehicle+charging"):
-        status, _, body = fetch(CKAN.format(q=q))
+    for q in ("parking", "car+park", "park+and+ride", "electric+vehicle+charging", "ev+charging") + tuple(CKAN_IDS):
+        named = q in CKAN_IDS
+        status, _, body = fetch(f"https://data.gov.ie/api/3/action/package_show?id={q}" if named else CKAN.format(q=q))
         if status != "ok":
-            lines.append(f"| search '{q}' failed: {body[:60]} | | | | |")
+            lines.append(f"| {'dataset' if named else 'search'} '{q}' failed: {body[:60]} | | | | |")
             continue
-        for p in json.loads(body)["result"]["results"]:
+        result = json.loads(body)["result"]
+        for p in [result] if named else result["results"]:
             row = (f"| [{p['title'][:70]}](https://data.gov.ie/dataset/{p['name']}) | {(p.get('organization') or {}).get('title', '')} | "
                    f"{p.get('license_id', '')} | {p.get('metadata_modified', '')[:10]} | "
                    f"{', '.join(sorted({(r.get('format') or '?').upper() for r in p.get('resources', [])}))} |")
@@ -174,6 +185,7 @@ def main():
 
     lines += ["", "## OpenStreetMap car parks (Overpass counts)", "", "| What | Count |", "|---|---|"]
     for label, flt in OSM_COUNTS.items():
+        time.sleep(20)  # Overpass allows a couple of queries at a time; spacing them avoids "too busy" answers
         n = overpass_count(flt)
         lines.append(f"| {label} | {n} |")
         print(f"OSM {label}: {n}")
