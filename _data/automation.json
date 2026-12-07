@@ -1,15 +1,15 @@
 {
- "posts_published": 16,
- "posts_queued": 37,
+ "posts_published": 17,
+ "posts_queued": 36,
  "platforms": {
-  "Blog": 16,
-  "DEV": 9,
-  "LinkedIn": 16,
+  "Blog": 17,
+  "DEV": 10,
+  "LinkedIn": 17,
   "Medium": 5
  },
  "last_post": {
-  "title": "Human-in-the-Loop: Where LLM Classifiers Stop and Human Reviewers Start",
-  "url": "https://malavnaik.com/blog/human-in-the-loop-llm-classifiers/"
+  "title": "Fine-Tuning vs RAG: A Decision Guide from a Project That Used Both",
+  "url": "https://malavnaik.com/blog/fine-tuning-vs-rag/"
  },
- "updated": "2026-11-30"
+ "updated": "2026-12-07"
 }
