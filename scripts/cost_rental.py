@@ -56,7 +56,20 @@ OPTIONAL = ("opens", "closes", "homes", "rent_place", "allocation_plan", "note",
 STATUSES = ("postponed", "withdrawn", "closed")  # set by hand only when the dates can't say (e.g. no closing date)
 RESERVED = {"eligibility", "how-to-apply", "feed", "index"}  # page names already used under /cost-rental/
 WHEN = re.compile(r"^\d{4}-\d\d-\d\d(T\d\d:\d\d(:\d\d)?[+-]\d\d:\d\d)?$")  # a date, or a date and Irish time with offset
-LINK_RE = re.compile(r"""<a\b[^>]*href=["']([^"'#]+)["'][^>]*>(.*?)</a>""", re.S | re.I)
+LINK_RE = re.compile(r"<a\b([^>]*)>(.*?)</a>", re.S | re.I)
+HREF = re.compile(r"""\bhref=["']([^"'#]+)["']""", re.I)
+LABEL = re.compile(r"""\baria-label=["']([^"']+)["']""", re.I)
+
+
+def links(html):
+    """(href, text) for each link; a link with no text (e.g. a card's picture) uses its aria-label."""
+    out = []
+    for attrs, inner in LINK_RE.findall(html):
+        href = HREF.search(attrs)
+        text = re.sub(r"<[^>]+>|\s+", " ", inner).strip() or (LABEL.search(attrs) or [None, ""])[1]
+        if href:
+            out.append((href.group(1), text))
+    return out
 FAIL_DAYS = 2  # a page unreadable for this long gets an issue (shorter outages are normal)
 
 
@@ -265,8 +278,7 @@ def changed_lines(old, new):
 def links_for(html, base, lines):
     """Links on the page whose text appears in the given lines: usually the new scheme's own page."""
     out = []
-    for href, text in LINK_RE.findall(html):
-        text = re.sub(r"<[^>]+>|\s+", " ", text).strip()
+    for href, text in links(html):
         if len(text) > 3 and any(text in line for line in lines):
             url = urllib.parse.urljoin(base, href)
             if url not in out:
@@ -400,8 +412,7 @@ def fetch_print(urls):
             print(body)
             continue
         print(main_text(body)[:15000])
-        for href, text in LINK_RE.findall(body):
-            text = re.sub(r"<[^>]+>|\s+", " ", text).strip()
+        for href, text in links(body):
             if text:
                 print(f"LINK {text[:80]} -> {urllib.parse.urljoin(final, href)}")
         for m in re.finditer(re.escape(grep), body, re.I) if grep else ():
@@ -668,6 +679,8 @@ def self_test():
     assert added == ["Applications open", "New Scheme"] and removed == ["Applications closed", "Old Scheme"]
     html = '<a href="/homes/new-scheme">New Scheme</a> <a class=x href=\'/about\'>About us</a> <a href=\'/x/y\'>New</a>'
     assert links_for(html, "https://lda.ie/homes/", added) == ["https://lda.ie/homes/new-scheme"]
+    card = '<a href="/x/new-scheme-relets" class="cover" aria-label="New Scheme, Lucan"></a>'
+    assert links(card) == [("/x/new-scheme-relets", "New Scheme, Lucan")]                   # a picture card's link
     print("cost_rental self-test passed")
 
 
