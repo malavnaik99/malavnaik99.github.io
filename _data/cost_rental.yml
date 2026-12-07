@@ -4,7 +4,7 @@
 # alerts: links shown on /cost-rental/ only once a channel exists. Leave a link empty ("") until then.
 alerts:
   telegram: ""   # e.g. https://t.me/<channel name>, once you've created the channel
-  whatsapp: ""   # the channel's invite link, from WhatsApp → Updates → your channel → Share
+  paste_drafts: false   # true: also open an issue with each alert's text, to paste into a channel you post to by hand
 #
 # sources: there is no official feed, so the watcher reads these pages.
 #   check: auto    → read by the watcher; a change opens an issue so the new or changed scheme gets added

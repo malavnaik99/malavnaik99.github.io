@@ -1,5 +1,5 @@
-{%- comment -%} Free Cost Rental alerts. Telegram and WhatsApp links appear only once set in _data/cost_rental.yml. {%- endcomment -%}
+{%- comment -%} Free Cost Rental alerts. The Telegram link appears only once set in _data/cost_rental.yml. {%- endcomment -%}
 {%- assign A = site.data.cost_rental.alerts -%}
 <p class="cr-alerts"><strong>Get new schemes as they're listed, free:</strong>
-  {% if A.telegram != "" %}<a href="{{ A.telegram }}">Telegram channel</a> · {% endif %}{% if A.whatsapp != "" %}<a href="{{ A.whatsapp }}">WhatsApp channel</a> · {% endif %}<a href="{{ '/cost-rental/feed.xml' | relative_url }}">RSS feed</a>
+  {% if A.telegram != "" %}<a href="{{ A.telegram }}">Telegram channel</a> · {% endif %}<a href="{{ '/cost-rental/feed.xml' | relative_url }}">RSS feed</a>
   <span class="small muted">(no sign-up and no email address needed)</span></p>

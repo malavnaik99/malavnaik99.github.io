@@ -6,7 +6,7 @@
                                                    comparison (every deploy, after check; not committed)
     python3 scripts/cost_rental.py watch           3 times a day: did an official page change? (one issue per page)
     python3 scripts/cost_rental.py notify          after each check: free alerts for schemes on the live site
-                                                   (Telegram channel post + a WhatsApp draft issue), each sent once
+                                                   (Telegram channel post, plus an optional copy-paste issue), each sent once
     python3 scripts/cost_rental.py notify-test @x  post a sample alert to a test Telegram channel (nothing logged)
     python3 scripts/cost_rental.py fetch URL ...   print a page's text and links, to add a scheme from GitHub's servers
                                                    (add --grep WORD to also see the raw HTML around WORD)
@@ -419,7 +419,7 @@ def fetch_print(urls):
             print("HTML …" + re.sub(r"\s+", " ", body[max(0, m.start() - 300):m.end() + 100]) + "…")
 
 
-# ---------- free alerts: Telegram channel, WhatsApp drafts ----------
+# ---------- free alerts: Telegram channel, copy-paste drafts ----------
 #
 # Events, each sent at most once (the key is scheme|event|added date, so a scheme listed again later, with a new
 # `added` date, gets new alerts):
@@ -516,9 +516,9 @@ def save_log(log, why, live):
 def notify():
     live = bool(os.environ.get("GITHUB_TOKEN")) and os.environ.get("GITHUB_REF_NAME") == "main"
     alerts = yaml.safe_load(SETTINGS.read_text(encoding="utf-8")).get("alerts") or {}
-    chat, whatsapp = chat_of(alerts.get("telegram")), bool(alerts.get("whatsapp"))
-    if not chat and not whatsapp:
-        print("Alerts: no Telegram or WhatsApp channel set in _data/cost_rental.yml yet, so nothing to send.")
+    chat, paste = chat_of(alerts.get("telegram")), alerts.get("paste_drafts") is True
+    if not chat and not paste:
+        print("Alerts: no Telegram channel and no copy-paste drafts set in _data/cost_rental.yml yet, so nothing to send.")
         return 0
     if chat and not os.environ.get("TELEGRAM_BOT_TOKEN"):
         print("::error::The TELEGRAM_BOT_TOKEN secret is missing (GitHub → Settings → Secrets → Actions).")
@@ -559,9 +559,9 @@ def notify():
         try:
             if chat and live:
                 entry["telegram"] = telegram(chat, text)
-            if whatsapp and live:
-                gh("POST", "/issues", {"title": f"WhatsApp post: {schemes[slug]['name']} ({event})", "body":
-                   "Copy this into the WhatsApp Channel (WhatsApp → **Updates** → your channel → paste → send), "
+            if paste and live:
+                gh("POST", "/issues", {"title": f"Alert to paste: {schemes[slug]['name']} ({event})", "body":
+                   "Copy this into the channel you post to by hand, "
                    "then close this issue.\n\n```text\n" + text + "\n```"})
             entry.update(state="sent", at=dt.datetime.now(dt.timezone.utc).isoformat())
         except Exception as e:  # noqa: BLE001  (reported in the issue below, never retried blindly)

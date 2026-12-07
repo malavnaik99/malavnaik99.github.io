@@ -8,7 +8,7 @@
 # - a scheme opened or closed since the last run → starts "Deploy site to Pages", so the list, the scheme pages and
 #   the RSS feed show the new status (visitors with JavaScript already see it update on time).
 # - a scheme on the live site is new, has just opened or closes within 48 hours → a free alert: a post on the
-#   Telegram channel and a ready-to-paste WhatsApp draft (an issue), each sent once (docs/ireland-living/alerts-log.json).
+#   Telegram channel (and, if switched on, an issue with the text to paste by hand), each sent once (docs/ireland-living/alerts-log.json).
 #   It also runs right after every deploy, so a newly merged scheme is announced within minutes.
 # - the watcher itself fails → an issue "Cost Rental watch: the watcher failed", closed after the next good run.
 # The only thing it commits is the alerts log. Its memory of each page lives in the Actions cache, not the repo.
@@ -92,7 +92,7 @@ jobs:
         if: steps.watch.outputs.rebuild == 'yes' && github.ref_name == 'main'
         run: gh workflow run static.yml --ref main
 
-      - name: Send the free alerts that are due (Telegram, WhatsApp draft)
+      - name: Send the free alerts that are due (Telegram, copy-paste drafts)
         shell: bash
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
