@@ -18,7 +18,7 @@ guides:
     text: "The steps from advert to keys, the lottery, the 72-hour document deadline, the documents to get ready now and the mistakes that get applications rejected."
   - url: /free-parking/
     name: "Free parking map"
-    text: "Free and paid public parking, Park & Ride, accessible bays and EV chargers, from council open data and OpenStreetMap, each marked with how sure we are."
+    text: "Car parks marked free near any town in Ireland, from OpenStreetMap, plus the accessible parking bays the Dublin councils and Galway City publish. Each one says where the information comes from."
   - url: /rent/
     name: "Irish Rent Reality Check"
     text: "The average new rent in every county, town and Dublin district since 2008, how much of a typical wage it takes, and a page for each of the 26 counties. Official RTB data via the CSO, refreshed weekly."

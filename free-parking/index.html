@@ -1,0 +1,48 @@
+---
+layout: default
+title: "Free parking in Ireland: find free car parks near you"
+seo_title: "Free Parking Ireland: Find Free Car Parks Near You"
+breadcrumb: "Free parking"
+description: "Find car parks marked free near any town in Ireland, with opening hours, time limits and directions, plus council accessible parking bays in Dublin and Galway City. Free, no sign-up, updated weekly from OpenStreetMap and council open data."
+web_app:
+  name: "Free parking finder"
+  category: "TravelApplication"
+  sources: [https://www.openstreetmap.org/copyright, https://data.gov.ie/dataset/accessible-parking-spaces-dcc, https://data.gov.ie/dataset/accessibleparkingbays]
+dataset:
+  name: "Car parks in Ireland by charge, from OpenStreetMap"
+  description: "Every public car park in the Republic of Ireland that OpenStreetMap marks with its charges or who may use it, sorted into free, time-limited free, free at some times, paid, customers only, permit only and Park & Ride. Rebuilt weekly."
+  url: https://malavnaik.com/data/parking/osm.json
+  license: https://opendatacommons.org/licenses/odbl/1-0/
+  keywords: [free parking, car parks, Ireland, OpenStreetMap]
+  place: "Ireland"
+  sources: [https://www.openstreetmap.org/copyright]
+faq:
+  - q: "Where can I park for free in Ireland?"
+    a: "Type a town or tap Near me in the finder on this page. It lists the nearest car parks that OpenStreetMap, the map anyone can edit, marks as free and open to the public, with their hours and any time limit. Always check the signs when you get there."
+  - q: "Is this free parking information guaranteed?"
+    a: "No. It's community and council data that can be out of date, and it can't show whether a space is free right now. If a sign, road marking or notice says something different, the sign is what counts."
+  - q: "Why isn't a car park I know on the map?"
+    a: "Car parks whose charges aren't recorded in OpenStreetMap are left out rather than guessed, and private car parks are never shown. Anyone can add the details on OpenStreetMap; the map picks up changes every Monday."
+  - q: "Does the finder use my location?"
+    a: "Only if you tap Near me. Your browser then shares it with the page on your device; it is never sent to this site or stored."
+  - q: "Who can park in an accessible (disabled) parking bay?"
+    a: "Only a vehicle showing a Disabled Person's Parking Permit, parked for the permit holder. The finder shows the accessible bays that Dublin City, Dún Laoghaire-Rathdown, Fingal, South Dublin and Galway City councils publish as open data."
+sources:
+  - name: "OpenStreetMap copyright and licence"
+    url: https://www.openstreetmap.org/copyright
+    note: "the car park data (ODbL 1.0)"
+  - name: "gov.ie: Disabled Parking Scheme"
+    url: https://www.gov.ie/en/service/801c77-disabled-parking-scheme
+    note: "who can use an accessible parking bay"
+---
+{%- assign P = site.data.parking_summary -%}
+<div class="prose">
+<p class="eyebrow"><a href="{{ '/ireland-guides/' | relative_url }}">Ireland Guides</a> / Free parking</p>
+<h1>Free parking in Ireland</h1>
+<p class="lead">Find the nearest car parks marked free near any town in Ireland, with their hours, time limits and directions.{% if P %} The map lists {% include num.html n=P.counts.free %} car parks marked free and open to the public across the country ({% include num.html n=P.counts.free-limited %} of them with a time limit), and {% include num.html n=P.accessible %} council accessible parking bays.{% endif %}</p>
+{% include parking-finder.html %}
+<p><a href="{{ '/free-parking/dublin/' | relative_url }}">Free parking in Dublin</a>: the same finder, starting in the city centre, with the Dublin councils' accessible bays.</p>
+{% include parking-notes.html %}
+{% include faq.html %}
+{% include sources.html %}
+</div>

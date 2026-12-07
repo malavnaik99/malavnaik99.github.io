@@ -51,6 +51,8 @@ jobs:
           python3 scripts/cost_rental.py --self-test
           python3 scripts/cost_rental.py check
           python3 scripts/cost_rental.py export
+      - name: Check the rules that decide which car parks the parking map calls free
+        run: python3 scripts/parking_build.py --self-test
       - uses: actions/jekyll-build-pages@v1
       - name: Check every image has alt text
         run: |

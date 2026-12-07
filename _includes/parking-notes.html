@@ -1,0 +1,25 @@
+{%- comment -%} What each label means, how sure each listing is, and where the data comes from (both parking pages). {%- endcomment -%}
+{%- assign P = site.data.parking_summary -%}
+<h2 id="labels">What each label means</h2>
+<table>
+  <thead><tr><th scope="col">Label</th><th scope="col">What it means</th></tr></thead>
+  <tbody>
+    <tr><td>Free (community data)</td><td>OpenStreetMap says there's no charge, and the car park is open to the public.</td></tr>
+    <tr><td>Free, time-limited</td><td>The same, with a longest stay (shown in the list).</td></tr>
+    <tr><td>Free or paid depending on the time</td><td>Charges apply at some times only. The hours are shown; check them against the signs.</td></tr>
+    <tr><td>Paid</td><td>OpenStreetMap says there's a charge.</td></tr>
+    <tr><td>Customers only</td><td>For customers of a shop or business. Never counted as free public parking.</td></tr>
+    <tr><td>Permit holders only</td><td>For residents or other permit holders. Never counted as free.</td></tr>
+    <tr><td>Park &amp; Ride</td><td>A car park for people taking public transport on. It may charge: check the signs.</td></tr>
+    <tr><td>Accessible parking bay</td><td>Published by the council. Only for a vehicle showing a Disabled Person's Parking Permit, parked for the permit holder (<a href="https://www.gov.ie/en/service/801c77-disabled-parking-scheme">gov.ie</a>).</td></tr>
+  </tbody>
+</table>
+<p>Car parks whose charges aren't recorded are left out rather than guessed, and private car parks are never shown. You'll find more car parks on the map over time as people add details to OpenStreetMap: anyone can, with the "See or fix it on OpenStreetMap" link in the list.</p>
+
+<h2 id="data">Where the data comes from{% if P %} (updated {{ P.built | date: "%-d %B %Y" }}){% endif %}</h2>
+<ul>
+  <li><strong>Car parks:</strong> <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, the map anyone can edit, for the whole Republic of Ireland. This is community data: each listing says when someone last checked it, if they recorded that. Licence: <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>, © OpenStreetMap contributors. The file this site builds from it is open under the same licence: <a href="{{ '/data/parking/osm.json' | relative_url }}">osm.json</a>.</li>
+  <li><strong>Accessible parking bays:</strong> official open data from {% if P %}{% for d in P.datasets %}<a href="{{ d.url }}">{{ d.publisher }}</a> ({% include num.html n=d.count %} bays{% if d.modified != "" %}, record updated {{ d.modified | date: "%-d %b %Y" }}{% endif %}){% unless forloop.last %}, {% endunless %}{% endfor %}{% else %}the four Dublin councils and Galway City Council{% endif %}, under the <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> licence, on data.gov.ie. Other councils don't publish theirs as open data yet.</li>
+</ul>
+<p>Both are downloaded every Monday and checked before they're published: if anything looks wrong, the map keeps the previous week's data. Nothing here is real-time.</p>
+<p class="small muted">Something wrong? Fix it on OpenStreetMap with the link in the list (it reaches this map the next Monday), or email <a href="mailto:{{ site.data.identity.email }}">{{ site.data.identity.email }}</a>.</p>

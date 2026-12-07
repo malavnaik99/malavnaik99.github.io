@@ -180,7 +180,7 @@ def build_osm():
     els = overpass(q)["elements"]
     spots = [s for s in (spot(e) for e in els) if s]
     towns = overpass('[out:json][timeout:120];area["ISO3166-1"="IE"][admin_level=2]->.a;'
-                     'node["place"~"^(city|town|suburb)$"](area.a);out;')["elements"]
+                     'node["place"~"^(city|town|suburb|village)$"](area.a);out;')["elements"]
     places = sorted({(clean_name(t["tags"].get("name")), round(t["lat"], 4), round(t["lon"], 4), t["tags"]["place"])
                      for t in towns if t.get("tags", {}).get("name")})
     return len(els), spots, [list(p) for p in places if p[0]]

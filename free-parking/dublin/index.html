@@ -1,0 +1,37 @@
+---
+layout: default
+title: "Free parking in Dublin: free car parks and accessible bays"
+seo_title: "Free Parking in Dublin: Free Car Parks Near You"
+breadcrumb: "Dublin"
+description: "Find car parks marked free in and around Dublin, with hours, time limits and directions, plus every accessible parking bay that Dublin City, Dún Laoghaire-Rathdown, Fingal and South Dublin councils publish. Free, updated weekly."
+web_app:
+  name: "Free parking finder: Dublin"
+  category: "TravelApplication"
+  sources: [https://www.openstreetmap.org/copyright, https://data.gov.ie/dataset/accessible-parking-spaces-dcc, https://data.gov.ie/dataset/accessible-parking-bays-dlr, https://data.gov.ie/dataset/accessible_parking_spaces_fcc, https://data.gov.ie/dataset/accessible-parking-spaces-sdcc4]
+faq:
+  - q: "Is there free parking in Dublin city centre?"
+    a: "The finder on this page starts in the city centre and lists the nearest car parks that OpenStreetMap marks as free, with how far away each one is, its hours and any time limit. Always check the signs: they override any map."
+  - q: "Where are the accessible parking bays in Dublin?"
+    a: "Tick \"Accessible parking bay\" in the finder. It shows the bays that Dublin City, Dún Laoghaire-Rathdown, Fingal and South Dublin councils publish as open data. Only a vehicle showing a Disabled Person's Parking Permit can use them, parked for the permit holder."
+  - q: "Can I see whether a space is free right now?"
+    a: "No. This finder doesn't have live information; it shows where car parks are and what they charge, as recorded in OpenStreetMap and council open data, updated weekly."
+sources:
+  - name: "OpenStreetMap copyright and licence"
+    url: https://www.openstreetmap.org/copyright
+    note: "the car park data (ODbL 1.0)"
+  - name: "gov.ie: Disabled Parking Scheme"
+    url: https://www.gov.ie/en/service/801c77-disabled-parking-scheme
+    note: "who can use an accessible parking bay"
+---
+{%- assign P = site.data.parking_summary -%}
+{%- assign dub_bays = 0 -%}{%- for d in P.datasets -%}{%- unless d.publisher contains "Galway" -%}{%- assign dub_bays = dub_bays | plus: d.count -%}{%- endunless -%}{%- endfor -%}
+<div class="prose">
+<p class="eyebrow"><a href="{{ '/ireland-guides/' | relative_url }}">Ireland Guides</a> / <a href="{{ '/free-parking/' | relative_url }}">Free parking</a> / Dublin</p>
+<h1>Free parking in Dublin</h1>
+<p class="lead">The nearest car parks marked free to anywhere in Dublin, with hours, time limits and directions.{% if P %} In and around Dublin the map lists {% assign f = P.dublin.free | plus: P.dublin.free-limited %}{% include num.html n=f %} car parks marked free and open to the public, {% include num.html n=P.dublin.paid %} paid ones and {% include num.html n=dub_bays %} accessible parking bays from the four Dublin councils.{% endif %}</p>
+{% include parking-finder.html start="53.3498,-6.2603,Dublin city centre" %}
+<p>Somewhere else? <a href="{{ '/free-parking/' | relative_url }}">Find free parking anywhere in Ireland</a>.</p>
+{% include parking-notes.html %}
+{% include faq.html %}
+{% include sources.html %}
+</div>
