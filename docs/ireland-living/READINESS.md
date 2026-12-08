@@ -11,9 +11,9 @@ close between 9 and 11 December, and after that they move to "Recently closed".
 
 | Page | What it does |
 |---|---|
-| /cost-rental/ | Every checked Cost Rental scheme: open now, opening soon, recently closed, on a closing-date board (a bar per scheme), with county and home-size filters, live countdowns and a ticking "closes next" clock |
+| /cost-rental/ | Every checked Cost Rental scheme: open now, opening soon, recently closed, on a closing-date board (a bar per scheme), with county and home-size filters, live countdowns, a ticking "closes next" clock with a calendar reminder (.ics) download, and, once the visitor has used the checker, a pill on each scheme ("Fits your 35% budget" / "Above 35% rent limit") and a "Schemes I may qualify for" switch |
 | /cost-rental/(scheme)/ ×7 | Rents, Irish-time dates, income limit, income needed at the 35% test, average private rent nearby, official links |
-| /cost-rental/eligibility/ | Eligibility checker: net income from gross pay, the €66,000 / €59,000 limit, the most rent that passes the 35% test |
+| /cost-rental/eligibility/ | Eligibility checker: net income from gross pay (single, or married / civil partners taxed jointly, with a tax breakdown), the €66,000 / €59,000 limit, the most rent that passes the 35% test. Answers are kept in the visitor's browser and the address after "#" (shareable link, never sent to a server); an apply checklist on both pages keeps its ticks the same way. Ctrl+K also runs commands (theme, Gujarati, checker steps, filters) |
 | /cost-rental/how-to-apply/ | Steps, the lottery, the 72-hour deadline, documents, common mistakes |
 | /cost-rental/feed.xml | RSS feed of new schemes |
 | /free-parking/, /free-parking/dublin/ | Finder for the nearest car parks marked free, by town or "Near me"; map only on request |
@@ -33,7 +33,8 @@ Both report failures as plain-English issues that close themselves. Fixes are in
 | Check | Result |
 |---|---|
 | `cost_rental.py --self-test`, `check` (7 schemes) | Passed, 0 problems |
-| `node assets/cost-rental.js --test` | Passed |
+| `node assets/cost-rental.js --test` (tax estimate incl. married couples, scheme fit, shareable answers, calendar file, status, board) | Passed |
+| Cost Rental app in a real browser (desktop, iPhone 13, light, reduced motion, no JavaScript): 78 checks | All passed, no page errors |
 | `parking_build.py --self-test` (what counts as "free") | Passed |
 | Test runs on GitHub's servers | Passed: watcher, alerts (nothing sent: no channel set), parking data build |
 | Finder in a real browser (12 checks) | All passed, no console errors: town search (1,624 cities, towns, suburbs and villages), same-named places, unknown town, Near me, kinds to show, accessible bays, map follows the list, Dublin start |

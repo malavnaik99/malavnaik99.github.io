@@ -4,7 +4,7 @@ wide: true
 title: "Cost Rental eligibility checker"
 seo_title: "Cost Rental Eligibility Checker: Am I Under the Income Limit?"
 breadcrumb: "Eligibility checker"
-description: "Free Cost Rental eligibility checker for Ireland: add up your net household income the way the rules do, compare it with the €66,000 (Dublin) or €59,000 limit, see the most rent that passes the 35% test and which home sizes suit you. Runs in your browser; nothing is saved."
+description: "Free Cost Rental eligibility checker for Ireland: add up your net household income the way the rules do, compare it with the €66,000 (Dublin) or €59,000 limit, see the most rent that passes the 35% test and which home sizes suit you. Runs in your browser; nothing is sent anywhere."
 web_app:
   name: "Cost Rental eligibility checker"
   category: "UtilitiesApplication"
@@ -37,7 +37,8 @@ sources:
 {%- comment -%}
 Every rule comes from _data/ireland_rates.json (cost_rental), each with its official quote and the date it was checked.
 The tax rates for "estimate from gross pay" come from _data/tax.json, which the deploy exports from scripts/rent_build.py.
-The checker is assets/cost-rental.js (self-tested in the deploy). It runs in the browser and sends nothing anywhere.
+The checker is assets/cost-rental.js (self-tested in the deploy). It runs in the browser and sends nothing anywhere: the
+answers stay in this browser (localStorage) and the page address after "#", so /cost-rental/ can mark which schemes fit.
 {%- endcomment -%}
 {%- assign C = site.data.ireland_rates.cost_rental -%}
 <div class="crx crx-checkpage">
@@ -45,10 +46,10 @@ The checker is assets/cost-rental.js (self-tested in the deploy). It runs in the
   <p class="eyebrow"><a href="{{ '/ireland-guides/' | relative_url }}">Ireland Guides</a> / <a href="{{ '/cost-rental/' | relative_url }}">Cost Rental</a> / Eligibility</p>
   <h1>Cost Rental eligibility checker</h1>
   <p class="lead">Cost Rental homes (now also called "Starter Homes for Renters") are rented at least 25% below market rent to households under an income limit. Check where you stand in two minutes: this works out your <strong>net</strong> household income the way the rules count it.</p>
-  <p class="crx-note" role="note"><strong>An independent guide, not an official decision.</strong> The landlord of each scheme (a council, the Land Development Agency or a housing body) decides who is eligible. Always read the scheme's own rules before you apply. Nothing you type here leaves your device. <span class="crx-checked">Rules checked <time datetime="{{ C.source_caps.checked }}">{{ C.source_caps.checked | date: "%-d %B %Y" }}</time> against the official regulations.</span></p>
+  <p class="crx-note" role="note"><strong>An independent guide, not an official decision.</strong> The landlord of each scheme (a council, the Land Development Agency or a housing body) decides who is eligible. Always read the scheme's own rules before you apply. Nothing you type here is sent anywhere: your answers stay in this browser, so the scheme list can mark what fits you, until you clear them. <span class="crx-checked">Rules checked <time datetime="{{ C.source_caps.checked }}">{{ C.source_caps.checked | date: "%-d %B %Y" }}</time> against the official regulations.</span></p>
 </div>
 
-<section class="crx-checker" aria-labelledby="check-title">
+<section class="crx-checker" data-checker aria-labelledby="check-title">
   <h2 id="check-title" class="sr-only">Check your household</h2>
   <noscript><p class="crx-note"><strong>The checker needs JavaScript.</strong> The rules below are everything it checks.</p></noscript>
   <form class="crx-form" data-cost-rental
@@ -75,18 +76,27 @@ The checker is assets/cost-rental.js (self-tested in the deploy). It runs in the
         <span class="crx-seg"><label><input type="radio" name="kind" value="net" checked><span>Take-home pay</span></label><label data-gross-option><input type="radio" name="kind" value="gross"><span>Gross salary</span></label></span>
       </fieldset>
       <p class="crx-hint" data-hint="net">After income tax, USC, PRSI and pension contributions.</p>
-      <p class="crx-hint" data-hint="gross" hidden>Before tax. We estimate take-home pay as a single PAYE employee at {{ site.data.tax.year }} tax rates, so it is only a guide: your payslip or Revenue's Employment Detail Summary shows the real figures.</p>
+      <p class="crx-hint" data-hint="gross" hidden>Before tax. We estimate take-home pay as a PAYE employee at {{ site.data.tax.year }} tax rates, so it is only a guide: your payslip or Revenue's Employment Detail Summary shows the real figures.</p>
+      <label class="crx-tick" data-married-row hidden><input type="checkbox" name="married"> Adults 1 and 2 are married or civil partners, taxed together</label>
       <div class="crx-adults" data-adults>
         {%- for i in (0..3) %}
         <div data-adult{% if i > 0 %} hidden{% endif %} class="crx-adult">
           <div><label for="cr-pay{{ i }}">Adult {{ i | plus: 1 }}</label>
-            <span class="crx-money"><span aria-hidden="true">€</span><input id="cr-pay{{ i }}" name="pay{{ i }}" type="number" inputmode="numeric" min="0" step="100" placeholder="0" aria-describedby="cr-year"><span aria-hidden="true">a year</span></span>
+            <span class="crx-money"><span aria-hidden="true">€</span><input id="cr-pay{{ i }}" name="pay{{ i }}" type="text" inputmode="numeric" autocomplete="off" data-money placeholder="0" aria-describedby="cr-year"><span aria-hidden="true">a year</span></span>
+            <span class="crx-presets" role="group" aria-label="Quick amounts for adult {{ i | plus: 1 }}">{% for k in (35..55) %}{% assign r = k | modulo: 10 %}{% if r == 5 %}<button type="button" data-preset="{{ k }}000" data-for="pay{{ i }}">€{{ k }}k</button>{% endif %}{% endfor %}</span>
             <span class="crx-est" data-est></span></div>
           <div data-pension hidden><label for="cr-pension{{ i }}">Adult {{ i | plus: 1 }}: pension contributions</label>
-            <span class="crx-money"><span aria-hidden="true">€</span><input id="cr-pension{{ i }}" name="pension{{ i }}" type="number" inputmode="numeric" min="0" step="100" value="0"><span aria-hidden="true">a year</span></span></div>
+            <span class="crx-money"><span aria-hidden="true">€</span><input id="cr-pension{{ i }}" name="pension{{ i }}" type="text" inputmode="numeric" autocomplete="off" data-money placeholder="0"><span aria-hidden="true">a year</span></span></div>
         </div>
         {%- endfor %}
       </div>
+      {%- assign T = site.data.tax %}
+      <details class="crx-tax" data-taxbox hidden>
+        <summary>See tax breakdown <span aria-hidden="true">ⓘ</span></summary>
+        <div class="crx-taxwrap"><table><thead><tr></tr></thead><tbody></tbody></table></div>
+        <p class="crx-small" data-taxnote></p>
+        <p class="crx-small">{{ T.year }} rates: income tax {% include pct.html n=T.low %} up to the band, then {% include pct.html n=T.high %}. USC {% for b in T.usc %}{% assign top = b[0] %}{% assign rate = b[1] %}{% include pct.html n=rate %}{% if top %} up to €{% include num.html n=top %}{% else %} above that{% endif %}{% unless forloop.last %}, {% endunless %}{% endfor %} (none if your income is €{% include num.html n=T.usc_exempt %} or less). PRSI {% include pct.html n=T.prsi %} on pay over €352 a week. A guide only: it leaves out other tax credits and reliefs. Source: <a href="https://www.revenue.ie/en/personal-tax-credits-reliefs-and-exemptions/tax-relief-charts/index.aspx">Revenue, tax rates, bands and reliefs</a>.</p>
+      </details>
       <p class="crx-hint" id="cr-year">Yearly amounts. Self-employed or on social welfare? Enter yearly income after income tax, USC and PRSI. Landlords ask you to show how you worked it out.</p>
     </fieldset>
     <fieldset class="crx-step"><legend><span class="crx-num">4</span> Property and housing support</legend>
@@ -101,12 +111,12 @@ The checker is assets/cost-rental.js (self-tested in the deploy). It runs in the
    </div>
 
    <div class="crx-result" data-result data-state="empty" tabindex="-1" aria-labelledby="crx-result-h">
-    <h2 id="crx-result-h">Your result</h2>
+    <h2 id="crx-result-h" data-panel-only>Your result</h2>
     <p class="crx-verdict" data-verdict aria-live="polite">Choose where the home is and enter at least one income to see your result.</p>
     <ul class="crx-why" data-why hidden></ul>
     <div class="crx-meter">
       <div class="crx-meter-track" aria-hidden="true"><span class="crx-meter-fill" data-fill></span><span class="crx-meter-cap" data-capmark><span data-caplabel>Limit</span></span></div>
-      <p class="crx-meter-text"><span>Net household income <b data-net>€0</b></span> <span data-room></span></p>
+      <p class="crx-meter-text"><span><span data-net-kind>Net household income</span> <b class="crx-num-roll" data-net>€0</b></span> <span class="crx-room" data-room hidden><b class="crx-num-roll" data-roomn>€0</b><span data-roomw> under the limit</span></span></p>
     </div>
     <ul class="crx-checks">
       <li data-check="income">Net income within the limit</li>
@@ -115,7 +125,7 @@ The checker is assets/cost-rental.js (self-tested in the deploy). It runs in the
     </ul>
     <div class="crx-rentmax" data-rentbox>
       <p>Most rent that passes the {{ C.afford_pct }}% test</p>
-      <p class="crx-big"><b data-maxrent>€0</b> a month</p>
+      <p class="crx-big"><b class="crx-num-roll" data-maxrent>€0</b> a month</p>
       <p class="crx-small">Landlords such as the LDA check that the rent is no more than {{ C.afford_pct }}% of your net income.</p>
     </div>
     <div class="crx-fit">
@@ -123,10 +133,20 @@ The checker is assets/cost-rental.js (self-tested in the deploy). It runs in the
       <ul aria-hidden="true">{% assign zs = "studio|Studio;1-bed|1 bed;2-bed|2 bed;3-bed|3 bed;4-bed|4 bed" | split: ";" %}{% for z in zs %}{% assign zz = z | split: "|" %}<li data-size="{{ zz[0] }}">{{ zz[1] }}</li>{% endfor %}</ul>
       <p class="crx-small" data-sizes-text></p>
     </div>
-    <p class="crx-go"><a class="btn" href="{{ '/cost-rental/' | relative_url }}">See schemes open now</a></p>
+    <p class="crx-go"><a class="btn" href="{{ '/cost-rental/' | relative_url }}">See which schemes fit you</a></p>
+    <p class="crx-tools" data-panel-only><button type="button" class="crx-link" data-copy>Copy link to this result</button> <button type="button" class="crx-link" data-docs-open hidden>Apply checklist <span class="crx-unit" data-docs-count></span></button> <button type="button" class="crx-link" data-clear>Clear my answers</button></p>
    </div>
   </form>
-  <div class="crx-mini" data-mini aria-hidden="true"><span class="crx-mini-bar"><span data-minifill></span></span><span data-minitext></span></div>
+  <button type="button" class="crx-dock is-empty" data-bar aria-label="Show my full result">
+    <span class="crx-dock-meter" aria-hidden="true"><span data-barfill></span></span>
+    <span class="crx-dock-text" data-bartext></span>
+    <span class="crx-dock-more" aria-hidden="true">Details</span>
+  </button>
+  <dialog class="crx-sheet" data-sheet aria-labelledby="crx-sheet-h">
+    <div class="crx-grip" data-grip aria-hidden="true"><span></span></div>
+    <div class="crx-sheet-head"><h2 id="crx-sheet-h">Your result</h2><button type="button" class="crx-x" data-sheet-close aria-label="Close">&times;</button></div>
+    <div data-sheet-body></div>
+  </dialog>
 </section>
 
 <div class="prose">
@@ -150,4 +170,5 @@ The checker is assets/cost-rental.js (self-tested in the deploy). It runs in the
 {% include faq.html %}
 {% include sources.html %}
 </div>
+{% include cr-docs.html %}
 <script src="{{ '/assets/cost-rental.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>

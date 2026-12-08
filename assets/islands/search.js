@@ -1,5 +1,6 @@
 // Site search island: loaded on first use, by the Ctrl+K dialog or the home page "Ask about my work" box.
-// Searches /search.json, built by Jekyll from every post, project and page.
+// Searches /search.json, built by Jekyll from every post, project and page. The dialog also lists the page's commands
+// (window.siteCommands: { t: title, k: kind, x: extra words, run: function }), such as "Switch theme", ahead of pages.
 (function () {
   var items = null, loading = null, dlg, input, list, active = 0, shown = [];
   // Words in almost every question ("how do you…") that would match everything; ignored unless they are all there is.
@@ -10,13 +11,14 @@
   }
 
   // Rank by how many query words each item contains; a word in the title counts double. Empty query: everything, in index order.
-  function find(q, max) {
-    if (!items) return [];
+  function find(q, max, withCommands) {
+    var pool = (withCommands && window.siteCommands || []).concat(items || []);
+    if (!pool.length) return [];
     var words = q.toLowerCase().replace(/[^\w\s&+#.-]/g, " ").split(/\s+/).filter(Boolean);
     var useful = words.filter(function (w) { return STOP.indexOf(" " + w + " ") < 0; });
     if (useful.length) words = useful;
-    if (!words.length) return items.slice(0, max);
-    return items.map(function (it) {
+    if (!words.length) return pool.slice(0, max);
+    return pool.map(function (it) {
       var t = it.t.toLowerCase(), hay = (t + " " + (it.d || "") + " " + it.k + " " + (it.x || "")).toLowerCase(), s = 0;
       words.forEach(function (w) { if (hay.indexOf(w) > -1) s += t.indexOf(w) > -1 ? 2 : 1; });
       return { it: it, s: s };
@@ -37,25 +39,31 @@
     input.addEventListener("input", render);
     input.addEventListener("keydown", function (e) {
       if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); active = (active + (e.key === "ArrowDown" ? 1 : -1) + shown.length) % (shown.length || 1); mark(); }
-      if (e.key === "Enter" && shown[active]) { e.preventDefault(); location.href = shown[active].u; }
+      if (e.key === "Enter" && shown[active]) { e.preventDefault(); go(shown[active]); }
       // A search field's own Esc only clears the text; close the dialog in one press instead.
       if (e.key === "Escape") { e.preventDefault(); dlg.close(); }
     });
     dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
   }
+  function go(it) {  // a command runs here (after the dialog closes, so it can move focus); a page opens
+    if (!it.run) { location.href = it.u; return; }
+    dlg.close(); it.run();
+  }
   function render() {
-    shown = find(input.value, 12);
+    shown = find(input.value, 12, true);
     active = 0;
     list.innerHTML = "";
     shown.forEach(function (it, i) {
-      var li = document.createElement("li"), a = document.createElement("a");
+      // The option itself is what you click (no link inside: an option can't hold another control); the search box
+      // keeps focus, and the arrow keys and Enter choose.
+      var li = document.createElement("li");
       li.setAttribute("role", "option"); li.id = "sr-" + i;
-      a.href = it.u;
-      a.innerHTML = '<span class="sk"></span><span class="st"></span>';
-      a.firstChild.textContent = it.k; a.lastChild.textContent = it.t;
-      li.appendChild(a); list.appendChild(li);
+      li.innerHTML = '<span class="sk"></span><span class="st"></span>';
+      li.firstChild.textContent = it.k; li.lastChild.textContent = it.t;
+      li.addEventListener("click", function () { go(it); });
+      list.appendChild(li);
     });
-    if (!shown.length) list.innerHTML = '<li class="search-empty">' + (items ? "No matches." : "Loading…") + "</li>";
+    if (!shown.length) list.innerHTML = '<li class="search-empty">' + (items || !loading ? "No matches." : "Loading…") + "</li>";
     mark();
   }
   function mark() {
@@ -64,6 +72,7 @@
   }
   function open() {
     if (!dlg) build();
+    input.placeholder = (window.siteCommands || []).length ? "Search the site or run a command" : "Search posts, projects and pages";
     dlg.showModal(); input.value = ""; render(); input.focus();
     load().then(render, function () { list.innerHTML = '<li class="search-empty">Search is unavailable right now.</li>'; });
   }

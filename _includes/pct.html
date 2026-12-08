@@ -1,0 +1,2 @@
+{%- comment -%} A rate as a percentage without trailing zeros: n=0.2 → 20%, n=0.005 → 0.5%, n=0.0435 → 4.35%. {%- endcomment -%}
+{%- assign r = include.n | times: 100 | round: 2 -%}{%- assign ri = r | round -%}{%- if r == ri -%}{{ ri }}{%- else -%}{{ r }}{%- endif -%}%

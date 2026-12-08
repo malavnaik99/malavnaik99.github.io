@@ -1,8 +1,10 @@
 {%- comment -%} One Cost Rental scheme as a row of the closing-date board on /cost-rental/. include.d is the scheme (a
 _cost_rental document); its status, dates and rents come from _data/cost_rental_build.json (scripts/cost_rental.py
-export). assets/cost-rental.js draws the bar in [data-track] and keeps the status and countdown current. {%- endcomment -%}
+export). assets/cost-rental.js draws the bar in [data-track], keeps the status and countdown current, and fills
+[data-fit-pill] from the eligibility checker's saved answers (data-cap: the income limit; data-need: each home size's
+net income needed for the 35% test). {%- endcomment -%}
 {%- assign d = include.d -%}{%- assign B = site.data.cost_rental_build.schemes[d.slug] -%}
-<li class="crx-row" data-scheme data-opens="{{ B.opens_ms }}" data-closes="{{ B.closes_ms }}" data-fixed="{{ d.status }}" data-county="{{ d.county }}" data-sizes="{{ B.rows | map: 'size' | uniq | join: ' ' }}" data-closes-label="{{ B.closes_label }}" style="view-transition-name:cr-{{ d.slug }}">
+<li class="crx-row" data-scheme data-slug="{{ d.slug }}" data-cap="{{ B.cap }}" data-need="{% for r in B.rows %}{{ r.size }}:{{ r.min_net }} {% endfor %}" data-apply="{{ d.apply_url }}" data-opens="{{ B.opens_ms }}" data-closes="{{ B.closes_ms }}" data-fixed="{{ d.status }}" data-county="{{ d.county }}" data-sizes="{{ B.rows | map: 'size' | uniq | join: ' ' }}" data-closes-label="{{ B.closes_label }}" style="view-transition-name:cr-{{ d.slug }}">
   <div class="crx-info">
     <p class="cr-top"><span class="cr-badge cr-{{ B.status | replace: ' ', '-' }}" data-badge>{{ B.status | capitalize }}</span> <span class="crx-left" data-left></span></p>
     <h3><a href="{{ d.url | relative_url }}">{{ d.name }}</a></h3>
@@ -11,6 +13,7 @@ export). assets/cost-rental.js draws the bar in [data-track] and keeps the statu
   <div class="crx-price">
     <p class="crx-rent"><span class="crx-unit">From</span> <span class="crx-from">€{{ B.from }}</span> <span class="crx-unit">a month</span></p>
     <ul class="crx-sizes" aria-label="Home sizes">{% assign labels = B.rows | map: "label" | uniq %}{% for l in labels %}<li>{{ l | capitalize }}</li>{% endfor %}</ul>
+    <span class="crx-pill" data-fit-pill hidden></span>
     {%- if d.homes %}<p class="crx-homes">{{ d.homes }} home{% if d.homes != 1 %}s{% endif %}</p>{% endif %}
   </div>
   <div class="crx-time">

@@ -76,6 +76,12 @@ TAX = {
     "year": 2026,
     "band": 44_000, "low": 0.20, "high": 0.40,           # income tax: 20% up to the standard rate band, 40% above
     "credits": 4_000,                                     # personal tax credit €2,000 + employee (PAYE) credit €2,000
+    # For the Cost Rental checker's gross-pay estimate (assets/cost-rental.js paye()): married couples and civil
+    # partners taxed jointly get a €53,000 band, plus up to €35,000 more (never more than the lower earner's income),
+    # and a €4,000 personal credit; each earner keeps the €2,000 employee credit. USC and PRSI stay per person.
+    # 2026 figures, unchanged by Budget 2026 (Revenue "Tax rates, bands and reliefs"; checked 8 December 2026).
+    "band_married": 53_000, "band_married_extra": 35_000,
+    "credit_personal": 2_000, "credit_married": 4_000, "credit_employee": 2_000,
     "usc_exempt": 13_000,                                 # no USC at all if yearly income is €13,000 or less
     "usc": [(12_012, 0.005), (28_700, 0.02), (70_044, 0.03), (None, 0.08)],  # (band ends at €, rate)
     "prsi": 0.0435,                                       # Class A employee rate from 1 October 2026

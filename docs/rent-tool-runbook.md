@@ -61,10 +61,11 @@ Open the failed run (or the issue) and find the line starting `CHECK FAILED`, or
 
 ## Update the tax rates (once a year, after the Budget)
 
-The "Can you afford it?" estimate uses one year's income tax, USC and PRSI rates, kept in the `TAX` block near the top of
-`scripts/rent_build.py`. In January the workflow opens **Rent tool: update the tax rates**.
+The "Can you afford it?" estimate and the Cost Rental checker's "Gross salary" estimate use one year's income tax, USC
+and PRSI rates, kept in the `TAX` block near the top of `scripts/rent_build.py` (the checker also uses its married /
+civil partner band and credits). In January the workflow opens **Rent tool: update the tax rates**.
 
-1. Open Claude Code on this repo and say: *"Update the TAX block in scripts/rent_build.py to this year's Irish tax rates for a single PAYE employee, verified on revenue.ie and gov.ie, update the self-test, and run it."*
+1. Open Claude Code on this repo and say: *"Update the TAX block in scripts/rent_build.py to this year's Irish tax rates for a single PAYE employee and for married couples taxed jointly, verified on revenue.ie and gov.ie, update the self-tests (including node assets/cost-rental.js --test), and run them."*
 2. Check that it quotes the official pages for each rate, then let it commit and (with your OK) merge.
 3. Run **Actions → Rent tool refresh → Run workflow**. The issue closes itself.
 

@@ -1,0 +1,20 @@
+{%- comment -%} The apply checklist: a drawer (a bottom sheet on phones) on /cost-rental/ and the eligibility checker. The
+list is _data/cost_rental_docs.yml, the same list /cost-rental/how-to-apply/ shows. assets/cost-rental.js keeps each tick
+in the visitor's own browser (localStorage "cr-docs", by id) and shows the "Apply checklist" buttons, which stay hidden
+without JavaScript. {%- endcomment -%}
+<dialog class="crx-sheet crx-drawer" data-docs aria-labelledby="crx-docs-h">
+  <div class="crx-grip" data-grip aria-hidden="true"><span></span></div>
+  <div class="crx-sheet-head">
+    <h2 id="crx-docs-h">Apply checklist</h2>
+    <button type="button" class="crx-x" data-sheet-close aria-label="Close the checklist">&times;</button>
+  </div>
+  <p class="crx-small">Gather these before you apply: if you're drawn in the lottery, the deadline to send them can be as short as 72 hours. Your ticks stay in this browser only.</p>
+  <div class="crx-docs-progress"><span class="crx-docs-track" aria-hidden="true"><span data-docs-bar></span></span> <b data-docs-count></b></div>
+  <ul class="crx-docs">
+    {%- for d in site.data.cost_rental_docs %}
+    <li><label><input type="checkbox" value="{{ d.id }}"><span>{{ d.text | markdownify | remove: "<p>" | remove: "</p>" | strip }}</span></label></li>
+    {%- endfor %}
+  </ul>
+  <p class="crx-small">This is Oaklee's published list; other landlords ask for similar things. Send these only to the scheme's landlord, through its own website: this site never asks for them. <a href="{{ '/cost-rental/how-to-apply/' | relative_url }}">How to apply</a></p>
+  <p class="crx-sheet-foot"><button type="button" class="btn" data-docs-reset>Untick all</button> <button type="button" class="btn btn-accent" data-sheet-close>Done</button></p>
+</dialog>

@@ -3,6 +3,8 @@
 /* The web fonts, served from this site (assets/fonts/, SIL Open Font License). Latin only; other scripts use system fonts. */
 @font-face { font-family: "Inter"; src: url("fonts/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
 @font-face { font-family: "Inter Tight"; src: url("fonts/inter-tight-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+/* Noto Sans Gujarati: only on Google Translate's Gujarati copy (html.translated-ltr, below) and only for Gujarati letters. */
+@font-face { font-family: "Noto Sans Gujarati"; src: url("fonts/noto-sans-gujarati-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+0951-0952,U+0964-0965,U+0A80-0AFF,U+200C-200D,U+20B9,U+25CC,U+A830-A839; }
 @font-face { font-family: "JetBrains Mono"; src: url("fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 800; font-style: normal; font-display: swap; unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
 /* Metric-matched fallbacks so text doesn't jump when the web fonts arrive. */
 @font-face { font-family: "Inter Fallback"; src: local("Arial"); size-adjust: 107%; ascent-override: 90%; descent-override: 22%; line-gap-override: 0%; }
@@ -49,6 +51,15 @@
   --dg-n: #64748B; --dg-n-bg: #F1F4F9; --dg-ok: #047857; --dg-ok-bg: #E3F7EE; --dg-warn: #B45309; --dg-warn-bg: #FEF3DA;
   --dg-bad: #B91C1C; --dg-bad-bg: #FDE8E8; --dg-user: #1D4ED8; --dg-user-bg: #E2EAFE;
 } }
+
+/* Gujarati (Google Translate's copy of the site): a real Gujarati face, and taller lines so the vowel signs above and
+   below the letters (matras) are never clipped in headings, buttons or pills. */
+html.translated-ltr, html[lang|="gu"] {
+  --font: Inter, "Inter Fallback", "Noto Sans Gujarati", system-ui, sans-serif;
+  --font-head: "Inter Tight", "Inter Tight Fallback", Inter, "Noto Sans Gujarati", system-ui, sans-serif;
+}
+html.translated-ltr :is(h1, h2, h3, h4, p, li, label, legend, summary, .btn, .crx-chips span, .crx-seg span, .crx-pill, .cr-badge, .crx-tile b, .crx-verdict),
+html[lang|="gu"] :is(h1, h2, h3, h4, p, li, label, legend, summary, .btn, .crx-chips span, .crx-seg span, .crx-pill, .cr-badge, .crx-tile b, .crx-verdict) { line-height: 1.65; }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-padding-top: 80px; }
@@ -570,8 +581,8 @@ ul.plain { list-style: none; padding: 0; } ul.plain li { margin: 0 0 1rem; }
 .search-dialog form { display: flex; flex-direction: column; max-height: 70vh; }
 .search-dialog input { min-height: 56px; padding: 0 1.1rem; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--text); font: 400 1.05rem var(--font); outline: none; }
 .search-dialog ul { list-style: none; margin: 0; padding: .4rem; overflow-y: auto; }
-.search-dialog li a { display: flex; flex-direction: column; padding: .6rem .8rem; border-radius: 10px; color: var(--text); text-decoration: none; min-height: 44px; }
-.search-dialog li[aria-selected="true"] a, .search-dialog li a:hover { background: var(--soft); }
+.search-dialog [role="option"] { display: flex; flex-direction: column; padding: .6rem .8rem; border-radius: 10px; color: var(--text); min-height: 44px; cursor: pointer; }
+.search-dialog [role="option"][aria-selected="true"], .search-dialog [role="option"]:hover { background: var(--soft); }
 .search-dialog .sk { font: 400 .72rem var(--font-mono); color: var(--muted); }
 .search-dialog .st { font-weight: 500; }
 .search-empty { padding: .8rem; color: var(--muted); }
@@ -1019,9 +1030,19 @@ html.br-noscroll, html.br-noscroll body { overflow: hidden; }
 
 /* Cost Rental app (/cost-rental/ and /cost-rental/eligibility/). Its one loud colour job is urgency: a bar turns
    red under a day before it closes, amber under three days, green with more time. Everything else is the site's own. */
-.crx { --crx-hot: #FF5C7A; --crx-warm: #FFB547; --crx-calm: #3DDC97; --crx-well: rgba(255,255,255,.05); max-width: 1120px; margin: 0 auto; }
-:root[data-theme="light"] .crx { --crx-hot: #C8173D; --crx-warm: #A35A00; --crx-calm: #047857; --crx-well: rgba(11,13,26,.05); }
-@media (prefers-color-scheme: light) { :root:not([data-theme]) .crx { --crx-hot: #C8173D; --crx-warm: #A35A00; --crx-calm: #047857; --crx-well: rgba(11,13,26,.05); } }
+.crx, .crx-sheet { --crx-hot: #FF5C7A; --crx-warm: #FFB547; --crx-calm: #3DDC97; --crx-well: rgba(255,255,255,.05);
+  /* cards are lit from above: a hairline edge that fades from top to bottom (a flat edge in light mode) */
+  --crx-edge: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.03)); --crx-ease: cubic-bezier(.22, 1, .36, 1); }
+.crx { max-width: 1120px; margin: 0 auto; }
+:root[data-theme="light"] :is(.crx, .crx-sheet) { --crx-hot: #C8173D; --crx-warm: #A35A00; --crx-calm: #047857; --crx-well: rgba(15,23,42,.05); --crx-edge: linear-gradient(var(--line), var(--line)); }
+@media (prefers-color-scheme: light) { :root:not([data-theme]) :is(.crx, .crx-sheet) { --crx-hot: #C8173D; --crx-warm: #A35A00; --crx-calm: #047857; --crx-well: rgba(15,23,42,.05); --crx-edge: linear-gradient(var(--line), var(--line)); } }
+/* Light mode on the Cost Rental pages: a cool slate canvas with white cards and crisp hairlines */
+:root[data-theme="light"] body:has(.crx) { --bg: #F8FAFC; --card: #FFFFFF; --line: rgba(15,23,42,.08); --glass: rgba(15,23,42,.025); --header: rgba(248,250,252,.82); --palette-shadow: 0 1px 2px rgba(15,23,42,.04), 0 12px 32px -12px rgba(15,23,42,.12); }
+@media (prefers-color-scheme: light) { :root:not([data-theme]) body:has(.crx) { --bg: #F8FAFC; --card: #FFFFFF; --line: rgba(15,23,42,.08); --glass: rgba(15,23,42,.025); --header: rgba(248,250,252,.82); --palette-shadow: 0 1px 2px rgba(15,23,42,.04), 0 12px 32px -12px rgba(15,23,42,.12); } }
+.crx-next, .crx-result, .crx-me, .crx-sheet { border: 1px solid transparent; background: linear-gradient(var(--card), var(--card)) padding-box, var(--crx-edge) border-box; }
+.crx-ghost { background: var(--glass); }
+.crx-link { padding: .35rem 0; border: 0; background: none; color: var(--accent); font: 600 .88rem/1.3 var(--font); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; }
+.crx-link:hover { text-decoration-thickness: 2px; }
 .crx h1 { font: 800 clamp(2.4rem, 6vw, 4.4rem)/.98 var(--font-head); letter-spacing: -.035em; margin: 0 0 1.1rem; text-wrap: balance; }
 .crx .lead { max-width: 40rem; font-size: 1.1rem; line-height: 1.6; }
 .crx-note { max-width: 46rem; margin: 1.75rem 0 0; padding: .75rem 1rem; border-left: 3px solid var(--dg-warn); border-radius: 0 10px 10px 0; background: var(--glass); color: var(--sub); font-size: .92rem; line-height: 1.55; }
@@ -1032,7 +1053,7 @@ html.br-noscroll, html.br-noscroll body { overflow: hidden; }
 .crx-hero { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 2rem 3.5rem; align-items: end; }
 .crx-hero.crx-solo { grid-template-columns: minmax(0, 1fr); }
 .crx-hero .actions { margin-top: 1.5rem; }
-.crx-next { --u: var(--crx-calm); position: relative; padding: 1.4rem 1.5rem 1.3rem; border-radius: 22px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--palette-shadow); overflow: hidden; }
+.crx-next { --u: var(--crx-calm); position: relative; padding: 1.4rem 1.5rem 1.3rem; border-radius: 22px; box-shadow: var(--palette-shadow); overflow: hidden; }
 .crx-next[data-urgency="hot"] { --u: var(--crx-hot); } .crx-next[data-urgency="warm"] { --u: var(--crx-warm); }
 .crx-next::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--u); }
 .crx-next h2 { display: flex; align-items: center; gap: .5rem; margin: 0 0 .7rem; font: 600 .95rem/1.3 var(--font); color: var(--muted); letter-spacing: 0; }
@@ -1040,24 +1061,35 @@ html.br-noscroll, html.br-noscroll body { overflow: hidden; }
 .crx-next-name { font: 700 1.4rem/1.2 var(--font-head); letter-spacing: -.02em; color: var(--text); text-decoration: none; }
 .crx-next-name:hover { text-decoration: underline; }
 .crx-next-place { margin: .25rem 0 0; color: var(--muted); font-size: .92rem; line-height: 1.4; }
-.crx-clock { display: flex; gap: 1.1rem; margin: 1.1rem 0 .7rem; font-variant-numeric: tabular-nums; }
+.crx-clock { display: flex; align-items: flex-start; gap: .45rem; margin: 1.1rem 0 .7rem; font-variant-numeric: tabular-nums; }
 .crx-clock > span { display: flex; flex-direction: column; }
+.crx-clock > i { font: 700 clamp(2rem, 4vw, 2.8rem)/1 var(--font-head); font-style: normal; color: var(--muted); opacity: .55; }
 .crx-clock b { display: block; font: 800 clamp(2.3rem, 4.6vw, 3.3rem)/1 var(--font-head); letter-spacing: -.035em; }
 .crx-clock small { margin-top: .3rem; font-size: .78rem; color: var(--muted); }
 .crx-next-when { margin: 0; font-size: .9rem; color: var(--sub); }
 html:not(.js) .crx-clock { display: none; }
-@media (prefers-reduced-motion: reduce) { .crx-clock [data-u="s"] { display: none; } }
+@media (prefers-reduced-motion: reduce) { .crx-clock [data-u="s"], .crx-clock [data-colon="s"] { display: none; } }
+.crx-next-acts { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.1rem 0 0; }
+.crx-next-acts .btn { flex: 1 1 auto; min-height: 42px; font-size: .9rem; }
+html:not(.js) [data-ics] { display: none; }
 
 /* List page: the closing-date board. Columns: scheme, rent, time left (a bar on a shared now-to-later axis). */
 .crx-board { margin: 3rem 0 2rem; }
 .crx-filters { display: flex; flex-wrap: wrap; gap: .75rem 2rem; margin: 0 0 1.75rem; }
-.crx-chips { border: 0; margin: 0; padding: 0; min-width: 0; }
+.crx-chips { position: relative; border: 0; margin: 0; padding: 0; min-width: 0; }
 .crx-chips legend { float: left; margin: 0 .6rem 0 0; padding: 0; line-height: 44px; font-size: .9rem; font-weight: 600; color: var(--muted); }
 .crx-chips label, .crx-seg label { position: relative; display: inline-block; margin: 0 .3rem .3rem 0; }
 .crx-chips input, .crx-seg input, .crx-tile input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
 .crx-chips span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border-radius: 99px; border: 1px solid var(--line); background: var(--glass); font-weight: 600; font-size: .92rem; cursor: pointer; transition: background-color .2s, color .2s, border-color .2s; }
 .crx-chips span:hover { border-color: var(--muted); }
 .crx-chips input:checked + span { background: var(--text); border-color: var(--text); color: var(--bg); }
+/* With JavaScript, one highlight slides to the chosen option (assets/cost-rental.js pills()) */
+.crx-ind { position: absolute; left: 0; top: 0; z-index: 0; border-radius: 99px; background: var(--text); pointer-events: none; transition: transform .5s var(--crx-ease), width .5s var(--crx-ease), height .5s var(--crx-ease); }
+.crx-ind.is-still { transition: none; }
+.has-ind label { z-index: 1; }
+.crx-chips.has-ind input:checked + span { background: transparent; border-color: transparent; }
+.crx-seg .crx-ind { border-radius: 10px; background: var(--accent); }
+.crx-seg.has-ind input:checked + span { background: transparent; }
 .crx-chips input:focus-visible + span, .crx-seg input:focus-visible + span, .crx-tile:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .crx-group + .crx-group { margin-top: 2.5rem; }
 .crx-group h2 { display: flex; align-items: center; gap: .6rem; margin: 0 0 .9rem; font-size: clamp(1.35rem, 2.6vw, 1.75rem); }
@@ -1105,7 +1137,8 @@ html:not(.js) .crx-axis { display: none; }
   /* phones: the countdown comes straight after the headline */
   .crx-hero { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 0; }
   .crx-hero > div { display: contents; }
-  .crx-hero .eyebrow, .crx-hero h1 { order: -2; }
+  .crx-hero .eyebrow, .crx-hero h1 { order: -3; }
+  .crx-hero .actions { order: -2; margin: 0 0 1.25rem; }
   .crx-next { order: -1; margin: .25rem 0 1.6rem; }
   .crx-axis { display: none !important; }
   .crx-row { grid-template-columns: minmax(0, 1fr); gap: .7rem; padding: 1.1rem .4rem; }
@@ -1152,7 +1185,7 @@ html:not(.js) .crx-axis { display: none; }
 .crx-tick { display: flex; align-items: center; gap: .6rem; min-height: 44px; margin-top: .6rem; cursor: pointer; }
 .crx-tick input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
 .crx-kind, .crx-yn { border: 0; margin: 0; padding: 0; min-width: 0; }
-.crx-seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 14px; background: var(--glass); border: 1px solid var(--line); }
+.crx-seg { position: relative; display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 14px; background: var(--glass); border: 1px solid var(--line); }
 .crx-seg label { margin: 0; }
 .crx-seg span { display: flex; align-items: center; min-height: 40px; padding: 0 1.1rem; border-radius: 10px; color: var(--sub); font-weight: 600; font-size: .95rem; cursor: pointer; transition: background-color .2s, color .2s; }
 .crx-seg input:checked + span { background: var(--accent); color: var(--on-accent); }
@@ -1170,7 +1203,13 @@ html:not(.js) .crx-axis { display: none; }
 .crx-yn + .crx-yn { margin-top: 1.1rem; }
 .crx-yn legend { margin: 0 0 .5rem; padding: 0; font-size: 1rem; font-weight: 600; line-height: 1.4; }
 .crx-submit { margin: 0 0 0 3.25rem; }
-.crx-result { --v: var(--muted); position: sticky; top: 84px; padding: 1.5rem 1.5rem 1.4rem; border-radius: 24px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--palette-shadow); }
+@property --crx-glow { syntax: "<color>"; inherits: true; initial-value: transparent; }
+.crx-result { --v: var(--muted); --crx-glow: transparent; position: sticky; top: 84px; padding: 1.5rem 1.5rem 1.4rem; border-radius: 24px;
+  background: radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--crx-glow) 16%, transparent), transparent 75%) padding-box, linear-gradient(var(--card), var(--card)) padding-box, var(--crx-edge) border-box;
+  box-shadow: 0 40px 110px -50px var(--crx-glow), var(--palette-shadow); transition: --crx-glow .7s ease; }
+.crx-result[data-tone="emerald"] { --crx-glow: rgba(52,211,153,.55); }
+.crx-result[data-state][data-tone="amber"] { --crx-glow: rgba(251,191,36,.5); --v: var(--dg-warn); }
+.crx-result[data-tone="rose"] { --crx-glow: rgba(251,113,133,.5); }
 .crx-result:focus { outline: none; }
 .crx-result:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .crx-result[data-state="yes"] { --v: var(--dg-ok); } .crx-result[data-state="no"] { --v: var(--dg-bad); }
@@ -1185,6 +1224,7 @@ html:not(.js) .crx-axis { display: none; }
 .crx-meter { margin: 0 0 1.2rem; padding: 2rem 0 0; }
 .crx-meter-track { position: relative; height: 14px; border-radius: 99px; background: var(--crx-well); }
 .crx-meter-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 99px; background: var(--dg-ok); transition: width .6s cubic-bezier(.2, .8, .2, 1), background-color .3s; }
+.crx-result[data-tone="amber"] .crx-meter-fill { background: var(--dg-warn); }
 .crx-result.is-over .crx-meter-fill { background: var(--dg-bad); }
 .crx-result[data-state="empty"] .crx-meter-fill { background: var(--muted); }
 .crx-meter-cap { position: absolute; top: -7px; bottom: -7px; left: 80%; width: 2px; border-radius: 2px; background: var(--text); transition: left .6s cubic-bezier(.2, .8, .2, 1); }
@@ -1192,6 +1232,7 @@ html:not(.js) .crx-axis { display: none; }
 .crx-meter-text { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1rem; margin: .7rem 0 0; font-size: .88rem; color: var(--muted); }
 .crx-meter-text b { color: var(--text); font-variant-numeric: tabular-nums; }
 .crx-meter-text [data-room] { font-weight: 700; color: var(--v); }
+.crx-meter-text [data-room] b { color: inherit; }
 .crx-checks { list-style: none; margin: 0 0 1.2rem; padding: .9rem 0; border-block: 1px solid var(--line); display: grid; gap: .45rem; font-size: .92rem; }
 .crx-checks li { display: flex; align-items: center; gap: .6rem; color: var(--sub); }
 .crx-checks li::before { content: "–"; flex: none; display: grid; place-items: center; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: var(--crx-well); color: var(--muted); font: 800 .75rem/1 var(--font); transition: background-color .25s, color .25s; }
@@ -1210,22 +1251,117 @@ html:not(.js) .crx-axis { display: none; }
 .crx-fit li.is-on { opacity: 1; border-color: var(--accent); background: var(--soft); color: var(--label); }
 .crx-go { margin: 1.2rem 0 0; }
 .crx-go .btn { width: 100%; }
-.crx-mini { display: none; }
+.crx-dock { display: none; }
 @media (max-width: 900px) {
   .crx-form { grid-template-columns: minmax(0, 1fr); }
   .crx-result { position: static; scroll-margin-top: 80px; }
-  .crx-mini { position: fixed; z-index: 20; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: .8rem; padding: .7rem 1rem; border-radius: 16px; background: var(--palette); border: 1px solid var(--glass-line); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 16px 40px -14px rgba(0,0,0,.55); font-weight: 700; font-size: .92rem; font-variant-numeric: tabular-nums; transform: translateY(160%); visibility: hidden; transition: transform .35s cubic-bezier(.2, .8, .2, 1), visibility .35s; }
-  .crx-mini.is-away:not([data-state="empty"]) { transform: none; visibility: visible; }
-  .crx-mini-bar { position: relative; flex: 1; height: 8px; border-radius: 99px; background: var(--crx-well); overflow: hidden; }
-  .crx-mini-bar span { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: var(--dg-ok); transition: width .5s; }
-  .crx-mini[data-state="no"] .crx-mini-bar span { background: var(--dg-bad); }
-  .crx-mini[data-state="no"] { color: var(--dg-bad); } .crx-mini[data-state="yes"] { color: var(--dg-ok); }
+  /* Phones: an edge-to-edge frosted bar with the result, shown while the result panel is off screen; tap for the full
+     breakdown in a sheet. The page keeps room for it at the bottom, and focused fields scroll clear of it. */
+  .crx-dock { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: .85rem; width: 100%; margin: 0; padding: .8rem var(--pad) calc(.8rem + env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--glass-line); border-radius: 0; background: color-mix(in srgb, var(--card) 72%, transparent); -webkit-backdrop-filter: blur(12px) saturate(1.5); backdrop-filter: blur(12px) saturate(1.5); color: var(--text); font: 700 .95rem/1.3 var(--font); font-variant-numeric: tabular-nums; text-align: left; cursor: pointer; transform: translateY(105%); visibility: hidden; transition: transform .45s var(--crx-ease), visibility .45s; }
+  .crx-dock.is-away:not(.is-empty) { transform: none; visibility: visible; }
+  .crx-dock.is-away:not(.is-empty):active { transform: scale(.98); }
+  .crx-dock-meter { position: relative; flex: 0 0 44px; height: 8px; border-radius: 99px; background: var(--crx-well); overflow: hidden; }
+  .crx-dock-meter span { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 99px; background: var(--dg-ok); transition: width .5s var(--crx-ease); }
+  .crx-dock[data-tone="amber"] .crx-dock-meter span { background: var(--dg-warn); } .crx-dock[data-tone="rose"] .crx-dock-meter span { background: var(--dg-bad); }
+  .crx-dock[data-tone="emerald"] .crx-dock-text { color: var(--dg-ok); } .crx-dock[data-tone="amber"] .crx-dock-text { color: var(--dg-warn); } .crx-dock[data-tone="rose"] .crx-dock-text { color: var(--dg-bad); }
+  .crx-dock-more { display: inline-flex; align-items: center; gap: .35rem; margin-left: auto; padding: .4rem .8rem; border-radius: 99px; border: 1px solid var(--line); background: var(--glass); color: var(--sub); font-size: .82rem; }
+  .crx-dock-more::after { content: ""; width: .4rem; height: .4rem; margin-top: .2rem; border-left: 2px solid; border-top: 2px solid; transform: rotate(45deg); }
+  body:has(.crx-dock) { padding-bottom: calc(4.6rem + env(safe-area-inset-bottom)); }
+  html:has(.crx-dock) { scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 600px) {
   .crx-tiles, .crx-steppers, .crx-adult { grid-template-columns: minmax(0, 1fr) !important; }
   .crx-step { padding-left: 2.8rem; }
   .crx-submit { margin-left: 2.8rem; }
 }
+
+/* Cost Rental app, connected features (assets/cost-rental.js): rolling numbers, input presets, the tax breakdown, share
+   and clear, the household strip and fit pills on /cost-rental/, the switch, sheets and drawers, and the toast. */
+.crx-num-roll, .crx-from, .crx-tile em, .crx-count, .crx-money input, .crx-dock-text, .crx-tax table, .crx-docs-progress b { font-variant-numeric: tabular-nums; }
+.odo { white-space: nowrap; }
+.odo-d { position: relative; display: inline-block; clip-path: inset(0 -.1em); }
+.odo-ph { visibility: hidden; }
+.odo-s { position: absolute; left: 0; right: 0; top: 0; display: flex; flex-direction: column; text-align: center; transition: transform .9s var(--crx-ease, ease); }
+.odo-s > span { display: block; }
+.crx-presets { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .55rem; }
+.crx-presets button { min-height: 32px; padding: 0 .8rem; border-radius: 99px; border: 1px solid var(--line); background: var(--glass); color: var(--sub); font: 600 .82rem/1 var(--font); cursor: pointer; }
+.crx-presets button:hover { border-color: var(--muted); color: var(--text); }
+.crx-tax { margin: 1rem 0 0; border: 1px solid var(--line); border-radius: 14px; background: var(--glass); }
+.crx-tax summary { display: flex; align-items: center; gap: .4rem; min-height: 44px; padding: 0 1rem; color: var(--label); font-size: .92rem; font-weight: 600; cursor: pointer; list-style: none; }
+.crx-tax summary::-webkit-details-marker { display: none; }
+.crx-tax summary::after { content: ""; width: .45rem; height: .45rem; margin: 0 .2rem 0 auto; border-right: 2px solid; border-bottom: 2px solid; transform: translateY(-2px) rotate(45deg); transition: transform .3s var(--crx-ease); }
+.crx-tax[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+.crx-tax > :not(summary) { margin: 0 1rem .85rem; }
+.crx-taxwrap { overflow-x: auto; }
+.crx-tax table { display: table; width: 100%; margin: 0; border-collapse: collapse; font-size: .88rem; }
+.crx-tax th, .crx-tax td { padding: .45rem .5rem; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.crx-tax tbody th, .crx-tax thead th:first-child { padding-left: 0; text-align: left; font-weight: 500; color: var(--sub); }
+.crx-tax thead th { color: var(--muted); font-size: .78rem; font-weight: 600; }
+.crx-tax tr.is-total :is(th, td) { border-bottom: 0; color: var(--text); font-weight: 700; }
+.crx-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: .1rem 1.2rem; margin: .9rem 0 0; }
+.crx-tools .crx-unit, .crx-me .crx-unit { display: inline-block; color: var(--muted); font-weight: 500; text-decoration: none; }
+html:not(.js) :is(.crx-tools, .crx-presets, .crx-me) { display: none; }
+/* /cost-rental/: whose answers the pills use, and the pills themselves */
+.crx-me { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1.25rem; margin: 0 0 1.5rem; padding: .9rem 1rem .9rem 1.2rem; border-radius: 18px; }
+.crx-me-text { flex: 1 1 22rem; min-width: 0; }
+.crx-me p { margin: 0; color: var(--sub); font-size: .93rem; line-height: 1.55; }
+.crx-me [data-household-none] a { margin-left: .4rem; white-space: nowrap; }
+.crx-me-links { display: flex; flex-wrap: wrap; gap: 0 1.2rem; margin-top: .3rem; }
+.crx-pill { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: .4rem; width: fit-content; margin-top: .55rem; padding: .15rem .65rem .15rem .55rem; border-radius: 99px; border: 1px solid var(--line); background: var(--dg-n-bg); color: var(--sub); font-size: .78rem; font-weight: 700; line-height: 1.6; cursor: help; }
+.crx-pill::before { content: ""; flex: none; width: .45rem; height: .45rem; border-radius: 50%; background: currentColor; }
+.crx-pill-fits { border-color: color-mix(in srgb, var(--dg-ok) 45%, transparent); background: var(--dg-ok-bg); color: var(--dg-ok); }
+.crx-pill-budget { border-color: color-mix(in srgb, var(--dg-warn) 45%, transparent); background: var(--dg-warn-bg); color: var(--dg-warn); }
+.crx-pill-income, .crx-pill-blocked { border-color: color-mix(in srgb, var(--dg-bad) 45%, transparent); background: var(--dg-bad-bg); color: var(--dg-bad); }
+.crx-price .crx-pill { display: flex; }
+@media (max-width: 900px) { .crx-price .crx-pill { margin-top: 0; } }
+.crx-switch { position: relative; display: inline-flex; align-items: center; min-height: 44px; font-size: .92rem; font-weight: 600; cursor: pointer; }
+.crx-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.crx-switch span { display: inline-flex; align-items: center; gap: .65rem; }
+.crx-switch span::before { content: ""; flex: none; width: 42px; height: 24px; border-radius: 99px; border: 1px solid var(--line); background: var(--crx-well); transition: background-color .3s, border-color .3s; }
+.crx-switch span::after { content: ""; position: absolute; left: 4px; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; background: var(--muted); transition: transform .45s var(--crx-ease), background-color .3s; }
+.crx-switch input:checked + span::before { border-color: transparent; background: var(--dg-ok); }
+.crx-switch input:checked + span::after { transform: translateX(18px); background: #fff; }
+.crx-switch input:focus-visible + span::before { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Sheets (phones) and the checklist drawer (a side panel on wider screens) */
+.crx-sheet { width: min(560px, 100vw); max-width: 100vw; max-height: 88vh; max-height: 88dvh; margin: auto auto 0; padding: 0 1.25rem calc(1.25rem + env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; color: var(--text); overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 -30px 80px -30px rgba(0,0,0,.6); }
+.crx-sheet::backdrop { background: rgba(5,6,10,.55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.crx-grip { position: sticky; top: 0; z-index: 2; display: flex; justify-content: center; margin: 0 -1.25rem; padding: .7rem 0 .5rem; background: var(--card); cursor: grab; touch-action: none; }
+.crx-grip span { width: 40px; height: 5px; border-radius: 99px; background: var(--muted); opacity: .45; }
+.crx-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 0 .5rem; }
+.crx-sheet-head h2 { margin: 0; font-size: 1.3rem; }
+.crx-x { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--glass); color: var(--text); font: 400 1.5rem/1 var(--font); cursor: pointer; }
+.crx-sheet .crx-result { position: static; padding: 0; border: 0; background: none; box-shadow: none; }
+.crx-sheet .crx-tax { margin-top: 1.2rem; }
+.crx-sheet-foot { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: .5rem; margin: 1rem -1.25rem 0; padding: .8rem 1.25rem calc(.8rem + env(safe-area-inset-bottom)); background: var(--card); border-top: 1px solid var(--line); }
+.crx-drawer { padding-bottom: 0; }
+.crx-docs { display: grid; gap: .45rem; list-style: none; margin: 1rem 0; padding: 0; }
+.crx-docs label { display: flex; align-items: flex-start; gap: .75rem; padding: .7rem .85rem; border: 1px solid var(--line); border-radius: 12px; background: var(--glass); font-size: .92rem; line-height: 1.45; cursor: pointer; transition: border-color .2s, background-color .2s; }
+.crx-docs input { flex: none; width: 20px; height: 20px; margin: .1rem 0 0; accent-color: var(--dg-ok); }
+.crx-docs label:has(input:checked) { border-color: color-mix(in srgb, var(--dg-ok) 40%, transparent); background: color-mix(in srgb, var(--dg-ok-bg) 60%, transparent); }
+.crx-docs label:has(input:checked) span { color: var(--muted); }
+.crx-docs-progress { display: flex; align-items: center; gap: .8rem; margin: .9rem 0 0; font-size: .88rem; }
+.crx-docs-track { position: relative; flex: 1; height: 8px; border-radius: 99px; background: var(--crx-well); overflow: hidden; }
+.crx-docs-track span { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 99px; background: var(--dg-ok); transition: width .5s var(--crx-ease); }
+@media (min-width: 901px) {
+  .crx-drawer { width: min(460px, 100vw); height: 100vh; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding-top: 1.25rem; border-radius: 24px 0 0 24px; }
+  .crx-drawer .crx-grip { display: none; }
+}
+.crx-toast { position: fixed; z-index: 40; left: 50%; bottom: calc(1.25rem + env(safe-area-inset-bottom)); max-width: min(92vw, 460px); margin: 0; padding: .7rem 1.05rem; border-radius: 12px; background: var(--text); color: var(--bg); font-size: .9rem; font-weight: 600; line-height: 1.4; box-shadow: 0 20px 50px -20px rgba(0,0,0,.6); opacity: 0; transform: translate(-50%, 150%); pointer-events: none; transition: transform .45s var(--crx-ease, ease), opacity .3s; }
+.crx-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+@media (max-width: 900px) { .crx-toast { bottom: calc(5.4rem + env(safe-area-inset-bottom)); } }
+@media (prefers-reduced-motion: no-preference) {
+  .crx-sheet[open] { animation: crx-up .5s var(--crx-ease); }
+  .crx-sheet[open]::backdrop { animation: crx-fade .3s ease; }
+  .crx-sheet.is-dragging { animation: none; }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 901px) { .crx-drawer[open] { animation-name: crx-in; } }
+@keyframes crx-up { from { transform: translateY(100%); } }
+@keyframes crx-in { from { transform: translateX(100%); } }
+@keyframes crx-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .odo-s, .crx-ind, .crx-toast, .crx-switch span::after, .crx-dock { transition: none !important; } .crx-result { transition: none; } }
+/* press states: a small give under the finger (the bar has its own, above) */
+.crx .btn, .crx-sheet .btn, .crx-chips span, .crx-seg span, .crx-presets button, .crx-tile, .crx-x { transition: transform .2s var(--crx-ease), background-color .2s, color .2s, border-color .2s; }
+.crx .btn:active, .crx-sheet .btn:active, .crx-chips span:active, .crx-seg span:active, .crx-presets button:active, .crx-tile:active, .crx-x:active { transform: scale(.98); }
 
 /* Free Parking Ireland (/free-parking/, assets/islands/parkingmap.js). Its colours are Irish road signs: the blue of a
    parking sign for free parking, the brown of a tourist sign for viewpoints and beaches, warning-sign yellow for

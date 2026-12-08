@@ -62,18 +62,8 @@ sources:
 
 Because the deadline after the lottery can be as short as 72 hours, gather these before you apply. This is Oaklee's published list; other landlords ask for similar things.
 
-- A **letter showing how you worked out your net household income**, for every household member over 18
-- **Employment Detail Summary** (formerly the P60) for the last full tax year, from Revenue's myAccount
-- **Last three months' payslips**, and your **Statement of Liability** (formerly P21)
-- If self-employed: at least **one year's accounts**, an up-to-date tax balancing statement and preliminary tax receipt
-- Evidence of any **social welfare payments** to household members over 18
-- **Photo ID for every household member, including children** (passport, passport card, EU/EEA driving licence or EU national identity card)
-- **Proof of address**, such as a utility bill or a letter from a bank, and **proof of residency** in Ireland
-- **PPS number** for each household member
-- An **employer reference** for each adult (role, start date, contract and salary)
-- A **landlord reference** dated within the last 6 weeks, with your current rent and a copy of your lease, if you rent
-- **Three months' bank statements** for every adult, with the last three rent payments highlighted
-
+{% for d in site.data.cost_rental_docs %}- {{ d.text }}
+{% endfor %}
 <p class="small muted">Never send these documents to anyone except the scheme's landlord, through its own website. This site never asks for them.</p>
 
 ## Which home size can you apply for?

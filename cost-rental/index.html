@@ -33,7 +33,8 @@ sources:
 {%- comment -%}
 The list of Cost Rental schemes. Each scheme is a file in _cost_rental/ (facts from its official page);
 which list it's in comes from _data/cost_rental_build.json (scripts/cost_rental.py export, run in every deploy), and
-assets/cost-rental.js moves it to the right list on time in the visitor's browser between builds.
+assets/cost-rental.js moves it to the right list on time in the visitor's browser between builds, and marks how each
+scheme fits the household the visitor entered in the eligibility checker (kept in their own browser, never sent).
 {%- endcomment -%}
 {%- assign K = site.data.cost_rental_build -%}
 {%- assign C = site.data.ireland_rates.cost_rental -%}
@@ -51,13 +52,22 @@ assets/cost-rental.js moves it to the right list on time in the visitor's browse
     <h2 id="crx-next-h">Closes next</h2>
     <a class="crx-next-name" data-next-link href="{{ n.url | relative_url }}">{{ n.name }}</a>
     <p class="crx-next-place" data-next-place>{{ n.place }}, by {{ n.provider }}</p>
-    <p class="crx-clock" role="timer" aria-hidden="true"><span data-u="d"><b>0</b> <small>days</small></span><span data-u="h"><b>00</b> <small>hours</small></span><span data-u="m"><b>00</b> <small>minutes</small></span><span data-u="s"><b>00</b> <small>seconds</small></span></p>
+    <p class="crx-clock" role="timer" aria-hidden="true"><span data-u="d"><b>0</b> <small>days</small></span><i data-colon="d">:</i><span data-u="h"><b>00</b> <small>hours</small></span><i>:</i><span data-u="m"><b>00</b> <small>minutes</small></span><i data-colon="s">:</i><span data-u="s"><b>00</b> <small>seconds</small></span></p>
     <p class="crx-next-when" data-next-when>Closes {{ NB.closes_label }}</p>
+    <p class="crx-next-acts"><a class="btn" data-next-view href="{{ n.url | relative_url }}">View scheme →</a> <button type="button" class="btn crx-ghost" data-ics title="Download a calendar file with reminders a day and an hour before it closes">Remind me (.ics)</button></p>
   </aside>
 </div>
 <p class="crx-note" role="note"><strong>An independent guide, not an official site.</strong> Apply only through the landlord's own website, linked on each scheme. The landlord decides who qualifies, and its official page always comes first.</p>
 
 <section class="crx-board" data-board aria-label="Cost Rental schemes">
+  <div class="crx-me">
+    <div class="crx-me-text">
+      <div data-household hidden><p data-household-text></p>
+        <p class="crx-me-links"><a class="crx-link" data-household-edit href="{{ '/cost-rental/eligibility/' | relative_url }}">Change answers</a> <button type="button" class="crx-link" data-household-clear>Forget my answers</button></p></div>
+      <p data-household-none>Check your eligibility once and every scheme below is marked with whether its rent fits your 35% budget. <a href="{{ '/cost-rental/eligibility/' | relative_url }}">Check if you qualify</a></p>
+    </div>
+    <button type="button" class="btn crx-ghost" data-docs-open hidden>Apply checklist <span class="crx-unit" data-docs-count></span></button>
+  </div>
   <form class="crx-filters" data-filters hidden>
     <fieldset class="crx-chips"><legend>County</legend>
       <label><input type="radio" name="county" value="" checked><span>All</span></label>
@@ -68,6 +78,7 @@ assets/cost-rental.js moves it to the right list on time in the visitor's browse
       <label><input type="radio" name="size" value="" checked><span>Any</span></label>
       {%- assign sizes = "studio 1-bed 2-bed 3-bed 4-bed" | split: " " %}{% for z in sizes %}{% if allsizes contains z %}<label><input type="radio" name="size" value="{{ z }}"><span>{{ z | replace: "-", " " | capitalize }}</span></label>{% endif %}{% endfor %}
     </fieldset>
+    <label class="crx-switch" data-qualify-row hidden><input type="checkbox" name="qualify" role="switch"><span>Schemes I may qualify for</span></label>
   </form>
   {%- assign closed = K.order.closed | concat: K.order.postponed | concat: K.order.withdrawn %}
   {%- assign groups = "open|Open for applications|No scheme is taking applications right now. Follow the free alerts below to hear when a new one is listed.;soon|Opening soon|Nothing announced yet.;closed|Recently closed|None yet." | split: ";" %}
@@ -100,4 +111,5 @@ assets/cost-rental.js moves it to the right list on time in the visitor's browse
 {% include faq.html %}
 {% include sources.html %}
 </div>
+{% include cr-docs.html %}
 <script src="{{ '/assets/cost-rental.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>

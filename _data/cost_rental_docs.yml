@@ -1,0 +1,25 @@
+# Documents to get ready before applying for Cost Rental: Oaklee's published list (other landlords ask for similar
+# things). Used by /cost-rental/how-to-apply/ and the "Apply checklist" on /cost-rental/ and the eligibility checker,
+# which keeps each visitor's ticks in their own browser by `id`. Keep ids stable: changing one un-ticks that item.
+- id: income-letter
+  text: "A **letter showing how you worked out your net household income**, for every household member over 18"
+- id: eds
+  text: "**Employment Detail Summary** (formerly the P60) for the last full tax year, from Revenue's myAccount"
+- id: payslips
+  text: "**Last three months' payslips**, and your **Statement of Liability** (formerly P21)"
+- id: self-employed
+  text: "If self-employed: at least **one year's accounts**, an up-to-date tax balancing statement and preliminary tax receipt"
+- id: welfare
+  text: "Evidence of any **social welfare payments** to household members over 18"
+- id: photo-id
+  text: "**Photo ID for every household member, including children** (passport, passport card, EU/EEA driving licence or EU national identity card)"
+- id: address
+  text: "**Proof of address**, such as a utility bill or a letter from a bank, and **proof of residency** in Ireland"
+- id: ppsn
+  text: "**PPS number** for each household member"
+- id: employer-ref
+  text: "An **employer reference** for each adult (role, start date, contract and salary)"
+- id: landlord-ref
+  text: "A **landlord reference** dated within the last 6 weeks, with your current rent and a copy of your lease, if you rent"
+- id: bank
+  text: "**Three months' bank statements** for every adult, with the last three rent payments highlighted"

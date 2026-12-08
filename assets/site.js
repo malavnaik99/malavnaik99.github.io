@@ -9,10 +9,15 @@
   var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
 
   var themeBtn = $(".theme-btn");
-  if (themeBtn) themeBtn.addEventListener("click", function () {
-    root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
-    try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
-  });
+  // Commands in the Ctrl+K dialog (assets/islands/search.js); page scripts such as cost-rental.js add their own.
+  var commands = window.siteCommands = window.siteCommands || [];
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+      try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+    });
+    commands.push({ k: "Command", t: "Switch between dark and light theme", x: "mode colour color appearance", run: function () { themeBtn.click(); } });
+  }
 
   // Gujarati button: on Google Translate's copy of the site it becomes "English" and goes back to the same page on malavnaik.com.
   var langBtn = $(".lang-btn");
@@ -20,7 +25,7 @@
     var original = "https://malavnaik.com" + location.pathname + location.hash;
     langBtn.textContent = "English"; langBtn.lang = "en"; langBtn.hreflang = "en"; langBtn.title = "Back to the English page";
     langBtn.href = original;
-    langBtn.addEventListener("click", function (e) { e.preventDefault(); location.href = original; });
+    langBtn.addEventListener("click", function (e) { e.preventDefault(); location.href = original.split("#")[0] + location.hash; });
     // Malav's own spelling of his name is માલવ નાયક: set it on the wordmarks, and correct Google's "નાઈક" wherever it translates the name.
     $$(".wordmark, .footer-wordmark").forEach(function (w) { w.textContent = "માલવ નાયક"; w.lang = "gu"; });
     var fixName = function () {
@@ -29,7 +34,11 @@
     };
     fixName();
     new MutationObserver(fixName).observe(document.body, { childList: true, subtree: true, characterData: true });
-  }
+  } else if (langBtn) langBtn.addEventListener("click", function () {  // keep the page's "#..." part (the checker's answers)
+    langBtn.href = langBtn.href.split("#")[0] + location.hash;
+  });
+  if (langBtn) commands.push({ k: "Command", t: langBtn.lang === "en" ? "Back to the English page" : "Read this page in Gujarati (ગુજરાતી)",
+    x: "language translate gujarati english ગુજરાતી", run: function () { langBtn.click(); } });
 
   var menuBtn = $(".menu-btn"), nav = $("#site-nav");
   if (menuBtn && nav) menuBtn.addEventListener("click", function () {

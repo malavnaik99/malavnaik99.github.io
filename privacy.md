@@ -16,7 +16,8 @@ The site counts visits with [GoatCounter](https://www.goatcounter.com/), which u
 
 ## The tools
 
-- **Cost Rental eligibility checker, rent calculators:** the sums happen in your browser. Your income, household details and answers are not sent to this site or anyone else, and not saved.
+- **Cost Rental eligibility checker, rent calculators:** the sums happen in your browser. Your income, household details and answers are not sent to this site or anyone else.
+- **What the Cost Rental pages keep in your browser:** the checker remembers your answers in your own browser's storage, and puts them in the page address after "#" so you can bookmark or share a result. Browsers never send the part after "#" to a website, and the visit counter doesn't record it. The scheme list reads them from your browser to mark which schemes fit you, and your apply-checklist ticks are kept the same way. "Clear my answers" or "Forget my answers" deletes them; so does clearing this site's data in your browser. If you share a result link, whoever opens it sees those answers.
 - **Free parking map, "near me":** your location is used only after you tap the button and only inside your browser, to sort the list. It is never sent or stored. The map itself works without it.
 
 ## Alerts
