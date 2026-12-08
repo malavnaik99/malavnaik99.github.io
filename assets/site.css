@@ -1145,7 +1145,8 @@ html:not(.js) .crx-axis { display: none; }
   .crx-price { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .7rem; }
   .crx-sizes, .crx-homes { margin: 0 !important; }
   .crx-filters { flex-direction: column; gap: .25rem; }
-  .crx-chips { display: flex; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad); }
+  /* A row that never wraps is as wide as all its chips: cap it at the screen edge so it scrolls instead. */
+  .crx-chips { display: flex; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad); max-width: calc(100% + 2 * var(--pad)); }
   .crx-chips legend { float: none; flex: none; }
   .crx-chips label { flex: none; }
 }
