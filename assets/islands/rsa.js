@@ -1045,7 +1045,7 @@
         sh.addEventListener("click", function () {
           var text = "BREAK RSA · Blitz\n⚡ " + fmt(g.score) + " points · " + g.crystals + " crystals · best combo ×" + g.maxCombo + "\nhttps://malavnaik.com/labs/rsa/?mode=blitz";
           if (navigator.share) navigator.share({ text: text }).catch(function () {});
-          else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { sh.textContent = "Copied to clipboard"; });
+          else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { sh.textContent = "Copied to clipboard"; }).catch(function () { window.prompt("Copy your result:", text); });
         });
         $("[data-again]", win).focus();
       }, reduced ? 0 : 900);
@@ -1199,7 +1199,7 @@
         var r = save.daily[G.L.daily.key] || dRes;
         var text = "BREAK RSA · Daily lock #" + G.L.daily.num + "\n🔓 " + r.throws + (r.throws === 1 ? " throw" : " throws") + (r.hints ? " · " + r.hints + (r.hints === 1 ? " hint" : " hints") : "") + " · " + clock(r.ms) + "\n" + r.log.map(function (x) { return x ? "🟩" : "🟥"; }).join("") + "\nhttps://malavnaik.com/labs/rsa/?mode=daily";
         if (navigator.share) navigator.share({ text: text }).catch(function () {});
-        else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { sh.textContent = "Copied to clipboard"; });
+        else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { sh.textContent = "Copied to clipboard"; }).catch(function () { window.prompt("Copy your result:", text); });
       }); }
     }
 

@@ -123,7 +123,7 @@
       if (!navigator.clipboard) return;
       navigator.clipboard.writeText(getText()).then(function () {
         b.textContent = "Copied"; setTimeout(function () { b.textContent = label; }, 1500);
-      });
+      }, function () { b.textContent = "Copy not available"; setTimeout(function () { b.textContent = label; }, 2500); });
     });
     return b;
   }
