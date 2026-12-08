@@ -2,9 +2,11 @@
 // scheme page's live status. Indicative only: each landlord makes the decision.
 // Rules come from _data/ireland_rates.json (cost_rental: the income limits, 35% test, each with its official quote);
 // tax rates from _data/tax.json, which the deploy exports from scripts/rent_build.py (one set of tax rates site-wide).
-// Nothing typed here is sent anywhere. The checker keeps its answers in this browser (localStorage) and in the page
-// address after "#", which browsers never send to a website: so a result can be bookmarked or shared, and the board
-// can mark which schemes fit. "Clear my answers" removes them.
+// Nothing typed here is sent anywhere. The checker keeps its answers in this browser (localStorage), so a return visit
+// (or a bookmark) opens them and the board can mark which schemes fit; "Clear my answers" removes them. "Copy link"
+// makes a link with the answers after "#" to share. The answers are never written into the page address as you type,
+// and a shared link's are removed from the address as soon as they are read: Cloudflare's visit statistics (which it
+// adds to every page) watch address changes, and their documentation doesn't say whether they keep the "#" part.
 // Self-test (the deploy runs it):   node assets/cost-rental.js --test
 
 // PAYE estimate for each person: income tax, USC and PRSI, then take-home pay (gross minus those and pension
@@ -369,8 +371,14 @@ if (typeof module !== "undefined" && process.argv.indexOf("--test") > -1) {
     }
     function save() {
       var s = answers(), q = encodeAnswers(s);
-      try { history.replaceState(history.state, "", q ? "#" + q : location.pathname + location.search); } catch (e) {}
       keep(KEY, q ? { answers: s, result: last, saved: Date.now() } : null);
+    }
+    function unhash() { try { history.replaceState(history.state, "", location.pathname + location.search); } catch (e) {} }
+    function opened() {  // a shared link: take its answers (they replace any saved here), then clear them from the address
+      var s = decodeAnswers(location.hash);
+      if (!Object.keys(s).length) return false;
+      form.reset(); apply(s); unhash(); touched = true;
+      return true;
     }
     function cell(tr, text, tag) { var c = document.createElement(tag || "td"); c.textContent = text; tr.appendChild(c); }
     function taxTable(est, joint) {  // "See tax breakdown": one column per adult
@@ -490,13 +498,13 @@ if (typeof module !== "undefined" && process.argv.indexOf("--test") > -1) {
     });
     app.querySelector("[data-copy]").addEventListener("click", function () {
       touched = true; show();
-      var done = function () { toast("Link copied. It opens this result with your answers filled in."); };
-      var fail = function () { toast("Couldn't copy. The page address holds your answers: copy it from the address bar."); };
-      if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(done, fail); else fail();
+      var link = location.origin + location.pathname + "#" + encodeAnswers(answers());
+      var done = function () { toast("Link copied. It opens this result with your answers filled in: share it only with people you trust."); };
+      var fail = function () { window.prompt("Copy this link to your result:", link); };
+      if (navigator.clipboard) navigator.clipboard.writeText(link).then(done, fail); else fail();
     });
     app.querySelector("[data-clear]").addEventListener("click", function () {
-      form.reset(); keep(KEY, null); touched = false;
-      try { history.replaceState(history.state, "", location.pathname + location.search); } catch (e) {}
+      form.reset(); keep(KEY, null); touched = false; unhash();
       show(); form.querySelectorAll(".has-ind").forEach(function (b) { b._place(false); });
       toast("Your answers are cleared from this browser.");
     });
@@ -508,13 +516,10 @@ if (typeof module !== "undefined" && process.argv.indexOf("--test") > -1) {
       });
       if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { bar.classList.toggle("is-away", !es[0].isIntersecting); }).observe(out);
     }
-    var start = decodeAnswers(location.hash), mine = kept(KEY);
-    if (Object.keys(start).length) apply(start); else if (mine && mine.answers) apply(mine.answers);
+    var mine = kept(KEY);
+    if (!opened() && mine && mine.answers) apply(mine.answers);
     show();
-    addEventListener("hashchange", function () {  // another shared link opened in this tab
-      var s = decodeAnswers(location.hash);
-      if (Object.keys(s).length) { form.reset(); apply(s); show(); }
-    });
+    addEventListener("hashchange", function () { if (opened()) show(); });  // another shared link opened in this tab
     form.querySelectorAll(".crx-step").forEach(function (step, i) {
       commands.push({ k: "Checker", t: "Go to step " + (i + 1) + ": " + step.querySelector("legend").textContent.replace(/^\s*\d+\s*/, ""), x: "eligibility question",
         run: function () { go(step); var f = step.querySelector("input:not([type=hidden])"); if (f) f.focus({ preventScroll: true }); } });
@@ -573,7 +578,6 @@ if (typeof module !== "undefined" && process.argv.indexOf("--test") > -1) {
       ? "From your answers (property or housing support), you don't meet the main rules, so no scheme is marked as a fit."
       : "Marked for your household: " + who + ", " + eur.format(me.net) + (me.estimated ? " estimated" : "") + " net income a year. " +
         "The most rent that passes the 35% test is " + eur.format(me.maxRent) + " a month.";
-    hh.querySelector("[data-household-edit]").href = "/cost-rental/eligibility/#" + encodeAnswers(saved.answers || {});
   }
   function draw(now) {  // the board: now is the left edge; each open scheme is a bar ending at its closing time
     var end = now + 7 * DAY;

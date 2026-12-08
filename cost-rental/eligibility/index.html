@@ -38,7 +38,7 @@ sources:
 Every rule comes from _data/ireland_rates.json (cost_rental), each with its official quote and the date it was checked.
 The tax rates for "estimate from gross pay" come from _data/tax.json, which the deploy exports from scripts/rent_build.py.
 The checker is assets/cost-rental.js (self-tested in the deploy). It runs in the browser and sends nothing anywhere: the
-answers stay in this browser (localStorage) and the page address after "#", so /cost-rental/ can mark which schemes fit.
+answers stay in this browser (localStorage), so /cost-rental/ can mark which schemes fit; "Copy link" puts them after "#".
 {%- endcomment -%}
 {%- assign C = site.data.ireland_rates.cost_rental -%}
 <div class="crx crx-checkpage">
