@@ -11,7 +11,7 @@ close between 9 and 11 December, and after that they move to "Recently closed".
 
 | Page | What it does |
 |---|---|
-| /cost-rental/ | Every checked Cost Rental scheme: open now, opening soon, recently closed, with a county filter and live countdowns |
+| /cost-rental/ | Every checked Cost Rental scheme: open now, opening soon, recently closed, on a closing-date board (a bar per scheme), with county and home-size filters, live countdowns and a ticking "closes next" clock |
 | /cost-rental/(scheme)/ ×7 | Rents, Irish-time dates, income limit, income needed at the 35% test, average private rent nearby, official links |
 | /cost-rental/eligibility/ | Eligibility checker: net income from gross pay, the €66,000 / €59,000 limit, the most rent that passes the 35% test |
 | /cost-rental/how-to-apply/ | Steps, the lottery, the 72-hour deadline, documents, common mistakes |

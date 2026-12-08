@@ -1,10 +1,20 @@
-{%- comment -%} One Cost Rental scheme as a card on /cost-rental/. include.d is the scheme (a _cost_rental document);
-its status, dates and rents come from _data/cost_rental_build.json (scripts/cost_rental.py export). {%- endcomment -%}
+{%- comment -%} One Cost Rental scheme as a row of the closing-date board on /cost-rental/. include.d is the scheme (a
+_cost_rental document); its status, dates and rents come from _data/cost_rental_build.json (scripts/cost_rental.py
+export). assets/cost-rental.js draws the bar in [data-track] and keeps the status and countdown current. {%- endcomment -%}
 {%- assign d = include.d -%}{%- assign B = site.data.cost_rental_build.schemes[d.slug] -%}
-<li class="card cr-card" data-scheme data-opens="{{ B.opens_ms }}" data-closes="{{ B.closes_ms }}" data-fixed="{{ d.status }}" data-county="{{ d.county }}">
-  <p class="cr-top"><span class="cr-badge cr-{{ B.status | replace: ' ', '-' }}" data-badge>{{ B.status | capitalize }}</span> <span class="small" data-left></span></p>
-  <h3><a href="{{ d.url | relative_url }}">{{ d.name }}</a></h3>
-  <p class="small muted">{{ d.place }} · {{ d.provider }}</p>
-  <p>{{ B.sizes | capitalize }} from <strong>€{{ B.from }}</strong> a month{% if d.homes %} · {{ d.homes }} home{% if d.homes != 1 %}s{% endif %}{% endif %}</p>
-  <p class="small">{% if B.opens_label != "" %}Opens {{ B.opens_label }}<br>{% endif %}{% if B.closes_label != "" %}Closes {{ B.closes_label }}{% else %}No closing date published yet{% endif %}</p>
+<li class="crx-row" data-scheme data-opens="{{ B.opens_ms }}" data-closes="{{ B.closes_ms }}" data-fixed="{{ d.status }}" data-county="{{ d.county }}" data-sizes="{{ B.rows | map: 'size' | uniq | join: ' ' }}" data-closes-label="{{ B.closes_label }}" style="view-transition-name:cr-{{ d.slug }}">
+  <div class="crx-info">
+    <p class="cr-top"><span class="cr-badge cr-{{ B.status | replace: ' ', '-' }}" data-badge>{{ B.status | capitalize }}</span> <span class="crx-left" data-left></span></p>
+    <h3><a href="{{ d.url | relative_url }}">{{ d.name }}</a></h3>
+    <p class="crx-where"><span data-place>{{ d.place }}</span><br><span class="crx-by">Let by {{ d.provider }}</span></p>
+  </div>
+  <div class="crx-price">
+    <p class="crx-rent"><span class="crx-unit">From</span> <span class="crx-from">€{{ B.from }}</span> <span class="crx-unit">a month</span></p>
+    <ul class="crx-sizes" aria-label="Home sizes">{% assign labels = B.rows | map: "label" | uniq %}{% for l in labels %}<li>{{ l | capitalize }}</li>{% endfor %}</ul>
+    {%- if d.homes %}<p class="crx-homes">{{ d.homes }} home{% if d.homes != 1 %}s{% endif %}</p>{% endif %}
+  </div>
+  <div class="crx-time">
+    <div class="crx-track" data-track aria-hidden="true"><span class="crx-bar"></span></div>
+    <p class="crx-when">{% if B.status == "opening soon" and B.opens_label != "" %}Opens {{ B.opens_label }}<br>{% endif %}{% if B.closes_label != "" %}<span data-verb>{% if B.status == "closed" %}Closed{% else %}Closes{% endif %}</span> {{ B.closes_label }}{% else %}No closing date published yet{% endif %}</p>
+  </div>
 </li>

@@ -1,5 +1,6 @@
 ---
 layout: default
+wide: true
 title: "Cost Rental homes open now in Ireland"
 seo_title: "Cost Rental Ireland: Homes Open Now, Rents and Closing Dates"
 breadcrumb: "Cost Rental"
@@ -36,29 +37,56 @@ assets/cost-rental.js moves it to the right list on time in the visitor's browse
 {%- endcomment -%}
 {%- assign K = site.data.cost_rental_build -%}
 {%- assign C = site.data.ireland_rates.cost_rental -%}
-<div class="prose">
-<p class="eyebrow"><a href="{{ '/ireland-guides/' | relative_url }}">Ireland Guides</a> / Cost Rental</p>
-<h1>Cost Rental homes open now</h1>
-<p class="lead">Cost Rental homes, now also called "Starter Homes for Renters", are let at least 25% below the local market rent to households with a net income of up to €{% include num.html n=C.cap_dublin %} a year in Dublin or €{% include num.html n=C.cap_elsewhere %} elsewhere. Here is every scheme taking applications, with the facts taken from the official listing or the landlord's own page.</p>
-<div class="card" style="border-left:4px solid var(--dg-warn)" role="note"><p style="margin:0"><strong>An independent guide, not an official site.</strong> Apply only through the landlord's own website, linked on each scheme. The landlord decides who qualifies, and its official page always comes first.</p></div>
-<p class="actions"><a class="btn btn-accent" href="{{ '/cost-rental/eligibility/' | relative_url }}">Check if you qualify</a> <a class="btn" href="{{ '/cost-rental/how-to-apply/' | relative_url }}">How to apply</a></p>
-{% include cr-alerts.html %}
+{%- assign nxt = "" %}{% for slug in K.order.open %}{% if K.schemes[slug].closes_ms > 0 %}{% assign nxt = slug %}{% break %}{% endif %}{% endfor -%}
+<div class="crx">
+<div class="crx-hero{% if nxt == "" %} crx-solo{% endif %}" data-hero>
+  <div>
+    <p class="eyebrow"><a href="{{ '/ireland-guides/' | relative_url }}">Ireland Guides</a> / Cost Rental</p>
+    <h1>Cost Rental homes open now</h1>
+    <p class="lead">Cost Rental homes, now also called "Starter Homes for Renters", are let at least 25% below the local market rent to households with a net income of up to €{% include num.html n=C.cap_dublin %} a year in Dublin or €{% include num.html n=C.cap_elsewhere %} elsewhere. Here is every scheme taking applications, with the facts taken from the official listing or the landlord's own page.</p>
+    <p class="actions"><a class="btn btn-accent" href="{{ '/cost-rental/eligibility/' | relative_url }}">Check if you qualify</a> <a class="btn" href="{{ '/cost-rental/how-to-apply/' | relative_url }}">How to apply</a></p>
+  </div>
+  {%- assign n = site.cost_rental | where: "slug", nxt | first %}{% assign NB = K.schemes[nxt] %}
+  <aside class="crx-next" data-next{% if nxt == "" %} hidden{% endif %} aria-labelledby="crx-next-h">
+    <h2 id="crx-next-h">Closes next</h2>
+    <a class="crx-next-name" data-next-link href="{{ n.url | relative_url }}">{{ n.name }}</a>
+    <p class="crx-next-place" data-next-place>{{ n.place }}, by {{ n.provider }}</p>
+    <p class="crx-clock" role="timer" aria-hidden="true"><span data-u="d"><b>0</b> <small>days</small></span><span data-u="h"><b>00</b> <small>hours</small></span><span data-u="m"><b>00</b> <small>minutes</small></span><span data-u="s"><b>00</b> <small>seconds</small></span></p>
+    <p class="crx-next-when" data-next-when>Closes {{ NB.closes_label }}</p>
+  </aside>
 </div>
+<p class="crx-note" role="note"><strong>An independent guide, not an official site.</strong> Apply only through the landlord's own website, linked on each scheme. The landlord decides who qualifies, and its official page always comes first.</p>
 
-<section class="cr-hub" aria-label="Cost Rental schemes">
-  <p class="cr-filter" hidden><label for="cr-county">Show schemes in</label>
-    <select id="cr-county" data-county-filter><option value="">All counties</option>{% for c in K.counties %}<option value="{{ c }}">Co. {{ c }}</option>{% endfor %}</select></p>
+<section class="crx-board" data-board aria-label="Cost Rental schemes">
+  <form class="crx-filters" data-filters hidden>
+    <fieldset class="crx-chips"><legend>County</legend>
+      <label><input type="radio" name="county" value="" checked><span>All</span></label>
+      {%- for c in K.counties %}<label><input type="radio" name="county" value="{{ c }}"><span>{{ c }}</span></label>{% endfor %}
+    </fieldset>
+    {%- assign allsizes = "" %}{% for s in K.schemes %}{% for r in s[1].rows %}{% assign allsizes = allsizes | append: " " | append: r.size %}{% endfor %}{% endfor %}
+    <fieldset class="crx-chips"><legend>Home size</legend>
+      <label><input type="radio" name="size" value="" checked><span>Any</span></label>
+      {%- assign sizes = "studio 1-bed 2-bed 3-bed 4-bed" | split: " " %}{% for z in sizes %}{% if allsizes contains z %}<label><input type="radio" name="size" value="{{ z }}"><span>{{ z | replace: "-", " " | capitalize }}</span></label>{% endif %}{% endfor %}
+    </fieldset>
+  </form>
   {%- assign closed = K.order.closed | concat: K.order.postponed | concat: K.order.withdrawn %}
-  {%- assign groups = "open|Open for applications|No scheme is taking applications right now. Follow the free alerts above to hear when a new one is listed.;soon|Opening soon|Nothing announced yet.;closed|Recently closed|None yet." | split: ";" %}
+  {%- assign groups = "open|Open for applications|No scheme is taking applications right now. Follow the free alerts below to hear when a new one is listed.;soon|Opening soon|Nothing announced yet.;closed|Recently closed|None yet." | split: ";" %}
   {%- for g in groups %}{% assign p = g | split: "|" %}
   {%- if p[0] == "open" %}{% assign slugs = K.order.open %}{% elsif p[0] == "soon" %}{% assign slugs = K.order["opening soon"] %}{% else %}{% assign slugs = closed %}{% endif %}
-  <h2 id="{{ p[0] }}">{{ p[1] }}</h2>
-  <p class="muted" data-empty="{{ p[0] }}"{% if slugs.size > 0 %} hidden{% endif %}>{{ p[2] }}</p>
-  <ul class="grid cr-list" data-list="{{ p[0] }}">
-    {%- for slug in slugs %}{% assign d = site.cost_rental | where: "slug", slug | first %}{% include cr-card.html d=d %}{% endfor %}
-  </ul>
+  <div class="crx-group crx-{{ p[0] }}">
+    <h2 id="{{ p[0] }}">{{ p[1] }} <span class="crx-count" data-count="{{ p[0] }}">{{ slugs.size }}</span></h2>
+    {%- if p[0] != "closed" %}
+    <div class="crx-axis" data-axis aria-hidden="true"><span>Scheme</span><span>Rent</span><span data-ticks>Time left to apply</span></div>
+    {%- endif %}
+    <p class="crx-empty" data-empty="{{ p[0] }}"{% if slugs.size > 0 %} hidden{% endif %}>{{ p[2] }}</p>
+    <ul class="crx-rows" data-list="{{ p[0] }}">
+      {%- for slug in slugs %}{% assign d = site.cost_rental | where: "slug", slug | first %}{% include cr-card.html d=d %}{% endfor %}
+    </ul>
+  </div>
   {%- endfor %}
+  {% include cr-alerts.html %}
 </section>
+</div>
 
 <div class="prose">
 <h2 id="what">What is Cost Rental?</h2>
