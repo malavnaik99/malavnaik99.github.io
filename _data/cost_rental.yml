@@ -6,8 +6,15 @@ alerts:
   telegram: ""   # e.g. https://t.me/<channel name>, once you've created the channel
   paste_drafts: false   # true: also open an issue with each alert's text, to paste into a channel you post to by hand
 #
+# auto_publish: true → a new scheme on the national listing (newstarterhomes.ie/rent/, the first source below) goes on the
+#   site by itself, and the robot keeps it up to date (its file has `auto: true`). It publishes only facts that read
+#   cleanly and agree with each other; anything else opens an issue for a person. Malav chose this on 8 Dec 2026.
+#   false → the old way: a change on that page opens an issue, and a person adds the scheme.
+auto_publish: true
+#
 # sources: there is no official feed, so the watcher reads these pages.
-#   check: auto    → read by the watcher; a change opens an issue so the new or changed scheme gets added
+#   check: auto    → read by the watcher; a change opens an issue so the new or changed scheme gets added (the
+#                    national listing instead publishes by itself while auto_publish is true)
 #   check: manual  → the site refuses automated visits (robots or a 403), so it is listed for people to check by hand
 # Checked on 7 Dec 2026: robots.txt allows every "auto" page below, and the watcher checks it again on every run.
 sources:

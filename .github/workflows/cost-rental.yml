@@ -1,9 +1,12 @@
 # Cost Rental watch (scripts/cost_rental.py). What to do when it breaks: docs/ireland-living/RUNBOOK.md.
 #
 # Three times a day it reads each official Cost Rental page in _data/cost_rental.yml:
-# - a page changed → an issue "Cost Rental watch: <landlord> page changed" with the changed lines. You ask Claude to
-#   add or update the scheme; Claude prepares the change; you check it against the official page and merge it.
-#   Nothing reaches the site without that check.
+# - a new scheme on the national listing (newstarterhomes.ie/rent/) → published by itself and kept up to date (its file
+#   has `auto: true`), only when every fact reads cleanly; the commit then starts "Deploy site to Pages". Anything it
+#   can't read cleanly → one issue "Cost Rental watch: some schemes couldn't be published automatically".
+#   Off switch: auto_publish in _data/cost_rental.yml.
+# - any other official page changed → an issue "Cost Rental watch: <landlord> page changed" with the changed lines.
+#   You ask Claude to add or update the scheme by hand.
 # - a page can't be read for 2 days → one issue, which closes itself when every page reads again.
 # - a scheme opened or closed since the last run → starts "Deploy site to Pages", so the list, the scheme pages and
 #   the RSS feed show the new status (visitors with JavaScript already see it update on time).
@@ -11,7 +14,7 @@
 #   Telegram channel (and, if switched on, an issue with the text to paste by hand), each sent once (docs/ireland-living/alerts-log.json).
 #   It also runs right after every deploy, so a newly merged scheme is announced within minutes.
 # - the watcher itself fails → an issue "Cost Rental watch: the watcher failed", closed after the next good run.
-# The only thing it commits is the alerts log. Its memory of each page lives in the Actions cache, not the repo.
+# It commits only the schemes it publishes and the alerts log. Its memory of each page lives in the Actions cache.
 name: Cost Rental watch
 
 on:
@@ -30,7 +33,7 @@ on:
     types: [completed]
 
 permissions:
-  contents: write  # save the alerts log (who was told what), so no alert is ever sent twice
+  contents: write  # save the schemes it publishes, and the alerts log (who was told what) so no alert goes twice
   issues: write    # open / close the watch issues
   actions: write   # start the deploy workflow
 
@@ -100,7 +103,7 @@ jobs:
           path: .cache/cost-rental
           key: cost-rental-${{ github.ref_name }}-${{ github.run_id }}
 
-      - name: Rebuild the site when a scheme opened or closed
+      - name: Rebuild the site when a scheme was published, changed, opened or closed
         if: steps.watch.outputs.rebuild == 'yes' && github.ref_name == 'main'
         run: gh workflow run static.yml --ref main
 

@@ -2,7 +2,7 @@
 layout: default
 ---
 {%- comment -%}
-One Cost Rental scheme: /cost-rental/<file name>/, from _cost_rental/<file name>.md (facts only, checked against the
+One Cost Rental scheme: /cost-rental/<file name>/, from _cost_rental/<file name>.md (facts only, from the
 official page, see docs/ireland-living/RUNBOOK.md). Status, Irish-time dates, the 35% figures and the private-rent
 comparison come from _data/cost_rental_build.json, written by `python3 scripts/cost_rental.py export` in the deploy.
 {%- endcomment -%}
@@ -20,7 +20,7 @@ comparison come from _data/cost_rental_build.json, written by `python3 scripts/c
 
 <table class="cr-facts">
   <tr><th scope="row">Landlord</th><td>{{ page.provider }}</td></tr>
-  <tr><th scope="row">Where</th><td>{{ page.place }} ({{ page.council }} area)</td></tr>
+  <tr><th scope="row">Where</th><td>{{ page.place }}{% if page.council %} ({{ page.council }} area){% endif %}</td></tr>
   {%- if page.homes %}<tr><th scope="row">Homes</th><td>{{ page.homes }}</td></tr>{% endif %}
   {%- if B.opens_label != "" %}<tr><th scope="row">Applications open</th><td>{{ B.opens_label }}</td></tr>{% endif %}
   <tr><th scope="row">Applications close</th><td>{% if B.closes_label != "" %}{{ B.closes_label }} (Irish time){% else %}Not published yet: check the official page{% endif %}</td></tr>
@@ -55,7 +55,7 @@ comparison come from _data/cost_rental_build.json, written by `python3 scripts/c
 <ul>{% for h in page.history %}<li>{{ h.date | date: "%-d %B %Y" }}: {{ h.change }}</li>{% endfor %}</ul>
 {%- endif %}
 
-<div class="card" style="border-left:4px solid var(--dg-warn)" role="note"><p style="margin:0">Facts checked against the <a href="{{ page.source_url }}">official page</a> on <time datetime="{{ page.verified | date: '%Y-%m-%d' }}">{{ page.verified | date: "%-d %B %Y" }}</time>. This is an independent guide, not the landlord: the official page always comes first, and only the landlord decides who qualifies.</p></div>
+<div class="card" style="border-left:4px solid var(--dg-warn)" role="note"><p style="margin:0">{% if page.auto %}Facts taken automatically from the <a href="{{ page.source_url }}">official listing</a>, which a robot reads again three times a day; they last changed on{% else %}Facts checked against the <a href="{{ page.source_url }}">official page</a> on{% endif %} <time datetime="{{ page.verified | date: '%Y-%m-%d' }}">{{ page.verified | date: "%-d %B %Y" }}</time>. This is an independent guide, not the landlord: the official page always comes first, and only the landlord decides who qualifies.</p></div>
 
 {% include cr-alerts.html %}
 

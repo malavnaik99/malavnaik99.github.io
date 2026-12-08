@@ -21,6 +21,10 @@ correction is listed here; the sections below are unchanged.
   it. It is now the main page watched.
 - **The watcher opens an issue, not a draft pull request.** Reading facts out of a page automatically isn't reliable
   enough; a person writes each scheme from the official page instead (with Claude's help).
+  **Changed on 8 Dec 2026 (Malav's choice):** schemes on the national listing (newstarterhomes.ie/rent/) are now
+  published automatically. Its pages share one layout, and the robot cross-checks each page against itself (cheapest
+  rent = "Starting From", sizes = "Bedrooms", homes = "Availability") and publishes nothing it can't read cleanly; the
+  other sources still open an issue. Tested on all six schemes open that day: every fact matched the hand-made files.
 - **The alerts log lives at `docs/ireland-living/alerts-log.json`** (not published), not `data/cost-rental/`.
 - **Rents can include cents** (e.g. €1,346.59) and **some schemes publish no closing date**; both are handled.
 - **Some landlords' sites refuse automated visits** (Tuath, monaghan.ie answer 403). Their schemes are taken from

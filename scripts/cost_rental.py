@@ -4,27 +4,32 @@
     python3 scripts/cost_rental.py check           every scheme in _cost_rental/ is complete and sensible (every deploy)
     python3 scripts/cost_rental.py export          _data/cost_rental_build.json for the pages: status, Irish dates, rent
                                                    comparison (every deploy, after check; not committed)
-    python3 scripts/cost_rental.py watch           3 times a day: did an official page change? (one issue per page)
+    python3 scripts/cost_rental.py watch           3 times a day: publish new and changed schemes from the national
+                                                   listing; did any other official page change? (one issue per page)
     python3 scripts/cost_rental.py notify          after each check: free alerts for schemes on the live site
                                                    (Telegram channel post, plus an optional copy-paste issue), each sent once
     python3 scripts/cost_rental.py notify-test @x  post a sample alert to a test Telegram channel (nothing logged)
     python3 scripts/cost_rental.py fetch URL ...   print a page's text and links, to add a scheme from GitHub's servers
                                                    (add --grep WORD to also see the raw HTML around WORD)
 
-A scheme is one file, _cost_rental/<name>.md, whose front matter holds only facts checked on the landlord's own
-page (see docs/ireland-living/RUNBOOK.md for the fields). Nothing is published without a person checking it:
-the watcher only opens an issue saying which official page changed and what changed on it.
+A scheme is one file, _cost_rental/<name>.md, whose front matter holds only facts from its official page (see
+docs/ireland-living/RUNBOOK.md for the fields). Schemes on the Housing Agency's national listing (LISTING) are
+published and kept up to date by the watcher itself (files with `auto: true`; Malav chose this on 8 Dec 2026), but only
+when every fact reads cleanly and agrees with the rest of the page: anything odd opens an issue instead. For every other
+official page, the watcher only opens an issue saying what changed, and a person adds the scheme.
 
 The watcher keeps the last copy of each page in .cache/cost-rental/ (restored between runs by the workflow's
 cache, never committed), because some landlords' terms forbid storing copies of their pages in public.
 """
 import datetime as dt
 import difflib
+import html as htmllib
 from decimal import ROUND_CEILING, Decimal
 import json
 import os
 import re
 import sys
+import unicodedata
 import urllib.parse
 import urllib.robotparser
 from pathlib import Path
@@ -42,6 +47,7 @@ RULES = ROOT / "_data/ireland_rates.json"  # income limits and the 35% test, eac
 BUILD = ROOT / "_data/cost_rental_build.json"
 ALERTS_LOG = ROOT / "docs/ireland-living/alerts-log.json"  # every alert ever sent: what makes each one go out once
 SETTINGS = ROOT / "_data/cost_rental.yml"
+LISTING = "https://newstarterhomes.ie/rent/"  # the Housing Agency's national listing: its schemes are published automatically
 SCHEMES = ROOT / "_cost_rental"
 CACHE = ROOT / ".cache/cost-rental"
 IRL = ZoneInfo("Europe/Dublin")
@@ -50,9 +56,10 @@ RUN_URL = f"{os.environ.get('GITHUB_SERVER_URL', '')}/{os.environ.get('GITHUB_RE
 DUBLIN_COUNCILS = {"Dublin City Council", "Dún Laoghaire-Rathdown County Council", "Fingal County Council",
                    "South Dublin County Council"}
 SIZES = ("studio", "1-bed", "2-bed", "3-bed", "4-bed")
-REQUIRED = ("title", "description", "name", "place", "county", "council", "provider", "rents", "apply_url", "source_url",
-            "verified", "added")
-OPTIONAL = ("opens", "closes", "homes", "rent_place", "allocation_plan", "note", "status", "history", "rents_from")
+REQUIRED = ("title", "description", "name", "place", "county", "provider", "rents", "apply_url", "source_url", "verified",
+            "added")
+OPTIONAL = ("opens", "closes", "homes", "rent_place", "allocation_plan", "note", "status", "history", "rents_from",
+            "council", "auto")
 STATUSES = ("postponed", "withdrawn", "closed")  # set by hand only when the dates can't say (e.g. no closing date)
 RESERVED = {"eligibility", "how-to-apply", "feed", "index"}  # page names already used under /cost-rental/
 WHEN = re.compile(r"^\d{4}-\d\d-\d\d(T\d\d:\d\d(:\d\d)?[+-]\d\d:\d\d)?$")  # a date, or a date and Irish time with offset
@@ -76,7 +83,11 @@ FAIL_DAYS = 2  # a page unreadable for this long gets an issue (shorter outages 
 # ---------- reading and checking scheme files ----------
 
 def front_matter(path):
-    parts = path.read_text(encoding="utf-8").split("---", 2)
+    return front_matter_of(path.read_text(encoding="utf-8"))
+
+
+def front_matter_of(text):
+    parts = text.split("---", 2)
     if len(parts) < 3 or parts[0].strip():
         raise ValueError("doesn't start with front matter between --- lines")
     return yaml.safe_load(parts[1]) or {}
@@ -129,7 +140,7 @@ def problems_in(slug, s, today=None):
     if s.get("county") and s["county"] not in COUNTIES:
         out.append(f"county '{s['county']}' must be one of the 26 counties, written like 'Dublin'")
     if s.get("council") and s.get("county") == "Dublin" and s["council"] not in DUBLIN_COUNCILS:
-        out.append(f"a Dublin scheme's council must be one of {sorted(DUBLIN_COUNCILS)} (it sets the income limit)")
+        out.append(f"a Dublin scheme's council must be one of {sorted(DUBLIN_COUNCILS)}, or left out")
     for k in ("apply_url", "source_url"):
         host = urllib.parse.urlsplit(str(s.get(k, ""))).netloc
         if s.get(k) and (not str(s[k]).startswith("https://") or not host.endswith(".ie")):
@@ -224,7 +235,7 @@ def page_data(schemes, rules, now):
     cap = {True: rules["cap_dublin"], False: rules["cap_elsewhere"]}
     out, order = {}, {"open": [], "opening soon": [], "closed": [], "postponed": [], "withdrawn": []}
     for slug, s in schemes.items():
-        dublin = s["council"] in DUBLIN_COUNCILS
+        dublin = s["county"] == "Dublin"  # County Dublin is exactly the four Dublin council areas of the €66,000 limit
         rows = []
         for size in SIZES:
             rent = s["rents"].get(size)
@@ -329,8 +340,10 @@ def watch():
     state = json.loads(state_file.read_text()) if state_file.exists() else {}
     now = dt.datetime.now(dt.timezone.utc)
     existing = open_issues("Cost Rental watch: ") if live else {}
-    unreadable = []
-    for src in yaml.safe_load(SETTINGS.read_text(encoding="utf-8"))["sources"]:
+    settings = yaml.safe_load(SETTINGS.read_text(encoding="utf-8"))
+    auto = settings.get("auto_publish") is True
+    unreadable, written, not_published = [], [], []
+    for src in settings["sources"]:
         if src.get("check") != "auto" or src["id"].startswith("_"):
             continue
         sid, url, st = src["id"], src["url"], state.setdefault(src["id"], {})
@@ -350,7 +363,12 @@ def watch():
         text = main_text(body)
         new_hash, old_hash = fingerprint(text), st.get("hash")
         snap = CACHE / f"{sid}.txt"
-        if old_hash and new_hash != old_hash and snap.exists():
+        if auto and url == LISTING:  # published straight from the page, so no "page changed" issue to act on
+            try:
+                written, not_published = publish(body, now, live)
+            except ValueError as e:
+                not_published = [f"The listing itself ({url}): {e}"]
+        elif old_hash and new_hash != old_hash and snap.exists():
             added, removed = changed_lines(snap.read_text(encoding="utf-8"), text)
             if added or removed:
                 links = links_for(body, final, added)
@@ -367,29 +385,45 @@ def watch():
         print(f"{sid}: ok{' (changed)' if old_hash and new_hash != old_hash else ''}")
         st.update(hash=new_hash, ok_at=now.isoformat())
         snap.write_text(text, encoding="utf-8")
+    if written and live:
+        commit(written, f"Cost Rental: {len(written)} scheme{'s' if len(written) > 1 else ''} published or updated "
+               "from the official listing")
     since = dt.datetime.fromisoformat(state.get("_rebuild_checked", now.isoformat()))
-    rebuild = rebuild_due(load_schemes(), since, now)
+    rebuild = rebuild_due(load_schemes(), since, now) or bool(written)
     state["_rebuild_checked"] = now.isoformat()
     state_file.write_text(json.dumps(state, indent=1))
-    print(f"Rebuild the site for a scheme that opened or closed: {'yes' if rebuild else 'no'}")
+    print(f"Rebuild the site for a new, changed, opened or closed scheme: {'yes' if rebuild else 'no'}")
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
             fh.write(f"rebuild={'yes' if rebuild else 'no'}\n")
 
-    title = "Cost Rental watch: some official pages can't be read"
-    if unreadable and title in existing:
-        print(f"Still unreadable (issue #{existing[title]} already open): {unreadable}")  # no comment 3 times a day
-    elif unreadable:
-        report(title, "**What broke:** the watcher couldn't read these official pages, so a new scheme on them "
-               "wouldn't be noticed:\n" + "\n".join(f"- {u}" for u in unreadable) +
-               "\n\n**Likely cause:** the site is down, moved the page, or now blocks automated visits.\n\n"
-               "**How to fix it:** open each link. If the page moved, ask Claude to update its address in "
-               "`_data/cost_rental.yml`. If it works in your browser, wait a day: short outages fix "
-               f"themselves. This issue closes itself once every page reads again.\n\nRun log: {RUN_URL}", live, existing)
-    elif live and title in existing:
-        gh("POST", f"/issues/{existing[title]}/comments", {"body": f"Fixed: every page read fine ({RUN_URL})."})
-        gh("PATCH", f"/issues/{existing[title]}", {"state": "closed"})
+    standing("Cost Rental watch: some official pages can't be read", unreadable,
+             "**What broke:** the watcher couldn't read these official pages, so a new scheme on them "
+             "wouldn't be noticed:\n" + "\n".join(f"- {u}" for u in unreadable) +
+             "\n\n**Likely cause:** the site is down, moved the page, or now blocks automated visits.\n\n"
+             "**How to fix it:** open each link. If the page moved, ask Claude to update its address in "
+             "`_data/cost_rental.yml`. If it works in your browser, wait a day: short outages fix "
+             f"themselves. This issue closes itself once every page reads again.\n\nRun log: {RUN_URL}", live, existing)
+    standing("Cost Rental watch: some schemes couldn't be published automatically", not_published,
+             "**What happened:** these schemes are on the official listing, but the robot didn't put them on the site "
+             "(or didn't update them), because a fact was missing or didn't agree with the rest of the page:\n"
+             + "\n".join(f"- {u}" for u in not_published) +
+             "\n\n**The site is fine:** nothing uncertain was published.\n\n**What to do:** paste this issue into "
+             "Claude Code: *\"Add these Cost Rental schemes by hand\"*. If a scheme no longer matters (it closes soon), "
+             "do nothing. This issue closes itself once every scheme on the listing reads cleanly or is on the site."
+             f"\n\nRun log: {RUN_URL}", live, existing)
     return 0
+
+
+def standing(title, items, body, live, existing):
+    """One issue for a problem that lasts: opened once (no comment 3 times a day), closed by itself when it's gone."""
+    if items and title in existing:
+        print(f"Still the case (issue #{existing[title]} already open): {items}")
+    elif items:
+        report(title, body, live, existing)
+    elif live and title in existing:
+        gh("POST", f"/issues/{existing[title]}/comments", {"body": f"Fixed: all clear on this run ({RUN_URL})."})
+        gh("PATCH", f"/issues/{existing[title]}", {"state": "closed"})
 
 
 def rebuild_due(schemes, since, now):
@@ -417,6 +451,259 @@ def fetch_print(urls):
                 print(f"LINK {text[:80]} -> {urllib.parse.urljoin(final, href)}")
         for m in re.finditer(re.escape(grep), body, re.I) if grep else ():
             print("HTML …" + re.sub(r"\s+", " ", body[max(0, m.start() - 300):m.end() + 100]) + "…")
+
+
+# ---------- publishing straight from the national listing (LISTING) ----------
+#
+# Only facts are taken (name, place, landlord, rents, homes, closing date, links), never the page's own text. A new
+# scheme is published only if it reads cleanly: every home in the table has a size and a rent, the cheapest rent
+# matches "Starting From", the sizes match "Bedrooms", the homes add up to "Availability", and the file passes the same
+# check as every deploy. Otherwise one issue lists it, and a person adds it by hand (a hand-made file is never touched).
+
+SIZE_RE = re.compile(r"(?i)\b(?:(studio)|(one|two|three|four|[1-4])[\s-]*bed)")
+HEAD_RE = re.compile(r"(?i)^(property type|number of homes|size|ber|cost rent|.*reduction|.*open market)")
+EURO_RE = re.compile(r"€\s?(\d{1,3}(?:,\d{3})+|\d+)(\.\d\d)?")
+WORDS = {"one": "1", "two": "2", "three": "3", "four": "4"}
+TRACKED = {"place": "location", "provider": "landlord", "rents": "rents", "rents_from": "rents", "homes": "number of homes",
+           "closes": "closing date", "apply_url": "link to apply"}  # what an update may change, in plain words
+
+
+def text_lines(html):
+    return [x for x in main_text(html).splitlines() if x.strip()]
+
+
+def link_urls(html, base, text):
+    """Addresses of the links whose text is exactly `text` (e.g. 'Read More'), in page order, without repeats."""
+    out = []
+    for href, t in links(html):
+        url = urllib.parse.urljoin(base, href)
+        if htmllib.unescape(t).replace("\xa0", " ").strip().lower() == text.lower() and url not in out:
+            out.append(url)
+    return out
+
+
+def money(cell):
+    m = EURO_RE.fullmatch(cell.strip())
+    if not m:
+        raise ValueError(f"'{cell}' isn't a rent in euro")
+    n = Decimal(m.group(1).replace(",", "") + (m.group(2) or ""))
+    return int(n) if n == int(n) else float(n)
+
+
+def listing(html, base=LISTING):
+    """[(name, open?, url)] for each scheme card on one page of the listing, in page order. Each card is a heading,
+    a "#### Status" line and a "Read More" link; if those don't line up, the layout changed and nothing is guessed."""
+    cards = []
+    for chunk in main_text(html).split("\n### ")[1:]:
+        lines = [x for x in chunk.splitlines() if x.strip()]
+        if "#### Status" in lines[1:-1]:
+            cards.append((lines[0], lines[lines.index("#### Status") + 1] == "Applications Open"))
+    urls = link_urls(html, base, "Read More")
+    if not cards or len(cards) != len(urls):
+        raise ValueError(f"the listing's layout changed ({len(cards)} schemes but {len(urls)} 'Read More' links)")
+    return [(n, o, u) for (n, o), u in zip(cards, urls)]
+
+
+def scheme_from(html, url, today):
+    """One scheme page of the listing as a scheme file's fields. Raises ValueError, in plain English, if anything is
+    missing or doesn't add up, so a wrong fact never reaches the site."""
+    lines = text_lines(html)
+
+    def after(label, need=True):
+        hits = [i for i, x in enumerate(lines) if x.lower() == label.lower()]
+        if len(hits) == 1 and hits[0] + 1 < len(lines):
+            return lines[hits[0] + 1]
+        if need or hits:
+            raise ValueError(f"the page has {len(hits)} '{label}' lines, not one")
+        return None
+
+    full = next((x[3:].strip() for x in lines if x.startswith("## ")), "")
+    county = re.fullmatch(r"Co\. (\S+)", after(f"## {full}") or "")
+    place, provider = after("### Location"), after("### Approved Housing Body", False) or after("### Local Authority")
+    if not full or not county or not place.endswith(f"Co. {county.group(1)}"):
+        raise ValueError("the name, county or location isn't where it should be")
+    # the table of homes: header cells (Property Type, Number of Homes, …, Cost Rent, …), then the same number per row
+    top = next((i for i, x in enumerate(lines) if x.lower() == "property type"), None)
+    if top is None:
+        raise ValueError("there's no table of homes ('Property Type')")
+    heads = []
+    for x in lines[top:]:
+        if not HEAD_RE.match(x):
+            break
+        heads.append(x.lower())
+    cells = []
+    for x in lines[top + len(heads):]:
+        if x.startswith("#"):
+            break
+        cells.append(x)
+    rent_col = next((i for i, h in enumerate(heads) if "cost rent" in h), None)
+    homes_col = next((i for i, h in enumerate(heads) if "number of homes" in h), None)
+    if rent_col is None or not cells or len(cells) % len(heads):
+        raise ValueError(f"the table of homes doesn't line up ({len(heads)} columns, {len(cells)} cells)")
+    rows = [cells[i:i + len(heads)] for i in range(0, len(cells), len(heads))]
+    rents, every, count = {}, {}, 0
+    for r in rows:
+        m = SIZE_RE.search(r[0])
+        if not m:
+            raise ValueError(f"can't tell the size of '{r[0]}'")
+        size = "studio" if m.group(1) else f"{WORDS.get(m.group(2).lower(), m.group(2))}-bed"
+        rent = money(r[rent_col])
+        rents[size] = min(rents.get(size, rent), rent)
+        every.setdefault(size, set()).add(rent)
+        if homes_col is not None:
+            if not r[homes_col].isdigit():
+                raise ValueError(f"'{r[homes_col]}' isn't a number of homes")
+            count += int(r[homes_col])
+    # cross-checks against the page's own summary, when it gives one
+    start, beds, avail = after("### Starting From", False), after("### Bedrooms", False), after("### Availability", False)
+    if start and abs(money(start) - min(rents.values())) >= 1:
+        raise ValueError(f"'Starting From' says {start}, but the cheapest rent in the table is €{euro(min(rents.values()))}")
+    if beds and {s.split("-")[0] for s in rents} != set(re.findall(r"\d", beds)) | ({"studio"} if "studio" in beds.lower() else set()):
+        raise ValueError(f"'Bedrooms' says {beds}, but the table has {', '.join(rents)}")
+    homes = int(re.fullmatch(r"(\d+) Units?", avail).group(1)) if avail and re.fullmatch(r"(\d+) Units?", avail) else None
+    if avail and (homes is None or homes_col is not None and count != homes):
+        raise ValueError(f"'Availability' says {avail}, but the table adds up to {count} homes")
+    closes = after("Applications Close:", False)
+    if closes:
+        try:
+            closes = dt.datetime.strptime(closes, "%d %B %Y at %H:%M").replace(tzinfo=IRL).isoformat()
+        except ValueError:
+            raise ValueError(f"can't read the closing date '{closes}'") from None
+    apply = next((u for u in link_urls(html, url, "Apply Now")
+                  if u.startswith("https://") and urllib.parse.urlsplit(u).netloc.endswith(".ie")), url)
+    name = full.split(",")[0].strip()          # "Kilcarbery Grange, Clondalkin, Dublin 22" → "Kilcarbery Grange"
+    town = place.rsplit(", Co. ", 1)[0].split(", ")[-1]
+    s = {"title": f"{name}{'' if town.lower() in name.lower() else ', ' + town}: Cost Rental homes",
+         "description": (f"{homes or 'New'} Cost Rental home{'' if homes == 1 else 's'} at {name}, {place}, let by "
+                         f"{provider}, from €{euro(min(rents.values()))} a month."
+                         + (f" Applications close {label(closes)}." if closes else "")),
+         "name": name, "place": place, "county": county.group(1), "provider": provider}
+    s.update({"homes": homes} if homes else {})
+    s["rents"] = {k: rents[k] for k in SIZES if k in rents}
+    s.update({"rents_from": True} if any(len(v) > 1 for v in every.values()) else {})
+    s.update({"closes": closes} if closes else {})
+    s.update(apply_url=apply, source_url=url, auto=True, verified=today, added=today)
+    return s
+
+
+class PlainDumper(yaml.SafeDumper):
+    def ignore_aliases(self, data):  # no "&id001" shortcuts for repeated dates: Jekyll may refuse them
+        return True
+
+
+def slug_for(name, taken):
+    base = re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower())
+    base, n = base.strip("-") or "scheme", 2
+    slug = base
+    while slug in taken or slug in RESERVED:
+        slug, n = f"{base}-{n}", n + 1
+    return slug
+
+
+def scheme_text(s):
+    """The file, checked to read back exactly as meant (so a stray character can never break a deploy)."""
+    text = ("---\n# Published automatically from the official listing by scripts/cost_rental.py, which keeps it up to\n"
+            "# date. To correct it by hand, also delete the `auto: true` line, or the robot will change it back.\n"
+            + yaml.dump(s, Dumper=PlainDumper, sort_keys=False, allow_unicode=True, width=1000) + "---\n")
+    if front_matter_of(text) != s:
+        raise ValueError("the file wouldn't read back exactly as written")
+    return text
+
+
+def norm(name):
+    return re.sub(r"[^a-z0-9]", "", name.split(",")[0].lower())
+
+
+def publish(first_page, now, live):
+    """New schemes on the listing become files; files with `auto: true` follow their official page. Returns (files
+    written, problems for the issue)."""
+    today, schemes, problems, written = now.astimezone(IRL).date(), load_schemes(), [], []
+    cards, page, html = [], 1, first_page
+    while True:  # open schemes come first: read on while a whole page of them is open (12 a page)
+        got = listing(html, f"{LISTING}?page={page}" if page > 1 else LISTING)
+        cards += got
+        if not all(o for _, o, _ in got) or page == 5:
+            break
+        page += 1
+        st, _, html = fetch(f"{LISTING}?page={page}")
+        if st != "ok":
+            break  # no more pages (or not today: the next run reads it)
+    on_list = {u: o for _, o, u in cards}
+    known = {s.get(k) for s in schemes.values() for k in ("source_url", "apply_url")}
+    sources = {s["source_url"] for s in schemes.values()}  # not apply links: one landlord page can serve many schemes
+    open_names = {norm(s["name"]) for s in schemes.values() if status(s, now) in ("open", "opening soon")}
+
+    def save(slug, s, why):
+        text = scheme_text(s)
+        print(f"{why}: _cost_rental/{slug}.md\n{text}")
+        if live:
+            (SCHEMES / f"{slug}.md").write_text(text, encoding="utf-8")
+        written.append(SCHEMES / f"{slug}.md")
+
+    for name, is_open, url in cards:
+        if not is_open or url in known or norm(name) in open_names:
+            continue  # closed, already on the site, or listed there from the landlord's own page
+        st, _, body = fetch(url)  # same site as the listing, whose robots.txt the watcher has just checked
+        try:
+            if st != "ok":
+                raise ValueError(f"its page can't be read ({body[:60]})")
+            s = scheme_from(body, url, today)
+            if s["apply_url"] in sources:
+                continue
+            slug = slug_for(s["name"], set(schemes))
+            if problems_in(slug, s, today):
+                raise ValueError("; ".join(problems_in(slug, s, today)))
+            if status(s, now) != "open":
+                continue  # its closing time has passed already
+        except ValueError as e:
+            problems.append(f"{name} ({url}): {e}")
+            continue
+        schemes[slug] = s
+        save(slug, s, "New scheme")
+    for slug, old in schemes.items():  # keep the robot's own files in step with their official page
+        if not old.get("auto") or SCHEMES / f"{slug}.md" in written or status(old, now) != "open":
+            continue
+        url, change = old["source_url"], None
+        if on_list.get(url) is False:
+            new, change = {**old, "status": "closed"}, "The official listing now says applications are closed"
+        else:
+            st, _, body = fetch(url)
+            if st == "broken":
+                new, change = {**old, "status": "closed"}, "Taken off the official listing"
+            elif st != "ok":
+                continue  # can't tell today: try again next run
+            else:
+                try:
+                    fresh = scheme_from(body, url, today)
+                except ValueError as e:
+                    problems.append(f"{old['name']} ({url}), already on the site, not updated: {e}")
+                    continue
+                # the page's facts, in the usual field order; everything else (name, added, history, anything
+                # added by hand such as rent_place) stays as it was
+                new = {**fresh, **{k: v for k, v in old.items() if k not in TRACKED and k not in ("title", "description")}}
+                what = sorted({TRACKED[k] for k in TRACKED if old.get(k) != new.get(k)})
+                if what:
+                    change = "Updated from the official listing: " + ", ".join(what) + (
+                        f" (now closing {label(new['closes'])})" if "closing date" in what and new.get("closes") else "")
+        if change:
+            new = {**new, "verified": today, "history": (old.get("history") or []) + [{"date": today, "change": change}]}
+            if problems_in(slug, new, today):
+                problems.append(f"{old['name']} ({url}), already on the site, not updated: "
+                                + "; ".join(problems_in(slug, new, today)))
+                continue
+            save(slug, new, "Updated")
+    return written, problems
+
+
+def commit(paths, why):
+    """Commit these files to main and push, as the Actions bot (only on GitHub, for the live run)."""
+    import subprocess
+    run = lambda *a: subprocess.run(a, check=True, cwd=ROOT)  # noqa: E731
+    run("git", "add", "--", *map(str, paths))
+    run("git", "-c", "user.name=github-actions[bot]", "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com",
+        "commit", "-q", "-m", why)
+    run("git", "pull", "-q", "--rebase", "origin", "main")
+    run("git", "push", "-q", "origin", "HEAD:main")  # if this fails, the run stops with an error (and an issue)
 
 
 # ---------- free alerts: Telegram channel, copy-paste drafts ----------
@@ -502,15 +789,8 @@ def chat_of(link):
 
 def save_log(log, why, live):
     ALERTS_LOG.write_text(json.dumps(log, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    if not live:
-        return
-    import subprocess
-    run = lambda *a: subprocess.run(a, check=True, cwd=ROOT)  # noqa: E731
-    run("git", "add", str(ALERTS_LOG))
-    run("git", "-c", "user.name=github-actions[bot]", "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com",
-        "commit", "-q", "-m", f"Cost Rental alerts: {why}")
-    run("git", "pull", "-q", "--rebase", "origin", "main")
-    run("git", "push", "-q", "origin", "HEAD:main")  # if this fails, the run stops before sending anything
+    if live:
+        commit([ALERTS_LOG], f"Cost Rental alerts: {why}")  # if this fails, the run stops before sending anything
 
 
 def notify():
@@ -595,7 +875,7 @@ def self_test():
     def bad(**kw):
         return problems_in("the-crossings", {**good, **kw}, today)
     assert bad(rents={"1 bed": 1380}) and bad(rents={"1-bed": "€1,380"}) and bad(rents={"1-bed": 13800})
-    assert bad(county="Co. Dublin") and bad(council="Dublin County Council")       # sets the income limit: must be exact
+    assert bad(county="Co. Dublin") and bad(council="Dublin County Council")       # a council, if given, must be exact
     assert bad(source_url="http://lda.ie/x") and bad(apply_url="https://example.com/apply")
     assert bad(closes="2026-12-09T12:00:00+01:00")                                  # December is GMT, not summer time
     assert not bad(closes="2027-06-09T12:00:00+01:00", opens="2027-06-01")          # June is summer time
@@ -681,7 +961,98 @@ def self_test():
     assert links_for(html, "https://lda.ie/homes/", added) == ["https://lda.ie/homes/new-scheme"]
     card = '<a href="/x/new-scheme-relets" class="cover" aria-label="New Scheme, Lucan"></a>'
     assert links(card) == [("/x/new-scheme-relets", "New Scheme, Lucan")]                   # a picture card's link
+    import contextlib
+    import io
+    with contextlib.redirect_stdout(io.StringIO()):  # the files it would write: not needed in the deploy log
+        self_test_publish()
     print("cost_rental self-test passed")
+
+
+def self_test_publish():
+    """Publishing from the national listing, on made-up pages laid out like the real ones."""
+    def raises(f):
+        try:
+            f()
+        except ValueError:
+            return True
+        return False
+
+    def card(name, st, href):
+        return (f"<h3>{name}</h3><p>Prices starting from €1,200</p><h4>Status</h4><p>{st}</p><h4>Location</h4>"
+                f"<p>Lucan, Co. Dublin</p><a href='{href}'><span>Read More</span></a>")
+    two = ("<main><h2>New Homes To Rent</h2>" + card("Elm Court, Lucan", "Applications Open", "/rent/elm/")
+           + card("Ash Row", "Applications Closed", "/rent/ash/") + "</main>")
+    elm, ash = LISTING + "elm/", LISTING + "ash/"
+    assert listing(two) == [("Elm Court, Lucan", True, elm), ("Ash Row", False, ash)]
+    assert raises(lambda: listing(two.replace("Read More", "Details", 1)))   # cards and links don't line up
+    one = "<tr><td>One-bed apartment</td><td>2</td><td>€1,200</td></tr><tr><td>2 bedroom duplex</td><td>1</td><td>€1,450.50</td></tr>"
+
+    def page(rows=one, start="€1,200", beds="1 &amp; 2 Bed", avail="3 Units", close="09 June 2027 at 12:00",
+             apply="https://www.elmhousing.ie/apply/"):
+        return (f"<main><h2>Elm Court, Lucan</h2><p>Co. Dublin</p><a href='{apply}'>Apply Now&nbsp;</a>"
+                + (f"<p>Applications Close:</p><p>{close}</p>" if close else "")
+                + f"<h3>Starting From</h3><p>{start}</p><h3>Location</h3><p>Lucan, Co. Dublin</p><h3>Bedrooms</h3>"
+                f"<p>{beds}</p><h3>Availability</h3><p>{avail}</p><p>A few words about the homes.</p><table><tr>"
+                f"<th>Property Type</th><th>Number of Homes</th><th>BER Rating</th><th>Cost Rent (€)</th></tr>"
+                + re.sub(r"(<td>€)", r"<td>A2</td>\1", rows) + "</table><h3>Approved Housing Body</h3><p>Elm Housing</p>"
+                "<p>t: 01 234 5678</p></main>")
+    day = dt.date(2027, 6, 1)
+    s = scheme_from(page(), elm, day)
+    assert s == {"title": "Elm Court, Lucan: Cost Rental homes", "description": "3 Cost Rental homes at Elm Court, Lucan, "
+                 "Co. Dublin, let by Elm Housing, from €1,200 a month. Applications close Wednesday 9 June 2027 at 12:00.",
+                 "name": "Elm Court", "place": "Lucan, Co. Dublin", "county": "Dublin", "provider": "Elm Housing",
+                 "homes": 3, "rents": {"1-bed": 1200, "2-bed": 1450.5}, "closes": "2027-06-09T12:00:00+01:00",
+                 "apply_url": "https://www.elmhousing.ie/apply/", "source_url": elm, "auto": True, "verified": day,
+                 "added": day}, s                                                   # June: Irish summer time (+01:00)
+    assert problems_in("elm-court", s, day) == [] and front_matter_of(scheme_text(s)) == s
+    assert "&id" not in scheme_text(s)
+    assert scheme_from(page(apply="https://apply.example.com/"), elm, day)["apply_url"] == elm  # not .ie: the listing
+    assert "closes" not in scheme_from(page(close=""), elm, day)
+    assert scheme_from(page(one + "<tr><td>1 Bed</td><td>1</td><td>€1,260</td></tr>", avail="4 Units"),
+                       elm, day)["rents_from"] is True                      # two 1-bed rents: the cheaper, "from"
+    assert scheme_from(page("<tr><td>Studio</td><td>3</td><td>€990</td></tr>", start="€990", beds="Studio"),
+                       elm, day)["rents"] == {"studio": 990}
+    for bad_page in (page(start="€1,250"),                                 # "Starting From" isn't the cheapest rent
+                     page(beds="1, 2 &amp; 3 Bed"),                         # sizes don't match "Bedrooms"
+                     page(avail="5 Units"),                                 # homes don't add up
+                     page(one.replace("One-bed apartment", "Penthouse")),   # a home of unknown size
+                     page(one.replace("<td>2</td>", "", 1)),                # a missing cell: the table doesn't line up
+                     page(close="9th of June"),                             # a closing date that can't be read
+                     page(rows=one.replace("€1,200", "1200 a month"))):     # a rent that isn't in euro
+        assert raises(lambda: scheme_from(bad_page, elm, day)), bad_page
+    assert slug_for("Páirc an Ghleanna, Co. Mayo", set()) == "pairc-an-ghleanna-co-mayo"
+    assert slug_for("Elm Court", {"elm-court"}) == "elm-court-2" and slug_for("Feed", set()) == "feed-2"
+    # a whole run, with the official pages served from memory
+    g, now = globals(), dt.datetime(2027, 6, 1, 10, tzinfo=dt.timezone.utc)
+    saved, web, files = (g["fetch"], g["load_schemes"]), {}, {}
+    g["fetch"] = lambda u: ("ok", u, web[u]) if u in web else ("broken", u, "HTTP 404")
+    g["load_schemes"] = lambda: dict(files)
+    try:
+        web.update({elm: page(), ash: page()})
+        written, probs = publish(two, now, False)
+        assert [w.name for w in written] == ["elm-court.md"] and probs == []      # the closed one is left alone
+        files["elm-court"] = {**s, "closes": "2027-06-05T12:00:00+01:00", "rent_place": "lucan-dublin"}
+        written, probs = publish(two, now, False)                                 # the page has a new closing date
+        assert [w.name for w in written] == ["elm-court.md"] and probs == []
+        web[elm] = page(start="€9")
+        assert publish(two, now, False) == ([], [f"Elm Court ({elm}), already on the site, not updated: 'Starting "
+                                                 "From' says €9, but the cheapest rent in the table is €1,200"])
+        files["elm-court"] = s
+        web[elm] = page()
+        assert publish(two, now, False) == ([], [])                               # nothing changed: nothing written
+        assert publish(two.replace("Applications Open", "Applications Closed"), now, False)[0]  # closed early
+        del web[elm]
+        assert publish(two.replace(card("Elm Court, Lucan", "Applications Open", "/rent/elm/"), ""), now, False)[0]
+        files["elm-court"] = {k: v for k, v in s.items() if k != "auto"}           # a hand-made file: never touched
+        assert publish(two.replace("Applications Open", "Applications Closed"), now, False) == ([], [])
+        files.clear()
+        files["elm"] = {**s, "auto": None, "source_url": "https://www.elmhousing.ie/elm-court"}
+        assert publish(two, now, False) == ([], [])                               # already listed from the landlord's page
+        files.clear()
+        web[elm] = page(start="€1,250")
+        assert publish(two, now, False)[1][0].startswith("Elm Court, Lucan (https://newstarterhomes.ie/rent/elm/): 'Starting")
+    finally:
+        g["fetch"], g["load_schemes"] = saved
 
 
 if __name__ == "__main__":

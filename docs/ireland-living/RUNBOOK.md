@@ -7,11 +7,29 @@ Plain-English guide to the two Ireland Living products. Quick fixes are in `MAIN
 
 ### How it works
 1. **The watcher** (`.github/workflows/cost-rental.yml`, 06:17, 12:17 and 18:17 UTC) reads every official page in
-   `_data/cost_rental.yml`. A changed page opens an issue **"Cost Rental watch: (landlord) page changed"** with the changed
-   lines. Its memory of each page is kept in GitHub's Actions cache, never in the repo (some landlords' terms forbid copying
-   their pages).
-2. **You ask Claude** to add or update the scheme. Claude writes `_cost_rental/(scheme).md` from the official page.
-3. **You check** every rent and date against the official page, then merge. Nothing reaches the site without that.
+   `_data/cost_rental.yml`. Its memory of each page is kept in GitHub's Actions cache, never in the repo (some landlords'
+   terms forbid copying their pages).
+2. **The national listing publishes by itself** (since 8 Dec 2026, Malav's choice; off switch: `auto_publish: false` in
+   `_data/cost_rental.yml`). Each scheme marked "Applications Open" on https://newstarterhomes.ie/rent/ that isn't on the
+   site yet becomes `_cost_rental/(scheme).md` with `auto: true`, committed to `main` by the robot, which then starts the
+   deploy. Only facts are taken: name, place, county, landlord, rents, number of homes, closing date and links.
+   - **Strict:** it publishes only if every home in the table has a size and a euro rent, the cheapest rent matches
+     "Starting From", the sizes match "Bedrooms", the homes add up to "Availability", and the file passes the deploy check.
+     Otherwise nothing is published and one issue **"Cost Rental watch: some schemes couldn't be published automatically"**
+     lists the scheme and the reason (it closes itself once nothing is left to report).
+   - **Kept up to date:** on every run, each open `auto: true` scheme is read again. A new closing date, rent, number of
+     homes, landlord or link is copied over, with a line under "Changes" on its page. "Applications Closed" on the listing,
+     or the page taken down, marks it closed.
+   - **Already on the site:** a scheme is skipped if its listing page is any file's `source_url` or `apply_url`, if an
+     open scheme has the same name, or if its "Apply Now" link is a file's `source_url`. Hand-made files (no `auto: true`)
+     are never changed by the robot.
+   - **To correct a robot's file by hand:** edit it and delete its `auto: true` line, or the robot puts its facts back.
+     Adding a field it doesn't manage (`rent_place`, `note`, `allocation_plan`, `council`) is fine either way.
+   - Not covered: the "coming soon" page and schemes advertised only on a landlord's own site (LDA, councils, housing
+     bodies). Those still work the old way (3 and 4 below). It is UNVERIFIED whether every scheme appears on the listing.
+3. **Any other changed page** opens an issue **"Cost Rental watch: (landlord) page changed"** with the changed lines.
+   **You ask Claude** to add or update the scheme. Claude writes `_cost_rental/(scheme).md` from the official page.
+4. **You check** every rent and date against the official page, then merge.
 4. **The deploy** checks every scheme file (`python3 scripts/cost_rental.py check`) and works out each one's status, Irish-time
    dates, the income each rent needs at the 35% test and the average private rent nearby (`export`). A broken file stops the
    deploy; the live site keeps its last good version.
@@ -24,19 +42,22 @@ watch → Run workflow** with `fetch` set to the page's address (`gh workflow ru
 the page text in the run log. You can do the same with the button.
 
 ### A scheme file
-Facts only, no copied text. Required: `title`, `description`, `name`, `place`, `county`, `council`, `provider`, `rents`,
-`apply_url`, `source_url`, `verified`, `added`. Optional: `opens`, `closes`, `homes`, `rent_place`, `allocation_plan`,
-`note`, `status`, `history`.
+Facts only, no copied text. Required: `title`, `description`, `name`, `place`, `county`, `provider`, `rents`,
+`apply_url`, `source_url`, `verified`, `added`. Optional: `opens`, `closes`, `homes`, `council`, `rent_place`,
+`allocation_plan`, `note`, `status`, `history`, `rents_from`, `auto` (set only by the robot: see 2 above).
 
 - `rents`: `studio`, `1-bed` … `4-bed`, a number in euro a month (cents allowed: `1346.59`). If a landlord gives "from"
   prices or a range, use the lowest, add `rents_from: true` (the table then says "From"), and give the details in `note`.
 - `opens` / `closes`: Irish time with its offset, in quotes: `"2026-12-09T12:00:00+00:00"` in winter, `+01:00` in summer.
   A date alone (`2026-12-09`) means the end of that day. No `closes` = "no closing date published".
-- `council`: for a Dublin scheme, one of the four Dublin councils exactly (it decides the €66,000 / €59,000 limit).
+- `county`: decides the income limit (Dublin: €66,000, as County Dublin is exactly the four Dublin council areas; anywhere
+  else: €59,000).
+- `council`: optional, shown next to the place. For a Dublin scheme, one of the four Dublin councils exactly.
 - `rent_place`: a place id from `data/rent/rents.json` for the private-rent comparison (the check lists them if it's wrong).
 - `status`: only `postponed`, `withdrawn` or `closed` (closed early). Otherwise the status comes from the dates.
 - `history`: a list of `{date, change}` for changes after listing (a new closing date, a rent correction).
-- `verified`: the day you checked it against the official page. `added`: the day it was first listed.
+- `verified`: the day it was checked against the official page (for a robot's file: the day its facts last changed).
+  `added`: the day it was first listed.
 - **A re-let** (the same development advertised again later): give it a new file or a new `added` date, so the alert goes
   out again.
 

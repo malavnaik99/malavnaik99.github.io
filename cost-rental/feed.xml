@@ -11,7 +11,7 @@ scheme; its link never changes, so feed readers don't show a scheme twice when i
 <title>Cost Rental homes in Ireland | malavnaik.com</title>
 <link>{{ '/cost-rental/' | absolute_url }}</link>
 <atom:link href="{{ '/cost-rental/feed.xml' | absolute_url }}" rel="self" type="application/rss+xml"/>
-<description>New Cost Rental (Starter Homes for Renters) schemes in Ireland, with rents, closing dates and the official link to apply. Each one checked against the landlord's own page. An independent guide, not official.</description>
+<description>New Cost Rental (Starter Homes for Renters) schemes in Ireland, with rents, closing dates and the official link to apply. Each one taken from the official listing or the landlord's own page. An independent guide, not official.</description>
 <language>en-ie</language>
 <lastBuildDate>{{ site.time | date_to_rfc822 }}</lastBuildDate>
 {%- assign docs = site.cost_rental | sort: "added" | reverse %}
