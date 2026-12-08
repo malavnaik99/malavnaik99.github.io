@@ -6,7 +6,7 @@
 #   month's copy in data/stamps/snapshots/, and opens "Official page changed — re-check: Stamp <x> → <topic>" with a
 #   short diff for each changed page. Then saves the new copies for next month.
 # Pages that refuse automated checks go in "Living in Ireland: official pages could not be checked", except the sites
-#   in ROBOT_BLOCKERS in scripts/stamps_check.py (irishimmigration.ie): they refuse most weeks, so that would be noise.
+#   in ROBOT_BLOCKERS in scripts/stamps_check.py (irishimmigration.ie, citizensinformation.ie): they refuse most weeks, so that would be noise.
 # If the job itself breaks, the run goes red (GitHub emails you) and "Living in Ireland check: failed" explains why.
 name: Living in Ireland checks
 

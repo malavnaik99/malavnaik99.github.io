@@ -40,7 +40,7 @@ LINKS_TITLE = "Living in Ireland: official links need attention"
 BLOCKED_TITLE = "Living in Ireland: official pages could not be checked"
 # Sites that refuse automated checks most weeks: when they refuse, no "could not be checked" issue (Malav chose this,
 # 8 Dec 2026). A gone or moved page, or changed text on a week the check gets through, is still reported.
-ROBOT_BLOCKERS = ("irishimmigration.ie",)
+ROBOT_BLOCKERS = ("irishimmigration.ie", "citizensinformation.ie")
 
 
 def load():
