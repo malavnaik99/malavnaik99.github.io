@@ -21,6 +21,7 @@ import os
 import re
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from html.parser import HTMLParser
 from pathlib import Path
@@ -37,6 +38,9 @@ OFFICIAL = ("irishimmigration.ie", "gov.ie", "citizensinformation.ie", "mywelfar
 BANNED = re.compile(r"(?i)\b(you are entitled|you're entitled|you will get|you will receive|you qualify|you can claim)\b")
 LINKS_TITLE = "Living in Ireland: official links need attention"
 BLOCKED_TITLE = "Living in Ireland: official pages could not be checked"
+# Sites that refuse automated checks most weeks: when they refuse, no "could not be checked" issue (Malav chose this,
+# 8 Dec 2026). A gone or moved page, or changed text on a week the check gets through, is still reported.
+ROBOT_BLOCKERS = ("irishimmigration.ie",)
 
 
 def load():
@@ -192,6 +196,7 @@ def rows_list(d, rows):
 
 
 def blocked_note(d, blocked):
+    blocked = [b for b in blocked if not (urllib.parse.urlparse(b[0]).hostname or "").endswith(ROBOT_BLOCKERS)]
     body = ("**What happened:** these official pages refused or timed out when GitHub tried to check them, so they "
             "couldn't be checked this time. **The site is unaffected** and keeps showing what you last reviewed.\n\n"
             + "\n".join(f"- {u} ({why})\n{rows_list(d, rows)}" for u, why, rows in blocked)
