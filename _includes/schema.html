@@ -25,8 +25,9 @@
     {
       "@type": "WebSite",
       "@id": {{ "/#website" | absolute_url | jsonify }},
-      "name": {{ site.title | jsonify }},
-      "alternateName": "Malav Naik",
+      {%- comment -%} Google's site name: a short, recognisable name (not the full page title); og:site_name in default.html matches it. {%- endcomment %}
+      "name": {{ id.name | jsonify }},
+      "alternateName": "malavnaik.com",
       "url": {{ "/" | absolute_url | jsonify }},
       "description": {{ site.description | jsonify }},
       "inLanguage": "en",
@@ -34,8 +35,12 @@
     }{% endif %}{% if page.url == "/about/" %},
     {
       "@type": "ProfilePage",
+      "@id": {{ page_url | jsonify }},
       "url": {{ page_url | jsonify }},
-      "mainEntity": { "@id": {{ person_id | jsonify }} }
+      "name": {{ page.title | append: " " | append: id.name | jsonify }},
+      "dateCreated": {{ page.date_created | date_to_xmlschema | jsonify }},
+      "dateModified": {{ site.data.lastmod[page.path] | default: site.time | date_to_xmlschema | jsonify }},
+      "mainEntity": { "@id": {{ person_id | jsonify }}, "name": {{ id.name | jsonify }} }
     }{% endif %}{% if page.collection == "posts" %},
     {
       "@type": "BlogPosting",

@@ -2,9 +2,13 @@
 layout: default
 title: About
 permalink: /about/
+# When this page first went up (git history); ProfilePage dateCreated in _includes/schema.html.
+date_created: 2026-10-15
 description: "About Malav Naik, a Data & GenAI Engineer in Dublin: 10 years in data across India and Ireland, MSc in Data Analytics from National College of Ireland."
 ---
 # About Malav Naik
+
+<img class="about-photo" src="{{ '/images/malav-naik-portrait.jpg' | relative_url }}" alt="Malav Naik in a navy suit outside the Convention Centre Dublin" width="480" height="480" fetchpriority="high">
 
 I'm Malav Naik, a Data & GenAI Engineer based in Dublin with about 10 years of experience across India and Ireland.
 
@@ -30,6 +34,12 @@ Today I work as an {{ site.data.identity.current_role.public_wording | replace: 
   <li>SQL &amp; SQL Server</li><li>SSIS / ETL</li><li>Azure SQL</li><li>Python</li><li>Data modelling</li><li>Power BI</li><li>Excel</li>
   <li>Large language models</li><li>RAG</li><li>Knowledge graphs</li><li>Prompt engineering</li><li>GitHub Actions</li><li>Trust &amp; safety analytics</li>
 </ul>
+
+## Find me online
+
+My official profiles:
+
+<ul>{% include profile-links.html %}</ul>
 
 ## Publications
 

@@ -10,4 +10,4 @@ The best way to reach me is a message on [LinkedIn](https://www.linkedin.com/in/
 
 You can also find me here:
 
-<ul>{% for p in site.data.identity.profiles %}<li><a href="{{ p.url }}" {% if p.name == "YouTube" %}target="_blank" rel="me noopener" aria-label="Malav Naik on YouTube"{% else %}rel="me"{% endif %}>{{ p.name }}</a></li>{% endfor %}</ul>
+<ul>{% include profile-links.html %}</ul>
