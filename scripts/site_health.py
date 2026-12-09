@@ -1,6 +1,6 @@
 """Weekly health check for malavnaik.com (run by .github/workflows/site-health.yml).
 
-Runs eight checks. For each failing check it opens one GitHub Issue titled "Site health: <check>" (or updates the
+Runs nine checks. For each failing check it opens one GitHub Issue titled "Site health: <check>" (or updates the
 one already open); when the check passes again it closes that issue. Without GITHUB_TOKEN it only prints results.
 
     python3 scripts/site_health.py                    # all checks
@@ -97,7 +97,7 @@ def pages_to_link_check():
     return [u for u in site_pages() if u not in old]
 
 
-# ---------- the seven checks: each returns a list of problems (empty = passed) ----------
+# ---------- the checks: each returns a list of problems (empty = passed) ----------
 
 def check_https():
     problems = []
@@ -189,6 +189,19 @@ def check_client():
     return problems
 
 
+def repeated_photos(posts):
+    """posts: {file name: text}. Malav wants each post to show its own photo of him, never one another post uses."""
+    used = {}
+    for name, text in sorted(posts.items()):
+        for photo in sorted(set(re.findall(r"/images/(malav-naik-[\w-]+\.(?:jpg|jpeg|png|webp))", text))):
+            used.setdefault(photo, []).append(name)
+    return [f"{photo} is on {len(names)} posts: {', '.join(names)}" for photo, names in used.items() if len(names) > 1]
+
+
+def check_post_photos():
+    return repeated_photos({f.name: f.read_text(encoding="utf-8") for f in (ROOT / "_posts").glob("*.md")})
+
+
 def check_sky():
     """The home page sky's live data (the pipeline's "latest" file) must be under two hours old. Skipped until switched on."""
     url = json.loads((ROOT / "_data/sky_live.json").read_text()).get("url")
@@ -253,6 +266,10 @@ CHECKS = [
      "The number of automatic data tests shown on the site doesn't match the Dublin bikes pipeline, or the pipeline's run log couldn't be read.",
      "The pipeline gained or lost a test and the site hasn't been rebuilt since, or Hugging Face (where the run log lives) was down or the file moved.",
      "1. GitHub → this repo → **Actions → Deploy site to Pages → Run workflow**. Each deploy reads the current count, so this usually fixes it.\n2. If the problem says the run log couldn't be read, check the pipeline repo (malavnaik99/dublin-data-pipeline) → **Actions** for a red run, and that `run_log.json` still exists in the Hugging Face dataset Malavnaik/dublin-bikes-weather-marts.\n3. Nothing else on the site is affected: it shows the last known count meanwhile.\n4. Otherwise ask Claude and paste this issue."),
+    ("Same photo on two posts", check_post_photos,
+     "Two or more blog posts show the same photo of you. Each post should have its own photo that no other post uses.",
+     "A new post (from the blog bot or added by hand) picked a photo that an older post already uses.",
+     "1. Look at the list below to see which photo and which posts.\n2. Ask Claude: \"Give the newest of these posts an unused photo: <paste the list>\". It picks a photo from `images/` that no page uses yet and writes its description.\n3. The issue closes by itself on the next check once each photo is on one post only."),
     ("Employer's client named in the repo", check_client,
      "A file in this repo mentions the company your employer's client is, which your rules forbid anywhere.",
      "New text (a post, a page, notes or code) used the company's name instead of \"a global technology client\".",
@@ -347,6 +364,8 @@ def self_test():
     assert not has_person('<script type="application/ld+json">{broken</script>')
     assert not is_client_word("meta") and not is_client_word("Metadata") and not is_client_word("Data")
     assert all(not is_client_word(w) for w in ["Google", "Accenture", "Anthropic", "OpenAI", "Airbnb"])
+    assert repeated_photos({"a.md": 'image: "/images/malav-naik-x.jpg"\n![x](/images/malav-naik-x.jpg)', "b.md": "/images/malav-naik-y.jpg"}) == []
+    assert repeated_photos({"a.md": "/images/malav-naik-x.jpg", "b.md": "/images/malav-naik-x.jpg"}) == ["malav-naik-x.jpg is on 2 posts: a.md, b.md"]
     assert check_cname() == [] and (ROOT / "backlinks/tracker.csv").exists()
     assert any(n == "Bike sky data is old" for n, *_ in CHECKS) and any(n == "Data test count out of date" for n, *_ in CHECKS)
     print("Self-test passed.")
