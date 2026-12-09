@@ -32,7 +32,7 @@ faq:
   - q: "What tools does it use?"
     a: "Python on GitHub Actions, with a workflow that runs every hour, the Telegram Bot API for reports, and the official DEV and LinkedIn Posts APIs. Posts are plain Markdown files published to this Jekyll site on GitHub Pages."
   - q: "How do you know it works?"
-    a: "30 automated tests cover post selection, the blog transformation, the never-twice rule, the repeated-photo check, LinkedIn text escaping and login reminders, and they run before every bot run. The bot records each platform's result as soon as it succeeds, so a re-run never posts twice, and any failure is reported to me in plain words."
+    a: "Automated tests cover post selection, the blog transformation, the never-twice rule, the repeated-photo check, LinkedIn text escaping and login reminders, and they run before every bot run. The bot records each platform's result as soon as it succeeds, so a re-run never posts twice, and any failure is reported to me in plain words."
   - q: "How much does it cost to run?"
     a: "Nothing. It runs entirely on GitHub's free tier, with no server to keep switched on."
   - q: "Can I see the code?"
@@ -85,7 +85,7 @@ At first it waited for a tap: every Monday it sent previews to Telegram, and not
 - In use since October 2026: posts going out to [this blog]({{ '/writing/' | relative_url }}), [DEV](https://dev.to/malavnaik_0381711024683d4), LinkedIn and Medium.
 - Publishing takes none of my time apart from the 30-second Medium import, instead of copying, pasting and re-uploading each post on four sites.
 - Runs entirely on GitHub's free tier – no server, nothing to keep switched on.
-- 30 automated tests cover post selection, the blog transformation, the never-twice rule, the repeated-photo check, LinkedIn text escaping and login reminders; they run before every bot run.
+- Automated tests cover post selection, the blog transformation, the never-twice rule, the repeated-photo check, LinkedIn text escaping and login reminders; they run before every bot run.
 
 ## What I learned
 - **Human approval is a feature, not a limitation.** It works best before a post is queued, when there's time to check facts; the bot does almost all of the rest.
