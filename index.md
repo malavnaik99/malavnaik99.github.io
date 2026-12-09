@@ -134,9 +134,9 @@ description: "Malav Naik, Data & GenAI Engineer in Dublin, Ireland: tested data 
       </div></div>
     </details>
     <details class="row">
-      <summary><span class="n">04<span class="try">Walk-through</span></span><span class="t">Automation Lab: blog publishing with Telegram approval</span><span class="m">{{ lab.posts_published }} posts published</span><span class="pm" aria-hidden="true"></span></summary>
+      <summary><span class="n">04<span class="try">Walk-through</span></span><span class="t">Automation Lab: blog publishing with a human check</span><span class="m">{{ lab.posts_published }} posts published</span><span class="pm" aria-hidden="true"></span></summary>
       <div class="row-body"><div>
-        <p>A bot that writes nothing until I approve on Telegram, then publishes each post to this site, DEV and LinkedIn, running for free on GitHub Actions.</p>
+        <p>A bot that publishes only posts I've fact-checked and approved, to this site, DEV and LinkedIn, running for free on GitHub Actions.</p>
         <ul class="chips" aria-label="Stack"><li>Python</li><li>GitHub Actions</li><li>Telegram Bot API</li><li>DEV API</li><li>LinkedIn API</li></ul>
         {% include sandbox-automation.html %}
         <p class="small"><a href="{{ '/projects/blog-automation-bot/' | relative_url }}">Read the case study</a></p>
