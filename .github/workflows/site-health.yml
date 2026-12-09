@@ -56,7 +56,7 @@ jobs:
             --exclude "leapcard\.ie" --exclude "ros\.ie/myaccount-web" --exclude "newstarterhomes\.ie"
             ${{ steps.pages.outputs.list }}
 
-      - name: Run the seven checks and open, update or close issues
+      - name: Run the nine checks and open, update or close issues
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

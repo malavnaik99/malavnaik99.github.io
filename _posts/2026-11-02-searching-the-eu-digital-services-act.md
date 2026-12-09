@@ -6,8 +6,8 @@ slug: searching-the-eu-digital-services-act
 description: "How I turned the EU Digital Services Act into a free, in-browser search tool that quotes and links the law, and how I measured keyword, semantic and hybrid search on 25 test questions."
 series: trust-safety
 tags: [trustandsafety, rag, nlp, eu]
-image: "/images/malav-naik-grand-canal-square-dublin.jpg"
-image_alt: "Malav Naik in a square with modern buildings in Dublin"
+image: "/images/malav-naik-working-city-view.jpg"
+image_alt: "Malav Naik sitting at a table by a tall window with city towers behind"
 week: 26
 platforms: [blog, devto, medium, linkedin]
 canonical_url: "https://malavnaik.com/blog/searching-the-eu-digital-services-act/"
@@ -16,7 +16,7 @@ x_post: "The EU Digital Services Act is 93 articles long. I built a free search 
 status: ready
 ---
 
-![Malav Naik in a square with modern buildings in Dublin – I Built a Search Tool for the EU Digital Services Act, and Tested It First](/images/malav-naik-grand-canal-square-dublin.jpg){: width="1200" height="1599"}
+![Malav Naik sitting at a table by a tall window with city towers behind – I Built a Search Tool for the EU Digital Services Act, and Tested It First](/images/malav-naik-working-city-view.jpg){: width="1080" height="1439"}
 
 The EU's Digital Services Act (DSA) sets the rules for how online platforms handle illegal content, appeals, ads and transparency. If you work in trust & safety, you keep needing to find *the* article that covers a situation. But you think in everyday words ("can they remove my post without saying why?"), and the law uses its own ("statement of reasons").
 
