@@ -353,12 +353,14 @@ export function create(canvas, opts) {
   var spireGeo = new THREE.ConeGeometry(0.3, 1.1, 20), spikeGeo = new THREE.ConeGeometry(0.09, 0.55, 10), plateGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.05, 6), gemGeo = new THREE.SphereGeometry(0.08, 12, 8);
   var ash = hot(1.3, 1.25, 1.15);
   // Ten heads, in fighting order: 1–8 in pairs from the outside in, 9 in the centre, ego (10) above and behind it.
-  // Head 2 sits higher and further out, on the arch, so the palace tower does not hide it (desktop and phone views).
-  var HP = [[-7.6, -0.9, -1.6, 0.86], [8.4, 2.1, -1.6, 0.86], [-5.8, -0.35, -1.0, 0.92], [5.8, -0.35, -1.0, 0.92], [-3.9, 0.05, -0.5, 0.98], [3.9, 0.05, -0.5, 0.98], [-1.95, 0.3, -0.15, 1.04], [1.95, 0.3, -0.15, 1.04], [0, 0.4, 0.25, 1.18], [0, 3.1, -1.1, 1.0]];
+  // Head 2 sits higher and further out, on the arch, so the palace tower does not hide it (desktop and phone views);
+  // head 10 sits high enough that the centre head's crown does not cover its face.
+  var HP = [[-7.6, -0.9, -1.6, 0.86], [8.4, 2.1, -1.6, 0.86], [-5.8, -0.35, -1.0, 0.92], [5.8, -0.35, -1.0, 0.92], [-3.9, 0.05, -0.5, 0.98], [3.9, 0.05, -0.5, 0.98], [-1.95, 0.3, -0.15, 1.04], [1.95, 0.3, -0.15, 1.04], [0, 0.4, 0.25, 1.18], [0, 5.3, -1.1, 1.0]];
   // Head pictures: a cut-out that always faces the camera replaces the built head once it has loaded (if it fails to load,
-  // the built head stays). Key: head number - 1. ax, ay: the point between the eyes, as a fraction of the picture's width
-  // and height from its top left; h: the picture's height in head units (eyes to chin is about 1.3).
-  var HEAD_IMG = { 1: { src: "../../images/rsa/krodha-front-cutout.webp", ax: 0.5, ay: 0.63, h: 4.75 } };
+  // the built head stays). Every head shows HEAD_PIC for now; a head's own picture goes in HEAD_IMG (key: head number - 1).
+  // ax, ay: the point between the eyes, as a fraction of the picture's width and height from its top left; h: the
+  // picture's height in head units (eyes to chin is about 1.3). Each picture file is downloaded once, however many heads use it.
+  var HEAD_PIC = { src: "../../images/rsa/krodha-front-cutout.webp", ax: 0.5, ay: 0.63, h: 4.75 }, HEAD_IMG = {}, picTex = {};
   var heads = HP.map(function (q, n) {
     var hd = new THREE.Group(), body = new THREE.Group(), crown = new THREE.Group(); hd.add(body); hd.add(crown);
     hd.position.set(q[0], q[1], q[2]); hd.scale.setScalar(q[3]); hd.rotation.set(0.12, -q[0] * 0.045, 0); // looking down at us
@@ -380,13 +382,13 @@ export function create(canvas, opts) {
     var ruby = new THREE.Mesh(gemGeo, hot(3.2, 0.2, 0.3)); ruby.position.set(0, 1.28, 0.8); crown.add(ruby);
     for (var s2 = -2; s2 <= 2; s2++) { var ang = s2 * 0.55, spk = new THREE.Mesh(spikeGeo, crownGold); spk.position.set(Math.sin(ang) * 0.66, 1.68 - Math.abs(s2) * 0.06, Math.cos(ang) * 0.66); spk.rotation.x = 0.25 * Math.cos(ang); spk.rotation.z = -0.25 * Math.sin(ang); crown.add(spk); }
     ravana.add(hd);
-    var rec = { g: hd, body: body, crown: crown, eye: eyeMat, state: "idle", fall: 0, cv: new THREE.Vector3(), img: null }, pic = HEAD_IMG[n];
-    if (pic) new THREE.TextureLoader().load(new URL(pic.src, import.meta.url).href, function (tx) {
-      tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = aniso;
+    var rec = { g: hd, body: body, crown: crown, eye: eyeMat, state: "idle", fall: 0, cv: new THREE.Vector3(), img: null }, pic = HEAD_IMG[n] || HEAD_PIC;
+    picTex[pic.src] = picTex[pic.src] || new THREE.TextureLoader().loadAsync(new URL(pic.src, import.meta.url).href).then(function (tx) { tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = aniso; return tx; });
+    picTex[pic.src].then(function (tx) {
       var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, toneMapped: false, fog: false, alphaTest: 0.1 })); // shown as drawn; alphaTest: see-through parts hide nothing
       sp.center.set(pic.ax, 1 - pic.ay); sp.scale.set(pic.h * tx.image.width / tx.image.height, pic.h, 1); sp.position.y = 0.14; // the built eyes' height
       body.clear(); crown.clear(); crown.add(sp); rec.img = sp; // the picture rides in the crown group, so it falls like a crown
-    });
+    }, function () {}); // failed to load: keep the built head
     return rec;
   });
   var defeated = 0;
@@ -436,7 +438,7 @@ export function create(canvas, opts) {
       h.g.rotation.z = Math.sin(t * 0.35 + n) * 0.03;
       var glow = h.state === "cur" ? 3 + 1.3 * Math.sin(t * 3) : 0.5;
       h.eye.color.setRGB(glow * 1.4, glow * 0.24, glow * 0.07);
-      if (h.img) { h.img.material.rotation = h.g.rotation.z; h.img.material.color.setScalar(h.state === "cur" ? 0.92 + 0.08 * Math.sin(t * 3) : 0.8); } // the head to beat is lit and pulses, as the built heads' eyes do
+      if (h.img) { h.img.material.rotation = h.g.rotation.z; h.img.material.color.setScalar(h.state === "cur" ? 0.9 + 0.1 * Math.sin(t * 3) : 0.55); } // the head to beat is lit and pulses (as the built heads' eyes do); the rest are dimmed
     });
   }
 
