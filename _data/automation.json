@@ -1,15 +1,15 @@
 {
- "posts_published": 18,
+ "posts_published": 19,
  "posts_queued": 35,
  "platforms": {
-  "Blog": 18,
-  "DEV": 10,
-  "LinkedIn": 18,
+  "Blog": 19,
+  "DEV": 11,
+  "LinkedIn": 19,
   "Medium": 5
  },
  "last_post": {
-  "title": "Root-Cause Analysis Across Global Operations Centres: A Practical Framework",
-  "url": "https://malavnaik.com/blog/root-cause-analysis-across-operations/"
+  "title": "SkillBot: Combining a Fine-Tuned GPT-3.5 with a 2.3M-Triple Knowledge Graph",
+  "url": "https://malavnaik.com/blog/skillbot-llm-knowledge-graph/"
  },
- "updated": "2026-12-07"
+ "updated": "2026-12-14"
 }
