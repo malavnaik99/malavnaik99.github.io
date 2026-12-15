@@ -59,10 +59,12 @@ comparison come from _data/cost_rental_build.json, written by `python3 scripts/c
 
 {% include cr-alerts.html %}
 
-{%- assign others = site.data.cost_rental_build.order.open | where_exp: "s", "s != page.slug" %}
+{%- comment -%} Open and opening-soon schemes first, then postponed and recently closed ones (labelled), so every scheme page is linked from the others, not only from /cost-rental/. {%- endcomment %}
+{%- assign B = site.data.cost_rental_build.order %}
+{%- assign others = B.open | concat: B["opening soon"] | concat: B.postponed | concat: B.closed | where_exp: "s", "s != page.slug" %}
 {%- if others.size > 0 %}
-<h2 id="more">Other Cost Rental schemes open now</h2>
-<ul>{% for slug in others limit: 6 %}{% assign o = site.cost_rental | where: "slug", slug | first %}<li><a href="{{ o.url | relative_url }}">{{ o.name }}, {{ o.place }}</a></li>{% endfor %}</ul>
+<h2 id="more">Other Cost Rental schemes</h2>
+<ul>{% for slug in others limit: 8 %}{% assign o = site.cost_rental | where: "slug", slug | first %}{% assign st = "" %}{% unless B.open contains slug %}{% for g in B %}{% if g[1] contains slug %}{% assign st = g[0] %}{% endif %}{% endfor %}{% endunless %}<li><a href="{{ o.url | relative_url }}">{{ o.name }}, {{ o.place }}</a>{% if st != "" %} ({{ st }}){% endif %}</li>{% endfor %}</ul>
 <p><a href="{{ '/cost-rental/' | relative_url }}">Every scheme, opening soon and recently closed</a></p>
 {%- endif %}
 </article>
