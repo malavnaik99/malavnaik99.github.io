@@ -61,6 +61,7 @@ REQUIRED = ("title", "description", "name", "place", "county", "provider", "rent
 OPTIONAL = ("opens", "closes", "homes", "rent_place", "allocation_plan", "note", "status", "history", "rents_from",
             "council", "auto", "seo_title")
 STATUSES = ("postponed", "withdrawn", "closed")  # set by hand only when the dates can't say (e.g. no closing date)
+TITLE_MAX = 60 - len(" | Malav Naik")  # the site adds " | Malav Naik"; Google cuts titles off after about 60 characters
 RESERVED = {"eligibility", "how-to-apply", "feed", "index"}  # page names already used under /cost-rental/
 WHEN = re.compile(r"^\d{4}-\d\d-\d\d(T\d\d:\d\d(:\d\d)?[+-]\d\d:\d\d)?$")  # a date, or a date and Irish time with offset
 LINK_RE = re.compile(r"<a\b([^>]*)>(.*?)</a>", re.S | re.I)
@@ -573,7 +574,7 @@ def scheme_from(html, url, today):
                   if u.startswith("https://") and urllib.parse.urlsplit(u).netloc.endswith(".ie")), url)
     name = full.split(",")[0].strip()          # "Kilcarbery Grange, Clondalkin, Dublin 22" → "Kilcarbery Grange"
     town = place.rsplit(", Co. ", 1)[0].split(", ")[-1]
-    s = {"title": f"{name}{'' if town.lower() in name.lower() else ', ' + town}: Cost Rental homes",
+    s = {"title": short_title(name, town),
          "description": (f"{homes or 'New'} Cost Rental home{'' if homes == 1 else 's'} at {name}, {place}, let by "
                          f"{provider}, from €{euro(min(rents.values()))} a month."
                          + (f" Applications close {label(closes)}." if closes else "")),
@@ -598,6 +599,14 @@ def slug_for(name, taken):
     while slug in taken or slug in RESERVED:
         slug, n = f"{base}-{n}", n + 1
     return slug
+
+
+def short_title(name, town):
+    """The longest of these that fits TITLE_MAX (the page's headline shows the full name and place anyway)."""
+    tries = ([] if town.lower() in name.lower() else [f"{name}, {town}: Cost Rental homes", f"{name}, {town}: Cost Rental"]) \
+        + [f"{name}: Cost Rental homes", f"{name}: Cost Rental"]
+    fit = next((t for t in tries if len(t) <= TITLE_MAX), None)
+    return fit or name[:TITLE_MAX].rsplit(" ", 1)[0].rstrip(",:;-")  # a very long name: cut at a word boundary
 
 
 def scheme_text(s):
@@ -998,6 +1007,11 @@ def self_test_publish():
                 "<p>t: 01 234 5678</p></main>")
     day = dt.date(2027, 6, 1)
     s = scheme_from(page(), elm, day)
+    assert short_title("Oscar Traynor Woods, Phase Two", "Coolock") == "Oscar Traynor Woods, Phase Two: Cost Rental"
+    assert short_title("Kilcarbery Grange", "Clondalkin") == "Kilcarbery Grange, Clondalkin: Cost Rental"  # "homes" would be 48
+    assert short_title("Lucan Village", "Lucan") == "Lucan Village: Cost Rental homes"
+    assert all(len(short_title("A Very Long Development Name Indeed, Phase " + "Two " * k, "Somewhere Far")) <= TITLE_MAX
+               for k in range(12))
     assert s == {"title": "Elm Court, Lucan: Cost Rental homes", "description": "3 Cost Rental homes at Elm Court, Lucan, "
                  "Co. Dublin, let by Elm Housing, from €1,200 a month. Applications close Wednesday 9 June 2027 at 12:00.",
                  "name": "Elm Court", "place": "Lucan, Co. Dublin", "county": "Dublin", "provider": "Elm Housing",
