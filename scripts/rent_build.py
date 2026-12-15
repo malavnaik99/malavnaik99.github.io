@@ -483,6 +483,12 @@ faq: {fm([{"q": q, "a": a} for q, a in faq])}
   <p class="small muted">Most expensive first. Areas without a published figure since {when(P[-5])} are left out.</p>
 </section>
 
+{f"""<section class="card" style="margin:1.5rem 0" aria-labelledby="districts-title">
+  <h2 id="districts-title">Rent by Dublin postal district</h2>
+  <p>{" · ".join(f'<a href="/rent/{d["id"]}/">{e(d["name"])}</a>' for d, _ in district_areas(out, place_pages(out)))}</p>
+  <p class="small muted">Each district page lists the official figures for its neighbourhoods.</p>
+</section>
+""" if c == "Dublin" else ""}
 <section class="card" style="margin:1.5rem 0" aria-labelledby="pay-title">
   <h2 id="pay-title">Rent vs pay in {e(c)}</h2>
   <table><tbody>
@@ -602,7 +608,7 @@ def place_pages(out):
     for p in out["places"]:
         a = rent[p["id"]].get("all", [])
         k = max((k for k, v in enumerate(a) if v is not None), default=-1)
-        if p["level"] != "county" and k >= len(P) - 5:
+        if p["level"] != "county" and k >= len(P) - 5 and not DISTRICT.fullmatch(p["name"]):
             found.append((p, k))
     return found
 
@@ -610,6 +616,7 @@ def place_pages(out):
 def place_page(p, k, out, meta, summ, pages):
     P, rent, e = out["periods"], out["rent"], html.escape
     n, c, pid = p["name"], p["county"], p["id"]
+    dist = re.search(r", (Dublin \d+W?)$", n)  # every area page in a district means that district has a page
     s = rent[pid]["all"]
     now, period, yr = s[k], when(P[k]), P[k][:4]
     ch1, ch10 = change(s, k, 1), change(s, k, 10)
@@ -674,7 +681,7 @@ image: {{ path: /images/rent/og.png, width: 1200, height: 630, alt: "Irish Rent 
 dataset: {fm(dataset)}
 faq: {fm([{"q": q, "a": a} for q, a in faq])}
 ---
-<p class="eyebrow"><a href="/rent/">Irish Rent Reality Check</a> / <a href="/rent/{slug(c)}/">{e(c)}</a> / {e(n)}</p>
+<p class="eyebrow"><a href="/rent/">Irish Rent Reality Check</a> / <a href="/rent/{slug(c)}/">{e(c)}</a> / {f'<a href="/rent/{slug(dist.group(1))}/">{dist.group(1)}</a> / ' if dist else ""}{e(n)}</p>
 <h1>Average rent in {e(n)} ({yr})</h1>
 <p class="lead" style="max-width:46rem">The average monthly rent for a new tenancy in {e(n)} was <strong>€{now:,}</strong> in {period}{f", {ch1} on a year earlier" if ch1 else ""}.{e(latest_note)}</p>
 <p class="small muted">{source}</p>
@@ -710,6 +717,111 @@ Sources: <a href="https://data.cso.ie/table/RIH02">CSO table RIH02</a> and <a hr
 """
 
 
+DISTRICT = re.compile(r"Dublin \d+W?")  # "Dublin 8", "Dublin 6W": the RTB stopped publishing these totals after 2021
+
+
+def district_areas(out, pages):
+    """[(district place, [(area, k), ...])] for every Dublin postal district with at least one area page."""
+    found = []
+    for p in out["places"]:
+        if DISTRICT.fullmatch(p["name"]):
+            areas = [(q, k) for q, k in pages if q["name"].endswith(", " + p["name"])]
+            if areas:
+                found.append((p, areas))
+    num = lambda p: (int(re.sub(r"\D", "", p["name"])), p["name"])
+    return sorted(found, key=lambda r: num(r[0]))
+
+
+def district_title(n, yr, lo, hi):
+    tries = [f"Rent in {n} ({yr}): €{lo:,}–€{hi:,}/month" if lo != hi else f"Rent in {n} ({yr}): €{lo:,}/month", f"Rent in {n} ({yr})"]
+    return next((t for t in tries if len(t) <= PLACE_TITLE_MAX), tries[-1])
+
+
+def district_page(p, areas, out, summ, districts):
+    P, rent, e = out["periods"], out["rent"], html.escape
+    n, pid, L = p["name"], p["id"], len(P) - 1
+    short = lambda q: q["name"].rsplit(",", 1)[0]
+    s = rent[pid]["all"]
+    ks = max((k for k, v in enumerate(s) if v is not None), default=-1)
+    cur = sorted(((q, rent[q["id"]]["all"][L]) for q, k in areas if k == L), key=lambda r: r[1])
+    period, yr = when(P[L]), P[L][:4]
+    dub = rent["dublin"]["all"][L]
+    old = f"€{s[ks]:,} a month for {when(P[ks])}" if ks >= 0 else None
+    if cur:
+        (cq, lo), (dq, hi) = cur[0], cur[-1]
+        lead = (f"In {period}, the average monthly rent for a new tenancy in {n} ranged from <strong>€{lo:,}</strong> in {e(short(cq))} "
+                f"to <strong>€{hi:,}</strong> in {e(short(dq))}, across the {len(cur)} neighbourhood{'s' if len(cur) > 1 else ''} "
+                f"of {n} with a figure for that half-year." if len(cur) > 1 else
+                f"In {period}, the average monthly rent for a new tenancy in {e(short(cq))}, {n} was <strong>€{lo:,}</strong>, "
+                f"the only neighbourhood of {n} with a figure for that half-year.")
+    else:
+        lo = hi = None
+        lead = f"The RTB has no figure for any neighbourhood of {n} for {period}; the latest ones are below."
+    two = sorted(((q, rent[q["id"]].get("2", [None] * len(P))[L]) for q, _ in cur), key=lambda r: r[1] or 0)
+    two = [(q, v) for q, v in two if v]
+
+    faq = [(f"What is the average rent in {n}?",
+            (f"There is no single official figure for {n} since {when(P[ks])}. " if ks >= 0 else "")
+            + (f"In {period}, the RTB's averages for new tenancies in its neighbourhoods ranged from €{lo:,} ({short(cq)}) to €{hi:,} ({short(dq)})."
+               if cur and lo != hi else f"In {period}, the RTB's average for new tenancies in {short(cq)} was €{lo:,} a month." if cur
+               else "See the neighbourhood figures on this page."))]
+    if len(cur) > 1:
+        faq.append((f"Where is the cheapest rent in {n}?",
+                    f"{short(cq)}, at €{lo:,} a month on average for a new tenancy in {period}, of the {len(cur)} neighbourhoods with a figure."))
+    if two:
+        faq.append((f"How much is a 2-bed to rent in {n}?",
+                    f"Between €{two[0][1]:,} ({short(two[0][0])}) and €{two[-1][1]:,} ({short(two[-1][0])}) a month on average for a new "
+                    f"2-bedroom tenancy in {period}, depending on the neighbourhood." if len(two) > 1 else
+                    f"About €{two[0][1]:,} a month on average for a new 2-bedroom tenancy in {short(two[0][0])} in {period}."))
+    if old:
+        faq.append((f"What was the last official {n} rent figure?",
+                    f"{old}. Since then the RTB has published figures for the neighbourhoods within {n} instead."))
+
+    rows = ""
+    for q, k in sorted(areas, key=lambda r: (r[1] != L, -rent[r[0]["id"]]["all"][r[1]], r[0]["name"])):
+        a, b2 = rent[q["id"]]["all"], (rent[q["id"]].get("2") or [None] * len(P))[k]
+        pc = None if k < 2 or a[k - 2] is None else round((a[k] / a[k - 2] - 1) * 100)
+        rows += (f'<tr><td><a href="/rent/{q["id"]}/">{e(short(q))}</a></td><td>€{a[k]:,}</td><td>{"€{:,}".format(b2) if b2 else "–"}</td>'
+                 f"<td>{pct_text(pc)}</td><td>{when(P[k])}</td></tr>")
+    others = " · ".join(f'<a href="/rent/{d["id"]}/">{e(d["name"])}</a>' if d["id"] != pid else f"<strong>{e(d['name'])}</strong>"
+                        for d, _ in districts)
+    title = district_title(n, yr, lo, hi) if cur else f"Rent in {n}"
+    desc = ((f"Rent in {n}: €{lo:,}–€{hi:,} a month across {len(cur)} neighbourhoods ({period}), from {short(cq)} to {short(dq)}. "
+             if cur and lo != hi else f"Rent in {n}: €{lo:,} a month in {short(cq)} ({period}). " if cur else f"Rent in {n} by neighbourhood. ")
+            + "Official RTB data.")
+    fm = lambda v: json.dumps(v, ensure_ascii=False)
+    return f"""---
+# Written by scripts/rent_build.py from data/rent/rents.json. Don't edit by hand: changes are overwritten on the next refresh.
+layout: default
+title: {fm(title)}
+description: {fm(desc)}
+rent_district: {fm(pid)}
+image: {{ path: /images/rent/og.png, width: 1200, height: 630, alt: "Irish Rent Reality Check at malavnaik.com/rent" }}
+faq: {fm([{"q": q, "a": a} for q, a in faq])}
+---
+<p class="eyebrow"><a href="/rent/">Irish Rent Reality Check</a> / <a href="/rent/dublin/">Dublin</a> / {e(n)}</p>
+<h1>Rent in {e(n)} ({yr})</h1>
+<p class="lead" style="max-width:46rem">{lead}</p>
+<p class="small muted">Data updated: <time datetime="{summ["data_updated_iso"]}">{summ["data_updated"]}</time> · Source: RTB via CSO (<a href="https://data.cso.ie/table/RIH02">RIH02</a>) · Licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+<p style="max-width:46rem">{f"There is no single official {e(n)} average any more: the RTB's last one was {old}. Since then it publishes the neighbourhoods within the district, listed below. This page doesn't average them into one number, because the RTB doesn't say how many new tenancies each neighbourhood had. " if old else ""}For comparison, the average new rent across Co. Dublin was €{dub:,} in {period}.</p>
+
+<section class="card" style="margin:1.5rem 0" aria-labelledby="areas-title">
+  <h2 id="areas-title">Neighbourhoods in {e(n)}</h2>
+  <div style="overflow-x:auto"><table><thead><tr><th scope="col">Neighbourhood</th><th scope="col">Average monthly rent</th><th scope="col">2 beds</th><th scope="col">Change on a year</th><th scope="col">Half-year</th></tr></thead><tbody>{rows}</tbody></table></div>
+  <p class="small muted">All homes unless stated. Neighbourhoods with a figure for {period} come first, most expensive first. – means no published average.</p>
+</section>
+
+<section style="margin:1.5rem 0" aria-labelledby="faq-title">
+  <h2 id="faq-title">Frequently asked questions</h2>
+  {"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in faq)}
+</section>
+
+<p class="small">Other Dublin postal districts: {others}. <a href="/rent/dublin/">All of Co. Dublin</a>.</p>
+<p class="small muted">Averages for <strong>new</strong> tenancies registered with the RTB, not what every tenant pays, and not adjusted for inflation.
+Source: <a href="https://data.cso.ie/table/RIH02">CSO table RIH02</a>, © CSO and RTB, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+"""
+
+
 def write_pages(out, meta):
     """Write rent/<county>/index.html for all 26 counties and _data/rent_summary.json for the hub.
     Same data in, same files out, so git only sees real changes."""
@@ -731,6 +843,13 @@ def write_pages(out, meta):
         os.makedirs(os.path.join(ROOT, "rent", p["id"]), exist_ok=True)
         with open(os.path.join(ROOT, "rent", p["id"], "index.html"), "w", encoding="utf-8") as f:
             f.write(page)
+    districts = district_areas(out, pages)
+    for d, areas in districts:
+        page = district_page(d, areas, out, summ, districts)
+        assert page.count("<h3>") >= 2 and "/rent/" + areas[0][0]["id"] + "/" in page, d["id"]
+        os.makedirs(os.path.join(ROOT, "rent", d["id"]), exist_ok=True)
+        with open(os.path.join(ROOT, "rent", d["id"], "index.html"), "w", encoding="utf-8") as f:
+            f.write(page)
     # A place the RTB stopped publishing loses its page (only pages this script wrote: they carry rent_place).
     for d in os.listdir(os.path.join(ROOT, "rent")):
         path = os.path.join(ROOT, "rent", d, "index.html")
@@ -741,10 +860,13 @@ def write_pages(out, meta):
     with open(os.path.join(ROOT, "_data", "rent_summary.json"), "w", encoding="utf-8") as f:
         f.write(json.dumps(summ, indent=1, ensure_ascii=False) + "\n")
     hub_front_matter(summ)
-    print(f"Wrote {len(COUNTIES)} county pages, {len(pages)} town and area pages in rent/ and _data/rent_summary.json (latest {out['periods'][-1]}).")
+    print(f"Wrote {len(COUNTIES)} county pages, {len(pages)} town and area pages, {len(districts)} Dublin district pages in rent/ and _data/rent_summary.json (latest {out['periods'][-1]}).")
 
 
 def self_test():
+    assert district_title("Dublin 8", "2025", 1758, 2099) == "Rent in Dublin 8 (2025): €1,758–€2,099/month"
+    assert DISTRICT.fullmatch("Dublin 6W") and not DISTRICT.fullmatch("Rathmines, Dublin 6") and not DISTRICT.fullmatch("Dublin")
+    assert "Ranelagh, Dublin 6".endswith(", Dublin 6") and not "Terenure, Dublin 6W".endswith(", Dublin 6")
     assert place_title("Tullow, Carlow", "2025", 950) == "Rent in Tullow, Carlow (2025): €950/month"  # "Average ..." is 49
     assert place_title("Naas", "2025", 1650) == "Average Rent in Naas (2025): €1,650/month"
     assert all(len(place_title(n, "2025", 12345)) <= PLACE_TITLE_MAX for n in ("Dublin 8", "South Circular Road, Dublin 8", "Newtownmountkennedy, Wicklow"))
