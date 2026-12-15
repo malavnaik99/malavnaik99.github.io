@@ -1,6 +1,7 @@
 ---
 id: 17
 title: "Fine-Tuning vs RAG: A Decision Guide from a Project That Used Both"
+seo_title: "Fine-Tuning vs RAG: A Decision Guide"
 slug: fine-tuning-vs-rag
 description: "Fine-tuning changes how a model behaves; retrieval changes what it knows. When to use each, and when to combine them."
 series: genai

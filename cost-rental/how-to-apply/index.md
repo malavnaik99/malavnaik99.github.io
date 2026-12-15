@@ -1,7 +1,7 @@
 ---
 layout: default
 title: "How to apply for Cost Rental: steps, documents and the lottery"
-seo_title: "How to Apply for Cost Rental in Ireland: Documents and Lottery"
+seo_title: "How to Apply for Cost Rental in Ireland"
 breadcrumb: "How to apply"
 description: "How Cost Rental applications work in Ireland, step by step: the 7-day advert, the lottery, the 72-hour document deadline, the documents to have ready, home sizes and the mistakes that get applications rejected. Independent guide with official sources."
 faq:

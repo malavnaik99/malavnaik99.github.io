@@ -1,5 +1,6 @@
 ---
 title: "Dublin Bikes before it ends: what the data says about 115 stations"
+seo_title: "Dublin Bikes Before It Ends: 115 Stations"
 slug: dublin-bikes-before-it-ends
 description: "The Dublinbikes contract ends in September 2027. Before it does: the busiest and quietest stations, the busiest hours, what rain does and which stations are often empty or full, from my open data."
 tags: [dublin, dublinbikes, opendata, dataengineering]

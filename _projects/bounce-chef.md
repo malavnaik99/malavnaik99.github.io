@@ -1,5 +1,6 @@
 ---
 title: "Bounce Chef: a brick-breaker where every level is a recipe"
+seo_title: "Bounce Chef: a recipe brick-breaker"
 summary: "A brick-breaker puzzle game for Android, co-developed with Bhoomin Naik: aim a pan, fire a stream of balls and knock the right ingredients into the pot before the food reaches the counter."
 problem: "Brick-breakers usually ask you to clear the screen; this one asks you to cook a dish with the right ingredients."
 approach: "Co-developed with Bhoomin Naik in Kotlin: an Android brick-breaker puzzle game where each level is a recipe to complete."

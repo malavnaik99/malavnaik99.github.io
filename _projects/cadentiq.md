@@ -1,5 +1,6 @@
 ---
 title: "Cadentiq: habits, walks, workouts and focus in one app"
+seo_title: "Cadentiq: habits, walks, workouts, focus"
 summary: "A daily-discipline app for Android, co-developed with Bhoomin Naik: habits, walks, workouts, a focus garden and one-tap reminders in one place, with Health Connect."
 problem: "Habit apps tend to break your streak on a bad day, and walks, workouts and focus usually live in separate apps."
 approach: "Co-developed with Bhoomin Naik: one Android app for habits, walks, workouts and focus, connected to Health Connect, where minimums and freezes carry you through bad days."

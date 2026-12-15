@@ -1,6 +1,7 @@
 ---
 id: 2
 title: "SkillBot: Combining a Fine-Tuned GPT-3.5 with a 2.3M-Triple Knowledge Graph"
+seo_title: "SkillBot: Fine-Tuned GPT-3.5 + Knowledge Graph"
 slug: skillbot-llm-knowledge-graph
 description: "How I built a skill-recommendation chatbot that grounds an LLM in a knowledge graph, and what the architecture looks like."
 series: genai

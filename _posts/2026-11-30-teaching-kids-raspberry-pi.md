@@ -1,6 +1,7 @@
 ---
 id: 15
 title: "Teaching Teenagers to Code on Raspberry Pi Made Me a Better Engineer"
+seo_title: "Teaching Teenagers to Code on Raspberry Pi"
 slug: teaching-kids-raspberry-pi
 description: "What running a senior coding club taught me about explaining technical ideas, a skill every engineer needs."
 series: career

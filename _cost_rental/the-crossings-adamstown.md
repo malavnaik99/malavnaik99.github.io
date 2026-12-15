@@ -1,6 +1,7 @@
 ---
 # Checked against the LDA's official page on 7 Dec 2026 (fetched from GitHub's servers). LDA rents are "from" prices.
 title: "The Crossings Phase 3, Adamstown: Cost Rental homes from €1,024"
+seo_title: "The Crossings Phase 3: Cost Rental, Adamstown"
 description: "Cost Rental studios and 1-, 2- and 3-bed apartments at The Crossings, Adamstown, Co. Dublin, let by the Land Development Agency from €1,024 a month. Registrations close 12 noon on Wednesday 9 December 2026."
 name: "The Crossings (Phase 3)"
 place: "Adamstown, Co. Dublin"

@@ -1,6 +1,7 @@
 ---
 id: 19
 title: "Root-Cause Analysis Across Global Operations Centres: A Practical Framework"
+seo_title: "Root-Cause Analysis Across Operations"
 slug: root-cause-analysis-across-operations
 description: "How to find systemic process gaps when work flows between teams in different locations and time zones."
 series: trust-safety
