@@ -1,0 +1,78 @@
+---
+layout: null
+sitemap: false
+permalink: /rent/embed/
+---
+<!doctype html>
+{%- comment -%}
+The free "rent box" other websites embed: /rent/embed/?area=<place id> in an iframe. One page for every place, filled from
+/data/rent/rents.json (the same data as the rent tool, refreshed weekly). Not for search engines (noindex, not in the sitemap):
+the embed code on each rent page carries a plain link back to that page, which is what counts.
+{%- endcomment %}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Rent box | Malav Naik</title>
+<style>
+:root { --bg: #ffffff; --text: #0f172a; --muted: #475569; --line: #e2e8f0; --accent: #2563eb; --up: #b45309; --down: #047857; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0f172a; --text: #f1f5f9; --muted: #94a3b8; --line: #334155; --accent: #60a5fa; --up: #fbbf24; --down: #34d399; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: transparent; color: var(--text); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.box { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; max-width: 420px; }
+.k { margin: 0; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.where { margin: 2px 0 6px; font-weight: 700; font-size: 17px; }
+.big { margin: 0; font-size: 30px; font-weight: 800; line-height: 1.1; }
+.big small { font-size: 15px; font-weight: 600; color: var(--muted); }
+.meta { margin: 4px 0 8px; color: var(--muted); font-size: 13px; }
+.chg.up { color: var(--up); } .chg.down { color: var(--down); }
+.beds { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 0 0 8px; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
+.beds b { color: var(--text); }
+.src { margin: 0; font-size: 12px; color: var(--muted); }
+a { color: var(--accent); }
+@media (max-width: 300px) { .big { font-size: 24px; } .where { font-size: 15px; } .box { padding: 10px 12px; } }
+</style>
+</head>
+<body>
+<div class="box" id="box">
+  <p class="k">Average rent, new tenancies</p>
+  <p class="where" id="where">Irish Rent Reality Check</p>
+  <p class="big" id="rent"><a href="https://malavnaik.com/rent/" target="_blank" rel="noopener">See the latest rents</a></p>
+  <p class="meta" id="meta"></p>
+  <ul class="beds" id="beds"></ul>
+  <p class="src">Official RTB figures via the CSO · <a id="more" href="https://malavnaik.com/rent/" target="_blank" rel="noopener">malavnaik.com/rent</a></p>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var eur = function (v) { return "€" + Math.round(v).toLocaleString("en-IE"); };
+  var when = function (p) { return (p.slice(-1) === "1" ? "January–June " : "July–December ") + p.slice(0, 4); };
+  var id = (new URLSearchParams(location.search).get("area") || "").toLowerCase();
+  if (!/^[a-z0-9-]+$/.test(id)) { $("meta").textContent = "Pick an area at malavnaik.com/rent."; return; }
+  fetch("{{ '/data/rent/rents.json' | relative_url }}").then(function (r) { return r.json(); }).then(function (D) {
+    var p = D.places.filter(function (x) { return x.id === id; })[0], s = p && (D.rent[id] || {}).all;
+    if (!p || !s) { $("meta").textContent = "No figures for this area. See malavnaik.com/rent."; return; }
+    var k = s.length - 1; while (k >= 0 && s[k] == null) k--;
+    if (k < 0) { $("meta").textContent = "No published figure for this area."; return; }
+    var page = "https://malavnaik.com/rent/" + (p.level === "county" || k >= s.length - 5 ? id + "/" : "?area=" + id);
+    $("where").textContent = p.level === "county" ? "Co. " + p.name : p.name;
+    $("rent").innerHTML = "";
+    $("rent").append(eur(s[k]), Object.assign(document.createElement("small"), { textContent: " a month" }));
+    var meta = $("meta"); meta.textContent = when(D.periods[k]);
+    if (k >= 2 && s[k - 2] != null) {
+      var pct = Math.round((s[k] / s[k - 2] - 1) * 100), c = document.createElement("span");
+      c.className = "chg " + (pct >= 0 ? "up" : "down");
+      c.textContent = (pct >= 0 ? "+" : "−") + Math.abs(pct) + "% on a year";
+      meta.append(" · ", c);
+    }
+    [["1", "1-bed"], ["2", "2-bed"], ["3", "3-bed"]].forEach(function (b) {
+      var v = (D.rent[id][b[0]] || [])[k];
+      if (v != null) { var li = document.createElement("li"), x = document.createElement("b"); x.textContent = eur(v); li.append(b[1] + " ", x); $("beds").append(li); }
+    });
+    $("more").href = page;
+  }).catch(function () { $("meta").textContent = "Couldn't load the figures. See malavnaik.com/rent."; });
+})();
+</script>
+</body>
+</html>

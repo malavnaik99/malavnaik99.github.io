@@ -508,6 +508,8 @@ faq: {fm([{"q": q, "a": a} for q, a in faq])}
   <p class="small muted">{when(P[-1])}. <a href="/rent/#counties-title">All 26 counties</a>.</p>
 </section>
 
+{embed_block(cid, f"Co. {c}", f"/rent/{cid}/")}
+
 <section style="margin:1.5rem 0" aria-labelledby="faq-title">
   <h2 id="faq-title">Frequently asked questions</h2>
   {"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in faq)}
@@ -519,6 +521,28 @@ faq: {fm([{"q": q, "a": a} for q, a in faq])}
 Take-home pay: median weekly earnings in Co. {e(c)} ({out["income"]["year"]}, €{inc["weekly"]:,.2f} before tax, CSO table DEA05), estimated after tax for one PAYE earner at {out["income"]["tax_year"]} rates.
 Sources: <a href="https://data.cso.ie/table/RIH02">CSO table RIH02</a> and <a href="https://data.cso.ie/table/DEA05">DEA05</a>, © CSO and RTB, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
 """
+
+
+def embed_block(pid, label, url):
+    """'Add this rent box to your website': a live preview and the code to copy. The plain link under the iframe
+    is the part search engines count; the box itself (/rent/embed/) refreshes with the data."""
+    code = (f'<iframe src="https://malavnaik.com/rent/embed/?area={pid}" title="Average rent in {label}" width="100%" '
+            f'height="250" style="border:0;max-width:420px" loading="lazy"></iframe>\n'
+            f'<p style="font-size:13px">Rent data: <a href="https://malavnaik.com{url}">average rent in {label}</a> '
+            f'(official RTB figures, via malavnaik.com)</p>')
+    e = html.escape
+    return (f'<details class="card" style="margin:1.5rem 0">\n'
+            f'  <summary><strong>Add this rent box to your website (free)</strong></summary>\n'
+            f'  <p>Paste this code into any web page (it works in WordPress, Wix, Squarespace and most site builders). '
+            f'The box updates itself when new official figures come out.</p>\n'
+            f'  <iframe src="/rent/embed/?area={pid}" title="Preview: average rent in {e(label)}" width="100%" height="250" '
+            f'style="border:0;max-width:420px" loading="lazy"></iframe>\n'
+            f'  <label class="small" for="embed-code" style="display:block;margin-top:.8rem">Code to copy (tap the box to select it all)</label>\n'
+            f'  <textarea id="embed-code" readonly rows="5" style="width:100%;font:13px/1.4 monospace" '
+            f'onfocus="this.select()" onclick="this.select()">{e(code)}</textarea>\n'
+            f'  <p class="small muted">Free to use on any site, including commercial ones, as long as the link underneath stays. '
+            f'Figures © RTB and CSO, CC BY 4.0.</p>\n'
+            f'</details>')
 
 
 def nth(k, n, most, least):
@@ -706,6 +730,8 @@ faq: {fm([{"q": q, "a": a} for q, a in faq])}
   <p class="small muted"><a href="/rent/{slug(c)}/#areas-title">Every town and area in Co. {e(c)}</a>.</p>
 </section>
 ''' if near_rows else ''}
+{embed_block(pid, n, f"/rent/{pid}/")}
+
 <section style="margin:1.5rem 0" aria-labelledby="faq-title">
   <h2 id="faq-title">Frequently asked questions</h2>
   {"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in faq)}
@@ -836,7 +862,8 @@ def write_pages(out, meta):
             f.write(page)
     pages = place_pages(out)
     ids = {p["id"] for p, _ in pages}
-    check(not ids & {slug(c) for c in COUNTIES}, f"A town shares a web address with a county: {ids & {slug(c) for c in COUNTIES}}")
+    taken = {slug(c) for c in COUNTIES} | {"embed"}  # county pages and /rent/embed/
+    check(not ids & taken, f"A town shares a web address with a county or /rent/embed/: {ids & taken}")
     for p, k in pages:
         page = place_page(p, k, out, meta, summ, pages)
         assert f"€{out['rent'][p['id']]['all'][k]:,}" in page and page.count("<h3>") >= 2, p["id"]
