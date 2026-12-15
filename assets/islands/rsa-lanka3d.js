@@ -358,10 +358,20 @@ export function create(canvas, opts) {
   // head's crown does not cover its face.
   var HP = [[-7.6, 2.1, -1.6, 0.86], [8.4, 2.1, -1.6, 0.86], [-5.8, -0.35, -1.0, 0.92], [9.6, -0.5, -1.0, 0.92], [-3.9, 0.05, -0.5, 0.98], [3.9, 0.05, -0.5, 0.98], [-1.95, 0.3, -0.15, 1.04], [1.95, 0.3, -0.15, 1.04], [0, 0.4, 0.25, 1.18], [0, 5.3, -1.1, 1.0]];
   // Head pictures: a cut-out that always faces the camera replaces the built head once it has loaded (if it fails to load,
-  // the built head stays). Every head shows HEAD_PIC for now; a head's own picture goes in HEAD_IMG (key: head number - 1).
-  // ax, ay: the point between the eyes, as a fraction of the picture's width and height from its top left; h: the
-  // picture's height in head units (eyes to chin is about 1.3). Each picture file is downloaded once, however many heads use it.
-  var HEAD_PIC = { src: "../../images/rsa/krodha-front-cutout.webp", ax: 0.5, ay: 0.63, h: 4.75 }, HEAD_IMG = {}, picTex = {};
+  // the built head stays). Every head shows HEAD_PIC for now; a head's own pictures go in HEAD_IMG (key: head number - 1).
+  // Pictures: front, then side (facing left) and back, which show only while a falling head spins (a missing one is skipped).
+  // ax, ay: the point the head turns about, at eye level, as a fraction of the picture's width and height from its top left;
+  // h: the picture's height in head units (eyes to chin is about 1.3). Each file is downloaded once, however many heads use it.
+  var KR = "../../images/rsa/krodha-", HEAD_PIC = [{ src: KR + "front-cutout.webp", ax: 0.5, ay: 0.63, h: 4.75 },
+    { src: KR + "side-cutout.webp", ax: 0.384, ay: 0.614, h: 4.88 }, { src: KR + "back-cutout.webp", ax: 0.49, ay: 0.562, h: 5.34 }], HEAD_IMG = {}, picTex = {};
+  function loadPic(src) {
+    return picTex[src] = picTex[src] || new THREE.TextureLoader().loadAsync(new URL(src, import.meta.url).href).then(function (tx) { tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = aniso; return tx; });
+  }
+  function picView(pic, tx, flip) { // how a sprite shows one picture; flip mirrors it (the side picture, facing right)
+    if (flip) { tx = tx.clone(); tx.repeat.x = -1; tx.offset.x = 1; }
+    return { map: tx, cx: flip ? 1 - pic.ax : pic.ax, cy: 1 - pic.ay, w: pic.h * tx.image.width / tx.image.height, h: pic.h };
+  }
+  function showView(h, v) { h.img.material.map = v.map; h.img.center.set(v.cx, v.cy); h.img.scale.set(v.w, v.h, 1); }
   var heads = HP.map(function (q, n) {
     var hd = new THREE.Group(), body = new THREE.Group(), crown = new THREE.Group(); hd.add(body); hd.add(crown);
     hd.position.set(q[0], q[1], q[2]); hd.scale.setScalar(q[3]); hd.rotation.set(0.12, -q[0] * 0.045, 0); // looking down at us
@@ -383,13 +393,16 @@ export function create(canvas, opts) {
     var ruby = new THREE.Mesh(gemGeo, hot(3.2, 0.2, 0.3)); ruby.position.set(0, 1.28, 0.8); crown.add(ruby);
     for (var s2 = -2; s2 <= 2; s2++) { var ang = s2 * 0.55, spk = new THREE.Mesh(spikeGeo, crownGold); spk.position.set(Math.sin(ang) * 0.66, 1.68 - Math.abs(s2) * 0.06, Math.cos(ang) * 0.66); spk.rotation.x = 0.25 * Math.cos(ang); spk.rotation.z = -0.25 * Math.sin(ang); crown.add(spk); }
     ravana.add(hd);
-    var rec = { g: hd, body: body, crown: crown, eye: eyeMat, state: "idle", fall: 0, cv: new THREE.Vector3(), img: null }, pic = HEAD_IMG[n] || HEAD_PIC;
-    picTex[pic.src] = picTex[pic.src] || new THREE.TextureLoader().loadAsync(new URL(pic.src, import.meta.url).href).then(function (tx) { tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = aniso; return tx; });
-    picTex[pic.src].then(function (tx) {
+    var rec = { g: hd, body: body, crown: crown, eye: eyeMat, state: "idle", fall: 0, cv: new THREE.Vector3(), img: null, views: [] }, pics = HEAD_IMG[n] || HEAD_PIC;
+    loadPic(pics[0].src).then(function (tx) {
       var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, toneMapped: false, fog: false, alphaTest: 0.1 })); // shown as drawn; alphaTest: see-through parts hide nothing
-      sp.center.set(pic.ax, 1 - pic.ay); sp.scale.set(pic.h * tx.image.width / tx.image.height, pic.h, 1); sp.position.y = 0.14; // the built eyes' height
+      sp.position.y = 0.14; // the built eyes' height
       body.clear(); crown.clear(); crown.add(sp); rec.img = sp; // the picture rides in the crown group, so it falls like a crown
+      rec.views[0] = picView(pics[0], tx); showView(rec, rec.views[0]);
     }, function () {}); // failed to load: keep the built head
+    pics.slice(1).forEach(function (p, k) { // spin order: front, side, back, side mirrored
+      loadPic(p.src).then(function (tx) { rec.views[k + 1] = picView(p, tx); if (k === 0) rec.views[3] = picView(p, tx, true); }, function () {});
+    });
     return rec;
   });
   var defeated = 0;
@@ -399,6 +412,7 @@ export function create(canvas, opts) {
       var gone = n < d && n !== cur;
       h.state = n === cur ? "cur" : gone ? "gone" : "idle";
       h.g.visible = !gone; h.body.visible = true; h.crown.position.set(0, 0, 0); h.crown.rotation.set(0, 0, 0); h.fall = 0;
+      if (h.img) showView(h, h.views[0]);
     });
     if (changed) setSun(Math.min(1, d / 10));
   }
@@ -430,7 +444,7 @@ export function create(canvas, opts) {
     heads.forEach(function (h, n) {
       if (h.state === "dying") { // the crown falls from Ravana's height into the sea
         h.fall += dt; h.cv.y -= 0.9 * dt; h.crown.position.addScaledVector(h.cv, dt * 10); h.crown.rotation.z += dt * 1.6; h.crown.rotation.x += dt * 0.9;
-        if (h.img) h.img.material.rotation = h.crown.rotation.z; // a picture turns on screen (it ignores its group's rotation)
+        if (h.img) { h.img.material.rotation = h.crown.rotation.z; var v = h.views[Math.floor(h.fall * 5) % 4]; if (v) showView(h, v); } // a picture tilts on screen (it ignores its group's rotation) and spins, a quarter-turn every 0.2 s
         h.crown.getWorldPosition(wp);
         if (wp.y < 0 || h.fall > 6) { if (wp.y < 2) { spark(wp, 140, 40, [1.8, 2, 2.2], 6, 1.4); if (opts.sound) opts.sound("splash"); } h.state = "gone"; h.g.visible = false; }
         return;
