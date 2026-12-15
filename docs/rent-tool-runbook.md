@@ -27,6 +27,10 @@ re-run it, and how to undo a bad update. You never need to edit code to follow i
   - `rent/<place-id>/index.html` (e.g. `rent/naas-kildare/`): one page per town, Dublin neighbourhood and smaller area with a
     published figure in the last two years (about 335). Also written by the script (`place_page()`); a place the RTB stops
     publishing loses its page automatically on the next refresh. The county pages' "Towns and areas" tables link to them.
+  - `_data/rent_national.json`: the national average for new tenancies ("Average rent in Ireland" on /rent/), from the
+    RTB/ESRI Rent Index (quarterly; the CSO tables have no national figure). Written by `scripts/rent_national.py`, which finds the
+    newest "New Tenancies" spreadsheet on the RTB's Rent Index page and reads Table 1. If it fails, the site keeps the last figure
+    and the refresh opens "Rent tool: national average not updated".
   - `rent/dublin-<n>/index.html` (e.g. `rent/dublin-8/`): one page per Dublin postal district (21). The RTB stopped publishing
     district totals after 2021, so each page lists the official figures for the district's neighbourhoods and their range,
     plus the last official district figure with its date; it never makes up a district average (`district_page()`).

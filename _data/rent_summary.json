@@ -299,6 +299,10 @@
  ],
  "faq": [
   {
+   "q": "What is the average rent in Ireland?",
+   "a": "€1,953 a month for a new tenancy in April–June 2026, up 12.8% on a year, according to the [RTB/ESRI Rent Index](https://rtb.ie/wp-content/uploads/2026/12/RTB-Rent-Index-Q2-2026-Final.pdf) (the RTB's national standardised average, which adjusts for the mix of homes let). The cheapest county for new rents is Donegal and the most expensive is Dublin."
+  },
+  {
    "q": "What is the average rent in Dublin?",
    "a": "€2,162 a month for a new tenancy in July–December 2025, averaged over all homes (RTB figures published by the CSO). [Rent in Dublin by bedrooms, property type and area](/rent/dublin/)."
   },
