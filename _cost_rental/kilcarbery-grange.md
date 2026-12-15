@@ -1,6 +1,7 @@
 ---
 # Checked against the official listing on 7 Dec 2026 (fetched from GitHub's servers). Tuath's own site refuses automated visits.
 title: "Kilcarbery Grange, Clondalkin: Cost Rental 1-bed"
+seo_title: "Kilcarbery Grange, Clondalkin: Cost Rental"
 description: "One Cost Rental one-bed apartment at Kilcarbery Grange, Clondalkin, Dublin 22, let by Tuath Housing at €1,285 a month. Applications close 2pm on Thursday 10 December 2026."
 name: "Kilcarbery Grange"
 place: "Clondalkin, Dublin 22"

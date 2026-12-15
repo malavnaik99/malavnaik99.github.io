@@ -427,7 +427,7 @@ def county_page(c, out, meta, summ):
     vs_mid = ("exactly the middle county's" if gap == 0 else
               f"€{abs(gap):,} ({abs(round(gap / med * 100))}%) {'above' if gap > 0 else 'below'} the middle county's")
 
-    title = f"Average Rent in {c} {yr}: €{now:,} a month (RTB data)"  # the layout adds " | Malav Naik"
+    title = f"Average Rent in {c} {yr}: €{now:,}/month"  # the layout adds " | Malav Naik"; keep the whole under 60
     glance = county_glance(c, out, summ, areas)
     # Google shows about 155 characters: lead with the answers people search for ("rent in X", "2 bedroom").
     beds_txt = ", ".join(f"{b}-bed €{v[-1]:,}" for b, v in ((b, rent[cid].get(b)) for b in "123") if v and v[-1] is not None)

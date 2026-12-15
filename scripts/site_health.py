@@ -56,9 +56,9 @@ def page_title(body):
 
 
 def title_ok(url, page, full):
-    """Home carries the full branding title and About "About " + it; every other page is "<page> | Malav Naik"."""
+    """Home and About carry exactly the full branding title; every other page is "<page> | Malav Naik"."""
     if url.rstrip("/") in (SITE, SITE + "/about"):
-        return full in page
+        return page == full
     return page.endswith(" | Malav Naik") and len(page) > len(" | Malav Naik")
 
 
@@ -358,7 +358,7 @@ def self_test():
     full = "Malav Naik | Data & GenAI Engineer | Dublin, Ireland"
     assert title_ok(SITE + "/", full, full) and title_ok(SITE + "/about/", full, full)
     assert not title_ok(SITE + "/about/", "About | Malav Naik", full)
-    assert title_ok(SITE + "/about/", "About " + full, full)
+    assert not title_ok(SITE + "/about/", "About " + full, full)  # About is exactly the branding title
     assert title_ok(SITE + "/rent/", "Irish Rent Reality Check | Malav Naik", full) and not title_ok(SITE + "/rent/", " | Malav Naik", full)
     assert has_person('<script type="application/ld+json">{"@graph":[{"@type":"Person"}]}</script>')
     assert not has_person('<script type="application/ld+json">{broken</script>')

@@ -1,6 +1,7 @@
 ---
 id: 16
 title: "Human-in-the-Loop: Where LLM Classifiers Stop and Human Reviewers Start"
+seo_title: "Human-in-the-Loop LLM Classifiers"
 slug: human-in-the-loop-llm-classifiers
 description: "Designing review workflows where AI handles volume and people handle judgement, without either becoming a rubber stamp."
 series: trust-safety

@@ -1,6 +1,7 @@
 ---
 # Checked against Respond's page and the official listing on 7 Dec 2026 (fetched from GitHub's servers).
 title: "Waterfall Heights, Bishopstown: Cost Rental, Cork"
+seo_title: "Waterfall Heights, Cork: Cost Rental"
 description: "79 Cost Rental homes at Waterfall Heights, Bishopstown, Cork, let by Respond: one-beds from €1,313.50, two-beds from €1,537.50 and three-beds at €1,739 a month."
 name: "Waterfall Heights"
 place: "Bishopstown, Cork"

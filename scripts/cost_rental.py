@@ -59,7 +59,7 @@ SIZES = ("studio", "1-bed", "2-bed", "3-bed", "4-bed")
 REQUIRED = ("title", "description", "name", "place", "county", "provider", "rents", "apply_url", "source_url", "verified",
             "added")
 OPTIONAL = ("opens", "closes", "homes", "rent_place", "allocation_plan", "note", "status", "history", "rents_from",
-            "council", "auto")
+            "council", "auto", "seo_title")
 STATUSES = ("postponed", "withdrawn", "closed")  # set by hand only when the dates can't say (e.g. no closing date)
 RESERVED = {"eligibility", "how-to-apply", "feed", "index"}  # page names already used under /cost-rental/
 WHEN = re.compile(r"^\d{4}-\d\d-\d\d(T\d\d:\d\d(:\d\d)?[+-]\d\d:\d\d)?$")  # a date, or a date and Irish time with offset

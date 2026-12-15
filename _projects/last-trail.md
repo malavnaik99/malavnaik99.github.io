@@ -1,5 +1,6 @@
 ---
 title: "Last Trail: a physics puzzle where every shot leaves a path"
+seo_title: "Last Trail: a physics puzzle game"
 summary: "A one-finger physics puzzle game for Android, co-developed with Bhoomin Naik: pull back, aim and let go, and every trail your ball leaves stays on the board as a path for your next shot."
 problem: "Most aim-and-shoot puzzles reset after every miss; in this one, every shot you take changes the board for the next."
 approach: "Co-developed with Bhoomin Naik in Kotlin: an Android physics puzzle game where the trail of each shot stays on the board and is solid from above."

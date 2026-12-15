@@ -1,6 +1,7 @@
 ---
 id: 6
 title: "RAG Took My Chatbot to 87% Recommendation Accuracy. Here's How I Measured It"
+seo_title: "RAG to 87% Recommendation Accuracy"
 slug: rag-87-percent-recommendation-accuracy
 description: "A headline accuracy number is meaningless without the method. This is the evaluation setup behind SkillBot's results."
 series: genai
