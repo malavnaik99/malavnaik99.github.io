@@ -25,6 +25,7 @@ concurrency:
 env:
   FAIL_TITLE: "Rent tool: weekly refresh failed"
   TAX_TITLE: "Rent tool: update the tax rates"
+  NAT_TITLE: "Rent tool: national average not updated"
   GH_TOKEN: ${{ github.token }}
 
 jobs:
@@ -38,6 +39,17 @@ jobs:
       - name: Check the build script itself
         run: python3 scripts/rent_build.py --self-test
 
+      # The national figure on /rent/ (RTB/ESRI Rent Index, quarterly). Its own problems never stop the CSO refresh:
+      # if it fails, the site keeps the last figure and the step "Report or clear the national-figure issue" says so.
+      - name: Read the RTB's national average rent
+        id: national
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 scripts/rent_national.py --self-test
+          python3 scripts/rent_national.py 2>&1 | tee national.log
+
       - name: Download, check and build the rent data
         shell: bash
         run: python3 scripts/rent_build.py 2>&1 | tee build.log
@@ -45,11 +57,11 @@ jobs:
       - name: Publish if the data changed
         shell: bash
         run: |
-          if [ -z "$(git status --porcelain data/rent rent _data/rent_summary.json)" ]; then echo "No new data. Nothing to publish."; exit 0; fi
+          if [ -z "$(git status --porcelain data/rent rent _data/rent_summary.json _data/rent_national.json)" ]; then echo "No new data. Nothing to publish."; exit 0; fi
           latest=$(python3 -c "import json; print(json.load(open('data/rent/meta.json'))['latest_period'])")
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/rent rent _data/rent_summary.json
+          git add data/rent rent _data/rent_summary.json _data/rent_national.json
           git commit -m "Rent tool: new CSO data (latest $latest)"
           git push origin HEAD:main
           gh workflow run static.yml --ref main
@@ -82,6 +94,30 @@ jobs:
           for n in $(gh issue list --state open --search "in:title \"$TAX_TITLE\"" --json number,title --jq ".[] | select(.title == \"$TAX_TITLE\") | .number"); do
             gh issue close "$n" --comment "The tax rates are up to date now."
           done
+
+      - name: Report or clear the national-figure issue
+        if: always() && (steps.national.outcome == 'success' || steps.national.outcome == 'failure')
+        shell: bash
+        env:
+          OUTCOME: ${{ steps.national.outcome }}
+        run: |
+          n=$(gh issue list --state open --search "in:title \"$NAT_TITLE\"" --json number,title --jq "map(select(.title == \"$NAT_TITLE\")) | .[0].number // empty")
+          if [ "$OUTCOME" = "success" ]; then
+            if [ -n "$n" ]; then gh issue close "$n" --comment "Fixed: the national figure was read successfully on $(date -u +%Y-%m-%d)."; fi
+            exit 0
+          fi
+          last=$(python3 -c "import json; d=json.load(open('_data/rent_national.json')); print(d['rent_eur'] + ' for ' + d['label'])" 2>/dev/null || echo "(none)")
+          { echo "**What happened:** the weekly rent refresh couldn't read the RTB's national average rent on $(date -u +%Y-%m-%d). **The live site is fine:** /rent/ keeps showing the last figure ($last), and the county and town rents still refreshed as normal."
+            echo
+            echo "**The reason, from the run:**"
+            echo '```'
+            tail -n 5 national.log 2>/dev/null || echo "(no log)"
+            echo '```'
+            echo "**What to do:** if it says the page or spreadsheet changed, the RTB has redesigned its Rent Index page (https://rtb.ie/data-insights/rtb-research-reports/rtb-esri-rent-index/). Open Claude Code on this repo and say: \"Fix scripts/rent_national.py, see issue #<this number>.\" If it was a network error, do nothing: the next weekly run tries again."
+            echo
+            echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. This issue closes itself after the next successful read."
+          } > nat.md
+          if [ -n "$n" ]; then gh issue comment "$n" --body-file nat.md; else gh issue create --title "$NAT_TITLE" --body-file nat.md; fi
 
       - name: Report the failure as an issue
         if: failure()

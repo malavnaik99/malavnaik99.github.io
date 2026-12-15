@@ -342,14 +342,25 @@ def summary(out, meta):
             "earnings_year": inc["year"], "tax_year": inc["tax_year"],
             "median_rent": round(statistics.median(r["rent"] for r in rows)),
             "median_eur": f"€{round(statistics.median(r['rent'] for r in rows)):,}", "counties": rows,
-            "faq": hub_faq(rows, when(P[-1]), updated)}
+            "faq": hub_faq(rows, when(P[-1]), updated, national())}
 
 
-def hub_faq(rows, period, updated):
+def national():
+    """The RTB's national average for new tenancies (_data/rent_national.json, from scripts/rent_national.py), or None."""
+    path = os.path.join(ROOT, "_data", "rent_national.json")
+    return json.load(open(path, encoding="utf-8")) if os.path.exists(path) else None
+
+
+def hub_faq(rows, period, updated, nat=None):
     """FAQ for the /rent/ hub (shown by _includes/faq.html, FAQPage schema from the same list). Answers are Markdown."""
     by, top, low = {r["name"]: r for r in rows}, rows[0], rows[-1]
     d = by["Dublin"]
-    return [
+    first = [{"q": "What is the average rent in Ireland?",
+              "a": f"{nat['rent_eur']} a month for a new tenancy in {nat['label']}, {'up' if nat['yoy_pct'] >= 0 else 'down'} "
+                   f"{abs(nat['yoy_pct'])}% on a year, according to the [RTB/ESRI Rent Index]({nat['report_url']}) "
+                   f"(the RTB's national standardised average, which adjusts for the mix of homes let). "
+                   f"The cheapest county for new rents is {low['name']} and the most expensive is {top['name']}."}] if nat else []
+    return first + [
         {"q": "What is the average rent in Dublin?",
          "a": f"{d['rent_eur']} a month for a new tenancy in {period}, averaged over all homes (RTB figures published by the CSO). "
               f"[Rent in Dublin by bedrooms, property type and area](/rent/dublin/)."},
@@ -606,9 +617,16 @@ def hub_front_matter(summ):
     t = open(path, encoding="utf-8").read()
     desc = (f'description: "Average new-tenancy rents for every Irish county, town and Dublin district, latest figures '
             f'{summ["latest_label"]}, from official RTB data. Free tool by Malav Naik."')
+    nat = national()
+    if nat:  # Google shows ~60 characters of a title and ~155 of a description: lead with "average rent in Ireland"
+        desc = (f'description: "Average rent in Ireland: {nat["rent_eur"]} a month for new tenancies ({nat["label"]}, RTB). '
+                f'Official rents for every county, town and Dublin district, free."')
+        seo = f'seo_title: "Average Rent in Ireland ({nat["period"][:4]}): {nat["rent_eur"]}/month"'
+        t2 = re.sub(r"^seo_title: .*$", lambda m: seo, t, count=1, flags=re.M)
+        t = t2 if t2 != t or "\nseo_title: " in t else re.sub(r"^(title: .*)$", lambda m: m.group(1) + "\n" + seo, t, count=1, flags=re.M)
     new = re.sub(r"^description: .*$", lambda m: desc, t, count=1, flags=re.M)
     new = re.sub(r'(name: "Irish rents 2008–)\d{4}', lambda m: m.group(1) + summ["year"], new, count=1)
-    assert summ["latest_label"] in new, "couldn't update the /rent/ description"
+    assert summ["latest_label"] in new or (nat and nat["rent_eur"] in new), "couldn't update the /rent/ description"
     if new != t:
         with open(path, "w", encoding="utf-8") as f:
             f.write(new)
@@ -924,6 +942,9 @@ def self_test():
         assert abs(take_home_monthly(salary_needed(r) / 52) * RULE - r) < 15, r
     assert nice_date("2026-05-14T11:00:00Z") == "14 May 2026" and pct_text(-3) == "−3%" and pct_text(None) == "–"
     rows = [{"name": "Dublin", "rent": 2000, "rent_eur": "€2,000"}, {"name": "Leitrim", "rent": 900, "rent_eur": "€900"}]
+    nat = {"rent_eur": "€1,953", "label": "April–June 2026", "yoy_pct": 12.8, "report_url": "https://rtb.ie/x.pdf", "period": "2026 Q2"}
+    assert hub_faq(rows, "July–December 2025", "14 May 2026", nat)[0]["a"].startswith("€1,953 a month for a new tenancy in April–June 2026, up 12.8%")
+    assert len(f'Average Rent in Ireland ({nat["period"][:4]}): {nat["rent_eur"]}/month | Malav Naik') <= 60
     f = hub_faq(rows, "July–December 2025", "14 May 2026")
     assert "€2,000" in f[0]["a"] and f[1]["a"].startswith("Leitrim") and "14 May 2026" in f[3]["a"], f
     assert nth(1, 26, "biggest", "smallest") == "the biggest" and nth(26, 26, "a", "the lowest").endswith("lowest")
