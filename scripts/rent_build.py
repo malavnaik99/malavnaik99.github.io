@@ -429,9 +429,12 @@ def county_page(c, out, meta, summ):
 
     title = f"Average Rent in {c} {yr}: €{now:,} a month (RTB data)"  # the layout adds " | Malav Naik"
     glance = county_glance(c, out, summ, areas)
-    desc = (f"The average new rent in County {c} is €{now:,} a month ({period})"
-            + (f", {ch1.split(' (')[0]} on a year" if ch1 else "")
-            + f". By bedrooms, property type and town, rent vs pay, neighbouring counties and FAQs, from official RTB data.")
+    # Google shows about 155 characters: lead with the answers people search for ("rent in X", "2 bedroom").
+    beds_txt = ", ".join(f"{b}-bed €{v[-1]:,}" for b, v in ((b, rent[cid].get(b)) for b in "123") if v and v[-1] is not None)
+    desc = (f"Average rent in {c}: €{now:,} a month ({period})"
+            + (f", {ch1.split(' (')[0]} on a year" if ch1 else "") + ". "
+            + (beds_txt + ". " if beds_txt else "")
+            + "Official RTB data.")
     dataset = {"name": f"Average monthly rent of new tenancies in County {c}, 2008–{yr}",
                "description": f"The Residential Tenancies Board's average monthly rent for new tenancies in County {c} and its towns, "
                               f"by bedrooms and property type, every half-year since 2008, published by the CSO in table RIH02.",
@@ -632,6 +635,7 @@ def self_test():
     assert nth(1, 26, "biggest", "smallest") == "the biggest" and nth(26, 26, "a", "the lowest").endswith("lowest")
     assert nth(3, 26, "highest", "lowest") == "the 3rd highest"
     assert coverage(["2008H1", "2025H2"]) == "2008-01/2025-12" and coverage(["2008H2", "2026H1"]) == "2008-07/2026-06"
+    assert ", ".join(f"{b}-bed €{v[-1]:,}" for b, v in (("1", [None]), ("2", [938])) if v and v[-1] is not None) == "2-bed €938"
     print("Self-test passed.")
 
 

@@ -1,9 +1,15 @@
 ---
 id: 7
 title: "The Data Quality Checks That Catch Problems Before Your Users Do"
-seo_title: "Data Quality Checks That Catch Problems Early"
+seo_title: "6 Data Quality Checks, With SQL Examples"
 slug: data-quality-monitoring-checks
-description: "Six simple, automatable checks that stop bad data reaching dashboards, with SQL you can adapt."
+description: "Six data quality checks with SQL examples: freshness, volume, completeness, uniqueness, referential integrity and business rules. Run them after every load."
+last_modified_at: 2026-12-15
+faq:
+  - q: "What are the most important data quality checks?"
+    a: "Six cover most problems: freshness (did the data arrive?), volume (did roughly the right amount arrive?), completeness (are key columns filled?), uniqueness (are there duplicates?), referential integrity (do the joins still work?) and business rules (does the data make sense?)."
+  - q: "Do I need a special tool for data quality checks?"
+    a: "No. Each check is a SQL query that runs after every load and fails loudly. Tools like dbt tests and Great Expectations package the same ideas, but you can start today with plain SQL."
 series: data-engineering
 tags: [dataquality, sql, dataengineering, analytics]
 image: "/images/malav-naik-google-ireland-world-map-wall.jpg"
@@ -20,6 +26,19 @@ status: "ready"
 The worst way to find a data problem is a message from an executive asking why the dashboard says revenue dropped 90% overnight. Over years of building pipelines on multi-million-record financial datasets, I learned that a handful of simple checks prevent most of those messages.
 
 None of these need a special tool. They're SQL queries that run after each load and fail loudly.
+
+## The six data quality checks at a glance
+
+| Check | What it asks | Example of what it catches |
+|---|---|---|
+| Freshness | Did the data arrive? | The daily load is more than 26 hours old |
+| Volume | Did roughly the right amount arrive? | Today's row count is 30% or more off the recent average |
+| Completeness | Are key columns filled? | Orders with no `customer_id` |
+| Uniqueness | Is each key there only once? | The same `order_id` twice, double-counting everything downstream |
+| Referential integrity | Do the joins still work? | Orders whose customer isn't in the customer table |
+| Business rules | Does the data make sense? | Negative quantities, end dates before start dates |
+
+Each one below comes with SQL you can adapt.
 
 ## 1. Freshness: did the data arrive?
 
