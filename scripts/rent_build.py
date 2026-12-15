@@ -417,7 +417,7 @@ def county_page(c, out, meta, summ):
         k = max((k for k, v in enumerate(a) if v is not None), default=-1)
         if p["county"] == c and p["level"] != "county" and k >= len(P) - 5:  # same 2-year rule as the finder
             areas.append((a[k], p, P[k]))
-    rows = "".join(f'<tr><td><a href="/rent/?area={p["id"]}">{e(p["name"])}</a></td><td>€{v:,}</td><td>{when(w)}</td></tr>'
+    rows = "".join(f'<tr><td><a href="/rent/{p["id"]}/">{e(p["name"])}</a></td><td>€{v:,}</td><td>{when(w)}</td></tr>'
                    for v, p, w in sorted(areas, key=lambda r: (-r[0], r[1]["name"])))
     cmp_rows = "".join(
         f'<tr><td>{"<strong>" + e(r["name"]) + "</strong>" if r is me else f"""<a href="/rent/{r["id"]}/">{e(r["name"])}</a>"""}</td>'
@@ -584,6 +584,132 @@ def hub_front_matter(summ):
             f.write(new)
 
 
+PLACE_TITLE_MAX = 60 - len(" | Malav Naik")  # the layout adds " | Malav Naik"; Google cuts titles off after about 60
+
+
+def place_title(n, yr, v):
+    """The longest of these that fits: Google shows about 60 characters of a title."""
+    tries = [f"Average Rent in {n} ({yr}): €{v:,}/month", f"Rent in {n} ({yr}): €{v:,}/month",
+             f"Rent in {n}: €{v:,}/month", f"Rent in {n} ({yr})", f"Rent in {n}"]
+    return next((t for t in tries if len(t) <= PLACE_TITLE_MAX), tries[-1])
+
+
+def place_pages(out):
+    """Towns, Dublin districts and smaller areas with a published average in the last two years (the finder's rule):
+    [(place, index of its latest half-year)]."""
+    P, rent = out["periods"], out["rent"]
+    found = []
+    for p in out["places"]:
+        a = rent[p["id"]].get("all", [])
+        k = max((k for k, v in enumerate(a) if v is not None), default=-1)
+        if p["level"] != "county" and k >= len(P) - 5:
+            found.append((p, k))
+    return found
+
+
+def place_page(p, k, out, meta, summ, pages):
+    P, rent, e = out["periods"], out["rent"], html.escape
+    n, c, pid = p["name"], p["county"], p["id"]
+    s = rent[pid]["all"]
+    now, period, yr = s[k], when(P[k]), P[k][:4]
+    ch1, ch10 = change(s, k, 1), change(s, k, 10)
+    cs = rent[slug(c)]["all"][k]  # the county's average for the same half-year (build() checks counties have the latest)
+    inc = out["income"]["counties"][c]
+    share = round(now / inc["take_home"] * 100)
+    same = sorted(((q, j) for q, j in pages if q["county"] == c), key=lambda r: -rent[r[0]["id"]]["all"][r[1]])
+    level = [q for q, j in same if j == k]  # rank only against areas with a figure for the same half-year
+    rank = [q["id"] for q in level].index(pid) + 1 if k == len(P) - 1 else None
+    latest_note = "" if k == len(P) - 1 else f" This is the latest published figure: the RTB has published none for {n} since then (too few new tenancies)."
+    source = (f'Data updated: <time datetime="{summ["data_updated_iso"]}">{summ["data_updated"]}</time> · figures for {period} · '
+              f'Source: RTB via CSO (<a href="https://data.cso.ie/table/RIH02">RIH02</a>) · '
+              f'Licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>')
+
+    bed = lambda b: (rent[pid].get(b) or [None] * len(P))[k]
+    gap = None if cs is None else now - cs
+    vs_county = ("" if gap is None else f"the same as the Co. {c} average" if gap == 0 else
+                 f"€{abs(gap):,} {'above' if gap > 0 else 'below'} the Co. {c} average of €{cs:,}")
+    faq = [(f"What is the average rent in {n}?",
+            f"€{now:,} a month for a new tenancy in {period}, averaged over all homes (RTB figures published by the CSO).")]
+    if ch1:
+        faq.append((f"Is rent going up in {n}?",
+                    f"{'Yes' if s[k] > s[k - 2] else 'No'}: the average new rent is {ch1} on a year earlier"
+                    + (f", and {ch10} on ten years earlier." if ch10 else ".")))
+    if bed("2"):
+        faq.append((f"How much is a 2-bed to rent in {n}?",
+                    f"About €{bed('2'):,} a month on average for a new 2-bedroom tenancy in {period}."))
+    if gap is not None:
+        faq.append((f"Is {n} cheaper than the rest of Co. {c}?",
+                    f"{'Yes' if gap < 0 else 'No'}. At €{now:,} a month, the average new rent in {n} is {vs_county} ({period})."
+                    if gap else f"It's the same: €{now:,} a month, like the Co. {c} average ({period})."))
+
+    beds = "".join(f"<tr><td>{label}</td><td>{'€{:,}'.format(bed(b)) if bed(b) else '–'}</td></tr>"
+                   for b, label in [("all", "All homes"), ("1", "1 bed"), ("2", "2 beds"), ("3", "3 beds"), ("4", "4+ beds")])
+    history = "".join(f"<tr><td>{when(P[k - 2 * y])}</td><td>€{s[k - 2 * y]:,}</td></tr>"
+                      for y in range(11) if k - 2 * y >= 0 and s[k - 2 * y] is not None)
+    near = sorted(((q, j) for q, j in same if q["id"] != pid),
+                  key=lambda r: (abs(rent[r[0]["id"]]["all"][r[1]] - now), r[0]["name"]))[:8]
+    near_rows = "".join(f'<tr><td><a href="/rent/{q["id"]}/">{e(q["name"])}</a></td><td>€{rent[q["id"]]["all"][j]:,}</td><td>{when(P[j])}</td></tr>'
+                        for q, j in sorted(near, key=lambda r: (-rent[r[0]["id"]]["all"][r[1]], r[0]["name"])))
+
+    title = place_title(n, yr, now)
+    beds_txt = ", ".join(f"{b}-bed €{bed(b):,}" for b in "123" if bed(b))
+    desc = (f"Average rent in {n}: €{now:,} a month ({period})" + (f", {ch1.split(' (')[0]} on a year" if ch1 else "") + ". "
+            + (beds_txt + ". " if beds_txt else "") + "Official RTB data.")
+    dataset = {"name": f"Average monthly rent of new tenancies in {n}, 2008–{yr}",
+               "description": f"The Residential Tenancies Board's average monthly rent for new tenancies in {n}, by number of "
+                              f"bedrooms, every half-year since 2008, published by the CSO in table RIH02.",
+               "url": "https://data.cso.ie/table/RIH02", "license": "https://creativecommons.org/licenses/by/4.0/",
+               "place": f"{n}, Ireland", "keywords": ["rent", n, c, "Ireland", "RTB", "CSO"],
+               "sources": ["https://data.cso.ie/table/RIH02"],
+               "creator": "Residential Tenancies Board (RTB), published by the Central Statistics Office (CSO)"}
+    fm = lambda v: json.dumps(v, ensure_ascii=False)
+    return f"""---
+# Written by scripts/rent_build.py from data/rent/rents.json. Don't edit by hand: changes are overwritten on the next refresh,
+# and the page is removed by itself if the RTB stops publishing a figure for this place.
+layout: default
+title: {fm(title)}
+description: {fm(desc)}
+rent_place: {fm(pid)}
+image: {{ path: /images/rent/og.png, width: 1200, height: 630, alt: "Irish Rent Reality Check at malavnaik.com/rent" }}
+dataset: {fm(dataset)}
+faq: {fm([{"q": q, "a": a} for q, a in faq])}
+---
+<p class="eyebrow"><a href="/rent/">Irish Rent Reality Check</a> / <a href="/rent/{slug(c)}/">{e(c)}</a> / {e(n)}</p>
+<h1>Average rent in {e(n)} ({yr})</h1>
+<p class="lead" style="max-width:46rem">The average monthly rent for a new tenancy in {e(n)} was <strong>€{now:,}</strong> in {period}{f", {ch1} on a year earlier" if ch1 else ""}.{e(latest_note)}</p>
+<p class="small muted">{source}</p>
+<p style="max-width:46rem">{f"That is {e(vs_county)}. " if vs_county else ""}{f'{e(n)} is {nth(rank, len(level), "most expensive", "cheapest")} of {len(level)} towns and areas in Co. {e(c)} with a figure for {period}' if rank else f"Rents in {e(n)} are"}{f"{',' if rank else ''} {'and rents are ' if rank else ''}{ch10} on ten years earlier" if ch10 else ""}. On typical pay in Co. {e(c)}, this rent takes about {share}% of take-home pay.</p>
+<p><a class="btn btn-accent" href="/rent/?area={pid}">Explore {e(n)} in the rent tool</a> <a class="btn" href="/rent/{slug(c)}/">All of Co. {e(c)}</a></p>
+
+<section class="card" style="margin:1.5rem 0" aria-labelledby="beds-title">
+  <h2 id="beds-title">By number of bedrooms, {period}</h2>
+  <table><thead><tr><th scope="col">Bedrooms</th><th scope="col">Average monthly rent</th></tr></thead><tbody>{beds}</tbody></table>
+  <p class="small muted">– means the RTB published no average: too few new tenancies were registered.</p>
+</section>
+
+<section class="card" style="margin:1.5rem 0" aria-labelledby="history-title">
+  <h2 id="history-title">Rent in {e(n)} over ten years</h2>
+  <table><thead><tr><th scope="col">Half-year</th><th scope="col">Average monthly rent, all homes</th></tr></thead><tbody>{history}</tbody></table>
+  <p class="small muted">The same half-year each year. Years with no published figure are left out.</p>
+</section>
+{f'''
+<section class="card" style="margin:1.5rem 0" aria-labelledby="near-title">
+  <h2 id="near-title">Areas in Co. {e(c)} with similar rents</h2>
+  <div style="overflow-x:auto"><table><thead><tr><th scope="col">Area</th><th scope="col">Average monthly rent</th><th scope="col">Half-year</th></tr></thead><tbody>{near_rows}</tbody></table></div>
+  <p class="small muted"><a href="/rent/{slug(c)}/#areas-title">Every town and area in Co. {e(c)}</a>.</p>
+</section>
+''' if near_rows else ''}
+<section style="margin:1.5rem 0" aria-labelledby="faq-title">
+  <h2 id="faq-title">Frequently asked questions</h2>
+  {"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in faq)}
+</section>
+
+<p class="small muted">Averages for <strong>new</strong> tenancies registered with the RTB, not what every tenant pays, and not adjusted for inflation.
+Take-home pay: median weekly earnings in Co. {e(c)} ({out["income"]["year"]}, CSO table DEA05), estimated after tax for one PAYE earner at {out["income"]["tax_year"]} rates.
+Sources: <a href="https://data.cso.ie/table/RIH02">CSO table RIH02</a> and <a href="https://data.cso.ie/table/DEA05">DEA05</a>, © CSO and RTB, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+"""
+
+
 def write_pages(out, meta):
     """Write rent/<county>/index.html for all 26 counties and _data/rent_summary.json for the hub.
     Same data in, same files out, so git only sees real changes."""
@@ -596,13 +722,32 @@ def write_pages(out, meta):
         os.makedirs(os.path.join(ROOT, "rent", slug(c)), exist_ok=True)
         with open(os.path.join(ROOT, "rent", slug(c), "index.html"), "w", encoding="utf-8") as f:
             f.write(page)
+    pages = place_pages(out)
+    ids = {p["id"] for p, _ in pages}
+    check(not ids & {slug(c) for c in COUNTIES}, f"A town shares a web address with a county: {ids & {slug(c) for c in COUNTIES}}")
+    for p, k in pages:
+        page = place_page(p, k, out, meta, summ, pages)
+        assert f"€{out['rent'][p['id']]['all'][k]:,}" in page and page.count("<h3>") >= 2, p["id"]
+        os.makedirs(os.path.join(ROOT, "rent", p["id"]), exist_ok=True)
+        with open(os.path.join(ROOT, "rent", p["id"], "index.html"), "w", encoding="utf-8") as f:
+            f.write(page)
+    # A place the RTB stopped publishing loses its page (only pages this script wrote: they carry rent_place).
+    for d in os.listdir(os.path.join(ROOT, "rent")):
+        path = os.path.join(ROOT, "rent", d, "index.html")
+        if d not in ids and os.path.isfile(path) and "\nrent_place: " in open(path, encoding="utf-8").read():
+            os.remove(path)
+            os.rmdir(os.path.dirname(path))
+            print(f"Removed rent/{d}/: no published figure since {when(out['periods'][-5])}.")
     with open(os.path.join(ROOT, "_data", "rent_summary.json"), "w", encoding="utf-8") as f:
         f.write(json.dumps(summ, indent=1, ensure_ascii=False) + "\n")
     hub_front_matter(summ)
-    print(f"Wrote {len(COUNTIES)} county pages in rent/ and _data/rent_summary.json (latest {out['periods'][-1]}).")
+    print(f"Wrote {len(COUNTIES)} county pages, {len(pages)} town and area pages in rent/ and _data/rent_summary.json (latest {out['periods'][-1]}).")
 
 
 def self_test():
+    assert place_title("Tullow, Carlow", "2025", 950) == "Rent in Tullow, Carlow (2025): €950/month"  # "Average ..." is 49
+    assert place_title("Naas", "2025", 1650) == "Average Rent in Naas (2025): €1,650/month"
+    assert all(len(place_title(n, "2025", 12345)) <= PLACE_TITLE_MAX for n in ("Dublin 8", "South Circular Road, Dublin 8", "Newtownmountkennedy, Wicklow"))
     assert county_of("Tullow, Carlow") == "Carlow" and county_of("Artane, Dublin 5") == "Dublin"
     assert county_of("Galway City") == "Galway" and county_of("Dublin 6W") == "Dublin"
     assert level("Cork") == "county" and level("Cork City") == "town" and level("Tullow, Carlow") == "area"
