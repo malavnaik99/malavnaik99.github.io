@@ -3,7 +3,11 @@ id: 10
 title: "Five Years of SSIS Pipelines: What I'd Build Differently Today (and What Airflow Got Right)"
 seo_title: "SSIS vs Airflow: Lessons From Five Years"
 slug: ssis-vs-airflow
-description: "Comparing the GUI-first ETL world of SSIS with code-first orchestration, from someone who has run production pipelines in both mindsets."
+description: "SSIS vs Airflow, from five years of SQL Server SSIS pipelines: pipelines as code, dependencies, re-runs and backfills compared, and what SSIS got right."
+last_modified_at: 2026-12-15
+faq:
+  - q: "SSIS or Airflow: which should I use?"
+    a: "The principles matter more than the tool: pipelines as code, explicit dependencies, safely re-runnable tasks and easy backfills. SSIS is fast inside SQL Server and approachable for analysts; Airflow makes those four principles the default. You can apply all four in SSIS with discipline."
 series: data-engineering
 tags: [dataengineering, airflow, etl, python]
 image: "/images/malav-naik-tower-bridge-london.jpg"
@@ -20,6 +24,19 @@ status: "ready"
 For about five years I built and maintained ETL pipelines in SQL Server Integration Services (SSIS) for multi-million-record financial datasets. SSIS did its job well. But looking at how modern data teams work, especially with code-first orchestrators like Apache Airflow, there's a lot I'd do differently.
 
 Airflow started at Airbnb in 2014 to manage the company's growing web of data pipelines, was open-sourced the following year, and became an Apache project. Its design choices say a lot about what large data teams need.
+
+## SSIS vs Airflow at a glance
+
+| | SSIS | Airflow |
+|---|---|---|
+| How pipelines are built | Visually, saved as XML | In Python code (DAGs) |
+| Code review | Hard: diffs are almost unreadable | Pull requests, readable diffs, tests |
+| Dependencies | Often implied by SQL Agent schedules ("B runs at 3am") | Stated directly: B runs after A succeeds |
+| Re-running a load | Many packages assume they run exactly once | Tasks designed to re-run for a date safely |
+| Reloading history (backfills) | Edit parameters by hand | Built in: backfill a date range |
+| Where it shines | Fast data flows inside SQL Server; easy for analysts | Large webs of pipelines that need review, tests and history rebuilds |
+
+The four sections below explain each difference, then what SSIS got right.
 
 ## 1. Pipelines as code
 
