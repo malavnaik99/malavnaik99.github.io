@@ -353,9 +353,9 @@ export function create(canvas, opts) {
   var spireGeo = new THREE.ConeGeometry(0.3, 1.1, 20), spikeGeo = new THREE.ConeGeometry(0.09, 0.55, 10), plateGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.05, 6), gemGeo = new THREE.SphereGeometry(0.08, 12, 8);
   var ash = hot(1.3, 1.25, 1.15);
   // Ten heads, in fighting order: 1–8 in pairs from the outside in, 9 in the centre, ego (10) above and behind it.
-  // Head 2 sits higher and further out, on the arch, so the palace tower does not hide it (desktop and phone views);
+  // Heads 2 and 4 sit further out, right of the palace tower, so it does not hide them (desktop and phone views);
   // head 10 sits high enough that the centre head's crown does not cover its face.
-  var HP = [[-7.6, -0.9, -1.6, 0.86], [8.4, 2.1, -1.6, 0.86], [-5.8, -0.35, -1.0, 0.92], [5.8, -0.35, -1.0, 0.92], [-3.9, 0.05, -0.5, 0.98], [3.9, 0.05, -0.5, 0.98], [-1.95, 0.3, -0.15, 1.04], [1.95, 0.3, -0.15, 1.04], [0, 0.4, 0.25, 1.18], [0, 5.3, -1.1, 1.0]];
+  var HP = [[-7.6, -0.9, -1.6, 0.86], [8.4, 2.1, -1.6, 0.86], [-5.8, -0.35, -1.0, 0.92], [9.6, -0.5, -1.0, 0.92], [-3.9, 0.05, -0.5, 0.98], [3.9, 0.05, -0.5, 0.98], [-1.95, 0.3, -0.15, 1.04], [1.95, 0.3, -0.15, 1.04], [0, 0.4, 0.25, 1.18], [0, 5.3, -1.1, 1.0]];
   // Head pictures: a cut-out that always faces the camera replaces the built head once it has loaded (if it fails to load,
   // the built head stays). Every head shows HEAD_PIC for now; a head's own picture goes in HEAD_IMG (key: head number - 1).
   // ax, ay: the point between the eyes, as a fraction of the picture's width and height from its top left; h: the
