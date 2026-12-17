@@ -1,0 +1,3 @@
+{%- comment -%} "Checked" date for one record, plus an amber note when it's over 90 days old (the page is rebuilt on every deploy). {% include trade/fresh.html d=record.verified_on %} {%- endcomment -%}
+{%- assign tr_then = include.d | date: "%s" | plus: 0 -%}{%- assign tr_now = site.time | date: "%s" | plus: 0 -%}{%- assign tr_days = tr_now | minus: tr_then | divided_by: 86400 -%}
+<span class="tr-checked">Checked {{ include.d | date: "%-d %b %Y" }}</span>{% if tr_days > 90 %} <span class="tr-stale">May be out of date: last checked over 90 days ago</span>{% endif %}

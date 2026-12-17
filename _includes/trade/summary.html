@@ -1,0 +1,2 @@
+{%- comment -%} "In 30 seconds": the summary list in status.json, each line with its source. {%- endcomment -%}
+<ul class="tr-summary">{% for x in site.data.india_eu_trade.status.summary %}<li>{{ x.text }} <a class="tr-src-link" href="{{ x.source_url }}">source</a></li>{% endfor %}</ul>

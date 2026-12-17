@@ -58,6 +58,9 @@ def check(d, today=None):
         if not https(m.get("source_url")):
             errors.append(f"{w}: source_url must be an https:// link")
         dated(w, m)
+    for x in d["status"].get("summary", []):
+        if not (x.get("text") and https(x.get("source_url"))):
+            errors.append("status.json › summary: every line needs text and an https:// source_url")
     if not any(m.get("bar") for m in d["status"].get("milestones", [])):
         errors.append("status.json: no step has \"bar\": true, so the status bar would be empty")
 
@@ -114,7 +117,7 @@ def check(d, today=None):
         for b in r.get("benefits", []):
             if not https(b.get("source_url")):
                 errors.append(f"sources.json › roles › {r.get('id')}: every benefit needs an https:// source_url")
-    for f in d["faq"].get("faq", []):
+    for f in d["faq"]:
         if not (f.get("q") and f.get("a")):
             errors.append("faq.json: every question needs q and a")
     return errors, stale
@@ -126,11 +129,12 @@ def urls(d):
         found.add(m["source_url"])
     for c in d["sectors"]["cards"]:
         found.add(c["source_url"])
+    found.update(x["source_url"] for x in d["status"].get("summary", []))
     for s in d["sources"]["sources"]:
         found.update((s["url"], s["source_url"]))
     for r in d["sources"]["roles"]:
         found.update(b["source_url"] for b in r["benefits"])
-    for f in d["faq"]["faq"]:
+    for f in d["faq"]:
         found.update(re.findall(r"\((https://[^)\s]+)\)", f["a"]))
     return sorted(found)
 

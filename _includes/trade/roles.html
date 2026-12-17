@@ -1,0 +1,9 @@
+{%- comment -%} "What's in it for you": one card per role, 3 benefits each, from the roles list in sources.json. include.role: highlight that card. {%- endcomment -%}
+<ul class="tr-roles">{% for r in site.data.india_eu_trade.sources.roles %}
+  <li class="tr-role card{% if include.role == r.id %} tr-role-me{% endif %}">
+    <h3><a href="{{ r.page | relative_url }}">{{ r.name }}</a></h3>
+    <p class="small muted">{{ r.short }}</p>
+    <ul>{% for b in r.benefits %}<li>{% include trade/icon.html name=b.icon %}<span>{{ b.text }} <a class="tr-src-link" href="{{ b.source_url }}" aria-label="Source for: {{ b.text | escape }}">source</a></span></li>{% endfor %}</ul>
+    <p class="tr-role-go"><a href="{{ r.page | relative_url }}">{% if include.role == r.id %}You're here{% else %}Find leads <span aria-hidden="true">→</span><span class="sr-only"> for {{ r.name }}</span>{% endif %}</a></p>
+  </li>{% endfor %}
+</ul>

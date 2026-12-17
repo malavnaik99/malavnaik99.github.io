@@ -41,6 +41,20 @@
       "dateCreated": {{ page.date_created | date_to_xmlschema | jsonify }},
       "dateModified": {{ site.data.lastmod[page.path] | default: site.time | date_to_xmlschema | jsonify }},
       "mainEntity": { "@id": {{ person_id | jsonify }}, "name": {{ id.name | jsonify }} }
+    }{% endif %}{% if page.trade_article %},
+    {%- comment -%} India–EU trade guide pages: dateModified is the newest "verified_on" in the deal's status data. {%- endcomment %}
+    {%- assign tr_ms = site.data.india_eu_trade.status.milestones | sort: "verified_on" | last %}
+    {
+      "@type": "Article",
+      "headline": {{ page.h1 | jsonify }},
+      "description": {{ page.description | jsonify }},
+      "image": {{ page.image.path | absolute_url | jsonify }},
+      "author": { "@type": "Person", "@id": {{ person_id | jsonify }}, "name": "Malav Naik", "url": {{ "/about/" | absolute_url | jsonify }} },
+      "datePublished": {{ page.date_created | date_to_xmlschema | jsonify }},
+      "dateModified": {{ tr_ms.verified_on | date_to_xmlschema | jsonify }},
+      "mainEntityOfPage": { "@type": "WebPage", "@id": {{ page_url | jsonify }} },
+      "about": "India–EU Free Trade Agreement",
+      "inLanguage": "en"
     }{% endif %}{% if page.collection == "posts" %},
     {
       "@type": "BlogPosting",
