@@ -1,7 +1,7 @@
 // India–EU trade guide (/india-eu-trade/): the sector direction switch and the Lead Finder.
 // Everything it shows is already in the page: result cards are copied from <template id="tr-pool">, built from
 // _data/india_eu_trade/sources.json. Choices live in the address (?role=&sector=&need=) so results can be shared,
-// bookmarked and reached with the back button. No cookies, no storage, nothing sent anywhere.
+// bookmarked and reached with the back button. On phones, Share opens the phone's own share menu. No cookies, no storage, nothing sent anywhere.
 (function () {
   var $ = function (s, el) { return (el || document).querySelector(s); };
   var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
@@ -83,7 +83,6 @@
     });
     tools.hidden = false;
     var url = location.origin + toUrl(st).replace(/#finder$/, "");
-    $("[data-tr-wa]", finder).href = "https://wa.me/?text=" + encodeURIComponent("India–EU trade deal: where to find leads (" + what + ") " + url);
     $("[data-tr-li]", finder).href = "https://www.linkedin.com/sharing/share-offsite/?url=" + encodeURIComponent(url);
     var role = chip("role", st.role);
     if (role && role.dataset.dir) showDir(role.dataset.dir);

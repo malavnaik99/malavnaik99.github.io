@@ -64,7 +64,7 @@ Easiest of all: paste the issue to Claude and say "Re-check these India–EU tra
 
 ## Share images
 
-The pictures that LinkedIn and WhatsApp show for these pages are in `images/og/trade-*.png`: one overview and one per sector with a duty figure, all made from the data files. After changing a figure, ask Claude to run `python3 scripts/make_og_images.py` and commit the new pictures. You can also download any of them from GitHub and post them yourself.
+The pictures that LinkedIn and messaging apps show for these pages are in `images/og/trade-*.png`: one overview and one per sector with a duty figure, all made from the data files. After changing a figure, ask Claude to run `python3 scripts/make_og_images.py` and commit the new pictures. You can also download any of them from GitHub and post them yourself.
 
 ## What was checked, and what was left out (17 Dec 2026)
 
