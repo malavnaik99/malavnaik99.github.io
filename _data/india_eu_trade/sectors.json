@@ -244,7 +244,7 @@
         {
           "label": "Machinery and electrical equipment",
           "duty_today": "up to 44%",
-          "duty_after": "0%",
+          "duty_after": "0% (almost all products)",
           "today_pct": 44,
           "after_pct": 0,
           "phasing": "over up to 10 years, mostly 5 to 7"
@@ -252,7 +252,7 @@
         {
           "label": "Aircraft and spacecraft",
           "duty_today": "up to 11%",
-          "duty_after": "0%",
+          "duty_after": "0% (almost all products)",
           "today_pct": 11,
           "after_pct": 0,
           "phasing": "over up to 10 years, mostly 5"
@@ -260,7 +260,7 @@
         {
           "label": "Iron and steel",
           "duty_today": "up to 22%",
-          "duty_after": "0%",
+          "duty_after": "0% (almost all products)",
           "today_pct": 22,
           "after_pct": 0,
           "phasing": "mostly from day one, or over 5 or 7 years"
@@ -280,7 +280,7 @@
         {
           "label": "Chemicals",
           "duty_today": "up to 22%",
-          "duty_after": "0%",
+          "duty_after": "0% (almost all products)",
           "today_pct": 22,
           "after_pct": 0,
           "phasing": "mostly from day one"
@@ -288,7 +288,7 @@
         {
           "label": "Plastics",
           "duty_today": "up to 16.5%",
-          "duty_after": "0%",
+          "duty_after": "0% (almost all products)",
           "today_pct": 16.5,
           "after_pct": 0,
           "phasing": "mostly over 7 years"
@@ -308,7 +308,7 @@
         {
           "label": "Pharmaceuticals",
           "duty_today": "11%",
-          "duty_after": "0%",
+          "duty_after": "0% (almost all products)",
           "today_pct": 11,
           "after_pct": 0,
           "phasing": "mostly over 5 or 7 years"
