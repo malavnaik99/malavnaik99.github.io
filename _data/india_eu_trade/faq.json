@@ -1,0 +1,37 @@
+{
+  "_help": "Questions shown on every India–EU trade page and in Google's FAQ data. Answers are Markdown. Keep each answer to 2–3 sentences with an official link.",
+  "faq": [
+    {
+      "q": "Is the India–EU trade deal live yet?",
+      "a": "No. It was [signed in Brussels on 16 December 2026](https://ec.europa.eu/commission/presscorner/detail/en/ip_26_2838), but the European Parliament still has to approve it and India has to finish its own approval. The EU's target is for it to start applying around summer 2027; until then, today's duties apply."
+    },
+    {
+      "q": "Do I need to do anything now?",
+      "a": "Nothing is required yet. It's a good time to check your product's duty and rules of origin in [Access2Markets](https://trade.ec.europa.eu/access-to-markets/en/my-trade-assistant), and to start finding partners with the Lead Finder on this page, so you're ready when the cuts start."
+    },
+    {
+      "q": "What are rules of origin, simply?",
+      "a": "They decide whether a product counts as made in India or made in the EU. Only goods that were [significantly processed in India or the EU](https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185) get the lower duty, so simply passing goods through doesn't count. Exporters can prove origin themselves with a Statement on Origin, according to [India's factsheet](https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf)."
+    },
+    {
+      "q": "Where do I check my product's exact duty?",
+      "a": "Use the European Commission's free-to-browse [Access2Markets My Trade Assistant](https://trade.ec.europa.eu/access-to-markets/en/my-trade-assistant): it shows duties, taxes and rules for a product on a given route. Sector figures on this page are the headline rates; your exact product can differ."
+    },
+    {
+      "q": "Do all duties drop to zero on day one?",
+      "a": "No. For Indian goods, EU tariff lines covering 90.7% of India's exports go to 0% at once and others over 3 or 5 years. For EU goods, about half of India's tariff lines (49.6%) go to 0% at once and 39.5% over 5, 7 or 10 years ([India's factsheet](https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf))."
+    },
+    {
+      "q": "Which products are left out?",
+      "a": "The EU keeps its duties on products such as beef, poultry, rice and sugar ([EU factsheet](https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/factsheet-eu-india-free-trade-agreement-main-benefits_en)). India protects dairy, cereals, poultry, soymeal and certain fruits and vegetables ([India's factsheet](https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf))."
+    },
+    {
+      "q": "Does it cover services and professionals?",
+      "a": "Yes. The EU made commitments in 144 services subsectors, including IT and professional services, and the deal sets rules for professionals working temporarily in the EU ([India's factsheet](https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf)). India opens services such as financial and maritime services to EU firms ([EU factsheet](https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/factsheet-eu-india-free-trade-agreement-main-benefits_en))."
+    },
+    {
+      "q": "How do I find buyers or suppliers?",
+      "a": "Use the Lead Finder on this page: pick who you are, your sector and what you need, and it lists the best official and well-known sources, with steps. It only links to them; it doesn't collect or sell any contact lists."
+    }
+  ]
+}

@@ -1,0 +1,798 @@
+{
+  "_help": "Every place the Lead Finder can point to. roles, sectors and needs use the ids listed below (sectors: ids from sectors.json, or \"all\"). cost: free (the source itself says it's free), browse (free to look through, no sign-up), membership (a members' body: joining usually costs money), check (cost not published: check on the site). Fairs have need \"fair\" and an optional next_edition, filled in only when the fair's own site publishes the dates. Guide: india-eu-trade/README.md",
+  "roles": [
+    {
+      "id": "in-exporter",
+      "name": "Indian exporter",
+      "short": "I sell from India to Europe",
+      "page": "/india-eu-trade/find-buyers-in-europe/",
+      "direction": "in-eu",
+      "benefits": [
+        {
+          "icon": "tag",
+          "text": "0% EU duty on textiles, clothing, leather and footwear from day one",
+          "source_url": "https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf"
+        },
+        {
+          "icon": "globe",
+          "text": "Lower-duty access for 99.5% of India's exports to the EU by value",
+          "source_url": "https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf"
+        },
+        {
+          "icon": "doc",
+          "text": "Prove where goods are made yourself, with a Statement on Origin",
+          "source_url": "https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf"
+        }
+      ]
+    },
+    {
+      "id": "in-importer",
+      "name": "Indian importer",
+      "short": "I buy from Europe into India",
+      "page": "/india-eu-trade/import-from-europe/",
+      "direction": "eu-in",
+      "benefits": [
+        {
+          "icon": "gear",
+          "text": "India's duty on EU machinery (up to 44%) goes to 0% for almost all products",
+          "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/factsheet-eu-india-free-trade-agreement-main-benefits_en"
+        },
+        {
+          "icon": "flask",
+          "text": "Up to 22% duty on EU chemicals goes to 0% for almost all products",
+          "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/factsheet-eu-india-free-trade-agreement-main-benefits_en"
+        },
+        {
+          "icon": "clock",
+          "text": "Many cuts are phased in over 5 to 10 years: plan for the steps",
+          "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/factsheet-eu-india-free-trade-agreement-main-benefits_en"
+        }
+      ]
+    },
+    {
+      "id": "eu-buyer",
+      "name": "EU buyer or importer",
+      "short": "I buy from India into Europe",
+      "page": "/india-eu-trade/find-suppliers-in-india/",
+      "direction": "in-eu",
+      "benefits": [
+        {
+          "icon": "tag",
+          "text": "No EU duty on Indian textiles, leather, footwear, gems and jewellery from day one",
+          "source_url": "https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf"
+        },
+        {
+          "icon": "flask",
+          "text": "0% on 97.5% of India's chemical exports by value",
+          "source_url": "https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf"
+        },
+        {
+          "icon": "shield",
+          "text": "Indian goods must still meet the EU's strict health and food safety rules",
+          "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/factsheet-eu-india-free-trade-agreement-main-benefits_en"
+        }
+      ]
+    },
+    {
+      "id": "eu-exporter",
+      "name": "EU exporter",
+      "short": "I sell from Europe to India",
+      "page": "/india-eu-trade/export-to-india/",
+      "direction": "eu-in",
+      "benefits": [
+        {
+          "icon": "car",
+          "text": "Car duty falls from 110% to 10% within a quota of 250,000 a year",
+          "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/factsheet-eu-india-free-trade-agreement-main-benefits_en"
+        },
+        {
+          "icon": "glass",
+          "text": "Wine from 150% to 20–30%; olive oil and processed food to 0%",
+          "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185"
+        },
+        {
+          "icon": "globe",
+          "text": "Duty cut or removed on 96.6% of EU goods exports to India",
+          "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/ip_26_2838"
+        }
+      ]
+    }
+  ],
+  "needs": [
+    {
+      "id": "buyer",
+      "name": "Buyers"
+    },
+    {
+      "id": "supplier",
+      "name": "Suppliers"
+    },
+    {
+      "id": "agent",
+      "name": "Sales agents"
+    },
+    {
+      "id": "distributor",
+      "name": "Distributors"
+    },
+    {
+      "id": "fair",
+      "name": "Trade fairs"
+    },
+    {
+      "id": "market",
+      "name": "Duties & market info"
+    }
+  ],
+  "sources": [
+    {
+      "id": "een",
+      "name": "Enterprise Europe Network: partnering opportunities",
+      "url": "https://een.ec.europa.eu/partnering-opportunities",
+      "what": "The EU's database of companies looking for partners: firms offering products and firms looking for them. The network has 600 member organisations in more than 60 countries, and India has a local contact point.",
+      "roles": [
+        "in-exporter",
+        "in-importer",
+        "eu-buyer",
+        "eu-exporter"
+      ],
+      "sectors": [
+        "all"
+      ],
+      "needs": [
+        "buyer",
+        "supplier",
+        "distributor"
+      ],
+      "cost": "browse",
+      "steps": [
+        "Open Partnering opportunities and set Type of profile: Business offer (a company selling) or Business request (a company looking to buy).",
+        "Type your product in Keywords to narrow the list.",
+        "To answer a profile or publish your own, contact your local Network contact point. India has one, listed under Local contact points."
+      ],
+      "source_url": "https://een.ec.europa.eu/about-enterprise-europe-network",
+      "verified_on": "2026-12-17"
+    },
+    {
+      "id": "access2markets",
+      "name": "Access2Markets: My Trade Assistant",
+      "url": "https://trade.ec.europa.eu/access-to-markets/en/my-trade-assistant",
+      "what": "The European Commission's official tool for duties, taxes, rules of origin and product rules, for goods going into the EU and EU goods going abroad.",
+      "roles": [
+        "in-exporter",
+        "in-importer",
+        "eu-buyer",
+        "eu-exporter"
+      ],
+      "sectors": [
+        "all"
+      ],
+      "needs": [
+        "market"
+      ],
+      "cost": "browse",
+      "steps": [
+        "Open My Trade Assistant.",
+        "Follow its steps for your product and the two countries involved.",
+        "Read the duty, taxes, product rules and rules of origin for that route. The ROSA tool checks whether a product qualifies under a trade agreement in force."
+      ],
+      "source_url": "https://trade.ec.europa.eu/access-to-markets/en/content/online-tools-and-services-smaller-businesses",
+      "verified_on": "2026-12-17"
+    },
+    {
+      "id": "cbi",
+      "name": "CBI (Netherlands): European market studies",
+      "url": "https://www.cbi.eu/market-information",
+      "what": "A Dutch government centre that helps small exporters from partner countries sell to Europe. It publishes free studies on European demand and rules, and India is one of its 23 countries for new projects.",
+      "roles": [
+        "in-exporter"
+      ],
+      "sectors": [
+        "all"
+      ],
+      "needs": [
+        "market",
+        "buyer"
+      ],
+      "cost": "free",
+      "steps": [
+        "Open Market information and search for your product or sector.",
+        "Read the free studies on what European buyers want and which rules apply.",
+        "Check Projects for programmes that link exporters in India with European buyers."
+      ],
+      "source_url": "https://www.cbi.eu/cbi-countries",
+      "verified_on": "2026-12-17"
+    },
+    {
+      "id": "iucab",
+      "name": "IUCAB: find a commercial agent",
+      "url": "https://iucab.com/b2b-platform/",
+      "what": "The global alliance of national commercial-agent associations. Its B2B platform lists over 15,000 independent sales agents who sell for manufacturers abroad.",
+      "roles": [
+        "in-exporter"
+      ],
+      "sectors": [
+        "all"
+      ],
+      "needs": [
+        "agent"
+      ],
+      "cost": "check",
+      "steps": [
+        "Open the B2B Platform and pick the regional platform for your target country.",
+        "Register as a manufacturer and post the kind of agent you need.",
+        "Indian manufacturers: read IUCAB's free guide, The Growth Roadmap for Indian Manufacturers, first."
+      ],
+      "source_url": "https://iucab.com/network/manufacturer-or-service-provider-organisation/",
+      "verified_on": "2026-12-17"
+    },
+    {
+      "id": "finnpartnership",
+      "name": "Finnpartnership: B2B Matchmaking (Finland)",
+      "url": "https://finnpartnership.fi/en/find-a-business-partner/matchmaking-companies/",
+      "what": "A free Finnish matchmaking service. Its database lists checked companies from Africa, Asia, Latin America and Southeast Europe that want Finnish partners.",
+      "roles": [
+        "in-exporter",
+        "eu-buyer"
+      ],
+      "sectors": [
+        "all"
+      ],
+      "needs": [
+        "buyer",
+        "supplier",
+        "distributor"
+      ],
+      "cost": "free",
+      "steps": [
+        "Indian companies: check the rules on Register to B2B Matchmaking service (registered in a country on the OECD-DAC list, audited accounts, at least one year old, a website), then register.",
+        "European companies: explore the database and ask Finnpartnership to set up a digital meeting.",
+        "Create a search alert to get new company profiles by email."
+      ],
+      "source_url": "https://finnpartnership.fi/en/find-a-business-partner/register-to-b2b-matchmaking-service/",
+      "verified_on": "2026-12-17"
+    },
+    {
+      "id": "aepc",
+      "name": "AEPC: Apparel Export Promotion Council",
+      "url": "https://www.aepcindia.com/",
+      "what": "India's official body for clothing exporters, with a members directory, export statistics and tariff information.",
+      "roles": [
+        "in-exporter",
+        "eu-buyer"
+      ],
+      "sectors": [
+        "textiles"
+      ],
+      "needs": [
+        "supplier",
+        "market"
+      ],
+      "cost": "membership",
+      "steps": [
+        "Buyers: open Members Directory to find Indian clothing exporters.",
+        "Exporters: use Become Our Member-Online to join and get your RCMC (registration certificate).",
+        "Check the Tariffs and Export Statistics pages for your products."
+      ],
+      "source_url": "https://www.aepcindia.com/",
+      "verified_on": "2026-12-17"
+    },
+    {
+      "id": "gjepc",
+      "name": "GJEPC: Gem & Jewellery Export Promotion Council",
+      "url": "https://gjepc.org/",
+      "what": "India's official body for gem and jewellery exporters. It runs the IIJS trade shows, buyer-seller meets and a members directory.",
+      "roles": [
+        "in-exporter",
+        "eu-buyer"
+      ],
+      "sectors": [
+        "gems"
+      ],
+      "needs": [
+        "supplier",
+        "fair",
+        "market"
+      ],
+      "cost": "membership",
+      "steps": [
+        "Buyers: open GJEPC Members Directory to find Indian exporters.",
+        "See Events & Exhibitions for the IIJS shows in India and India pavilions abroad.",
+        "Exporters: read Guide to Export, then apply for membership."
+      ],
+      "source_url": "https://gjepc.org/",
+      "verified_on": "2026-12-17"
+    },
+    {
+      "id": "pharmexcil",
+      "name": "Pharmexcil: Pharmaceuticals Export Promotion Council",
+      "url": "https://pharmexcil.com/",
+      "what": "India's official body for medicine exporters, with a list of member companies and trade enquiries.",
+      "roles": [
+        "in-exporter",
+        "eu-buyer"
+      ],
+      "sectors": [
+        "pharma"
+      ],
+      "needs": [
+        "supplier",
+        "buyer"
+      ],
+      "cost": "membership",
+      "steps": [
+        "Buyers: use View Members to find Indian pharma exporters.",
+        "Exporters: check Trade Enquiries for buyers' requests.",
+        "Exporters: join through the Membership Application Form."
+      ],
+      "source_url": "https://pharmexcil.com/",
+      "verified_on": "2026-12-17"
+    },
+    {
+      "id": "chemexcil",
+      "name": "Chemexcil: Basic Chemicals Export Promotion Council",
+      "url": "https://chemexcil.in/",
+      "what": "India's official body for chemical, dye and intermediate exporters, with a member directory and a trade enquiry board.",
+      "roles": [
+        "in-exporter",
+        "eu-buyer"
+      ],
+      "sectors": [
+        "chemicals"
+      ],
+      "needs": [
+        "supplier",
+        "buyer",
+        "market"
+      ],
+      "cost": "membership",
+      "steps": [
+        "Buyers: open Member Directory, or post a request with Submit Trade Enquiry.",
+        "Exporters: open View Trade Enquiries for buyers' requests.",
+        "Check Export Statistics for your products and markets."
+      ],
+      "source_url": "https://chemexcil.in/",
+      "verified_on": "2026-12-17"
+    },
+    {
+      "id": "apeda",
+      "name": "APEDA: Agricultural & Processed Food Products Export Development Authority",
+      "url": "https://apeda.gov.in/",
+      "what": "The Indian government body for farm and processed food exports. It registers exporters and lists trade enquiries, trade fairs and trade information.",
+      "roles": [
+        "in-exporter",
+        "eu-buyer"
+      ],
+      "sectors": [
+        "food"
+      ],
+      "needs": [
+        "buyer",
+        "supplier",
+        "fair",
+        "market"
+      ],
+      "cost": "check",
+      "steps": [
+        "Exporters: start with Register as Exporter (RCMC).",
+        "Check Trade Enquiries for buyers' requests.",
+        "See Events and Trade Fairs, and Trade Information for market data."
+      ],
+      "source_url": "https://apeda.gov.in/",
+      "verified_on": "2026-12-17"
+    },
+    {
+      "id": "mpeda",
+      "name": "MPEDA: Marine Products Export Development Authority",
+      "url": "https://mpeda.gov.in/",
+      "what": "The Indian government body for seafood exports. It lists approved processing plants and cold storages, and offers market analysis tools.",
+      "roles": [
+        "in-exporter",
+        "eu-buyer"
+      ],
+      "sectors": [
+        "marine"
+      ],
+      "needs": [
+        "supplier",
+        "market"
+      ],
+      "cost": "check",
+      "steps": [
+        "Buyers: see Approved Processing Plants & Cold Storages to find Indian seafood suppliers.",
+        "Exporters: use Market Analysis Tools and the Trade Agreements pages.",
+        "Check SPS – TBT for food safety and technical rules."
+      ],
+      "source_url": "https://mpeda.gov.in/",
+      "verified_on": "2026-12-17"
+    },
+    {
+      "id": "spices",
+      "name": "Spices Board India",
+      "url": "https://www.indianspices.com/",
+      "what": "The Indian government body for spice exports. It registers exporters and explains the tests and rules spices must pass for export.",
+      "roles": [
+        "in-exporter",
+        "eu-buyer"
+      ],
+      "sectors": [
+        "food"
+      ],
+      "needs": [
+        "market"
+      ],
+      "cost": "check",
+      "steps": [
+        "Exporters: start with Exporters Registration.",
+        "Check Mandatory Tests for Export and SPS Requirements for Spices.",
+        "Read the Guide for Users on GSP Rules of Origin and REX for EU rules."
+      ],
+      "source_url": "https://www.indianspices.com/",
+      "verified_on": "2026-12-17"
+    },
+    {
+      "id": "epch",
+      "name": "EPCH: Export Promotion Council for Handicrafts",
+      "url": "https://www.epch.in/",
+      "what": "India's official body for handicraft, home décor and gift exporters. It runs the IHGF Delhi Fair, and its services are used by both exporters and importers.",
+      "roles": [
+        "in-exporter",
+        "eu-buyer"
+      ],
+      "sectors": [
+        "home"
+      ],
+      "needs": [
+        "supplier",
+        "fair"
+      ],
+      "cost": "membership",
+      "steps": [
+        "Buyers: visit the IHGF Delhi Fair to meet Indian makers.",
+        "Exporters: renew or apply for membership, and apply for a stand at IHGF.",
+        "See What's New for upcoming fairs."
+      ],
+      "source_url": "https://www.epch.in/",
+      "verified_on": "2026-12-17"
+    },
+    {
+      "id": "dgft",
+      "name": "DGFT: Importer-Exporter Code (IEC)",
+      "url": "https://www.dgft.gov.in/CP/",
+      "what": "India's foreign trade directorate. You need an Importer-Exporter Code (IEC) before you can import or export from India.",
+      "roles": [
+        "in-exporter",
+        "in-importer"
+      ],
+      "sectors": [
+        "all"
+      ],
+      "needs": [
+        "market"
+      ],
+      "cost": "check",
+      "steps": [
+        "Open DGFT and click Register to create an account.",
+        "Apply for your IEC.",
+        "Stuck? Call the DGFT helpline on 1800-572-1550 or use Ask VAHEI."
+      ],
+      "source_url": "https://www.dgft.gov.in/CP/",
+      "verified_on": "2026-12-17"
+    },
+    {
+      "id": "ifcci",
+      "name": "IFCCI: Indo-French Chamber of Commerce & Industry",
+      "url": "https://www.ifcci.org.in/",
+      "what": "A chamber with over 750 members that links French and Indian businesses, with business support services, events and a members directory.",
+      "roles": [
+        "eu-exporter",
+        "in-importer"
+      ],
+      "sectors": [
+        "all"
+      ],
+      "needs": [
+        "distributor",
+        "market",
+        "buyer"
+      ],
+      "cost": "membership",
+      "steps": [
+        "Read Business Support Services for help entering the Indian market.",
+        "See Events to meet Indian and French companies.",
+        "Browse the Members Directory."
+      ],
+      "source_url": "https://www.ifcci.org.in/",
+      "verified_on": "2026-12-17"
+    },
+    {
+      "id": "igcc",
+      "name": "Indo-German Chamber of Commerce",
+      "url": "https://indien.ahk.de/en",
+      "what": "The official German chamber in India. It offers business advice, business delegations, trade fair services and a members' directory.",
+      "roles": [
+        "eu-exporter",
+        "in-importer",
+        "in-exporter"
+      ],
+      "sectors": [
+        "all"
+      ],
+      "needs": [
+        "distributor",
+        "fair",
+        "market"
+      ],
+      "cost": "membership",
+      "steps": [
+        "Read Business Advisory for help entering India.",
+        "See Trade Fairs: it represents German trade fairs in India and helps with Indian fairs.",
+        "Join a Business Delegation, or browse the Members' Directory."
+      ],
+      "source_url": "https://indien.ahk.de/en",
+      "verified_on": "2026-12-17"
+    },
+    {
+      "id": "fair-heimtextil",
+      "name": "Heimtextil, Frankfurt",
+      "url": "https://heimtextil.messefrankfurt.com/frankfurt/en.html",
+      "what": "International trade fair for home and contract textiles.",
+      "roles": [
+        "in-exporter",
+        "eu-buyer"
+      ],
+      "sectors": [
+        "textiles"
+      ],
+      "needs": [
+        "fair"
+      ],
+      "cost": "check",
+      "steps": [
+        "Check the dates and exhibitor search for Heimtextil 2027.",
+        "Plan to visit or exhibit."
+      ],
+      "source_url": "https://heimtextil.messefrankfurt.com/frankfurt/en.html",
+      "verified_on": "2026-12-17"
+    },
+    {
+      "id": "fair-ambiente",
+      "name": "Ambiente, Frankfurt",
+      "url": "https://ambiente.messefrankfurt.com/frankfurt/en.html",
+      "what": "International consumer goods fair.",
+      "roles": [
+        "in-exporter",
+        "eu-buyer"
+      ],
+      "sectors": [
+        "home"
+      ],
+      "needs": [
+        "fair"
+      ],
+      "cost": "check",
+      "steps": [
+        "See who's exhibiting.",
+        "Buy a ticket or apply to exhibit."
+      ],
+      "source_url": "https://ambiente.messefrankfurt.com/frankfurt/en.html",
+      "verified_on": "2026-12-17",
+      "next_edition": "29 Jan – 2 Feb 2027"
+    },
+    {
+      "id": "fair-seafood",
+      "name": "Seafood Expo Global, Barcelona",
+      "url": "https://www.seafoodexpo.com/global/",
+      "what": "The world's largest seafood trade event, with a buyer programme.",
+      "roles": [
+        "in-exporter",
+        "eu-buyer"
+      ],
+      "sectors": [
+        "marine"
+      ],
+      "needs": [
+        "fair"
+      ],
+      "cost": "check",
+      "steps": [
+        "Register to attend, or apply to exhibit.",
+        "See the Key Buyer Program."
+      ],
+      "source_url": "https://www.seafoodexpo.com/global/",
+      "verified_on": "2026-12-17",
+      "next_edition": "20–22 Apr 2027"
+    },
+    {
+      "id": "fair-anuga",
+      "name": "Anuga, Cologne",
+      "url": "https://www.anuga.com/",
+      "what": "Global trade fair for food and drink.",
+      "roles": [
+        "in-exporter",
+        "eu-buyer"
+      ],
+      "sectors": [
+        "food"
+      ],
+      "needs": [
+        "fair"
+      ],
+      "cost": "check",
+      "steps": [
+        "See exhibitors and products.",
+        "Apply to exhibit or plan your visit."
+      ],
+      "source_url": "https://www.anuga.com/",
+      "verified_on": "2026-12-17",
+      "next_edition": "9–13 Oct 2027"
+    },
+    {
+      "id": "fair-cphi-eu",
+      "name": "CPHI Frankfurt",
+      "url": "https://www.cphi.com/europe/",
+      "what": "Pharma trade show, 2027 edition in Frankfurt.",
+      "roles": [
+        "in-exporter",
+        "eu-buyer"
+      ],
+      "sectors": [
+        "pharma",
+        "chemicals"
+      ],
+      "needs": [
+        "fair"
+      ],
+      "cost": "check",
+      "steps": [
+        "Check the 2027 dates on the official site.",
+        "Register to visit or exhibit."
+      ],
+      "source_url": "https://www.cphi.com/europe/",
+      "verified_on": "2026-12-17"
+    },
+    {
+      "id": "fair-spielwarenmesse",
+      "name": "Spielwarenmesse, Nuremberg",
+      "url": "https://www.spielwarenmesse.de/en",
+      "what": "The world's biggest toy fair.",
+      "roles": [
+        "in-exporter",
+        "eu-buyer"
+      ],
+      "sectors": [
+        "toys"
+      ],
+      "needs": [
+        "fair"
+      ],
+      "cost": "check",
+      "steps": [
+        "Get a trade ticket, or see the exhibitor list."
+      ],
+      "source_url": "https://www.spielwarenmesse.de/en",
+      "verified_on": "2026-12-17",
+      "next_edition": "2–6 Feb 2027"
+    },
+    {
+      "id": "fair-ispo",
+      "name": "ISPO, Amsterdam",
+      "url": "https://www.ispo.com/",
+      "what": "Trade show for the sporting and outdoor goods industry.",
+      "roles": [
+        "in-exporter",
+        "eu-buyer"
+      ],
+      "sectors": [
+        "toys"
+      ],
+      "needs": [
+        "fair"
+      ],
+      "cost": "check",
+      "steps": [
+        "Register to attend, or apply to exhibit."
+      ],
+      "source_url": "https://www.ispo.com/",
+      "verified_on": "2026-12-17",
+      "next_edition": "3–4 Nov 2027"
+    },
+    {
+      "id": "fair-medica",
+      "name": "MEDICA, Düsseldorf",
+      "url": "https://www.medica-tradefair.com/",
+      "what": "Trade fair for medical technology and healthcare.",
+      "roles": [
+        "in-exporter",
+        "eu-buyer"
+      ],
+      "sectors": [
+        "pharma"
+      ],
+      "needs": [
+        "fair"
+      ],
+      "cost": "check",
+      "steps": [
+        "Save the date and plan your visit or stand."
+      ],
+      "source_url": "https://www.medica-tradefair.com/",
+      "verified_on": "2026-12-17",
+      "next_edition": "15–18 Nov 2027"
+    },
+    {
+      "id": "fair-hannover",
+      "name": "Hannover Messe",
+      "url": "https://www.hannovermesse.de/en/",
+      "what": "World trade fair for the manufacturing industry.",
+      "roles": [
+        "in-exporter",
+        "in-importer",
+        "eu-buyer"
+      ],
+      "sectors": [
+        "machinery",
+        "auto"
+      ],
+      "needs": [
+        "fair"
+      ],
+      "cost": "check",
+      "steps": [
+        "Plan your visit to meet manufacturers, or apply to exhibit."
+      ],
+      "source_url": "https://www.hannovermesse.de/en/",
+      "verified_on": "2026-12-17",
+      "next_edition": "5–8 Apr 2027"
+    },
+    {
+      "id": "fair-ihgf",
+      "name": "IHGF Delhi Fair",
+      "url": "https://www.epch.in/",
+      "what": "India's handicrafts and gifts fair, run by EPCH, where buyers meet Indian makers.",
+      "roles": [
+        "eu-buyer",
+        "in-exporter"
+      ],
+      "sectors": [
+        "home"
+      ],
+      "needs": [
+        "fair"
+      ],
+      "cost": "check",
+      "steps": [
+        "Buyers: plan your visit; the dates and venue are on EPCH's site.",
+        "Exporters: the stand application form is on EPCH's site."
+      ],
+      "source_url": "https://www.epch.in/",
+      "verified_on": "2026-12-17",
+      "next_edition": "15–19 Mar 2027"
+    },
+    {
+      "id": "fair-cphi-india",
+      "name": "CPHI & PMEC India, Delhi",
+      "url": "https://www.cphi.com/india/",
+      "what": "Pharma trade show in Delhi, 2027 edition.",
+      "roles": [
+        "eu-exporter",
+        "in-importer",
+        "eu-buyer"
+      ],
+      "sectors": [
+        "pharma",
+        "chemicals"
+      ],
+      "needs": [
+        "fair"
+      ],
+      "cost": "check",
+      "steps": [
+        "Check the 2027 dates on the official site.",
+        "Register to visit or exhibit."
+      ],
+      "source_url": "https://www.cphi.com/india/",
+      "verified_on": "2026-12-17"
+    }
+  ]
+}

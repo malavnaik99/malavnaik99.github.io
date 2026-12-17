@@ -1,0 +1,65 @@
+{
+  "_help": "The India–EU deal's progress. To move a step on, change its \"state\" to \"done\" and fill in \"date\" (YYYY-MM-DD), then update \"source_url\" and \"verified_on\". Steps with \"bar\": true also show in the status bar at the top of the page. Guide: india-eu-trade/README.md",
+  "milestones": [
+    {
+      "id": "concluded",
+      "name": "Talks concluded",
+      "state": "done",
+      "date": "2026-01-27",
+      "note": "Announced at the 16th India–EU Summit, held in India.",
+      "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219065",
+      "verified_on": "2026-12-17"
+    },
+    {
+      "id": "council",
+      "name": "EU governments approve signing",
+      "state": "done",
+      "date": "",
+      "note": "The EU's Council approved signing and decided the deal can apply provisionally (for a while, before every last step is finished).",
+      "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185",
+      "verified_on": "2026-12-17"
+    },
+    {
+      "id": "signed",
+      "name": "Signed",
+      "bar": true,
+      "state": "done",
+      "date": "2026-12-16",
+      "note": "Signed in Brussels by EU Trade Commissioner Maroš Šefčovič and India's Trade Minister Piyush Goyal.",
+      "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/ip_26_2838",
+      "verified_on": "2026-12-17"
+    },
+    {
+      "id": "parliament",
+      "name": "EU Parliament vote",
+      "bar": true,
+      "state": "pending",
+      "date": "",
+      "expected": "date not set yet",
+      "note": "The European Parliament must give its consent.",
+      "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185",
+      "verified_on": "2026-12-17"
+    },
+    {
+      "id": "india",
+      "name": "India's own approval",
+      "state": "pending",
+      "date": "",
+      "expected": "date not set yet",
+      "note": "India must also finish its internal approval procedures.",
+      "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185",
+      "verified_on": "2026-12-17"
+    },
+    {
+      "id": "applies",
+      "name": "Takes effect",
+      "bar": true,
+      "state": "pending",
+      "date": "",
+      "expected": "EU target: around summer 2027",
+      "note": "The duty cuts start when the deal takes effect. The EU's stated aim is for it to start applying around summer 2027. This is a target, not a fixed date.",
+      "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185",
+      "verified_on": "2026-12-17"
+    }
+  ]
+}
