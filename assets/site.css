@@ -1585,7 +1585,7 @@ html:not(.js) :is(.crx-tools, .crx-presets, .crx-me) { display: none; }
 .js .tr-results.no-js-hide { display: block !important; }
 .js .tr-picker.no-js-hide { display: block !important; }
 .tr-results { border-top: 1px solid var(--line); padding-top: 1rem; }
-.tr-results-msg { font-weight: 600; margin: 0 0 .8rem; }
+.tr .tr-results-msg { font: 600 1rem/1.45 var(--font); margin: 0 0 .8rem; }
 .tr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .tr-results .tr-src { animation: tr-in .22s ease-out both; }
 @keyframes tr-in { from { opacity: 0; transform: translateY(6px); } }
@@ -1637,7 +1637,7 @@ html:not(.js) :is(.crx-tools, .crx-presets, .crx-me) { display: none; }
   .tr-chip { padding: .5rem .75rem; }
 }
 @media print {
-  .tr-hero-fig, .tr-cta, .tr-toggle, .tr-picker, .tr-tools, #tr-pool { display: none !important; }
+  .tr-hero-fig, .tr-cta, .tr-toggle, .js .tr-picker.no-js-hide, .tr-picker, .js .tr-tools.no-js-hide, .tr-tools, #tr-pool { display: none !important; }
   .tr a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 8pt; word-break: break-all; }
   .tr .btn::after { content: none !important; }
   .tr-src, .tr-card { break-inside: avoid; border: 1px solid #999; }

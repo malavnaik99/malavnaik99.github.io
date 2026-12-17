@@ -1,0 +1,33 @@
+# Monthly check of the India–EU trade guide (/india-eu-trade/), scripts/trade_check.py:
+# every record still has its link, source and date, every link in the data still opens, and nothing has gone
+# 90 days without being re-checked. If anything fails it opens (or updates) ONE issue, "India–EU trade guide:
+# needs checking", saying what broke and how to fix it, and closes that issue itself once everything passes.
+# The links on the pages themselves are also checked weekly by Site health (site-health.yml).
+# It never changes the site. What to do when the issue appears: india-eu-trade/README.md.
+name: India–EU trade guide check
+
+on:
+  schedule:
+    - cron: "17 6 2 * *"   # the 2nd of each month, 06:17 UTC
+  workflow_dispatch:        # the "Run workflow" button
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: india-eu-trade-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prove the check itself works
+        run: python3 scripts/trade_check.py --self-test
+      - name: Check the data and every link, and open, update or close the issue
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/trade_check.py --issue
