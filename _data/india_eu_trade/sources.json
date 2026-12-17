@@ -44,7 +44,7 @@
         },
         {
           "icon": "clock",
-          "text": "Many cuts are phased in over 5 to 10 years: plan for the steps",
+          "text": "Many cuts are phased in, some over up to 10 years: plan for the steps",
           "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/factsheet-eu-india-free-trade-agreement-main-benefits_en"
         }
       ]
@@ -509,7 +509,7 @@
       "id": "igcc",
       "name": "Indo-German Chamber of Commerce",
       "url": "https://indien.ahk.de/en",
-      "what": "The official German chamber in India. It offers business advice, business delegations, trade fair services and a members' directory.",
+      "what": "The German chamber of commerce in India. It offers business advice, business delegations, trade fair services and a members' directory.",
       "roles": [
         "eu-exporter",
         "in-importer",
