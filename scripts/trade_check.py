@@ -200,7 +200,26 @@ def self_test():
     assert any("2020-01-01" in x for x in stale), "self-test: the 90-day check missed an old record"
     assert any("een.ec.europa.eu" in u for u in urls(good)), "self-test: link list is missing sources"
     assert "Broken data" in report(e, stale, []), "self-test: issue text is missing a section"
-    print("Self-test passed: broken fields, bad bars, insecure links, unknown costs, duplicates and old records are all caught.")
+    # The issue flow, against a pretend GitHub: opens one issue, then updates it, then closes it when all passes.
+    global gh
+    real, calls, open_issues = gh, [], []
+    def fake(method, path, payload=None):
+        calls.append((method, path))
+        if method == "GET":
+            return list(open_issues)
+        if method == "POST" and path == "/issues":
+            open_issues.append({"number": 7, "title": payload["title"]})
+    gh = fake
+    try:
+        file_issue("problems")
+        assert calls[-1] == ("POST", "/issues"), "self-test: a problem should open an issue"
+        file_issue("problems")
+        assert calls[-1] == ("PATCH", "/issues/7"), "self-test: a second run should update the same issue"
+        file_issue("")
+        assert calls[-1] == ("PATCH", "/issues/7") and calls[-2] == ("POST", "/issues/7/comments"), "self-test: passing should close it"
+    finally:
+        gh = real
+    print("Self-test passed: broken fields, bad bars, insecure links, unknown costs, duplicates and old records are all caught, and the issue opens, updates and closes.")
 
 
 def main():
