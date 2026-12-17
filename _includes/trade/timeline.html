@@ -1,0 +1,10 @@
+{%- comment -%} Every step from status.json, done ones filled and pending ones outlined, with a "You are here" marker after the last done step. {%- endcomment -%}
+{%- assign ms = site.data.india_eu_trade.status.milestones -%}{%- assign done = ms | where: "state", "done" -%}{%- assign here = done | last -%}
+<ol class="tr-timeline" id="timeline">{% for m in ms %}
+  <li class="tr-tl-{{ m.state }}{% if m.id == here.id %} tr-tl-here{% endif %}">
+    <span class="tr-tl-dot" aria-hidden="true"></span>
+    <p class="tr-tl-name"><b>{{ m.name }}</b> <span class="tr-tl-state">{% if m.state == "done" %}Done{% if m.date != "" %}, {{ m.date | date: "%-d %b %Y" }}{% endif %}{% else %}Pending: {{ m.expected }}{% endif %}</span></p>
+    <p class="tr-tl-note small">{{ m.note }} <a href="{{ m.source_url }}">Source</a> · {% include trade/fresh.html d=m.verified_on %}</p>
+    {% if m.id == here.id %}<p class="tr-here"><span>You are here</span></p>{% endif %}
+  </li>{% endfor %}
+</ol>

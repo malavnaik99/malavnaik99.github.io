@@ -1,0 +1,14 @@
+{%- comment -%} Every source, with steps, in the page itself (works without JavaScript, and search engines read it). include.role: only that role's sources; otherwise all of them, each once. {%- endcomment -%}
+{%- assign S = site.data.india_eu_trade.sources -%}
+{%- if include.role %}{% assign mine = S.sources | where_exp: "s", "s.roles contains include.role" %}{% else %}{% assign mine = S.sources %}{% endif %}
+{%- assign leads = mine | where_exp: "s", "s.needs.first != 'fair'" %}{% assign fairs = mine | where_exp: "s", "s.needs.first == 'fair'" %}
+<details class="tr-role-list" open>
+  <summary><h3>Where to find leads <span class="muted small">({{ leads.size }})</span></h3></summary>
+  <ul class="tr-list">{% for s in leads %}{% include trade/source.html s=s %}{% endfor %}</ul>
+</details>
+{%- if fairs.size > 0 %}
+<details class="tr-role-list" open>
+  <summary><h3>Trade fairs <span class="muted small">({{ fairs.size }})</span></h3></summary>
+  <ul class="tr-list">{% for s in fairs %}{% include trade/source.html s=s %}{% endfor %}</ul>
+</details>
+{%- endif %}

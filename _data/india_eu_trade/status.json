@@ -1,0 +1,87 @@
+{
+  "_help": "The India–EU deal's progress. To move a step on, change its \"state\" to \"done\" and fill in \"date\" (YYYY-MM-DD), then update \"source_url\" and \"verified_on\". Steps with \"bar\": true also show in the status bar at the top of the page. Guide: india-eu-trade/README.md",
+  "milestones": [
+    {
+      "id": "concluded",
+      "name": "Talks concluded",
+      "state": "done",
+      "date": "2026-01-27",
+      "note": "Announced at the 16th India–EU Summit, held in India.",
+      "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219065",
+      "verified_on": "2026-12-17"
+    },
+    {
+      "id": "council",
+      "name": "EU governments approve signing",
+      "state": "done",
+      "date": "",
+      "note": "The EU's Council approved signing and decided the deal can apply provisionally (for a while, before every last step is finished).",
+      "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185",
+      "verified_on": "2026-12-17"
+    },
+    {
+      "id": "signed",
+      "name": "Signed",
+      "bar": true,
+      "state": "done",
+      "date": "2026-12-16",
+      "note": "Signed in Brussels by EU Trade Commissioner Maroš Šefčovič and India's Trade Minister Piyush Goyal.",
+      "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/ip_26_2838",
+      "verified_on": "2026-12-17"
+    },
+    {
+      "id": "parliament",
+      "name": "EU Parliament vote",
+      "bar": true,
+      "state": "pending",
+      "date": "",
+      "expected": "date not set yet",
+      "note": "The European Parliament must give its consent.",
+      "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185",
+      "verified_on": "2026-12-17"
+    },
+    {
+      "id": "india",
+      "name": "India's own approval",
+      "state": "pending",
+      "date": "",
+      "expected": "date not set yet",
+      "note": "India must also finish its internal approval procedures.",
+      "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185",
+      "verified_on": "2026-12-17"
+    },
+    {
+      "id": "applies",
+      "name": "Takes effect",
+      "bar": true,
+      "state": "pending",
+      "date": "",
+      "expected": "EU target: around summer 2027",
+      "note": "The duty cuts start when the deal takes effect. The EU's stated aim is for it to start applying around summer 2027. This is a target, not a fixed date.",
+      "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185",
+      "verified_on": "2026-12-17"
+    }
+  ],
+  "summary": [
+    {
+      "text": "India and the EU signed a free trade deal on 16 December 2026. It is not in force yet.",
+      "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/ip_26_2838"
+    },
+    {
+      "text": "When it takes effect, 99.5% of India's exports to the EU by value get lower-duty access. Textiles, clothing, leather and footwear go to 0% from day one.",
+      "source_url": "https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf"
+    },
+    {
+      "text": "India cuts or removes its duty on 96.6% of EU goods exports, including machinery, chemicals, medicines, cars and wine.",
+      "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/ip_26_2838"
+    },
+    {
+      "text": "Many cuts are phased in over up to 10 years. Some farm products, such as beef, rice and sugar going into the EU, are left out.",
+      "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/factsheet-eu-india-free-trade-agreement-main-benefits_en"
+    },
+    {
+      "text": "Next: a vote in the European Parliament and India's own approval. The EU aims for the deal to start applying around summer 2027.",
+      "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185"
+    }
+  ]
+}

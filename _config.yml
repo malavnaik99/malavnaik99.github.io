@@ -22,6 +22,7 @@ exclude:
   - REVIEW-living-in-ireland.md   # Malav's review list for the Living in Ireland guide, never published
   - share-kits/   # monthly Reddit and email drafts (scripts/share_kit.py), never published
   - assets/fonts/README.md   # notes for maintainers; GitHub Pages would otherwise publish it as a page at /assets/fonts/
+  - india-eu-trade/README.md   # how to update the India–EU trade guide; not a page
 collections:
   projects:
     output: true

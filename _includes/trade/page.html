@@ -1,0 +1,47 @@
+{%- comment -%}
+  The India–EU trade guide: the main page (/india-eu-trade/) and the four role pages all use this.
+  Text that differs per page (h1, lede, intro) comes from the page's front matter; every fact comes from _data/india_eu_trade/.
+  include.role: the visitor type a role page is for (preselects the Lead Finder and the sector direction).
+{%- endcomment -%}
+{%- assign T = site.data.india_eu_trade -%}{%- assign role = nil -%}{%- if include.role -%}{%- assign role = T.sources.roles | where: "id", include.role | first -%}{%- endif -%}
+<div class="tr" data-tr>
+<p class="eyebrow">{% if role %}<a href="{{ '/india-eu-trade/' | relative_url }}">India–EU Trade Deal</a> / {{ role.name }}{% else %}Guides / India–EU Trade Deal{% endif %}</p>
+<section class="tr-hero" aria-labelledby="tr-h1">
+  <div class="tr-hero-copy">
+    <h1 id="tr-h1">{{ page.h1 }}</h1>
+    <p class="tr-lede">{{ page.lede }}</p>
+    {% include trade/statusbar.html %}
+    <p class="tr-cta"><a class="btn" href="#understand">Understand the deal</a> <a class="btn btn-accent" href="#finder">Find buyers &amp; suppliers</a></p>
+  </div>
+  {% include trade/hero-flow.html %}
+</section>
+
+{% if page.intro %}<div class="tr-intro prose">{{ page.intro | markdownify }}</div>{% endif %}
+
+<section class="tr-part" id="understand" aria-labelledby="understand-h">
+  <p class="label">Part 1 · a 2-minute read</p>
+  <h2 id="understand-h">Understand the deal</h2>
+  <h3>In 30 seconds</h3>
+  {% include trade/summary.html %}
+  <h3>Where it stands</h3>
+  {% include trade/timeline.html %}
+  <h3>What's in it for you</h3>
+  {% include trade/roles.html role=include.role %}
+  <h3 id="sectors">What changes for me?</h3>
+  <p>Duty is the tax paid on goods when they cross the border. These are the official headline rates for each sector; your exact product can differ.</p>
+  {% include trade/sectors.html dir=role.direction %}
+  <div class="prose">{% include faq.html %}</div>
+</section>
+
+<section class="tr-part" id="finder" aria-labelledby="finder-h">
+  <p class="label">Part 2 · Lead Finder</p>
+  <h2 id="finder-h">Find buyers, suppliers, agents and trade fairs</h2>
+  <p>Three taps: who you are, your sector, what you need. You get the best official and well-known places to start, each with steps. No sign-up.</p>
+  {% include trade/finder.html role=include.role %}
+  <h3 class="tr-lists-h">All sources, with steps</h3>
+  {% include trade/lists.html role=include.role %}
+</section>
+
+{% include trade/foot.html %}
+</div>
+<script src="{{ '/assets/india-eu-trade.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>

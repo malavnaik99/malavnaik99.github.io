@@ -1,0 +1,34 @@
+{%- comment -%}
+  Lead Finder: who are you → sector → need, results ranked by assets/india-eu-trade.js from the cards in #tr-pool.
+  Choices live in the address (?role=&sector=&need=), so results can be shared and the back button works.
+  Without JavaScript the picker is hidden and the full lists by role below it are the answer.
+  include.role: preselect a role (the role landing pages).
+{%- endcomment -%}
+{%- assign T = site.data.india_eu_trade -%}{%- assign S = T.sources -%}
+<div class="tr-finder" data-tr-finder{% if include.role %} data-role="{{ include.role }}"{% endif %}>
+  <div class="tr-picker no-js-hide">
+    <fieldset class="tr-step" data-step="role">
+      <legend><span class="tr-step-n">1</span> Who are you?</legend>
+      <div class="tr-chips">{% for r in S.roles %}<button type="button" class="tr-chip" data-k="role" data-v="{{ r.id }}" data-dir="{{ r.direction }}" aria-pressed="false">{{ r.name }}<small>{{ r.short }}</small></button>{% endfor %}</div>
+    </fieldset>
+    <fieldset class="tr-step" data-step="sector">
+      <legend><span class="tr-step-n">2</span> Your sector?</legend>
+      <div class="tr-chips"><button type="button" class="tr-chip" data-k="sector" data-v="" aria-pressed="true">Any sector</button>{% for s in T.sectors.sectors %}<button type="button" class="tr-chip" data-k="sector" data-v="{{ s.id }}" aria-pressed="false">{% include trade/icon.html name=s.id %}{{ s.name }}</button>{% endfor %}</div>
+    </fieldset>
+    <fieldset class="tr-step" data-step="need">
+      <legend><span class="tr-step-n">3</span> What do you need?</legend>
+      <div class="tr-chips"><button type="button" class="tr-chip" data-k="need" data-v="" aria-pressed="true">Anything</button>{% for n in S.needs %}<button type="button" class="tr-chip" data-k="need" data-v="{{ n.id }}" aria-pressed="false">{{ n.name }}</button>{% endfor %}</div>
+    </fieldset>
+  </div>
+  <div class="tr-results no-js-hide" id="tr-results" aria-live="polite">
+    <h3 class="tr-results-msg">Pick who you are to see your best 3 to 5 places to start.</h3>
+    <ol class="tr-list"></ol>
+    <div class="tr-tools" hidden>
+      <button type="button" class="btn small" data-tr-share>Share these results</button>
+      <button type="button" class="btn small" data-tr-print>Save as PDF</button>
+      <span class="tr-share-more" hidden><button type="button" class="btn small" data-tr-copy>Copy link</button> <a class="btn small" data-tr-wa href="#" rel="noopener">WhatsApp</a> <a class="btn small" data-tr-li href="#" rel="noopener">LinkedIn</a></span>
+    </div>
+    <p class="tr-print-only small">From malavnaik.com/india-eu-trade/, Malav Naik. Information only, not legal, customs or tax advice. The India–EU FTA is signed but not yet in force.</p>
+  </div>
+  <template id="tr-pool">{% for s in S.sources %}{% include trade/source.html s=s %}{% endfor %}</template>
+</div>

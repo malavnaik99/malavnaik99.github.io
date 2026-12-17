@@ -1,0 +1,71 @@
+# India–EU Trade Deal guide: how to keep it up to date
+
+The guide lives at https://malavnaik.com/india-eu-trade/ (plus four pages for each type of visitor).
+Every fact on those pages comes from four small files in `_data/india_eu_trade/`. You never edit the pages themselves.
+
+| File | What it holds |
+|---|---|
+| `status.json` | Where the deal stands (the status bar and timeline), and the "In 30 seconds" summary |
+| `sectors.json` | What changes for each sector: the duty today, the duty after, the timing |
+| `sources.json` | Every place the Lead Finder points to, plus the visitor types and the "What do you need?" choices |
+| `faq.json` | The questions and answers |
+
+Every record has a `source_url` (the official page the fact comes from) and a `verified_on` date (the day someone last checked that page).
+
+## To edit a file on GitHub (no tools needed)
+
+1. Go to the file on github.com, for example `_data/india_eu_trade/status.json`.
+2. Click the pencil icon (**Edit this file**).
+3. Change only the text between the quote marks `"…"`. Keep the commas and brackets as they are.
+4. Click **Commit changes…**, write a short note (for example "Deal: Parliament approved"), and commit.
+5. The site rebuilds in about 2 minutes. If you made a typo, the deploy stops before anything breaks, and the run log says which line is wrong (lines starting `ERROR`). The live site keeps the last good version.
+
+## When the deal moves a step
+
+Open `status.json` and find the step, for example `"id": "parliament"`:
+
+1. Change `"state": "pending"` to `"state": "done"`.
+2. Put the date in `"date"`, as `"2027-04-22"` (year-month-day).
+3. Put the official page that announced it in `"source_url"`.
+4. Set `"verified_on"` to today's date.
+
+When the deal **takes effect** (step `"id": "applies"`), do the same, then in `sectors.json` change every `"status": "pending"` to `"status": "confirmed"`. The cards then say "Confirmed" instead of "Pending: not yet in force". Ask Claude to update the "In 30 seconds" lines, the FAQ answer "Is it live yet?" and the disclaimer at the same time.
+
+Official places to watch:
+- European Commission, EU–India page: https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india_en
+- European Commission press corner: https://ec.europa.eu/commission/presscorner/
+- India's Press Information Bureau (Ministry of Commerce): https://www.pib.gov.in/
+
+## Add or remove a lead source
+
+- **Remove:** in `sources.json`, delete the whole block from `{` to `},` for that source. Check the block before it still ends with `},` and the last block in the list ends with `}` (no comma).
+- **Add:** copy an existing block and change every value:
+  - `id`: a short unique name, lowercase, with hyphens (`my-source`).
+  - `url`: the page visitors should open. `source_url`: the page where you checked the facts (can be the same).
+  - `roles`: who it's for: `in-exporter`, `in-importer`, `eu-buyer`, `eu-exporter`.
+  - `sectors`: `all`, or sector ids from `sectors.json` (`textiles`, `leather`, `gems`, `marine`, `food`, `chemicals`, `pharma`, `machinery`, `auto`, `home`, `toys`).
+  - `needs`: `buyer`, `supplier`, `agent`, `distributor`, `fair`, `market`.
+  - `cost`: `free` (only if the source itself says it's free), `browse` (free to look through, no sign-up), `membership`, `paid`, or `check` (price not published).
+  - `steps`: 1 to 4 short "how to use it" steps, using the names of the buttons and menus the site really has.
+  - `verified_on`: today's date. For a trade fair, `next_edition` only if the fair's own site publishes the dates.
+- Only add official or well-established sources, and only facts you read on their own site. The page links out; it never copies contact lists.
+
+## When the monthly issue appears
+
+On the 2nd of each month a check runs (`.github/workflows/india-eu-trade-check.yml`). If something needs you, it opens one issue called **"India–EU trade guide: needs checking"**, with a tick-box list:
+
+- **Broken data:** a field is missing or wrong. Fix the file and line it names.
+- **Dead links:** open the link yourself. If the page moved, put the new address in the file. If the source is gone, remove that record (see above).
+- **Not re-checked for 90 days:** open the record's `source_url`, check the facts on the page still match, then set `verified_on` to today's date. Until you do, the page shows an amber "May be out of date" note on that item.
+
+The issue updates itself each month and closes itself when everything passes. To run the check straight away: **Actions → India–EU trade guide check → Run workflow**. Sites that block robots (some government sites answer "Forbidden") are not counted as dead; the weekly Site health check also tests every link on the pages.
+
+Easiest of all: paste the issue to Claude and say "Re-check these India–EU trade items."
+
+## Share images
+
+The pictures that LinkedIn and WhatsApp show for these pages are in `images/og/trade-*.png`: one overview and one per sector with a duty figure, all made from the data files. After changing a figure, ask Claude to run `python3 scripts/make_og_images.py` and commit the new pictures. You can also download any of them from GitHub and post them yourself.
+
+## What was checked, and what was left out (17 Dec 2026)
+
+Left out because their facts couldn't be checked from their own sites at the time: Indian Trade Portal (refuses automated visits), FIEO (its security certificate had expired), Council for Leather Exports (site didn't answer), EEPC India (pages only load with JavaScript), Sports Goods EPC (security certificate didn't match its address), and the Lineapelle, IMTEX, AAHAR, Inhorgenta and Bharat Tex trade fair sites. The Council of the EU's 9 December 2026 decision date is not shown, because the Council's site refuses automated visits; the step is marked done without a date (the Commission's Q&A confirms the decision). Any of these can be added once checked by hand.

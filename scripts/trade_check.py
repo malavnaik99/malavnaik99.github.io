@@ -1,0 +1,244 @@
+"""Checks the India–EU trade guide's data (_data/india_eu_trade/*.json), so a typo can't break /india-eu-trade/.
+
+  python3 scripts/trade_check.py              check every record has what the page needs (runs in every deploy)
+  python3 scripts/trade_check.py --links      also open every link in the data and report dead ones (monthly)
+  python3 scripts/trade_check.py --issue      as --links, then open, update or close the GitHub issue (monthly workflow)
+  python3 scripts/trade_check.py --self-test  prove the checks catch broken records
+
+Problems that stop the deploy: a missing or malformed field. Records not re-checked for 90 days and dead links don't
+stop the deploy; the monthly run reports them in one issue, "India–EU trade guide: needs checking". Fixes: india-eu-trade/README.md.
+"""
+import datetime, json, os, pathlib, re, sys, urllib.error, urllib.request
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+DATA = ROOT / "_data/india_eu_trade"
+STALE_DAYS = 90
+ISSUE_TITLE = "India–EU trade guide: needs checking"
+UA = {"User-Agent": "Mozilla/5.0 (compatible; malavnaik.com link check; +https://malavnaik.com/india-eu-trade/)"}
+DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+ROLES = {"in-exporter", "in-importer", "eu-buyer", "eu-exporter"}
+NEEDS = {"buyer", "supplier", "agent", "distributor", "fair", "market"}
+COSTS = {"free", "browse", "membership", "paid", "check"}
+
+
+def load():
+    return {n: json.loads((DATA / f"{n}.json").read_text(encoding="utf-8")) for n in ("status", "sectors", "sources", "faq")}
+
+
+def https(v):
+    return isinstance(v, str) and v.startswith("https://")
+
+
+def check(d, today=None):
+    """Return (errors, stale): errors stop the deploy, stale records only go in the monthly issue."""
+    today = today or datetime.date.today()
+    errors, stale = [], []
+
+    def dated(where, rec):
+        v = rec.get("verified_on", "")
+        if not DATE.match(str(v)):
+            errors.append(f"{where}: verified_on must be a date like 2026-12-17 (found {v!r})")
+            return
+        age = (today - datetime.date.fromisoformat(v)).days
+        if age > STALE_DAYS:
+            stale.append(f"{where}: last verified {v} ({age} days ago)")
+        if age < 0:
+            errors.append(f"{where}: verified_on {v} is in the future")
+
+    for m in d["status"].get("milestones", []):
+        w = f"status.json › {m.get('id') or m.get('name') or '?'}"
+        if not m.get("name"):
+            errors.append(f"{w}: missing name")
+        if m.get("state") not in ("done", "pending"):
+            errors.append(f"{w}: state must be \"done\" or \"pending\"")
+        if m.get("date") and not DATE.match(m["date"]):
+            errors.append(f"{w}: date must look like 2026-12-16")
+        if m.get("state") == "pending" and not m.get("expected"):
+            errors.append(f"{w}: a pending step needs \"expected\" (e.g. \"date not set yet\")")
+        if not https(m.get("source_url")):
+            errors.append(f"{w}: source_url must be an https:// link")
+        dated(w, m)
+    for x in d["status"].get("summary", []):
+        if not (x.get("text") and https(x.get("source_url"))):
+            errors.append("status.json › summary: every line needs text and an https:// source_url")
+    if not any(m.get("bar") for m in d["status"].get("milestones", [])):
+        errors.append("status.json: no step has \"bar\": true, so the status bar would be empty")
+
+    sector_ids = {s["id"] for s in d["sectors"].get("sectors", [])}
+    for i, c in enumerate(d["sectors"].get("cards", []), 1):
+        w = f"sectors.json › card {i} ({c.get('title', '?')})"
+        if c.get("sector") not in sector_ids | {"all"}:
+            errors.append(f"{w}: sector {c.get('sector')!r} isn't in the sectors list")
+        if c.get("direction") not in ("in-eu", "eu-in"):
+            errors.append(f"{w}: direction must be \"in-eu\" or \"eu-in\"")
+        if c.get("status") not in ("pending", "confirmed"):
+            errors.append(f"{w}: status must be \"pending\" or \"confirmed\"")
+        for k in ("title", "summary"):
+            if not c.get(k):
+                errors.append(f"{w}: missing {k}")
+        if not https(c.get("source_url")):
+            errors.append(f"{w}: source_url must be an https:// link")
+        for r in c.get("rates", []):
+            if not (r.get("label") and r.get("duty_today") and r.get("duty_after")):
+                errors.append(f"{w}: each rate needs label, duty_today and duty_after")
+            tp, ap = r.get("today_pct"), r.get("after_pct")
+            if (tp is None) != (ap is None):
+                errors.append(f"{w} › {r.get('label')}: fill in both today_pct and after_pct, or neither")
+            elif tp is not None and not (isinstance(tp, (int, float)) and isinstance(ap, (int, float)) and 0 <= ap <= tp):
+                errors.append(f"{w} › {r.get('label')}: after_pct must be a number between 0 and today_pct")
+        dated(w, c)
+
+    src = d["sources"]
+    ids = [s.get("id") for s in src.get("sources", [])]
+    for dup in {i for i in ids if ids.count(i) > 1}:
+        errors.append(f"sources.json: id {dup!r} is used twice")
+    for s in src.get("sources", []):
+        w = f"sources.json › {s.get('id', '?')}"
+        for k in ("name", "what"):
+            if not s.get(k):
+                errors.append(f"{w}: missing {k}")
+        for k in ("url", "source_url"):
+            if not https(s.get(k)):
+                errors.append(f"{w}: {k} must be an https:// link")
+        if not s.get("roles") or set(s["roles"]) - ROLES:
+            errors.append(f"{w}: roles must be from {sorted(ROLES)}")
+        if not s.get("needs") or set(s["needs"]) - NEEDS:
+            errors.append(f"{w}: needs must be from {sorted(NEEDS)}")
+        if not s.get("sectors") or set(s["sectors"]) - sector_ids - {"all"}:
+            errors.append(f"{w}: sectors must be \"all\" or ids from sectors.json")
+        if s.get("cost") not in COSTS:
+            errors.append(f"{w}: cost must be one of {sorted(COSTS)}")
+        if not 1 <= len(s.get("steps", [])) <= 4:
+            errors.append(f"{w}: give 1 to 4 \"how to use it\" steps")
+        dated(w, s)
+    for r in src.get("roles", []):
+        if r.get("id") not in ROLES:
+            errors.append(f"sources.json › roles: unknown role {r.get('id')!r}")
+        for b in r.get("benefits", []):
+            if not https(b.get("source_url")):
+                errors.append(f"sources.json › roles › {r.get('id')}: every benefit needs an https:// source_url")
+    for f in d["faq"]:
+        if not (f.get("q") and f.get("a")):
+            errors.append("faq.json: every question needs q and a")
+    return errors, stale
+
+
+def urls(d):
+    found = set()
+    for m in d["status"]["milestones"]:
+        found.add(m["source_url"])
+    for c in d["sectors"]["cards"]:
+        found.add(c["source_url"])
+    found.update(x["source_url"] for x in d["status"].get("summary", []))
+    for s in d["sources"]["sources"]:
+        found.update((s["url"], s["source_url"]))
+    for r in d["sources"]["roles"]:
+        found.update(b["source_url"] for b in r["benefits"])
+    for f in d["faq"]:
+        found.update(re.findall(r"\((https://[^)\s]+)\)", f["a"]))
+    return sorted(found)
+
+
+def dead_links(d):
+    """Links that are gone. Sites that refuse robots (401/403/429/202 challenge) or are briefly down (5xx) aren't counted."""
+    dead = []
+    for u in urls(d):
+        try:
+            urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=40)
+        except urllib.error.HTTPError as e:
+            if e.code in (404, 410):
+                dead.append(f"{u} answers {e.code} (page gone)")
+        except Exception as e:  # no such site, certificate expired, connection refused
+            dead.append(f"{u} can't be opened: {getattr(e, 'reason', e)}")
+    return dead
+
+
+def gh(method, path, payload=None):
+    req = urllib.request.Request(
+        f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}{path}", method=method,
+        data=json.dumps(payload).encode() if payload is not None else None,
+        headers={"Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}", "Accept": "application/vnd.github+json", **UA})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.loads(r.read() or "null")
+
+
+def report(errors, stale, dead):
+    run = f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/{os.environ.get('GITHUB_REPOSITORY', '')}/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')}"
+    part = lambda title, how, rows: f"### {title}\n{how}\n\n" + "\n".join(f"- [ ] {r}" for r in rows) + "\n\n" if rows else ""
+    return ("The monthly check of the India–EU trade guide (malavnaik.com/india-eu-trade/) found something to fix.\n\n"
+            + part("Broken data (the site won't deploy until this is fixed)", "Open the file named on each line in `_data/india_eu_trade/` and fill in or correct that field.", errors)
+            + part("Dead links", "Open the link yourself. If the page moved, put the new address in the JSON file; if the source is gone, remove that record.", dead)
+            + part("Not re-checked for 90 days", "Open its source_url, check the facts still match, then set `verified_on` to today's date. The page shows an amber \"may be out of date\" note on these until you do.", stale)
+            + f"How to fix each kind of problem: `india-eu-trade/README.md`. This issue updates itself each month and closes itself once everything passes.\nRun log: {run}")
+
+
+def file_issue(body):
+    issues = [i for i in gh("GET", "/issues?state=open&per_page=100") if i["title"] == ISSUE_TITLE and "pull_request" not in i]
+    if body and issues:
+        gh("PATCH", f"/issues/{issues[0]['number']}", {"body": body})
+    elif body:
+        gh("POST", "/issues", {"title": ISSUE_TITLE, "body": body})
+    for i in issues if not body else []:
+        gh("POST", f"/issues/{i['number']}/comments", {"body": "The monthly check passed: everything is fixed. Closing."})
+        gh("PATCH", f"/issues/{i['number']}", {"state": "closed"})
+
+
+def self_test():
+    good = load()
+    e, _ = check(good)
+    assert not e, f"the real data should pass: {e}"
+    bad = json.loads(json.dumps(good))
+    bad["status"]["milestones"][0]["state"] = "maybe"
+    bad["sectors"]["cards"][1]["rates"][0]["after_pct"] = 50
+    s = bad["sources"]["sources"][0]
+    s["url"], s["cost"], s["verified_on"] = "http://insecure.example", "cheap", "2020-01-01"
+    bad["sources"]["sources"].append(dict(good["sources"]["sources"][1]))
+    e, stale = check(bad, today=datetime.date(2026, 12, 17))
+    text = "\n".join(e)
+    for want in ("state must be", "after_pct must be", "url must be an https", "cost must be", "used twice"):
+        assert want in text, f"self-test: the check missed '{want}'"
+    assert any("2020-01-01" in x for x in stale), "self-test: the 90-day check missed an old record"
+    assert any("een.ec.europa.eu" in u for u in urls(good)), "self-test: link list is missing sources"
+    assert "Broken data" in report(e, stale, []), "self-test: issue text is missing a section"
+    # The issue flow, against a pretend GitHub: opens one issue, then updates it, then closes it when all passes.
+    global gh
+    real, calls, open_issues = gh, [], []
+    def fake(method, path, payload=None):
+        calls.append((method, path))
+        if method == "GET":
+            return list(open_issues)
+        if method == "POST" and path == "/issues":
+            open_issues.append({"number": 7, "title": payload["title"]})
+    gh = fake
+    try:
+        file_issue("problems")
+        assert calls[-1] == ("POST", "/issues"), "self-test: a problem should open an issue"
+        file_issue("problems")
+        assert calls[-1] == ("PATCH", "/issues/7"), "self-test: a second run should update the same issue"
+        file_issue("")
+        assert calls[-1] == ("PATCH", "/issues/7") and calls[-2] == ("POST", "/issues/7/comments"), "self-test: passing should close it"
+    finally:
+        gh = real
+    print("Self-test passed: broken fields, bad bars, insecure links, unknown costs, duplicates and old records are all caught, and the issue opens, updates and closes.")
+
+
+def main():
+    if "--self-test" in sys.argv:
+        return self_test()
+    d = load()
+    errors, stale = check(d)
+    for x in errors:
+        print("ERROR ", x)
+    for x in stale:
+        print("STALE ", x)
+    dead = dead_links(d) if {"--links", "--issue"} & set(sys.argv) else []
+    for x in dead:
+        print("DEAD  ", x)
+    print(f"India–EU trade data: {len(errors)} error(s), {len(stale)} record(s) over {STALE_DAYS} days old, {len(dead)} dead link(s).")
+    if "--issue" in sys.argv:
+        file_issue(report(errors, stale, dead) if errors or stale or dead else "")
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -8,7 +8,7 @@ Run:   python3 scripts/make_og_images.py
 Needs: pip install pillow cairosvg pyyaml   (cairosvg draws the SVG icons; on a Mac it also needs `brew install cairo`)
 After adding a project: run it, then add the `image:` line it prints to that project's file.
 """
-import io, json, re, sys
+import datetime, io, json, re, sys
 from pathlib import Path
 
 import cairosvg
@@ -147,6 +147,37 @@ def card(name, title, tagline, stat, icons, identity):
     return path, alt
 
 
+def trade_images(identity):
+    """India–EU trade guide: one overview image, and one per sector card that has a duty bar (trade-<direction>-<sector>.png).
+    Every number comes from _data/india_eu_trade/*.json, so rerun this after editing them. The site's fonts have no arrow
+    character, so the change is written as "0%, down from up to 12%"."""
+    data = ROOT / "_data/india_eu_trade"
+    status = json.loads((data / "status.json").read_text(encoding="utf-8"))
+    sectors = json.loads((data / "sectors.json").read_text(encoding="utf-8"))
+    ms = {m["id"]: m for m in status["milestones"]}
+    signed, applies = ms["signed"], ms["applies"]
+    assert signed["state"] == "done", "the overview image says 'Signed': update it if the deal's status changes"
+    when = f"<em>Not yet in force</em> ({applies['expected']})." if applies["state"] != "done" else "<em>In force.</em>"
+    day = datetime.date.fromisoformat(signed["date"])
+    made = [("/india-eu-trade/",) + card("trade-overview", "India–EU Trade Deal: Simple Guide & Lead Finder",
+                                         f"What changes for each sector, and where to find buyers and suppliers. {when}",
+                                         {"value": "Signed", "label": f"{day.day} {day:%b %Y}, not yet in force" if applies["state"] != "done" else f"{day.day} {day:%b %Y}"}, [], identity)]
+    into = {"in-eu": "going into the EU", "eu-in": "going into India"}
+    for c in sectors["cards"]:
+        r = next((r for r in c["rates"] if r.get("today_pct") is not None and r.get("after_pct") is not None), None)
+        if not r or c["sector"] == "all":
+            continue
+        who = "Indian" if c["direction"] == "in-eu" else "EU"
+        # Name the exact product the figure is for, and keep any limit on it ("97.5% of exports by value") in the words.
+        what = c["title"] if r["label"] == "EU duty" else r["label"].removeprefix("EU duty on ")
+        limit = f" ({r['duty_after'].split(' (')[1]}" if " (" in r["duty_after"] else ""
+        phase = f", {r['phasing']}" if r.get("phasing") else ""   # cuts phased over years must say so
+        made.append(("(share image only)",) + card(f"trade-{c['direction']}-{c['sector']}", f"{who} {what[0].lower() + what[1:]} {into[c['direction']]}",
+                                                   f"Duty under the India–EU trade deal{limit}{phase}. {when}",
+                                                   {"value": r["duty_after"].split(" (")[0], "label": f"duty, down from {r['duty_today']}"}, [], identity))
+    return made
+
+
 def main():
     identity = json.loads((ROOT / "identity/identity.json").read_text(encoding="utf-8"))
     assert identity["title"] == "Malav Naik | Data & GenAI Engineer | Dublin, Ireland", "title must match identity.json"
@@ -163,6 +194,7 @@ def main():
         icons = [p.stem for p in projects] if pg["icons"] == "all" else pg["icons"]
         stat = pg["stat"] if pg["stat"] is not None else {"value": str(len(projects)), "label": "projects, each with its own case study"}
         made.append((f"/{name}/",) + card(name, pg["title"], pg["tagline"], stat, icons, identity))
+    made += trade_images(identity)
     for url, path, alt in made:
         with Image.open(path) as im:
             assert im.size == (W, H), path
