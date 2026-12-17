@@ -261,7 +261,7 @@ CHECKS = [
     ("Bike sky data is old", check_sky,
      "The live bike data behind the home page sky is more than two hours old, so visitors see the saved snapshot instead.",
      "The Dublin bikes pipeline (malavnaik99/dublin-data-pipeline) stopped running or stopped publishing its small \"latest\" file.",
-     "1. Open the pipeline repo → **Actions**: is the latest run red, or missing?\n2. If it failed, ask Claude: \"The bike pipeline failed with this error: <paste it>\".\n3. Nothing on malavnaik.com is broken meanwhile: the sky shows the saved snapshot and says so.\n4. To stop these alerts for good, empty the `url` in `_data/sky_live.json`."),
+     "1. Open the pipeline repo → **Actions** → **Collect data**. If it says *This workflow was disabled manually*, it paused itself after 3 failed runs in a row: click **Enable workflow**, then **Run workflow**. The live data is back within the hour.\n2. If its runs are green with a *Bike feed down* warning, the city's bike data service (JCDecaux) is down: nothing to do, collection resumes by itself.\n3. If runs are red, ask Claude: \"The bike pipeline failed with this error: <paste it>\".\n4. Nothing on malavnaik.com is broken meanwhile: the sky shows the saved snapshot and says so.\n5. To stop these alerts for good, empty the `url` in `_data/sky_live.json`."),
     ("Data test count out of date", check_pipeline_tests,
      "The number of automatic data tests shown on the site doesn't match the Dublin bikes pipeline, or the pipeline's run log couldn't be read.",
      "The pipeline gained or lost a test and the site hasn't been rebuilt since, or Hugging Face (where the run log lives) was down or the file moved.",
