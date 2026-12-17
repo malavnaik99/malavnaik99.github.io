@@ -658,7 +658,9 @@ def place_pages(out):
 def place_page(p, k, out, meta, summ, pages):
     P, rent, e = out["periods"], out["rent"], html.escape
     n, c, pid = p["name"], p["county"], p["id"]
-    dist = re.search(r", (Dublin \d+W?)$", n)  # every area page in a district means that district has a page
+    dist = re.search(r", (Dublin \d+W?)$", n)
+    # A district gets a page only if the RTB publishes its own total (it doesn't for e.g. Dublin 22): link only then.
+    dist_page = dist and any(q["name"] == dist.group(1) for q in out["places"])
     s = rent[pid]["all"]
     now, period, yr = s[k], when(P[k]), P[k][:4]
     ch1, ch10 = change(s, k, 1), change(s, k, 10)
@@ -723,7 +725,7 @@ image: {{ path: /images/rent/og.png, width: 1200, height: 630, alt: "Irish Rent 
 dataset: {fm(dataset)}
 faq: {fm([{"q": q, "a": a} for q, a in faq])}
 ---
-<p class="eyebrow"><a href="/rent/">Irish Rent Reality Check</a> / <a href="/rent/{slug(c)}/">{e(c)}</a> / {f'<a href="/rent/{slug(dist.group(1))}/">{dist.group(1)}</a> / ' if dist else ""}{e(n)}</p>
+<p class="eyebrow"><a href="/rent/">Irish Rent Reality Check</a> / <a href="/rent/{slug(c)}/">{e(c)}</a> / {(f'<a href="/rent/{slug(dist.group(1))}/">{dist.group(1)}</a> / ' if dist_page else f"{dist.group(1)} / ") if dist else ""}{e(n)}</p>
 <h1>Average rent in {e(n)} ({yr})</h1>
 <p class="lead" style="max-width:46rem">The average monthly rent for a new tenancy in {e(n)} was <strong>€{now:,}</strong> in {period}{f", {ch1} on a year earlier" if ch1 else ""}.{e(latest_note)}</p>
 <p class="small muted">{source}</p>
@@ -895,6 +897,10 @@ def write_pages(out, meta):
         os.makedirs(os.path.join(ROOT, "rent", d["id"]), exist_ok=True)
         with open(os.path.join(ROOT, "rent", d["id"], "index.html"), "w", encoding="utf-8") as f:
             f.write(page)
+    made = {d["id"] for d, _ in districts}
+    for p, _ in pages:  # every district a town page links to must have a page
+        linked = set(re.findall(r'href="/rent/(dublin-\d+w?)/"', open(os.path.join(ROOT, "rent", p["id"], "index.html"), encoding="utf-8").read()))
+        check(linked <= made, f"{p['id']} links to district pages that aren't built: {linked - made}")
     # A place the RTB stopped publishing loses its page (only pages this script wrote: they carry rent_place).
     for d in os.listdir(os.path.join(ROOT, "rent")):
         path = os.path.join(ROOT, "rent", d, "index.html")
