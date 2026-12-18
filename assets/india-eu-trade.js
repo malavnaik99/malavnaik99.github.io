@@ -1,5 +1,5 @@
 // India–EU trade guide (/india-eu-trade/): the sector direction switch and the Lead Finder.
-// Everything it shows is already in the page: result cards are copied from <template id="tr-pool">, built from
+// Everything it shows is already in the page: result cards are copied from the source lists and <template id="tr-pool">, built from
 // _data/india_eu_trade/sources.json. Choices live in the address (?role=&sector=&need=) so results can be shared,
 // bookmarked and reached with the back button. On phones, Share opens the phone's own share menu. No cookies, no storage, nothing sent anywhere.
 // The ranking (trRank, trPick) is tested for every one of the 336 picker choices in every deploy: node scripts/trade_finder_test.js
@@ -48,7 +48,10 @@ if (typeof document !== "undefined") (function () {
   // ---------- Lead Finder ----------
   var finder = $("[data-tr-finder]");
   if (!finder) return;
-  var pool = $$(".tr-src", $("#tr-pool", finder).content);
+  // Every source once, in sources.json order: the cards in the full lists, plus the ones only in #tr-pool.
+  var seen = {}, pool = $$(".tr-role-list .tr-src").concat($$(".tr-src", $("#tr-pool", finder).content))
+    .filter(function (c) { return !seen[c.dataset.id] && (seen[c.dataset.id] = true); })
+    .sort(function (a, b) { return a.dataset.n - b.dataset.n; });
   var list = $(".tr-list", finder), msg = $(".tr-results-msg", finder), tools = $(".tr-tools", finder), more = $(".tr-share-more", finder);
   var chips = $$(".tr-chip", finder);
 

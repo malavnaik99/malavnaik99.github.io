@@ -59,6 +59,16 @@ const fail = (m) => { failures++; console.log("FAIL: " + m); };
   await page.click('.tr-chip[data-k=role][data-v=eu-exporter]');
   const visible = await page.$$eval("[data-panel]", (els) => els.filter((e) => !e.hidden).length);
   if (visible !== 1) fail(`role page: ${visible} duty panels visible after picking another visitor type`);
+  // …and its results for that other visitor type are still exactly the ranking's (its cards come from two places there).
+  for (const r of S.roles) for (const sec of ["", "textiles", "machinery"]) {
+    const q = new URLSearchParams({ role: r.id }); if (sec) q.set("sector", sec);
+    for (const rp of ["find-buyers-in-europe", "import-from-europe"]) {
+      await page.goto(`${base}/india-eu-trade/${rp}/?${q}#finder`);
+      const shown = await page.$$eval("#tr-results .tr-list > .tr-src", (els) => els.map((e) => e.dataset.id));
+      const want = trPick(S.sources, { role: r.id, sector: sec, need: "" }).picked.map((i) => S.sources[i].id);
+      if (shown.join() !== want.join()) fail(`${rp}?${q}: page shows [${shown}], ranking says [${want}]`);
+    }
+  }
   // "Find leads for …" on a sector card keeps the visitor type and sets the sector.
   await page.goto(base + "/india-eu-trade/?role=in-exporter#sectors");
   await page.click('[data-tr-lead="textiles"]');

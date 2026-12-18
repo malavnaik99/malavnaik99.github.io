@@ -1,6 +1,8 @@
 {%- comment -%} One Lead Finder result card for a source in _data/india_eu_trade/sources.json. {% include trade/source.html s=source %} {%- endcomment -%}
-{%- assign s = include.s -%}
-<li class="tr-src card" data-id="{{ s.id }}" data-roles="{{ s.roles | join: ' ' }}" data-sectors="{{ s.sectors | join: ' ' }}" data-needs="{{ s.needs | join: ' ' }}">
+{%- assign s = include.s -%}{%- assign src_n = 0 -%}
+{%- comment -%} data-n: the source's place in sources.json; the Lead Finder breaks ties in that order. {%- endcomment -%}
+{%- for x in site.data.india_eu_trade.sources.sources %}{% if x.id == s.id %}{% assign src_n = forloop.index0 %}{% break %}{% endif %}{% endfor -%}
+<li class="tr-src card" data-id="{{ s.id }}" data-n="{{ src_n }}" data-roles="{{ s.roles | join: ' ' }}" data-sectors="{{ s.sectors | join: ' ' }}" data-needs="{{ s.needs | join: ' ' }}">
   <div class="tr-src-head">
     <h4><a href="{{ s.url }}" rel="noopener">{{ s.name }}</a></h4>
     <span class="tr-cost tr-cost-{{ s.cost }}">{% case s.cost %}{% when "free" %}Free{% when "browse" %}Free to browse{% when "membership" %}Membership body{% when "paid" %}Paid{% else %}Check cost on site{% endcase %}</span>

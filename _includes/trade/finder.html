@@ -1,5 +1,7 @@
 {%- comment -%}
-  Lead Finder: who are you → sector → need, results ranked by assets/india-eu-trade.js from the cards in #tr-pool.
+  Lead Finder: who are you → sector → need, results ranked by assets/india-eu-trade.js from the source cards already in the
+  page (the full lists below, lists.html) plus #tr-pool, which holds only the sources those lists leave out (on a role page,
+  the other roles' sources), so no card is written into the page twice.
   Choices live in the address (?role=&sector=&need=), so results can be shared and the back button works.
   Without JavaScript the picker is hidden and the full lists by role below it are the answer.
   include.role: preselect a role (the role landing pages).
@@ -30,5 +32,5 @@
     </div>
     <p class="tr-print-only small">From malavnaik.com/india-eu-trade/, Malav Naik. Information only, not legal, customs or tax advice. The India–EU FTA is signed but not yet in force.</p>
   </div>
-  <template id="tr-pool">{% for s in S.sources %}{% include trade/source.html s=s %}{% endfor %}</template>
+  <template id="tr-pool">{% if include.role %}{% for s in S.sources %}{% unless s.roles contains include.role %}{% include trade/source.html s=s %}{% endunless %}{% endfor %}{% endif %}</template>
 </div>
