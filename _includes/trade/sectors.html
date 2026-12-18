@@ -13,29 +13,21 @@
     <button type="button" class="btn" data-dir="eu-in" aria-pressed="{% if first == 'eu-in' %}true{% else %}false{% endif %}">EU → India</button>
   </div>
   {%- endunless %}
+  <p class="tr-kinds small"><span class="tr-kind tr-kind-today">Today</span> the duty paid now · <span class="tr-kind tr-kind-after">After</span> the negotiated duty once the deal applies · <span class="tr-kind tr-kind-phased">Phased</span> the cut comes in steps over the years shown · <span class="tr-kind tr-kind-quota">Quota</span> the lower duty only up to a set amount · <span class="tr-kind tr-kind-out">Not covered</span> left out; today's duty stays</p>
   <p class="tr-bar-legend small"><span class="tr-bar tr-bar-demo" aria-hidden="true" style="--today:100%;--after:35%"><span class="tr-bar-cut"></span><span class="tr-bar-after"></span></span> How to read the bars: full length = the duty today; solid part = the duty left once the deal starts to apply; striped part = the cut. The figures are always written out under each bar.</p>
   {%- assign dirs = "in-eu,eu-in" | split: "," %}{% if first == "eu-in" %}{% assign dirs = "eu-in,in-eu" | split: "," %}{% endif %}{% if include.only %}{% assign dirs = first | split: "," %}{% endif %}
   {%- for dir in dirs %}
   <section class="tr-dir-panel" data-panel="{{ dir }}" aria-labelledby="tr-dir-{{ dir }}">
     <h3 id="tr-dir-{{ dir }}">{% if dir == "in-eu" %}Indian goods going into the EU <span class="muted">(the EU's duty)</span>{% else %}EU goods going into India <span class="muted">(India's duty)</span>{% endif %}</h3>
-    <ul class="tr-cards">{% assign cards = T.sectors.cards | where: "direction", dir %}{% for c in cards %}{% assign sec = T.sectors.sectors | where: "id", c.sector | first %}
-      <li class="tr-card card" data-sector="{{ c.sector }}">
-        <p class="tr-card-top"><span class="tr-sec">{% if c.sector != "all" %}{% include trade/icon.html name=c.sector %}{{ sec.name }}{% else %}All sectors{% endif %}</span> <span class="tr-badge tr-badge-{{ c.status }}">{% if c.status == "confirmed" %}Confirmed{% else %}Pending: not yet in force{% endif %}</span></p>
-        <h4>{{ c.title }}</h4>
-        <p>{{ c.summary }}</p>
-        {%- assign barred = c.rates | where_exp: "r", "r.today_pct != nil" | where_exp: "r", "r.after_pct != nil" %}{% assign maxp = 0 %}{% for r in barred %}{% if r.today_pct > maxp %}{% assign maxp = r.today_pct %}{% endif %}{% endfor %}
-        {%- if c.rates.size > 0 %}
-        <ul class="tr-rates">{% for r in c.rates %}
-          <li>{% if r.today_pct != nil and r.after_pct != nil %}{% assign wt = r.today_pct | times: 100.0 | divided_by: maxp | round: 1 %}{% assign wa = r.after_pct | times: 100.0 | divided_by: maxp | round: 1 %}
-            <div class="tr-bar" aria-hidden="true" style="--today:{{ wt }}%;--after:{{ wa }}%"><span class="tr-bar-cut"></span><span class="tr-bar-after"></span></div>{% endif %}
-            <p class="tr-rate"><span class="tr-rate-label">{{ r.label }}:</span> <b>{{ r.duty_today }}</b> <span aria-hidden="true">→</span><span class="sr-only"> falls to </span> <b class="tr-after">{{ r.duty_after }}</b>{% if r.phasing != "" %} <span class="muted">({{ r.phasing }})</span>{% endif %}</p>
-          </li>{% endfor %}
-        </ul>
-        {%- if barred.size > 0 %}<p class="tr-bar-key small muted">Once the deal starts to apply ({{ applies.expected }}).</p>{% endif %}
-        {%- endif %}
-        {%- if c.note %}<p class="tr-card-note small">{{ c.note | markdownify | remove: "<p>" | remove: "</p>" | strip }}</p>{% endif %}
-        <p class="tr-card-foot small">{% if c.timing != "" %}<span>When: {{ c.timing }}</span> · {% endif %}<a href="{{ c.source_url }}">Official source</a> · {% include trade/fresh.html d=c.verified_on %}</p>
-      </li>{% endfor %}
+    <ul class="tr-cards">{% assign cards = T.sectors.cards | where: "direction", dir %}{% for c in cards %}
+      {% include trade/card.html c=c applies=applies %}{% endfor %}
+      {%- assign ex = T.sectors.excluded | where: "direction", dir | first %}{% if ex %}
+      <li class="tr-card tr-card-out card">
+        <p class="tr-card-top"><span class="tr-sec">Left out of the deal</span> <span class="tr-badge tr-badge-out">Not covered</span></p>
+        <h4>{% if dir == "in-eu" %}Indian goods the EU keeps its duty on{% else %}EU goods India keeps its duty on{% endif %}</h4>
+        <p>{{ ex.text }} Today's duties stay.</p>
+        <p class="tr-card-foot small"><a href="{{ ex.source_url }}">Official source</a> · {% include trade/fresh.html d=ex.verified_on %}</p>
+      </li>{% endif %}
     </ul>
   </section>
   {%- endfor %}

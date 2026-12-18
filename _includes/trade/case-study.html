@@ -1,0 +1,140 @@
+{%- comment -%}
+  The India–EU Trade Deal case study (/projects/india-eu-trade/), for recruiters and collaborators: why it was built, how, and the proof.
+  Used through `case_study: trade/case-study.html` in _projects/india-eu-trade.md (see _layouts/project.html).
+  Every count below (sources, sectors, audience pages, tested choices) is worked out from _data/india_eu_trade/ when the
+  site is built, and the status bar and the two sector cards are the guide's own, so this page can't drift from the guide.
+  Hand-typed only: page.js_kb and page.lighthouse (measured; how to re-measure: india-eu-trade/README.md).
+  The prose sections ("Decisions I made", "What's next") are the Markdown body of the project file.
+{%- endcomment -%}
+{%- assign T = site.data.india_eu_trade -%}
+{%- assign n_sources = T.sources.sources.size -%}{%- assign n_sectors = T.sectors.sectors.size -%}{%- assign n_roles = T.sources.roles.size -%}
+{%- comment -%} 4 types × (11 sectors + "any") × (6 needs + "anything") {%- endcomment -%}
+{%- assign combos = T.sources.needs.size | plus: 1 | times: n_sectors | plus: T.sources.needs.size | plus: 1 | times: n_roles -%}
+{%- assign applies = T.status.milestones | where: "id", "applies" | first -%}
+{%- assign lh = page.lighthouse -%}
+<article class="cs tr">
+<header class="cs-hero">
+  <div class="cs-hero-copy">
+    <p class="eyebrow"><a href="{{ '/work/' | relative_url }}">Work</a> · Case study</p>
+    <h1>{{ page.title }}</h1>
+    <p class="cs-lede">{{ page.summary }}</p>
+    {% include trade/statusbar.html timeline="/india-eu-trade/#timeline" %}
+    <p class="cs-cta">
+      <a class="btn btn-accent" href="{{ page.demo_url | relative_url }}">Open the guide</a>
+      <a class="btn" href="{{ '/india-eu-trade/#finder' | relative_url }}">Try the Lead Finder</a>
+      <a class="btn" href="{{ page.code_url }}">Code on GitHub</a>
+    </p>
+  </div>
+  {% include trade/hero-flow.html %}
+</header>
+
+<section class="cs-metrics" aria-labelledby="cs-metrics-h">
+  <h2 id="cs-metrics-h" class="sr-only">Key numbers</h2>
+  <ul>
+    <li><b>{{ n_sources }}</b><span>official and well-known places to find partners, each with steps</span></li>
+    <li><b>{{ n_sectors }}</b><span>sectors, with duty changes in both directions</span></li>
+    <li><b>{{ n_roles }}</b><span>pages, one for each type of trader</span></li>
+    <li><b>{{ combos }}</b><span>Lead Finder choices, all tested in every deploy</span></li>
+    <li><b>{{ page.js_kb }} KB</b><span>of JavaScript, no framework; works with it switched off</span></li>
+    <li><b>{{ lh.performance }}</b><span>Lighthouse performance on mobile; accessibility {{ lh.accessibility }}, best practices {{ lh.best_practices }}, SEO {{ lh.seo }} ({{ lh.date | date: "%-d %b %Y" }})</span></li>
+  </ul>
+</section>
+
+<section class="cs-sec" aria-labelledby="cs-problem-h">
+  <p class="cs-num">01</p>
+  <div>
+    <h2 id="cs-problem-h">The problem</h2>
+    <p class="cs-big">{{ page.problem }}</p>
+    <h3>Who it's for</h3>
+    <ul class="cs-aud">{% for r in T.sources.roles %}
+      <li class="card"><a href="{{ r.page | relative_url }}"><b>{{ r.name }}</b><span>{{ r.short }}</span><span class="cs-aud-go">Open their page <span aria-hidden="true">→</span></span></a></li>{% endfor %}
+      <li class="card cs-aud-rec"><b>Recruiters and engineers</b><span>You're on the right page: how it was built, below.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="cs-sec" aria-labelledby="cs-tour-h">
+  <p class="cs-num">02</p>
+  <div>
+    <h2 id="cs-tour-h">A tour of the product</h2>
+    <p>{{ page.approach }}</p>
+    <ul class="cs-shots">{% for s in page.screenshots %}
+      <li><figure><img src="{{ s.src | relative_url }}" width="{{ s.width }}" height="{{ s.height }}" alt="{{ s.alt }}" loading="lazy" decoding="async"><figcaption><b>{{ forloop.index }}.</b> {{ s.caption }}</figcaption></figure></li>{% endfor %}
+    </ul>
+    <h3>Live from the guide</h3>
+    <p>These two cards aren't pictures: they're built from the same data file as the guide, so they always show its current figures.</p>
+    <ul class="tr-cards cs-cards">
+      {%- assign c1 = T.sectors.cards | where: "direction", "in-eu" | where: "sector", "textiles" | first %}{% include trade/card.html c=c1 applies=applies leads=false %}
+      {%- assign c2 = T.sectors.cards | where: "direction", "eu-in" | where: "sector", "machinery" | first %}{% include trade/card.html c=c2 applies=applies leads=false %}
+    </ul>
+  </div>
+</section>
+
+<section class="cs-sec" aria-labelledby="cs-finder-h">
+  <p class="cs-num">03</p>
+  <div>
+    <h2 id="cs-finder-h">How the Lead Finder works</h2>
+    <ol class="cs-steps">
+      <li><b>Who are you?</b><span>{{ n_roles }} types of trader</span></li>
+      <li><b>Your sector?</b><span>{{ n_sectors }} sectors, or any</span></li>
+      <li><b>What do you need?</b><span>{{ T.sources.needs.size }} needs, or anything</span></li>
+      <li class="cs-steps-out"><b>Your best 3 to 5</b><span>out of {{ n_sources }} sources, each with numbered steps</span></li>
+    </ol>
+    <h3>How it ranks, in plain words</h3>
+    <ul class="cs-rules">
+      <li>Only sources for your type of trader are ever shown.</li>
+      <li>Sources made for your sector and your need come first; general ones fill in after them.</li>
+      <li>Trade fairs come first only when you ask for them, or when they're the only sources made for your sector.</li>
+      <li>If fewer than 3 match exactly, the closest broader matches are added, and marked as broader.</li>
+    </ul>
+    <p>Your choices are kept in the page address, so results can be shared, bookmarked or saved as a PDF, and the Back button works. Nothing is stored and nothing is sent anywhere. Try it:</p>
+    <ul class="cs-try">
+      <li><a href="{{ '/india-eu-trade/?role=in-exporter&sector=textiles&need=buyer#finder' | relative_url }}">An Indian textiles exporter looking for buyers <span aria-hidden="true">→</span></a></li>
+      <li><a href="{{ '/india-eu-trade/?role=eu-buyer&sector=leather&need=supplier#finder' | relative_url }}">An EU buyer looking for leather suppliers <span aria-hidden="true">→</span></a></li>
+      <li><a href="{{ '/india-eu-trade/?role=eu-exporter&sector=machinery&need=distributor#finder' | relative_url }}">An EU machinery exporter looking for distributors <span aria-hidden="true">→</span></a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="cs-sec" aria-labelledby="cs-trust-h">
+  <p class="cs-num">04</p>
+  <div>
+    <h2 id="cs-trust-h">How it stays accurate</h2>
+    <p>Trade figures go out of date and official pages sometimes disagree, so accuracy is built into the way the site is made, not left to memory.</p>
+    <ol class="cs-flow">
+      <li><b>Official page</b><span>Every fact is read on a European Commission or Government of India page first.</span></li>
+      <li><b>Data file</b><span>Stored in one of 4 small files, with its source link and the date it was checked.</span></li>
+      <li><b>Check on every deploy</b><span>Missing fields, impossible figures and all {{ combos }} Lead Finder choices are tested. A failure stops the deploy.</span></li>
+      <li><b>Static pages</b><span>Built into plain HTML that loads fast and can be read without JavaScript.</span></li>
+      <li><b>Monthly check</b><span>Every link is opened, and anything not re-checked for 90 days gets an amber note.</span></li>
+      <li class="cs-flow-issue"><b>One GitHub issue</b><span>In plain English: what broke and how to fix it. It closes itself once fixed.</span></li>
+    </ol>
+    <p>When two official pages disagree, the guide says so instead of quietly picking one: the Commission's Q&amp;A and its factsheet give different olive oil and processed food duties, and that card carries a note. Sources that couldn't be checked were left out.</p>
+  </div>
+</section>
+
+<section class="cs-sec" aria-labelledby="cs-built-h">
+  <p class="cs-num">05</p>
+  <div class="prose">
+    <h2 id="cs-built-h">Decisions I made</h2>
+    {{ content }}
+    <h3>Built with</h3>
+    <ul class="chips" aria-label="Tech used">{% for t in page.tech %}<li>{{ t }}</li>{% endfor %}</ul>
+  </div>
+</section>
+
+<div class="cs-sec cs-sec-plain prose">
+  {% include faq.html %}
+  {% include sources.html %}
+</div>
+
+<section class="cs-end" aria-labelledby="cs-end-h">
+  <h2 id="cs-end-h">See it working</h2>
+  <p>The guide is free and needs no sign-up. The deal {% if applies.state == "done" %}now applies{% else %}isn't in force yet: {{ applies.expected | downcase }}{% endif %}.</p>
+  <p class="cs-cta">
+    <a class="btn btn-accent" href="{{ page.demo_url | relative_url }}">Open the guide</a>
+    <a class="btn" href="{{ '/india-eu-trade/#finder' | relative_url }}">Find buyers &amp; suppliers</a>
+    <a class="btn" href="mailto:{{ site.data.identity.email }}">Email me</a>
+  </p>
+</section>
+</article>

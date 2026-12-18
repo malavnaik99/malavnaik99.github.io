@@ -1,5 +1,5 @@
 {
-  "_help": "What changes for each sector. direction \"in-eu\" = Indian goods going into the EU (the EU's duty); \"eu-in\" = EU goods going into India (India's duty). A duty bar shows only when both today_pct and after_pct are filled in with figures from source_url; otherwise the card shows text only. status: \"pending\" until the deal takes effect, then \"confirmed\". Guide: india-eu-trade/README.md",
+  "_help": "What changes for each sector. direction \"in-eu\" = Indian goods going into the EU (the EU's duty); \"eu-in\" = EU goods going into India (India's duty). A duty bar shows only when both today_pct and after_pct are filled in with figures from source_url; otherwise the card shows text only. status: \"pending\" until the deal takes effect, then \"confirmed\". Guide: india-eu-trade/README.md \"excluded\": what each side leaves out of the deal (shown as a \"Not covered\" card at the end of each direction).",
   "sectors": [
     {
       "id": "textiles",
@@ -417,6 +417,20 @@
       "timing": "Over up to 10 years, mostly 5",
       "status": "pending",
       "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/factsheet-eu-india-free-trade-agreement-main-benefits_en",
+      "verified_on": "2026-12-17"
+    }
+  ],
+  "excluded": [
+    {
+      "direction": "in-eu",
+      "text": "The EU keeps its duties on its most sensitive farm products, such as sugar, rice, beef, chicken meat and honey.",
+      "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/ip_26_2838",
+      "verified_on": "2026-12-18"
+    },
+    {
+      "direction": "eu-in",
+      "text": "India keeps its duties on sensitive products such as dairy, cereals, poultry, soymeal and certain fruits and vegetables.",
+      "source_url": "https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf",
       "verified_on": "2026-12-17"
     }
   ]

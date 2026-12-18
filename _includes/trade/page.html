@@ -17,6 +17,8 @@
   {% include trade/hero-flow.html %}
 </section>
 
+<nav class="tr-onpage noprint" aria-label="On this page"><a href="#understand">Where it stands</a><a href="#sectors">Duties by sector</a><a href="#finder">Lead Finder</a><a href="#faq">Questions</a></nav>
+
 {% if page.intro %}<div class="tr-intro prose">{{ page.intro | markdownify }}</div>{% endif %}
 {% if role %}{% include trade/ready.html role=role %}{% endif %}
 
@@ -29,20 +31,25 @@
   {% include trade/timeline.html %}
   <h3>What's in it for you</h3>
   {% include trade/roles.html role=rid %}
-  <h3 id="sectors">What changes for me?</h3>
-  <p>Duty is the tax paid on goods when they cross the border. These are the official headline rates for each sector; your exact product can differ.</p>
+</section>
+
+<section class="tr-part" id="sectors" aria-labelledby="sectors-h">
+  <p class="label">Part 2 · duties by sector</p>
+  <h2 id="sectors-h">What changes for me?</h2>
+  <p>Duty is the tax paid on goods when they cross the border. These are the official headline rates for each sector: the duty today, and the duty once the deal applies. Some cuts are phased in over several years, some only apply within a quota, and some products are left out. Your exact product can differ.</p>
   {% include trade/sectors.html dir=role.direction only=role %}
-  <div class="prose">{% include faq.html %}</div>
 </section>
 
 <section class="tr-part" id="finder" aria-labelledby="finder-h">
-  <p class="label">Part 2 · Lead Finder</p>
+  <p class="label">Part 3 · Lead Finder</p>
   <h2 id="finder-h">Find buyers, suppliers, agents and trade fairs</h2>
   <p>Three taps: who you are, your sector, what you need. You get the best official and well-known places to start, each with steps. No sign-up.</p>
   {% include trade/finder.html role=rid %}
   <h3 class="tr-lists-h">All sources, with steps</h3>
   {% include trade/lists.html role=rid %}
 </section>
+
+<div class="tr-part prose">{% include faq.html %}</div>
 
 {% include trade/foot.html %}
 </div>

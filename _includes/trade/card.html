@@ -1,0 +1,21 @@
+{%- comment -%} One "What changes" sector card, from a card in _data/india_eu_trade/sectors.json.
+{% include trade/card.html c=card applies=applies_milestone %}: used by sectors.html (the guide) and the case study. {%- endcomment -%}
+{%- assign c = include.c -%}{%- assign sec = site.data.india_eu_trade.sectors.sectors | where: "id", c.sector | first -%}
+<li class="tr-card card" data-sector="{{ c.sector }}">
+  <p class="tr-card-top"><span class="tr-sec">{% if c.sector != "all" %}{% include trade/icon.html name=c.sector %}{{ sec.name }}{% else %}All sectors{% endif %}</span> <span class="tr-badge tr-badge-{{ c.status }}">{% if c.status == "confirmed" %}Confirmed{% else %}Pending: not yet in force{% endif %}</span></p>
+  <h4>{{ c.title }}</h4>
+  <p>{{ c.summary }}</p>
+  {%- assign barred = c.rates | where_exp: "r", "r.today_pct != nil" | where_exp: "r", "r.after_pct != nil" %}{% assign maxp = 0 %}{% for r in barred %}{% if r.today_pct > maxp %}{% assign maxp = r.today_pct %}{% endif %}{% endfor %}
+  {%- if c.rates.size > 0 %}
+  <ul class="tr-rates">{% for r in c.rates %}
+    <li>{% if r.today_pct != nil and r.after_pct != nil %}{% assign wt = r.today_pct | times: 100.0 | divided_by: maxp | round: 1 %}{% assign wa = r.after_pct | times: 100.0 | divided_by: maxp | round: 1 %}
+      <div class="tr-bar" aria-hidden="true" style="--today:{{ wt }}%;--after:{{ wa }}%"><span class="tr-bar-cut"></span><span class="tr-bar-after"></span></div>{% endif %}
+      <p class="tr-rate"><span class="tr-rate-label">{{ r.label }}:</span> <b>{{ r.duty_today }}</b> <span aria-hidden="true">→</span><span class="sr-only"> falls to </span> <b class="tr-after">{{ r.duty_after }}</b>{% if r.phasing != "" %} <span class="muted">({{ r.phasing }})</span>{% endif %}{% if r.phasing contains "year" %} <span class="tr-kind tr-kind-phased">Phased</span>{% endif %}{% if r.duty_after contains "quota" %} <span class="tr-kind tr-kind-quota">Quota</span>{% endif %}</p>
+    </li>{% endfor %}
+  </ul>
+  {%- if barred.size > 0 %}<p class="tr-bar-key small muted">Once the deal starts to apply ({{ include.applies.expected }}).</p>{% endif %}
+  {%- endif %}
+  {%- if c.note %}<p class="tr-card-note small">{{ c.note | markdownify | remove: "<p>" | remove: "</p>" | strip }}</p>{% endif %}
+  {%- if c.sector != "all" and include.leads != false %}<p class="tr-card-lead"><a href="?sector={{ c.sector }}#finder" data-tr-lead="{{ c.sector }}">Find leads for {{ sec.name }} <span aria-hidden="true">→</span></a></p>{% endif %}
+  <p class="tr-card-foot small">{% if c.timing != "" %}<span>When: {{ c.timing }}</span> · {% endif %}<a href="{{ c.source_url }}">Official source</a> · {% include trade/fresh.html d=c.verified_on %}</p>
+</li>

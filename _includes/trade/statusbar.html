@@ -1,8 +1,8 @@
-{%- comment -%} The short status bar at the top: the steps marked "bar": true in _data/india_eu_trade/status.json. {%- endcomment -%}
+{%- comment -%} The short status bar at the top: the steps marked "bar": true in _data/india_eu_trade/status.json. include.timeline: where "Full timeline" links (default: #timeline on the same page). {%- endcomment -%}
 {%- assign T = site.data.india_eu_trade -%}{%- assign ms = T.status.milestones -%}{%- assign oldest = ms | sort: "verified_on" | first -%}
 <div class="tr-status" aria-label="Where the deal stands">
   <ol>{% for m in ms %}{% unless m.bar %}{% continue %}{% endunless %}
     <li class="tr-st-{{ m.state }}"><span class="tr-st-mark" aria-hidden="true">{% if m.state == "done" %}✓{% else %}…{% endif %}</span><span><b>{{ m.name }}</b> <span class="tr-st-when">{% if m.state == "done" %}{{ m.date | date: "%-d %b %Y" }}{% else %}<span class="sr-only">Not yet: </span>{{ m.expected }}{% endif %}</span></span></li>{% endfor %}
   </ol>
-  <p class="tr-st-note small">Last verified: {{ oldest.verified_on | date: "%-d %b %Y" }} · <a href="#timeline">Full timeline</a></p>
+  <p class="tr-st-note small">Last verified: {{ oldest.verified_on | date: "%-d %b %Y" }} · <a href="{{ include.timeline | default: '#timeline' }}">Full timeline</a></p>
 </div>

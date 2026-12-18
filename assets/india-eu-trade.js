@@ -109,6 +109,19 @@ if (typeof document !== "undefined") (function () {
     });
   });
   window.addEventListener("popstate", function () { state = fromUrl(); render(state); });
+  // "Find leads for …" on a sector card: keep the visitor's other choices, set the sector, go to the results.
+  $$("[data-tr-lead]").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      if (!chip("sector", a.dataset.trLead)) return;
+      e.preventDefault();
+      state = { role: state.role, sector: a.dataset.trLead, need: state.need };
+      history.pushState(state, "", toUrl(state));
+      render(state);
+      $("#finder").scrollIntoView();
+    });
+  });
+  // The full lists below the picker are the answer without JavaScript; with it, the picker is, so fold them away.
+  $$(".tr-role-list").forEach(function (d) { d.open = false; });
 
   // ---------- Share and Save as PDF ----------
   $("[data-tr-share]", finder).addEventListener("click", function () {

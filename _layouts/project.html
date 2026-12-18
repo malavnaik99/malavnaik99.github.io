@@ -1,6 +1,8 @@
 ---
 layout: default
 ---
+{%- comment -%} A project can have its own case-study page design: case_study: <file in _includes> (e.g. trade/case-study.html), usually with wide: true. {%- endcomment -%}
+{%- if page.case_study %}{% include {{ page.case_study }} %}{% else %}
 <article>
   <p class="eyebrow"><a href="{{ '/work/' | relative_url }}">Work</a></p>
   <h1>{{ page.title }}</h1>
@@ -15,3 +17,4 @@ layout: default
   {% include faq.html %}
   {% include sources.html %}
 </article>
+{%- endif %}

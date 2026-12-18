@@ -87,6 +87,13 @@ def check(d, today=None):
             elif tp is not None and not (isinstance(tp, (int, float)) and isinstance(ap, (int, float)) and 0 <= ap <= tp):
                 errors.append(f"{w} › {r.get('label')}: after_pct must be a number between 0 and today_pct")
         dated(w, c)
+    for i, x in enumerate(d["sectors"].get("excluded", []), 1):
+        w = f"sectors.json › excluded {i}"
+        if x.get("direction") not in ("in-eu", "eu-in"):
+            errors.append(f"{w}: direction must be \"in-eu\" or \"eu-in\"")
+        if not (x.get("text") and https(x.get("source_url"))):
+            errors.append(f"{w}: needs text and an https:// source_url")
+        dated(w, x)
 
     src = d["sources"]
     ids = [s.get("id") for s in src.get("sources", [])]
@@ -132,7 +139,7 @@ def urls(d):
     found = set()
     for m in d["status"]["milestones"]:
         found.add(m["source_url"])
-    for c in d["sectors"]["cards"]:
+    for c in d["sectors"]["cards"] + d["sectors"].get("excluded", []):
         found.add(c["source_url"])
     found.update(x["source_url"] for x in d["status"].get("summary", []))
     for s in d["sources"]["sources"]:

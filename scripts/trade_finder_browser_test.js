@@ -2,7 +2,8 @@
 // The ranking itself is tested in every deploy (node scripts/trade_finder_test.js); this checks the real page in a browser:
 //   1. all 336 picker choices (4 visitor types × 12 sector choices × 7 needs) show exactly the cards the ranking picks,
 //      from a shared link (?role=&sector=&need=), with no page errors
-//   2. tapping the chips changes the address, and the Back button restores the previous results
+//   2. tapping the chips changes the address, the Back button restores the previous results, role pages keep
+//      their duty cards, the sector cards' "Find leads" links keep the choices, and the keyboard works
 //   3. with JavaScript off, every source is still listed and both duty directions show
 //   4. no page is wider than a 360-pixel phone screen
 // Needs Playwright (preinstalled in Claude Code cloud sessions; elsewhere: npm i playwright && npx playwright install chromium).
@@ -58,7 +59,16 @@ const fail = (m) => { failures++; console.log("FAIL: " + m); };
   await page.click('.tr-chip[data-k=role][data-v=eu-exporter]');
   const visible = await page.$$eval("[data-panel]", (els) => els.filter((e) => !e.hidden).length);
   if (visible !== 1) fail(`role page: ${visible} duty panels visible after picking another visitor type`);
-  console.log("2. Address, Back button and role pages checked.");
+  // "Find leads for …" on a sector card keeps the visitor type and sets the sector.
+  await page.goto(base + "/india-eu-trade/?role=in-exporter#sectors");
+  await page.click('[data-tr-lead="textiles"]');
+  if (!page.url().includes("role=in-exporter") || !page.url().includes("sector=textiles")) fail("sector card link lost the choices: " + page.url());
+  // Keyboard only: Tab to a chip and press Enter.
+  await page.goto(base + "/india-eu-trade/#finder");
+  await page.focus('.tr-chip[data-k=role][data-v=eu-buyer]');
+  await page.keyboard.press("Enter");
+  if ((await page.getAttribute('.tr-chip[data-k=role][data-v=eu-buyer]', "aria-pressed")) !== "true") fail("a chip can't be chosen with the keyboard");
+  console.log("2. Address, Back button, role pages, sector links and keyboard checked.");
 
   // 3. JavaScript off: all sources listed (main page), both directions of duties shown.
   const nojs = await browser.newContext({ javaScriptEnabled: false });

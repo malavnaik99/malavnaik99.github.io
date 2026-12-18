@@ -3,12 +3,12 @@
 {%- if include.role %}{% assign mine = S.sources | where_exp: "s", "s.roles contains include.role" %}{% else %}{% assign mine = S.sources %}{% endif %}
 {%- assign leads = mine | where_exp: "s", "s.needs.first != 'fair'" %}{% assign fairs = mine | where_exp: "s", "s.needs.first == 'fair'" %}
 <details class="tr-role-list" open>
-  <summary><h3>Where to find leads <span class="muted small">({{ leads.size }})</span></h3></summary>
+  <summary><h4>Where to find leads <span class="muted small">({{ leads.size }})</span></h4></summary>
   <ul class="tr-list">{% for s in leads %}{% include trade/source.html s=s %}{% endfor %}</ul>
 </details>
 {%- if fairs.size > 0 %}
 <details class="tr-role-list" open>
-  <summary><h3>Trade fairs <span class="muted small">({{ fairs.size }})</span></h3></summary>
+  <summary><h4>Trade fairs <span class="muted small">({{ fairs.size }})</span></h4></summary>
   <ul class="tr-list">{% for s in fairs %}{% include trade/source.html s=s %}{% endfor %}</ul>
 </details>
 {%- endif %}

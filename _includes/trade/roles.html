@@ -3,7 +3,7 @@ On a role page (include.role) only that role's card is shown in full; the others
 {%- if include.role %}{% assign others = site.data.india_eu_trade.sources.roles | where_exp: "r", "r.id != include.role" %}{% endif -%}
 <ul class="tr-roles{% if include.role %} tr-roles-one{% endif %}">{% for r in site.data.india_eu_trade.sources.roles %}{% if include.role and r.id != include.role %}{% continue %}{% endif %}
   <li class="tr-role card{% if include.role == r.id %} tr-role-me{% endif %}">
-    <h3><a href="{{ r.page | relative_url }}">{{ r.name }}</a></h3>
+    <h4><a href="{{ r.page | relative_url }}">{{ r.name }}</a></h4>
     <p class="small muted">{{ r.short }}</p>
     <ul>{% for b in r.benefits %}<li>{% include trade/icon.html name=b.icon %}<span>{{ b.text }} <a class="tr-src-link" href="{{ b.source_url }}" aria-label="Source for: {{ b.text | escape }}">source</a></span></li>{% endfor %}</ul>
     <p class="tr-role-go"><a href="{{ r.page | relative_url }}">{% if include.role == r.id %}You're here{% else %}Find leads <span aria-hidden="true">→</span><span class="sr-only"> for {{ r.name }}</span>{% endif %}</a></p>
