@@ -1,0 +1,88 @@
+// Browser test of the India–EU guide (/india-eu-trade/) and its case study, run by hand before publishing a change to them.
+// The ranking itself is tested in every deploy (node scripts/trade_finder_test.js); this checks the real page in a browser:
+//   1. all 336 picker choices (4 visitor types × 12 sector choices × 7 needs) show exactly the cards the ranking picks,
+//      from a shared link (?role=&sector=&need=), with no page errors
+//   2. tapping the chips changes the address, and the Back button restores the previous results
+//   3. with JavaScript off, every source is still listed and both duty directions show
+//   4. no page is wider than a 360-pixel phone screen
+// Needs Playwright (preinstalled in Claude Code cloud sessions; elsewhere: npm i playwright && npx playwright install chromium).
+// Usage: build the site, serve it (python3 -m http.server 4000 -d _site), then
+//   node scripts/trade_finder_browser_test.js http://localhost:4000
+const { chromium } = require("playwright");
+const path = require("path");
+const fs = require("fs");
+const src = fs.readFileSync(path.join(__dirname, "..", "assets", "india-eu-trade.js"), "utf8");
+eval(src.split("if (typeof document")[0]); // trRank and trPick, the same ranking the page runs
+const S = require("../_data/india_eu_trade/sources.json");
+const SEC = require("../_data/india_eu_trade/sectors.json");
+const base = (process.argv[2] || "http://localhost:4000").replace(/\/$/, "");
+const PAGES = ["/india-eu-trade/", "/india-eu-trade/find-buyers-in-europe/", "/india-eu-trade/find-suppliers-in-india/",
+  "/india-eu-trade/export-to-india/", "/india-eu-trade/import-from-europe/", "/projects/india-eu-trade/"];
+let failures = 0;
+const fail = (m) => { failures++; console.log("FAIL: " + m); };
+
+(async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+
+  // 1. Every picker choice, opened as a shared link.
+  const sectors = [""].concat(SEC.sectors.map((s) => s.id)), needs = [""].concat(S.needs.map((n) => n.id));
+  let n = 0;
+  await page.goto(base + "/india-eu-trade/");
+  for (const r of S.roles) for (const sec of sectors) for (const need of needs) {
+    const q = new URLSearchParams({ role: r.id }); if (sec) q.set("sector", sec); if (need) q.set("need", need);
+    await page.goto(base + "/india-eu-trade/?" + q + "#finder");
+    const shown = await page.$$eval("#tr-results .tr-list > .tr-src", (els) => els.map((e) => e.dataset.id));
+    const want = trPick(S.sources, { role: r.id, sector: sec, need: need }).picked.map((i) => S.sources[i].id);
+    if (shown.join() !== want.join()) fail(`${q}: page shows [${shown}], ranking says [${want}]`);
+    const pressed = await page.$$eval(".tr-chip[aria-pressed=true]", (els) => els.map((e) => e.dataset.k + "=" + e.dataset.v));
+    if (pressed.join() !== [`role=${r.id}`, `sector=${sec}`, `need=${need}`].join()) fail(`${q}: chips pressed ${pressed}`);
+    n++;
+  }
+  console.log(`1. ${n} picker choices checked in the browser.`);
+
+  // 2. Chips change the address; Back restores the previous results.
+  await page.goto(base + "/india-eu-trade/#finder");
+  await page.click('.tr-chip[data-k=role][data-v=eu-buyer]');
+  await page.click('.tr-chip[data-k=sector][data-v=textiles]');
+  const first = await page.$$eval("#tr-results .tr-src", (els) => els.map((e) => e.dataset.id).join());
+  if (!page.url().includes("role=eu-buyer") || !page.url().includes("sector=textiles")) fail("chips did not update the address: " + page.url());
+  await page.click('.tr-chip[data-k=need][data-v=fair]');
+  await page.goBack();
+  const back = await page.$$eval("#tr-results .tr-src", (els) => els.map((e) => e.dataset.id).join());
+  if (back !== first) fail("Back did not restore the previous results");
+  // On a role page (one duty direction only), picking another visitor type must not hide its duty cards.
+  await page.goto(base + "/india-eu-trade/find-buyers-in-europe/#finder");
+  await page.click('.tr-chip[data-k=role][data-v=eu-exporter]');
+  const visible = await page.$$eval("[data-panel]", (els) => els.filter((e) => !e.hidden).length);
+  if (visible !== 1) fail(`role page: ${visible} duty panels visible after picking another visitor type`);
+  console.log("2. Address, Back button and role pages checked.");
+
+  // 3. JavaScript off: all sources listed (main page), both directions of duties shown.
+  const nojs = await browser.newContext({ javaScriptEnabled: false });
+  const p2 = await nojs.newPage();
+  await p2.goto(base + "/india-eu-trade/");
+  const listed = await p2.$$eval(".tr-role-list .tr-src", (els) => new Set(els.map((e) => e.dataset.id)).size);
+  if (listed !== S.sources.length) fail(`without JavaScript ${listed} of ${S.sources.length} sources are listed`);
+  const panels = await p2.$$eval("[data-panel]", (els) => els.filter((e) => !e.hidden && e.offsetHeight > 0).length);
+  if (panels !== 2) fail(`without JavaScript ${panels} of 2 duty directions show`);
+  await nojs.close();
+  console.log("3. JavaScript-off view checked.");
+
+  // 4. Phone width, and no page errors anywhere.
+  const phone = await browser.newPage({ viewport: { width: 360, height: 780 } });
+  phone.on("pageerror", (e) => errors.push(e.message));
+  for (const u of PAGES) {
+    const res = await phone.goto(base + u);
+    if (!res || res.status() !== 200) { fail(`${u} answered ${res && res.status()}`); continue; }
+    const wide = await phone.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    if (wide > 0) fail(`${u} is ${wide}px wider than a 360px phone`);
+  }
+  console.log(`4. ${PAGES.length} pages checked at 360px.`);
+  if (errors.length) fail("page errors: " + [...new Set(errors)].join(" | "));
+  await browser.close();
+  console.log(failures ? `${failures} problem(s) found.` : "All browser checks passed.");
+  process.exit(failures ? 1 : 0);
+})();

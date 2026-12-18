@@ -1,9 +1,10 @@
 {%- comment -%}
   The India–EU trade guide: the main page (/india-eu-trade/) and the four role pages all use this.
   Text that differs per page (h1, lede, intro) comes from the page's front matter; every fact comes from _data/india_eu_trade/.
-  include.role: the visitor type a role page is for (preselects the Lead Finder and the sector direction).
+  page.trade_role (or include.role): the visitor type a role page is for. It preselects the Lead Finder, shows only that
+  direction of duties, the role's "Get ready" checklist and its own FAQ questions (faq.html), so each role page is its own page.
 {%- endcomment -%}
-{%- assign T = site.data.india_eu_trade -%}{%- assign role = nil -%}{%- if include.role -%}{%- assign role = T.sources.roles | where: "id", include.role | first -%}{%- endif -%}
+{%- assign T = site.data.india_eu_trade -%}{%- assign rid = include.role | default: page.trade_role -%}{%- assign role = nil -%}{%- if rid -%}{%- assign role = T.sources.roles | where: "id", rid | first -%}{%- endif -%}
 <div class="tr" data-tr>
 <p class="eyebrow">{% if role %}<a href="{{ '/india-eu-trade/' | relative_url }}">India–EU Trade Deal</a> / {{ role.name }}{% else %}Guides / India–EU Trade Deal{% endif %}</p>
 <section class="tr-hero" aria-labelledby="tr-h1">
@@ -17,6 +18,7 @@
 </section>
 
 {% if page.intro %}<div class="tr-intro prose">{{ page.intro | markdownify }}</div>{% endif %}
+{% if role %}{% include trade/ready.html role=role %}{% endif %}
 
 <section class="tr-part" id="understand" aria-labelledby="understand-h">
   <p class="label">Part 1 · a 2-minute read</p>
@@ -26,10 +28,10 @@
   <h3>Where it stands</h3>
   {% include trade/timeline.html %}
   <h3>What's in it for you</h3>
-  {% include trade/roles.html role=include.role %}
+  {% include trade/roles.html role=rid %}
   <h3 id="sectors">What changes for me?</h3>
   <p>Duty is the tax paid on goods when they cross the border. These are the official headline rates for each sector; your exact product can differ.</p>
-  {% include trade/sectors.html dir=role.direction %}
+  {% include trade/sectors.html dir=role.direction only=role %}
   <div class="prose">{% include faq.html %}</div>
 </section>
 
@@ -37,9 +39,9 @@
   <p class="label">Part 2 · Lead Finder</p>
   <h2 id="finder-h">Find buyers, suppliers, agents and trade fairs</h2>
   <p>Three taps: who you are, your sector, what you need. You get the best official and well-known places to start, each with steps. No sign-up.</p>
-  {% include trade/finder.html role=include.role %}
+  {% include trade/finder.html role=rid %}
   <h3 class="tr-lists-h">All sources, with steps</h3>
-  {% include trade/lists.html role=include.role %}
+  {% include trade/lists.html role=rid %}
 </section>
 
 {% include trade/foot.html %}

@@ -1,0 +1,5 @@
+{%- comment -%} "Get ready": the short checklist on a role page, from the role's get_ready list in sources.json, each line with its source. include.role: the role record. {%- endcomment -%}
+<section class="tr-ready card" aria-labelledby="tr-ready-h">
+  <h2 id="tr-ready-h">Get ready: {{ include.role.get_ready.size }} steps to take now</h2>
+  <ol>{% for x in include.role.get_ready %}<li>{{ x.text }} <a class="tr-src-link" href="{{ x.source_url }}" aria-label="Source for: {{ x.text | escape }}">source</a></li>{% endfor %}</ol>
+</section>

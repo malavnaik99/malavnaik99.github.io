@@ -2,14 +2,41 @@
 // Everything it shows is already in the page: result cards are copied from <template id="tr-pool">, built from
 // _data/india_eu_trade/sources.json. Choices live in the address (?role=&sector=&need=) so results can be shared,
 // bookmarked and reached with the back button. On phones, Share opens the phone's own share menu. No cookies, no storage, nothing sent anywhere.
-(function () {
+// The ranking (trRank, trPick) is tested for every one of the 336 picker choices in every deploy: node scripts/trade_finder_test.js
+
+// Ranking, on plain data so it can be tested without a browser. items: [{roles:[], sectors:[], needs:[]}], in data order.
+// A wrong role never shows; a sector or need that doesn't match is left out unless relaxed (the "closest broader matches").
+var TR_MAX = 5, TR_MIN = 3;
+function trRank(items, st, relaxSector, relaxNeed) {
+  var out = [];
+  items.forEach(function (it, i) {
+    if (it.roles.indexOf(st.role) < 0) return;
+    var sc = !st.sector ? 1 : it.sectors.indexOf(st.sector) >= 0 ? 3 : it.sectors.indexOf("all") >= 0 ? 1 : relaxSector ? 0 : -1;
+    var nc = !st.need ? 1 : it.needs.indexOf(st.need) >= 0 ? 4 : relaxNeed ? 0 : -1;
+    if (sc < 0 || nc < 0) return;
+    var score = sc + nc - (!st.need && it.needs.length === 1 && it.needs[0] === "fair" ? 1 : 0); // fairs only lead when asked for, or when they are the only sources made for that sector
+    out.push({ score: score, i: i });
+  });
+  out.sort(function (a, b) { return b.score - a.score || a.i - b.i; });
+  return out.slice(0, TR_MAX).map(function (x) { return x.i; });
+}
+// The 3 to 5 results to show: exact matches first; if there are fewer than 3, topped up with the closest broader ones.
+function trPick(items, st) {
+  var picked = trRank(items, st), exact = picked.length;
+  [trRank(items, st, true, false), trRank(items, st, true, true)].forEach(function (more) {
+    more.forEach(function (i) { if (picked.length < TR_MIN && picked.indexOf(i) < 0) picked.push(i); });
+  });
+  return { picked: picked, exact: exact };
+}
+
+if (typeof document !== "undefined") (function () {
   var $ = function (s, el) { return (el || document).querySelector(s); };
   var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
 
   // ---------- Sector cards: India → EU / EU → India ----------
   var sectors = $("[data-tr-sectors]");
   function showDir(dir) {
-    if (!sectors) return;
+    if (!sectors || !$('[data-panel="' + dir + '"]', sectors)) return; // role pages show one direction only
     $$("[data-dir]", sectors).forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.dir === dir)); });
     $$("[data-panel]", sectors).forEach(function (p) { p.hidden = p.dataset.panel !== dir; });
   }
@@ -24,7 +51,6 @@
   var pool = $$(".tr-src", $("#tr-pool", finder).content);
   var list = $(".tr-list", finder), msg = $(".tr-results-msg", finder), tools = $(".tr-tools", finder), more = $(".tr-share-more", finder);
   var chips = $$(".tr-chip", finder);
-  var MAX = 5, MIN = 3;
 
   function valid(k, v) { return !v || !!chip(k, v); }
   function chip(k, v) { return chips.filter(function (c) { return c.dataset.k === k && c.dataset.v === v; })[0]; }
@@ -43,22 +69,7 @@
     return location.pathname + (s ? "?" + s : "") + "#finder";
   }
 
-  // Score each source for this visitor: wrong role never shows; a sector or need that doesn't match is left out
-  // unless relaxed (the "closest broader matches" when nothing fits exactly).
-  function rank(st, relaxSector, relaxNeed) {
-    var out = [];
-    pool.forEach(function (card, i) {
-      var roles = card.dataset.roles.split(" "), secs = card.dataset.sectors.split(" "), needs = card.dataset.needs.split(" ");
-      if (roles.indexOf(st.role) < 0) return;
-      var sc = !st.sector ? 1 : secs.indexOf(st.sector) >= 0 ? 3 : secs.indexOf("all") >= 0 ? 1 : relaxSector ? 0 : -1;
-      var nc = !st.need ? 1 : needs.indexOf(st.need) >= 0 ? 4 : relaxNeed ? 0 : -1;
-      if (sc < 0 || nc < 0) return;
-      var score = sc + nc - (!st.need && needs.length === 1 && needs[0] === "fair" ? 1 : 0); // fairs only lead when asked for
-      out.push({ card: card, score: score, i: i });
-    });
-    out.sort(function (a, b) { return b.score - a.score || a.i - b.i; });
-    return out.slice(0, MAX).map(function (x) { return x.card; });
-  }
+  var items = pool.map(function (c) { return { roles: c.dataset.roles.split(" "), sectors: c.dataset.sectors.split(" "), needs: c.dataset.needs.split(" ") }; });
 
   function render(st) {
     chips.forEach(function (c) { c.setAttribute("aria-pressed", String(c.dataset.v === st[c.dataset.k])); });
@@ -69,10 +80,7 @@
       return;
     }
     // Exact matches first; if there are fewer than 3, top up with the closest broader matches, marked as such.
-    var picked = rank(st), exact = picked.length;
-    [rank(st, true, false), rank(st, true, true)].forEach(function (more) {
-      more.forEach(function (c) { if (picked.length < MIN && picked.indexOf(c) < 0) picked.push(c); });
-    });
+    var res = trPick(items, st), exact = res.exact, picked = res.picked.map(function (i) { return pool[i]; });
     var what = [chipText("role", st.role), st.sector ? chipText("sector", st.sector) : "", st.need ? chipText("need", st.need) : ""].filter(Boolean).join(" · ");
     msg.textContent = exact ? "Your best " + exact + " " + (exact === 1 ? "match" : "matches") + " (" + what + ")" + (picked.length > exact ? ", plus the closest broader ones:" : ":")
                             : "Nothing matches " + what + " exactly, so here are the closest broader matches:";

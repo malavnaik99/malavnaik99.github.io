@@ -1,5 +1,5 @@
 {
-  "_help": "Every place the Lead Finder can point to. roles, sectors and needs use the ids listed below (sectors: ids from sectors.json, or \"all\"). cost: free (the source itself says it's free), browse (free to look through, no sign-up), membership (a members' body: joining usually costs money), check (cost not published: check on the site). Fairs have need \"fair\" and an optional next_edition, filled in only when the fair's own site publishes the dates. Guide: india-eu-trade/README.md",
+  "_help": "Every place the Lead Finder can point to. roles, sectors and needs use the ids listed below (sectors: ids from sectors.json, or \"all\"). cost: free (the source itself says it's free), browse (free to look through, no sign-up), membership (a members' body: joining usually costs money), check (cost not published: check on the site). Fairs have need \"fair\" and an optional next_edition, filled in only when the fair's own site publishes the dates. Guide: india-eu-trade/README.md Each role's \"get_ready\" list is the short \"Get ready\" checklist on its own page (every line needs a source_url).",
   "roles": [
     {
       "id": "in-exporter",
@@ -22,6 +22,24 @@
           "icon": "doc",
           "text": "Prove where goods are made yourself, with a Statement on Origin",
           "source_url": "https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf"
+        }
+      ],
+      "get_ready": [
+        {
+          "text": "Look up your product's EU duty and rules today in Access2Markets, so you know what the deal will save your buyers.",
+          "source_url": "https://trade.ec.europa.eu/access-to-markets/en/my-trade-assistant"
+        },
+        {
+          "text": "Check the rules of origin: only goods significantly processed in India get the lower duty.",
+          "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185"
+        },
+        {
+          "text": "Get ready to prove origin yourself, with a Statement on Origin.",
+          "source_url": "https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf"
+        },
+        {
+          "text": "Plan for the date: today's duties apply until the deal starts to apply. The EU's target is around summer 2027.",
+          "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185"
         }
       ]
     },
@@ -47,6 +65,24 @@
           "text": "Many cuts are phased in, some over up to 10 years: plan for the steps",
           "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/factsheet-eu-india-free-trade-agreement-main-benefits_en"
         }
+      ],
+      "get_ready": [
+        {
+          "text": "Get your Importer-Exporter Code (IEC) from DGFT before your first import.",
+          "source_url": "https://www.dgft.gov.in/CP/"
+        },
+        {
+          "text": "Look up India's duty today on the EU product you plan to import, in Access2Markets.",
+          "source_url": "https://trade.ec.europa.eu/access-to-markets/en/my-trade-assistant"
+        },
+        {
+          "text": "Check the phasing: about half of India's tariff lines (49.6%) go to 0% at once, and 39.5% over 5, 7 or 10 years.",
+          "source_url": "https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf"
+        },
+        {
+          "text": "Plan for the date: today's duties apply until the deal starts to apply. The EU's target is around summer 2027.",
+          "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185"
+        }
       ]
     },
     {
@@ -71,6 +107,24 @@
           "text": "Indian goods must still meet the EU's strict health and food safety rules",
           "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/factsheet-eu-india-free-trade-agreement-main-benefits_en"
         }
+      ],
+      "get_ready": [
+        {
+          "text": "Look up the EU duty you pay today on the Indian product you buy, in Access2Markets.",
+          "source_url": "https://trade.ec.europa.eu/access-to-markets/en/my-trade-assistant"
+        },
+        {
+          "text": "Ask suppliers about rules of origin: only goods significantly processed in India get the lower duty.",
+          "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185"
+        },
+        {
+          "text": "Indian goods must still meet the EU's health and food safety rules, so check them with your supplier.",
+          "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/factsheet-eu-india-free-trade-agreement-main-benefits_en"
+        },
+        {
+          "text": "Plan for the date: today's duties apply until the deal starts to apply. The EU's target is around summer 2027.",
+          "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185"
+        }
       ]
     },
     {
@@ -94,6 +148,24 @@
           "icon": "globe",
           "text": "Duty cut or removed on 96.6% of EU goods exports to India",
           "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/ip_26_2838"
+        }
+      ],
+      "get_ready": [
+        {
+          "text": "Look up India's duty today on your product, in Access2Markets.",
+          "source_url": "https://trade.ec.europa.eu/access-to-markets/en/my-trade-assistant"
+        },
+        {
+          "text": "Check the phasing: many of India's cuts come in steps, over up to 10 years.",
+          "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/factsheet-eu-india-free-trade-agreement-main-benefits_en"
+        },
+        {
+          "text": "Check the rules of origin: only goods significantly processed in the EU get the lower duty.",
+          "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185"
+        },
+        {
+          "text": "Plan for the date: today's duties apply until the deal starts to apply. The EU's target is around summer 2027.",
+          "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185"
         }
       ]
     }

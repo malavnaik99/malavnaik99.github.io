@@ -1,17 +1,20 @@
 {%- comment -%}
   "What changes for me?" cards from _data/india_eu_trade/sectors.json, one panel per direction.
   Without JavaScript both panels show, one after the other; with it, two buttons switch between them.
-  include.dir: the panel to show first ("in-eu" or "eu-in"). Bars only where a card's rate has both percentages.
+  include.dir: the panel to show first ("in-eu" or "eu-in"). include.only: on a role page, show only that direction.
+  Bars only where a card's rate has both percentages.
 {%- endcomment -%}
 {%- assign T = site.data.india_eu_trade -%}{%- assign applies = T.status.milestones | where: "id", "applies" | first -%}
 {%- assign first = include.dir | default: "in-eu" -%}
 <div class="tr-sectors" data-tr-sectors data-first="{{ first }}">
+  {%- unless include.only %}
   <div class="tr-toggle no-js-hide" role="group" aria-label="Which way are the goods going?">
     <button type="button" class="btn" data-dir="in-eu" aria-pressed="{% if first == 'in-eu' %}true{% else %}false{% endif %}">India → EU</button>
     <button type="button" class="btn" data-dir="eu-in" aria-pressed="{% if first == 'eu-in' %}true{% else %}false{% endif %}">EU → India</button>
   </div>
-  <p class="tr-bar-legend small"><span class="tr-bar tr-bar-demo" aria-hidden="true" style="--today:100%;--after:35%"><span class="tr-bar-cut"></span><span class="tr-bar-after"></span></span> How to read the bars: full length = the duty today; solid part = the duty left after the deal takes effect; striped part = the cut. The figures are always written out under each bar.</p>
-  {%- assign dirs = "in-eu,eu-in" | split: "," %}{% if first == "eu-in" %}{% assign dirs = "eu-in,in-eu" | split: "," %}{% endif %}
+  {%- endunless %}
+  <p class="tr-bar-legend small"><span class="tr-bar tr-bar-demo" aria-hidden="true" style="--today:100%;--after:35%"><span class="tr-bar-cut"></span><span class="tr-bar-after"></span></span> How to read the bars: full length = the duty today; solid part = the duty left once the deal starts to apply; striped part = the cut. The figures are always written out under each bar.</p>
+  {%- assign dirs = "in-eu,eu-in" | split: "," %}{% if first == "eu-in" %}{% assign dirs = "eu-in,in-eu" | split: "," %}{% endif %}{% if include.only %}{% assign dirs = first | split: "," %}{% endif %}
   {%- for dir in dirs %}
   <section class="tr-dir-panel" data-panel="{{ dir }}" aria-labelledby="tr-dir-{{ dir }}">
     <h3 id="tr-dir-{{ dir }}">{% if dir == "in-eu" %}Indian goods going into the EU <span class="muted">(the EU's duty)</span>{% else %}EU goods going into India <span class="muted">(India's duty)</span>{% endif %}</h3>
@@ -28,12 +31,14 @@
             <p class="tr-rate"><span class="tr-rate-label">{{ r.label }}:</span> <b>{{ r.duty_today }}</b> <span aria-hidden="true">→</span><span class="sr-only"> falls to </span> <b class="tr-after">{{ r.duty_after }}</b>{% if r.phasing != "" %} <span class="muted">({{ r.phasing }})</span>{% endif %}</p>
           </li>{% endfor %}
         </ul>
-        {%- if barred.size > 0 %}<p class="tr-bar-key small muted">After the deal takes effect ({{ applies.expected }}).</p>{% endif %}
+        {%- if barred.size > 0 %}<p class="tr-bar-key small muted">Once the deal starts to apply ({{ applies.expected }}).</p>{% endif %}
         {%- endif %}
+        {%- if c.note %}<p class="tr-card-note small">{{ c.note | markdownify | remove: "<p>" | remove: "</p>" | strip }}</p>{% endif %}
         <p class="tr-card-foot small">{% if c.timing != "" %}<span>When: {{ c.timing }}</span> · {% endif %}<a href="{{ c.source_url }}">Official source</a> · {% include trade/fresh.html d=c.verified_on %}</p>
       </li>{% endfor %}
     </ul>
   </section>
   {%- endfor %}
+  {%- if include.only %}<p class="small">Looking for the other direction? <a href="{{ '/india-eu-trade/' | relative_url }}#sectors">See duties both ways on the full guide</a>.</p>{% endif %}
   <p class="small muted">Sectors with no card here have no figure in the official factsheets yet; the "All" card covers them. Check your exact product in <a href="https://trade.ec.europa.eu/access-to-markets/en/my-trade-assistant">Access2Markets</a>.</p>
 </div>

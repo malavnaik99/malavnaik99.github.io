@@ -105,7 +105,7 @@
       "isAccessibleForFree": true,
       "creator": {% if page.dataset.creator %}{ "@type": "Organization", "name": {{ page.dataset.creator | jsonify }} }{% else %}{ "@id": {{ person_id | jsonify }}, "name": "Malav Naik" }{% endif %},
       "isBasedOn": {{ page.dataset.sources | jsonify }}
-    }{% endif %}{% assign faq = page.faq | default: site.data[page.faq_from].faq %}{% if faq %},
+    }{% endif %}{% assign faq = page.faq | default: site.data[page.faq_from].faq %}{%- if page.trade_role %}{% assign faq = faq | where_exp: "f", "f.roles contains page.trade_role" %}{% endif -%}{% if faq.size > 0 %},
     {
       "@type": "FAQPage",
       "url": {{ page_url | jsonify }},

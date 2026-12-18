@@ -117,9 +117,14 @@ def check(d, today=None):
         for b in r.get("benefits", []):
             if not https(b.get("source_url")):
                 errors.append(f"sources.json › roles › {r.get('id')}: every benefit needs an https:// source_url")
+        for x in r.get("get_ready", []):
+            if not (x.get("text") and https(x.get("source_url"))):
+                errors.append(f"sources.json › roles › {r.get('id')}: every get_ready step needs text and an https:// source_url")
     for f in d["faq"]:
         if not (f.get("q") and f.get("a")):
             errors.append("faq.json: every question needs q and a")
+        if not isinstance(f.get("roles", []), list) or set(f.get("roles", [])) - ROLES:
+            errors.append(f"faq.json › {f.get('q', '?')}: roles must be a list of ids from {sorted(ROLES)} (the role pages that show it)")
     return errors, stale
 
 

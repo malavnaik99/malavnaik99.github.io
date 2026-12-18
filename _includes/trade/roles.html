@@ -1,5 +1,7 @@
-{%- comment -%} "What's in it for you": one card per role, 3 benefits each, from the roles list in sources.json. include.role: highlight that card. {%- endcomment -%}
-<ul class="tr-roles">{% for r in site.data.india_eu_trade.sources.roles %}
+{%- comment -%} "What's in it for you": one card per role, 3 benefits each, from the roles list in sources.json.
+On a role page (include.role) only that role's card is shown in full; the others become short links. {%- endcomment -%}
+{%- if include.role %}{% assign others = site.data.india_eu_trade.sources.roles | where_exp: "r", "r.id != include.role" %}{% endif -%}
+<ul class="tr-roles{% if include.role %} tr-roles-one{% endif %}">{% for r in site.data.india_eu_trade.sources.roles %}{% if include.role and r.id != include.role %}{% continue %}{% endif %}
   <li class="tr-role card{% if include.role == r.id %} tr-role-me{% endif %}">
     <h3><a href="{{ r.page | relative_url }}">{{ r.name }}</a></h3>
     <p class="small muted">{{ r.short }}</p>
@@ -7,3 +9,6 @@
     <p class="tr-role-go"><a href="{{ r.page | relative_url }}">{% if include.role == r.id %}You're here{% else %}Find leads <span aria-hidden="true">→</span><span class="sr-only"> for {{ r.name }}</span>{% endif %}</a></p>
   </li>{% endfor %}
 </ul>
+{%- if include.role %}
+<p class="tr-roles-more small">Guides for the others: {% for r in others %}<a href="{{ r.page | relative_url }}">{{ r.name }}</a>{% unless forloop.last %} · {% endunless %}{% endfor %}</p>
+{%- endif %}

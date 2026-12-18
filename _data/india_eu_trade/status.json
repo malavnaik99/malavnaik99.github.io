@@ -15,9 +15,9 @@
       "name": "EU governments approve signing",
       "state": "done",
       "date": "",
-      "note": "The EU's Council approved signing and decided the deal can apply provisionally (for a while, before every last step is finished).",
+      "note": "The EU's Council approved signing and decided the deal can apply provisionally (for a while, before every last step is finished). The Council's own page couldn't be checked, so no date is shown.",
       "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185",
-      "verified_on": "2026-12-17"
+      "verified_on": "2026-12-18"
     },
     {
       "id": "signed",
@@ -27,7 +27,7 @@
       "date": "2026-12-16",
       "note": "Signed in Brussels by EU Trade Commissioner Maroš Šefčovič and India's Trade Minister Piyush Goyal.",
       "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/ip_26_2838",
-      "verified_on": "2026-12-17"
+      "verified_on": "2026-12-18"
     },
     {
       "id": "parliament",
@@ -38,7 +38,7 @@
       "expected": "date not set yet",
       "note": "The European Parliament must give its consent.",
       "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185",
-      "verified_on": "2026-12-17"
+      "verified_on": "2026-12-18"
     },
     {
       "id": "india",
@@ -48,18 +48,18 @@
       "expected": "date not set yet",
       "note": "India must also finish its internal approval procedures.",
       "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185",
-      "verified_on": "2026-12-17"
+      "verified_on": "2026-12-18"
     },
     {
       "id": "applies",
-      "name": "Takes effect",
+      "name": "Starts to apply",
       "bar": true,
       "state": "pending",
       "date": "",
       "expected": "EU target: around summer 2027",
-      "note": "The duty cuts start when the deal takes effect. The EU's stated aim is for it to start applying around summer 2027. This is a target, not a fixed date.",
+      "note": "The duty cuts start when the deal starts to apply. The EU's stated aim is to apply it provisionally (for a while, before every last step is finished) around summer 2027. This is a target, not a fixed date.",
       "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185",
-      "verified_on": "2026-12-17"
+      "verified_on": "2026-12-18"
     }
   ],
   "summary": [
@@ -68,7 +68,7 @@
       "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/ip_26_2838"
     },
     {
-      "text": "When it takes effect, 99.5% of India's exports to the EU by value get lower-duty access. Textiles, clothing, leather and footwear go to 0% from day one.",
+      "text": "When it starts to apply, 99.5% of India's exports to the EU by value get lower-duty access, according to India's factsheet of 27 January 2026 (when talks ended). Textiles, clothing, leather and footwear go to 0% from day one.",
       "source_url": "https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf"
     },
     {

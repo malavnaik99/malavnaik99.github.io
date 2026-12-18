@@ -1543,6 +1543,11 @@ html:not(.js) :is(.crx-tools, .crx-presets, .crx-me) { display: none; }
 .tr-role > p.small { margin: .2rem 0 .7rem; }
 .tr-role ul { list-style: none; margin: 0 0 .8rem; padding: 0; display: grid; gap: .6rem; }
 .tr-role li { display: flex; gap: 10px; font-size: .9rem; line-height: 1.45; }
+.tr-roles.tr-roles-one { grid-template-columns: minmax(0, 40rem); }
+.tr-roles-more { margin: .7rem 0 0; color: var(--muted); }
+.tr-ready { margin: 1.5rem 0 0; padding: 1.2rem 1.3rem; border-left: 3px solid var(--accent); }
+.tr-ready h2 { margin: 0 0 .6rem; font-size: 1.2rem; }
+.tr-ready ol { margin: 0; padding-left: 1.3rem; display: grid; gap: .45rem; }
 .tr-ico { width: 22px; height: 22px; flex: 0 0 auto; color: var(--accent); }
 .tr-role-go { margin: auto 0 0; font-weight: 600; } .tr-role-go a { display: inline-flex; min-height: 44px; align-items: center; }
 .tr-role-me { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
@@ -1567,6 +1572,7 @@ html:not(.js) :is(.crx-tools, .crx-presets, .crx-me) { display: none; }
 .tr-rate-label { color: var(--sub); } .tr-after { color: var(--live); }
 .tr-bar-key { margin: .3rem 0 .5rem; }
 .tr-card-foot { margin: .4rem 0 0; color: var(--muted); }
+.tr-card-note { margin: .5rem 0 0; padding: .45rem .7rem; border-left: 3px solid var(--dg-warn); background: var(--dg-warn-bg); border-radius: 0 6px 6px 0; color: var(--text); }
 
 /* Lead Finder */
 .tr-finder { border: 1px solid var(--line); border-radius: 16px; background: var(--card); padding: 1.2rem; margin: 1rem 0 1.5rem; }

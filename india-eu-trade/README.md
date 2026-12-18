@@ -69,3 +69,15 @@ The pictures that LinkedIn and messaging apps show for these pages are in `image
 ## What was checked, and what was left out (17 Dec 2026)
 
 Left out because their facts couldn't be checked from their own sites at the time: Indian Trade Portal (refuses automated visits), FIEO (its security certificate had expired), Council for Leather Exports (site didn't answer), EEPC India (pages only load with JavaScript), Sports Goods EPC (security certificate didn't match its address), and the Lineapelle, IMTEX, AAHAR, Inhorgenta and Bharat Tex trade fair sites. The Council of the EU's 9 December 2026 decision date is not shown, because the Council's site refuses automated visits; the step is marked done without a date (the Commission's Q&A confirms the decision). Any of these can be added once checked by hand.
+
+## Re-checked 18 Dec 2026, and two official pages that disagree
+
+Status re-checked on the Commission's press release (IP/26/2838) and Q&A (QANDA/26/185): signed 16 Dec 2026, the European Parliament's consent comes next, and "the objective is to provisionally apply the EU-India agreement around the summer of 2027". The guide now says the deal **starts to apply** (provisionally), the Commission's own words, rather than "takes effect".
+
+The Commission's Q&A (updated 16 Dec 2026) and its EU factsheet give different figures for two EU foods going into India: olive oil "up to 45%" (Q&A) or "40%" (factsheet), processed food "up to 50%" (Q&A) or "up to 30%" (factsheet). The guide keeps the Q&A figures, which are newer and more detailed, and its card says so in a note (`"note"` in `sectors.json`). When one of the two pages is corrected, update the figure and delete the note.
+
+## Tests, and how the numbers on the case study were measured
+
+- **Every deploy** runs `node scripts/trade_finder_test.js`: all 336 Lead Finder choices (4 visitor types × 12 sector choices × 7 needs) must each give 3 to 5 sources, all for that visitor type, exact matches first, and a trade fair first only when asked for or when it's the only source made for that sector. If it fails, the deploy stops and the live site keeps its last good version.
+- **Before publishing a design change**, run the browser test (it checks the real page for all 336 choices, the Back button, the role pages, no-JavaScript and a 360-pixel phone): build the site, serve `_site`, then `node scripts/trade_finder_browser_test.js http://localhost:4000`.
+- **Lighthouse** (version 13.9, mobile, live site, 18 Dec 2026): /india-eu-trade/ and /projects/india-eu-trade/ both scored 100 performance, 100 accessibility, 96 best practices, 100 SEO. The 4 best-practice points were lost only because the test machine couldn't reach the two analytics scripts (GoatCounter and Cloudflare). The case study shows these exact numbers; if you re-measure, update them in `_projects/india-eu-trade.md`.

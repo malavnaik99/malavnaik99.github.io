@@ -4,7 +4,8 @@ summary: "The India–EU free trade agreement in plain English, with official du
 problem: "The India–EU trade deal was signed on 16 December 2026, but what it changes, and where to find buyers or suppliers, is spread across long official documents."
 approach: "Every fact read on the official European Commission and Government of India pages, kept in four small data files, and built into fast static pages with a 3-tap picker."
 result: "A guide and Lead Finder with 27 sources, four pages for each type of trader, and a monthly automatic check of every link and date."
-description: "A free guide to the India–EU free trade agreement by Data & GenAI Engineer Malav Naik: what changes for each sector, when, and where Indian and European businesses can find buyers, suppliers, agents and trade fairs."
+seo_title: "Case Study: Building an India–EU Trade Deal Guide & Lead Finder"
+description: "How Data & GenAI Engineer Malav Naik built a free India–EU trade deal guide and Lead Finder: official facts in small data files, automatic checks, 7 KB of JavaScript, and all 336 picker choices tested in every deploy."
 order: 5.5
 # Project row (home page and /work/)
 oneline: "What the India–EU trade deal changes for each sector, and a 3-tap Lead Finder for buyers, suppliers, agents and trade fairs."
@@ -23,6 +24,7 @@ screenshots:
   - { src: /images/projects/india-eu-trade/india-eu-trade-2.webp, width: 212, height: 374, alt: "A sector card marked Pending: not yet in force, with duty bars: India's duty on EU machinery up to 44% to 0%, aircraft up to 11% to 0%, iron and steel up to 22% to 0%, for almost all products." }
   - { src: /images/projects/india-eu-trade/india-eu-trade-3.webp, width: 212, height: 374, alt: "The Lead Finder with Buyers picked, showing the best 3 matches for an Indian textiles exporter, starting with the Enterprise Europe Network." }
 try_url: "/india-eu-trade/"
+demo_url: "/india-eu-trade/"   # the "See it live" button on this page
 try_label: "Open the guide"
 featured: true
 code_url: https://github.com/malavnaik99/malavnaik99.github.io/tree/main/india-eu-trade
@@ -52,4 +54,4 @@ India and the EU signed their free trade agreement on 16 December 2026. It isn't
 3. A check runs before every update of the site, so a typo can't break the pages. Once a month an automatic check opens every link and flags anything not re-checked for 90 days, as one GitHub issue that closes itself when fixed. On the page, an old item shows an amber "may be out of date" note.
 
 ## How it was built
-Plain HTML, CSS and 7 KB of JavaScript, with no framework. Everything is in the page itself, so it works with JavaScript off and search engines can read it. The India ⇄ EU picture and the duty bars are hand-made SVG. Testing covered all **336** picker combinations, keyboard-only use and a 360-pixel phone screen. Lighthouse on mobile scored 95 for performance and 100 for accessibility, best practices and SEO.
+Plain HTML, CSS and 7 KB of JavaScript, with no framework. Everything is in the page itself, so it works with JavaScript off and search engines can read it. The India ⇄ EU picture and the duty bars are hand-made SVG. All **336** picker combinations are tested automatically in every deploy, so a broken Lead Finder can't go live; a browser test also covers keyboard use, the Back button, JavaScript turned off and a 360-pixel phone screen. Lighthouse (mobile, 18 December 2026) scored 100 for performance, accessibility and SEO, and 96 for best practices.
