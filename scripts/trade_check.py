@@ -9,7 +9,7 @@ Problems that stop the deploy: a missing or malformed field. Records not re-chec
 pages whose text has changed ("watch" in status.json) don't stop the deploy; the monthly run reports them in one issue,
 "India–EU trade guide: needs checking". Fixes: india-eu-trade/README.md.
 """
-import datetime, hashlib, html, json, os, pathlib, re, sys, urllib.error, urllib.request
+import datetime, gzip, hashlib, html, json, os, pathlib, re, sys, urllib.error, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "_data/india_eu_trade"
@@ -282,8 +282,9 @@ def main():
         return self_test()
     d = load()
     # The case study's "KB of JavaScript" figure is measured here, on every deploy, so it can't go out of date (file is gitignored).
-    kb = round((ROOT / "assets/india-eu-trade.js").stat().st_size / 1024, 1)
-    (ROOT / "_data/trade_build.json").write_text(json.dumps({"js_kb": kb}) + "\n")
+    js = (ROOT / "assets/india-eu-trade.js").read_bytes()
+    # js_gz_kb: about what visitors download, as GitHub Pages sends it gzip-compressed (live: 3.9 KB for 10.6 KB on 18 Dec 2026)
+    (ROOT / "_data/trade_build.json").write_text(json.dumps({"js_kb": round(len(js) / 1024, 1), "js_gz_kb": round(len(gzip.compress(js, 9)) / 1024, 1)}) + "\n")
     errors, stale = check(d)
     for x in errors:
         print("ERROR ", x)

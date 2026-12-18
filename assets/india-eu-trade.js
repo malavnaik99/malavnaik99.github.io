@@ -69,6 +69,11 @@ if (typeof document !== "undefined") (function () {
     .sort(function (a, b) { return a.dataset.n - b.dataset.n; });
   var list = $(".tr-list", finder), msg = $(".tr-results-msg", finder), tools = $(".tr-tools", finder), more = $(".tr-share-more", finder);
   var chips = $$(".tr-chip", finder);
+  // Phones: a "Show my results" button stays at the bottom of the screen while the results are out of sight.
+  var jump = $(".tr-jump", finder), resultsInView = false;
+  function showJump() { jump.hidden = !state.role || resultsInView || window.innerWidth > 960; }
+  if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { resultsInView = e[0].isIntersecting; showJump(); }).observe($("#tr-results"));
+  window.addEventListener("resize", function () { showJump(); });
   var touched = {}; // steps the visitor has answered (sector and need start on "Any", which counts once tapped or shared)
 
   function valid(k, v) { return !v || !!chip(k, v); }
@@ -118,6 +123,7 @@ if (typeof document !== "undefined") (function () {
       list.appendChild(c);
     });
     tools.hidden = false;
+    jump.firstChild.textContent = "Show my " + picked.length + " results ";
     var url = location.origin + toUrl(st).replace(/#finder$/, "");
     $("[data-tr-li]", finder).href = "https://www.linkedin.com/sharing/share-offsite/?url=" + encodeURIComponent(url);
     var role = chip("role", st.role);
@@ -126,6 +132,7 @@ if (typeof document !== "undefined") (function () {
 
   var state = fromUrl();
   render(state);
+  showJump();
   chips.forEach(function (c) {
     c.addEventListener("click", function () {
       var next = { role: state.role, sector: state.sector, need: state.need };
@@ -135,13 +142,14 @@ if (typeof document !== "undefined") (function () {
       touched[c.dataset.k] = true;
       history.pushState(state, "", toUrl(state));
       render(state);
+      showJump();
       // After the last step, bring the results into view if they're below the screen (phones).
       var res = $("#tr-results");
       if (c.dataset.k === "need" && state.role && res.getBoundingClientRect().top > window.innerHeight * 0.6)
         res.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     });
   });
-  window.addEventListener("popstate", function () { state = fromUrl(); render(state); });
+  window.addEventListener("popstate", function () { state = fromUrl(); render(state); showJump(); });
   // "Find leads for …" on a sector card: keep the visitor's other choices, set the sector, go to the results.
   $$("[data-tr-lead]").forEach(function (a) {
     a.addEventListener("click", function (e) {

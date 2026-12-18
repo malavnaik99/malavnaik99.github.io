@@ -7,7 +7,7 @@ problem: "India and the EU signed their free trade agreement on 16 December 2026
 approach: "A plain-English guide (where the deal stands, a timeline, and what changes for each sector in both directions), a 3-tap Lead Finder, and one page for each type of trader. Every fact was read on an official European Commission or Government of India page, kept in four small data files, and built into fast static pages."
 result: "A guide and Lead Finder with 27 sources, four pages for each type of trader, and a monthly automatic check of every link and date."
 seo_title: "Case Study: Building an India–EU Trade Deal Guide & Lead Finder"
-description: "How Data & GenAI Engineer Malav Naik built a free India–EU trade deal guide and Lead Finder: official facts in small data files, automatic checks, no framework, and all 336 picker choices tested in every deploy."
+description: "Case study: how Malav Naik built a free India–EU trade guide and Lead Finder, with official data files, automatic checks and all 336 choices tested."
 order: 5.5
 # Project row (home page and /work/)
 oneline: "What the India–EU trade deal changes for each sector, and a 3-tap Lead Finder for buyers, suppliers, agents and trade fairs."
@@ -45,9 +45,9 @@ schema_app: { name: "India–EU Lead Finder", url: /india-eu-trade/ }   # the ap
 tech: [JavaScript, Inline SVG, Jekyll, Python, GitHub Actions]
 stack:   # "Technology" on the case study: what each part does here
   - { name: "Jekyll", role: "Builds every page from the 4 data files; hosted free on GitHub Pages." }
-  - { name: "HTML & CSS", role: "Semantic, responsive pages; the design is scoped to these pages only." }
+  - { name: "HTML & CSS", role: "Semantic, responsive pages and the duty bars; the design is scoped to these pages only." }
   - { name: "JavaScript", role: "No framework: the sector filter and the Lead Finder's ranking, progress, sharing and PDF." }
-  - { name: "SVG", role: "The India ⇄ EU picture, icons and duty bars, drawn by hand, no image requests." }
+  - { name: "SVG", role: "The India ⇄ EU picture and the icons, drawn by hand, no image requests." }
   - { name: "Python", role: "Checks the data on every deploy, makes the share images, runs the monthly link check." }
   - { name: "GitHub Actions", role: "Builds, tests and deploys; files one plain-English issue when something needs fixing." }
 # Questions, shown at the end of the page and as FAQPage schema (_includes/faq.html). Only facts already on this page.
@@ -77,7 +77,7 @@ sources:
 ---
 
 - **Facts are data, not text.** Every status step, duty figure and source lives in one of four small JSON files with its source link and the date it was checked. The pages, the share images and the checks are all built from them, so when the European Parliament votes, updating the guide means editing one line.
-- **No framework.** Plain HTML, CSS and a few kilobytes of JavaScript (the exact size is measured on every deploy and shown at the top of this page). Everything is in the page itself, so it loads fast, works with JavaScript switched off, and search engines and AI assistants can read all of it. The India ⇄ EU picture and the duty bars are hand-made SVG.
+- **No framework.** Plain HTML, CSS and a few kilobytes of JavaScript (the exact size is measured on every deploy and shown at the top of this page). All the content is in the page itself, so it loads fast, reads without JavaScript, and search engines and AI assistants can read all of it; only the interactive parts (the Lead Finder picker, the sector filter, sharing and PDF) need JavaScript. The India ⇄ EU picture and the icons are hand-made SVG; the duty bars are plain CSS.
 - **The address is the state.** The Lead Finder keeps its three choices in the page address instead of in storage: results can be shared or bookmarked, the Back button works, and there's nothing to store or protect.
 - **Tests where mistakes would hurt.** The ranking is a small function tested on all 336 choices in every deploy, so a new source with a missing tag can't quietly break a page. A browser test checks the real pages, a 360-pixel phone screen and the no-JavaScript view before a design change goes live.
 - **One page per type of trader.** Indian exporters, Indian importers, EU buyers and EU exporters search for different things, so each has its own page with its own direction of duties, a short "Get ready" checklist and its own questions, while sharing the same data.

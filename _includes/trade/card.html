@@ -6,14 +6,20 @@
   <h4>{{ c.title }}</h4>
   <p>{{ c.summary }}</p>
   {%- assign barred = c.rates | where_exp: "r", "r.today_pct != nil" | where_exp: "r", "r.after_pct != nil" %}{% assign maxp = 0 %}{% for r in barred %}{% if r.today_pct > maxp %}{% assign maxp = r.today_pct %}{% endif %}{% endfor %}
+  {%- assign head = barred | first %}{% if head %}
+  <p class="tr-big" aria-hidden="true"><span class="tr-big-today">{% if head.duty_today contains "up to" %}<small>up to</small> {% endif %}{{ head.today_pct }}%</span><span class="tr-big-arrow">→</span><span class="tr-big-after">{{ head.after_pct }}%</span></p>
+  <p class="tr-big-key">{% if barred.size > 1 %}{{ head.label }}: {% endif %}today → once the deal applies</p>
+  {%- endif %}
   {%- if c.rates.size > 0 %}
   <ul class="tr-rates">{% for r in c.rates %}
     <li>{% if r.today_pct != nil and r.after_pct != nil %}{% assign wt = r.today_pct | times: 100.0 | divided_by: maxp | round: 1 %}{% assign wa = r.after_pct | times: 100.0 | divided_by: maxp | round: 1 %}
-      <div class="tr-bar" aria-hidden="true" style="--today:{{ wt }}%;--after:{{ wa }}%"><span class="tr-bar-cut"></span><span class="tr-bar-after"></span></div>{% endif %}
+      <div class="tr-bars" aria-hidden="true"><span class="tr-bars-k">Today</span><span class="tr-bars-t"><i style="width:{{ wt }}%"></i></span><span class="tr-bars-k">After</span><span class="tr-bars-a">{% if r.after_pct > 0 %}<i style="width:{{ wa }}%"></i>{% else %}<em>0%</em>{% endif %}</span></div>{% endif %}
       <p class="tr-rate"><span class="tr-rate-label">{{ r.label }}:</span> <b>{{ r.duty_today }}</b> <span aria-hidden="true">→</span><span class="sr-only"> falls to </span> <b class="tr-after">{{ r.duty_after }}</b>{% if r.phasing != "" %} <span class="muted">({{ r.phasing }})</span>{% endif %}{% if r.phasing contains "year" %} <span class="tr-kind tr-kind-phased">Phased</span>{% endif %}{% if r.duty_after contains "quota" %} <span class="tr-kind tr-kind-quota">Quota</span>{% endif %}</p>
     </li>{% endfor %}
   </ul>
-  {%- if barred.size > 0 %}<p class="tr-bar-key small muted">Once the deal starts to apply ({{ include.applies.expected }}).</p>{% endif %}
+  {%- if barred.size > 0 %}<p class="tr-bar-key small muted">"After" applies once the deal starts to apply ({{ include.applies.expected }}).</p>{% endif %}
+  {%- elsif c.sector != "all" %}
+  <p class="tr-norate small">No single headline rate is published for this sector in the official factsheets. The summary above uses their wording.</p>
   {%- endif %}
   {%- if c.note %}<p class="tr-card-note small">{{ c.note | markdownify | remove: "<p>" | remove: "</p>" | strip }}</p>{% endif %}
   {%- if c.sector != "all" and include.leads != false %}<p class="tr-card-lead"><a href="?sector={{ c.sector }}#finder" data-tr-lead="{{ c.sector }}">Find leads for {{ sec.name }} <span aria-hidden="true">→</span></a></p>{% endif %}

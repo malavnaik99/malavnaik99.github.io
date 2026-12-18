@@ -24,6 +24,7 @@
       <div class="tr-chips"><button type="button" class="tr-chip" data-k="need" data-v="" aria-pressed="true">Anything</button>{% for n in S.needs %}<button type="button" class="tr-chip" data-k="need" data-v="{{ n.id }}" aria-pressed="false">{{ n.name }}</button>{% endfor %}</div>
     </fieldset>
   </div>
+  <a class="tr-jump" href="#tr-results" hidden>Show my results <span aria-hidden="true">↓</span></a>
   <div class="tr-results no-js-hide" id="tr-results" aria-live="polite">
     <h3 class="tr-results-msg">Pick who you are to see your best 3 to 5 places to start.</h3>
     <ol class="tr-list"></ol>

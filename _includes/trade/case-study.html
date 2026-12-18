@@ -15,7 +15,7 @@
 {%- comment -%} 4 types × (11 sectors + "any") × (6 needs + "anything") {%- endcomment -%}
 {%- assign combos = T.sources.needs.size | plus: 1 | times: n_sectors | plus: T.sources.needs.size | plus: 1 | times: n_roles -%}
 {%- assign applies = T.status.milestones | where: "id", "applies" | first -%}{%- assign signed = T.status.milestones | where: "id", "signed" | first -%}
-{%- assign lh = page.lighthouse -%}{%- assign js_kb = site.data.trade_build.js_kb -%}
+{%- assign lh = page.lighthouse -%}{%- assign js_kb = site.data.trade_build.js_kb -%}{%- assign js_gz = site.data.trade_build.js_gz_kb -%}
 {%- assign hero = page.case_shots | first -%}
 <article class="cs tr">
 <header class="cs-hero">
@@ -24,7 +24,7 @@
     <h1>{{ page.headline | default: page.title }}</h1>
     <p class="cs-lede">{{ page.summary }}</p>
     <ul class="cs-facts">
-      <li><span class="cs-live" aria-hidden="true"></span><b>Live</b> since {{ page.launched | date: "%-d %b %Y" }}</li>
+      <li><span class="cs-live" aria-hidden="true"></span><b>Platform launched:</b> {{ page.launched | date: "%-d %b %Y" }}</li>
       <li><b>{{ n_roles | plus: 1 }}</b> public pages</li>
       <li><b>Free</b>, no sign-up</li>
       <li>Researched, designed and built by Malav Naik</li>
@@ -44,12 +44,12 @@
 <section class="cs-metrics" aria-labelledby="cs-metrics-h">
   <h2 id="cs-metrics-h" class="sr-only">Key numbers</h2>
   <ul>
-    <li><b>{{ n_sources }}</b><span>sources: {{ n_leads }} places to find partners and {{ fairs.size }} trade fairs, each with steps</span></li>
+    <li><b>{{ n_sources }}</b><span>resources: {{ n_leads }} partner-discovery resources plus {{ fairs.size }} trade fairs, each with steps</span></li>
     <li><b>{{ n_sectors }}</b><span>sectors, with duty changes in both directions</span></li>
     <li><b>{{ n_roles }}</b><span>audience pages, one for each type of trader</span></li>
     <li><b>{{ combos }}</b><span>Lead Finder choices, all tested on every deploy</span></li>
-    {% if js_kb %}<li><b>{{ js_kb }} KB</b><span>of JavaScript, no framework, measured on every deploy; works with it switched off</span></li>{% endif %}
-    <li><b>{{ lh.performance }}</b><span>Lighthouse performance on mobile; accessibility {{ lh.accessibility }}, best practices {{ lh.best_practices }}, SEO {{ lh.seo }} ({{ lh.date | date: "%-d %b %Y" }})</span></li>
+    {% if js_kb %}<li><b>{{ js_kb }} KB</b><span>of JavaScript, no framework ({{ js_gz }} KB downloaded, compressed), measured on every deploy</span></li>{% endif %}
+    <li><b>{{ lh.performance }}</b><span>Lighthouse performance on mobile, measured on the live guide; accessibility {{ lh.accessibility }}, best practices {{ lh.best_practices }}, SEO {{ lh.seo }} ({{ lh.date | date: "%-d %b %Y" }})</span></li>
   </ul>
 </section>
 
@@ -89,7 +89,7 @@
       <li><b>Where the deal stands</b><span>A status strip and timeline: signed {{ signed.date | date: "%-d %b %Y" }}, what's still needed, and the EU's target, worded the Commission's way.</span></li>
       <li><b>Duties by sector</b><span>{{ T.sectors.cards.size }} cards across {{ n_sectors }} sectors, both directions: the duty today, after, phasing, quotas and exclusions.</span></li>
       <li><b>Four audience journeys</b><span>One page per type of trader, each with its own duties, checklist and questions.</span></li>
-      <li><b>Official resources</b><span>{{ n_sources }} sources with numbered steps: {{ n_leads }} places to find partners and {{ fairs.size }} trade fairs.</span></li>
+      <li><b>Official resources</b><span>{{ n_sources }} resources with numbered steps: {{ n_leads }} partner-discovery resources plus {{ fairs.size }} trade fairs.</span></li>
       <li><b>Lead discovery</b><span>A 3-tap Lead Finder that ranks the best 3 to 5 places to start.</span></li>
     </ul>
     <h3>Live from the guide</h3>
@@ -138,7 +138,7 @@
       <li><span class="cs-pipe-k">Source</span><b>Official pages</b><span>European Commission press releases, Q&amp;A and factsheets; India's Ministry of Commerce factsheet and press release.</span></li>
       <li><span class="cs-pipe-k">Data</span><b>4 JSON files</b><span>status, sectors, sources, questions. Every record has its source link and checked date.</span></li>
       <li class="cs-pipe-gate"><span class="cs-pipe-k">Validate</span><b>Checks on every deploy</b><span>Python checks fields, figures and dates; Node tests all {{ combos }} Lead Finder choices. A failure stops the deploy.</span></li>
-      <li><span class="cs-pipe-k">Publish</span><b>Jekyll → static HTML</b><span>Built by GitHub Actions and served by GitHub Pages: plain pages that work without JavaScript.</span></li>
+      <li><span class="cs-pipe-k">Publish</span><b>Jekyll → static HTML</b><span>Built by GitHub Actions and served by GitHub Pages: plain pages whose content reads without JavaScript.</span></li>
       <li><span class="cs-pipe-k">Use</span><b>Guide and Lead Finder</b><span>{{ n_roles | plus: 1 }} pages, a few KB of JavaScript that ranks sources in the browser, PDF and share links.</span></li>
     </ol>
     <div class="cs-loop">
@@ -154,10 +154,10 @@
     <h2 id="cs-quality-h">Engineering quality</h2>
     <ul class="cs-quality">
       <li><b>{{ combos }} / {{ combos }}</b><span>Lead Finder choices tested on every deploy (<code>scripts/trade_finder_test.js</code>), plus a browser test of the real pages.</span></li>
-      <li><b>{{ lh.performance }} · {{ lh.accessibility }} · {{ lh.best_practices }} · {{ lh.seo }}</b><span>Lighthouse on mobile, live site, {{ lh.date | date: "%-d %b %Y" }}: performance, accessibility, best practices, SEO.</span></li>
+      <li><b>{{ lh.performance }} · {{ lh.accessibility }} · {{ lh.best_practices }} · {{ lh.seo }}</b><span>Lighthouse on mobile, the live guide, {{ lh.date | date: "%-d %b %Y" }}: performance, accessibility, best practices, SEO.</span></li>
       <li><b>Monthly</b><span>automatic check of every source link and date, reported as one self-closing GitHub issue.</span></li>
       <li><b>Keyboard &amp; screen reader</b><span>Real buttons with pressed states, visible focus, labelled sources, and live results that are announced.</span></li>
-      <li><b>No JavaScript? Still works</b><span>Every source, every duty card and both directions are in the page itself.</span></li>
+      <li><b>Content without JavaScript</b><span>Status, figures, every duty card in both directions, all {{ n_sources }} resources and the questions are in the page itself. The Lead Finder picker, sector filter, direction switch, sharing and PDF need JavaScript.</span></li>
       <li><b>No tracking</b><span>No cookies, no sign-up, nothing stored: choices live in the page address.</span></li>
     </ul>
   </div>

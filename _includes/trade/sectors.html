@@ -20,9 +20,9 @@
     <button type="button" class="tr-fchip" data-fsec="" aria-pressed="true">All sectors</button>{% for s in T.sectors.sectors %}<button type="button" class="tr-fchip" data-fsec="{{ s.id }}" aria-pressed="false">{% include trade/icon.html name=s.id %}{{ s.name }}</button>{% endfor %}
   </div>
   <details class="tr-legend">
-    <summary>How to read the cards</summary>
+    <summary><span aria-hidden="true">ⓘ</span> How to read the cards</summary>
     <p class="tr-kinds small"><span class="tr-kind tr-kind-today">Today</span> the duty paid now · <span class="tr-kind tr-kind-after">After</span> the negotiated duty once the deal applies · <span class="tr-kind tr-kind-phased">Phased</span> the cut comes in steps over the years shown · <span class="tr-kind tr-kind-quota">Quota</span> the lower duty only up to a set amount · <span class="tr-kind tr-kind-out">Not covered</span> left out; today's duty stays</p>
-    <p class="tr-bar-legend small"><span class="tr-bar tr-bar-demo" aria-hidden="true" style="--today:100%;--after:35%"><span class="tr-bar-cut"></span><span class="tr-bar-after"></span></span> Bars: full length = the duty today; solid part = the duty left once the deal applies; striped part = the cut. The figures are always written out under each bar.</p>
+    <p class="tr-bar-legend small">Bars: the grey bar is the duty today, the coloured bar the duty once the deal applies, on the same scale within a card. The figures are always written out under the bars.</p>
   </details>
   {%- assign dirs = "in-eu,eu-in" | split: "," %}{% if first == "eu-in" %}{% assign dirs = "eu-in,in-eu" | split: "," %}{% endif %}{% if include.only %}{% assign dirs = first | split: "," %}{% endif %}
   {%- for dir in dirs %}
