@@ -60,6 +60,8 @@ On the 2nd of each month a check runs (`.github/workflows/india-eu-trade-check.y
 
 The issue updates itself each month and closes itself when everything passes. To run the check straight away: **Actions → India–EU trade guide check → Run workflow**. Sites that block robots (some government sites answer "Forbidden") are not counted as dead; the weekly Site health check also tests every link on the pages.
 
+**"An official page has changed"** means the Commission's Q&A on the deal (the page that gives the next steps and the "around summer 2027" target) now reads differently from when it was last checked. That's usually news: the European Parliament voted, or a date was set. Read the page, update `status.json` if a step moved (see "When the deal moves a step" above), then copy the new `fingerprint` given in the issue into the `watch` entry at the end of `status.json` and set its `verified_on` to today. If only wording changed, just do the last step.
+
 Easiest of all: paste the issue to Claude and say "Re-check these India–EU trade items."
 
 ## Share images

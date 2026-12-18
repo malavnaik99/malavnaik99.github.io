@@ -5,10 +5,11 @@
   python3 scripts/trade_check.py --issue      as --links, then open, update or close the GitHub issue (monthly workflow)
   python3 scripts/trade_check.py --self-test  prove the checks catch broken records
 
-Problems that stop the deploy: a missing or malformed field. Records not re-checked for 90 days and dead links don't
-stop the deploy; the monthly run reports them in one issue, "India–EU trade guide: needs checking". Fixes: india-eu-trade/README.md.
+Problems that stop the deploy: a missing or malformed field. Records not re-checked for 90 days, dead links and official
+pages whose text has changed ("watch" in status.json) don't stop the deploy; the monthly run reports them in one issue,
+"India–EU trade guide: needs checking". Fixes: india-eu-trade/README.md.
 """
-import datetime, json, os, pathlib, re, sys, urllib.error, urllib.request
+import datetime, hashlib, html, json, os, pathlib, re, sys, urllib.error, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "_data/india_eu_trade"
@@ -63,6 +64,11 @@ def check(d, today=None):
             errors.append("status.json › summary: every line needs text and an https:// source_url")
     if not any(m.get("bar") for m in d["status"].get("milestones", [])):
         errors.append("status.json: no step has \"bar\": true, so the status bar would be empty")
+    for w in d["status"].get("watch", []):
+        where = f"status.json › watch › {w.get('name', '?')}"
+        if not (https(w.get("api")) and https(w.get("page")) and re.fullmatch(r"[0-9a-f]{16}", str(w.get("fingerprint", "")))):
+            errors.append(f"{where}: needs an https:// api and page, and a 16-character fingerprint")
+        dated(where, w)
 
     sector_ids = {s["id"] for s in d["sectors"].get("sectors", [])}
     for i, c in enumerate(d["sectors"].get("cards", []), 1):
@@ -165,6 +171,32 @@ def dead_links(d):
     return dead
 
 
+def fingerprint(text):
+    """A short fingerprint of a page's words (tags and spacing ignored), to notice when an official page changes."""
+    words = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", text))).strip()
+    return hashlib.sha256(words.encode("utf-8")).hexdigest()[:16]
+
+
+def press_text(api):
+    """The text of a European Commission press corner document (its public JSON, the same text as the web page)."""
+    with urllib.request.urlopen(urllib.request.Request(api, headers=UA), timeout=40) as r:
+        return json.loads(r.read())["docuLanguageResource"]["htmlContent"]
+
+
+def watched(d, read=press_text):
+    """Official pages in status.json "watch" whose text has changed since they were last read (e.g. after a vote)."""
+    changed = []
+    for w in d["status"].get("watch", []):
+        try:
+            fp = fingerprint(read(w["api"]))
+        except Exception as e:
+            changed.append(f"{w['name']} couldn't be read ({getattr(e, 'reason', e)}). Open {w['page']} yourself and check the status is still right.")
+            continue
+        if fp != w["fingerprint"]:
+            changed.append(f"{w['name']} has changed since {w['verified_on']}: {w['page']} — read it for news (for example the European Parliament's vote or a new date), update `status.json` if anything moved, then set this entry's `fingerprint` to `{fp}` and `verified_on` to today's date.")
+    return changed
+
+
 def gh(method, path, payload=None):
     req = urllib.request.Request(
         f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}{path}", method=method,
@@ -174,11 +206,12 @@ def gh(method, path, payload=None):
         return json.loads(r.read() or "null")
 
 
-def report(errors, stale, dead):
+def report(errors, stale, dead, changed=()):
     run = f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/{os.environ.get('GITHUB_REPOSITORY', '')}/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')}"
     part = lambda title, how, rows: f"### {title}\n{how}\n\n" + "\n".join(f"- [ ] {r}" for r in rows) + "\n\n" if rows else ""
     return ("The monthly check of the India–EU trade guide (malavnaik.com/india-eu-trade/) found something to fix.\n\n"
             + part("Broken data (the site won't deploy until this is fixed)", "Open the file named on each line in `_data/india_eu_trade/` and fill in or correct that field.", errors)
+            + part("An official page has changed", "The deal's status may have moved on. Read the page; if the status changed, update `_data/india_eu_trade/status.json` (steps in the README).", list(changed))
             + part("Dead links", "Open the link yourself. If the page moved, put the new address in the JSON file; if the source is gone, remove that record.", dead)
             + part("Not re-checked for 90 days", "Open its source_url, check the facts still match, then set `verified_on` to today's date. The page shows an amber \"may be out of date\" note on these until you do.", stale)
             + f"How to fix each kind of problem: `india-eu-trade/README.md`. This issue updates itself each month and closes itself once everything passes.\nRun log: {run}")
@@ -212,6 +245,11 @@ def self_test():
     assert any("2020-01-01" in x for x in stale), "self-test: the 90-day check missed an old record"
     assert any("een.ec.europa.eu" in u for u in urls(good)), "self-test: link list is missing sources"
     assert "Broken data" in report(e, stale, []), "self-test: issue text is missing a section"
+    w = {"status": {"watch": [{"name": "Q&A", "api": "https://x", "page": "https://x", "fingerprint": fingerprint("<p>Old  text</p>"), "verified_on": "2026-12-18"}]}}
+    assert watched(w, read=lambda u: "Old text") == [], "self-test: an unchanged page (only spacing and tags differ) was reported"
+    assert "has changed" in watched(w, read=lambda u: "<p>New text</p>")[0], "self-test: a changed official page was missed"
+    assert "couldn't be read" in watched(w, read=lambda u: 1 / 0)[0], "self-test: an unreadable official page was missed"
+    assert "official page has changed" in report([], [], [], ["x"]), "self-test: issue text is missing the changed-page section"
     # The issue flow, against a pretend GitHub: opens one issue, then updates it, then closes it when all passes.
     global gh
     real, calls, open_issues = gh, [], []
@@ -231,7 +269,7 @@ def self_test():
         assert calls[-1] == ("PATCH", "/issues/7") and calls[-2] == ("POST", "/issues/7/comments"), "self-test: passing should close it"
     finally:
         gh = real
-    print("Self-test passed: broken fields, bad bars, insecure links, unknown costs, duplicates and old records are all caught, and the issue opens, updates and closes.")
+    print("Self-test passed: broken fields, bad bars, insecure links, unknown costs, duplicates, old records and changed official pages are all caught, and the issue opens, updates and closes.")
 
 
 def main():
@@ -246,9 +284,13 @@ def main():
     dead = dead_links(d) if {"--links", "--issue"} & set(sys.argv) else []
     for x in dead:
         print("DEAD  ", x)
-    print(f"India–EU trade data: {len(errors)} error(s), {len(stale)} record(s) over {STALE_DAYS} days old, {len(dead)} dead link(s).")
+    changed = watched(d) if {"--links", "--issue"} & set(sys.argv) else []
+    for x in changed:
+        print("CHANGED", x)
+    print(f"India–EU trade data: {len(errors)} error(s), {len(stale)} record(s) over {STALE_DAYS} days old, {len(dead)} dead link(s)"
+          + (f", {len(changed)} official page(s) changed." if {"--links", "--issue"} & set(sys.argv) else "."))
     if "--issue" in sys.argv:
-        file_issue(report(errors, stale, dead) if errors or stale or dead else "")
+        file_issue(report(errors, stale, dead, changed) if errors or stale or dead or changed else "")
     return 1 if errors else 0
 
 
