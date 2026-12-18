@@ -25,6 +25,7 @@ _data/identity.json
 _data/lastmod.json
 _data/tax.json
 _data/cost_rental_build.json
+_data/trade_build.json
 .cache/
 __pycache__/
 share-kits/.issue.md

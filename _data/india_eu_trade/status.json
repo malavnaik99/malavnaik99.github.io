@@ -1,5 +1,5 @@
 {
-  "_help": "The India–EU deal's progress. To move a step on, change its \"state\" to \"done\" and fill in \"date\" (YYYY-MM-DD), then update \"source_url\" and \"verified_on\". Steps with \"bar\": true also show in the status bar at the top of the page. Guide: india-eu-trade/README.md \"watch\": official pages the monthly check re-reads; if one's text changes (e.g. after the Parliament vote) the monthly issue says so (steps: india-eu-trade/README.md).",
+  "_help": "The India–EU deal's progress. To move a step on, change its \"state\" to \"done\" and fill in \"date\" (YYYY-MM-DD), then update \"source_url\" and \"verified_on\". Steps with \"bar\": true also show in the status bar at the top of the page. Guide: india-eu-trade/README.md \"watch\": official pages the monthly check re-reads; if one's text changes (e.g. after the Parliament vote) the monthly issue says so (steps: india-eu-trade/README.md). \"figures\": the key numbers near the top of the guide. Each says what kind of number it is (\"kind\"), so trade values, shares of trade and projections are never mixed up.",
   "milestones": [
     {
       "id": "concluded",
@@ -43,6 +43,7 @@
     {
       "id": "india",
       "name": "India's own approval",
+      "bar": true,
       "state": "pending",
       "date": "",
       "expected": "date not set yet",
@@ -90,6 +91,40 @@
       "page": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185",
       "api": "https://ec.europa.eu/commission/presscorner/api/documents?reference=QANDA/26/185&language=en",
       "fingerprint": "b8ff7f36b5eec10f",
+      "verified_on": "2026-12-18"
+    }
+  ],
+  "figures": [
+    {
+      "value": "€180bn+",
+      "label": "of goods and services traded between the EU and India each year",
+      "kind": "Trade today",
+      "source_name": "European Commission",
+      "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/ip_26_2838",
+      "verified_on": "2026-12-18"
+    },
+    {
+      "value": "99.5%",
+      "label": "of India's exports to the EU, by value, get lower-duty access",
+      "kind": "Share of trade, once the deal applies",
+      "source_name": "Government of India",
+      "source_url": "https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf",
+      "verified_on": "2026-12-17"
+    },
+    {
+      "value": "96.6%",
+      "label": "of EU goods exports to India have their duty cut or removed",
+      "kind": "Share of trade, once the deal applies",
+      "source_name": "European Commission",
+      "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/ip_26_2838",
+      "verified_on": "2026-12-18"
+    },
+    {
+      "value": "≈ €4bn",
+      "label": "a year in duties saved on European products",
+      "kind": "EU estimate, not a measured figure",
+      "source_name": "European Commission",
+      "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/ip_26_2838",
       "verified_on": "2026-12-18"
     }
   ]

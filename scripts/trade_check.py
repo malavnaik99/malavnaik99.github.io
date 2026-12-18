@@ -62,6 +62,11 @@ def check(d, today=None):
     for x in d["status"].get("summary", []):
         if not (x.get("text") and https(x.get("source_url"))):
             errors.append("status.json › summary: every line needs text and an https:// source_url")
+    for x in d["status"].get("figures", []):
+        where = f"status.json › figures › {x.get('value', '?')}"
+        if not (x.get("value") and x.get("label") and x.get("kind") and x.get("source_name") and https(x.get("source_url"))):
+            errors.append(f"{where}: every figure needs value, label, kind, source_name and an https:// source_url")
+        dated(where, x)
     if not any(m.get("bar") for m in d["status"].get("milestones", [])):
         errors.append("status.json: no step has \"bar\": true, so the status bar would be empty")
     for w in d["status"].get("watch", []):
@@ -147,7 +152,7 @@ def urls(d):
         found.add(m["source_url"])
     for c in d["sectors"]["cards"] + d["sectors"].get("excluded", []):
         found.add(c["source_url"])
-    found.update(x["source_url"] for x in d["status"].get("summary", []))
+    found.update(x["source_url"] for x in d["status"].get("summary", []) + d["status"].get("figures", []))
     for s in d["sources"]["sources"]:
         found.update((s["url"], s["source_url"]))
     for r in d["sources"]["roles"]:
@@ -276,6 +281,9 @@ def main():
     if "--self-test" in sys.argv:
         return self_test()
     d = load()
+    # The case study's "KB of JavaScript" figure is measured here, on every deploy, so it can't go out of date (file is gitignored).
+    kb = round((ROOT / "assets/india-eu-trade.js").stat().st_size / 1024, 1)
+    (ROOT / "_data/trade_build.json").write_text(json.dumps({"js_kb": kb}) + "\n")
     errors, stale = check(d)
     for x in errors:
         print("ERROR ", x)
