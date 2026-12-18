@@ -13,8 +13,17 @@
     <button type="button" class="btn" data-dir="eu-in" aria-pressed="{% if first == 'eu-in' %}true{% else %}false{% endif %}">EU → India</button>
   </div>
   {%- endunless %}
-  <p class="tr-kinds small"><span class="tr-kind tr-kind-today">Today</span> the duty paid now · <span class="tr-kind tr-kind-after">After</span> the negotiated duty once the deal applies · <span class="tr-kind tr-kind-phased">Phased</span> the cut comes in steps over the years shown · <span class="tr-kind tr-kind-quota">Quota</span> the lower duty only up to a set amount · <span class="tr-kind tr-kind-out">Not covered</span> left out; today's duty stays</p>
-  <p class="tr-bar-legend small"><span class="tr-bar tr-bar-demo" aria-hidden="true" style="--today:100%;--after:35%"><span class="tr-bar-cut"></span><span class="tr-bar-after"></span></span> How to read the bars: full length = the duty today; solid part = the duty left once the deal starts to apply; striped part = the cut. The figures are always written out under each bar.</p>
+  {%- unless applies.state == "done" %}
+  <p class="tr-notice"><b>Not in force yet.</b> The "after" rates are what was negotiated. Today's duties still apply until the deal starts to apply ({{ applies.expected }}).</p>
+  {%- endunless %}
+  <div class="tr-filter no-js-hide" role="group" aria-label="Show one sector">
+    <button type="button" class="tr-fchip" data-fsec="" aria-pressed="true">All sectors</button>{% for s in T.sectors.sectors %}<button type="button" class="tr-fchip" data-fsec="{{ s.id }}" aria-pressed="false">{% include trade/icon.html name=s.id %}{{ s.name }}</button>{% endfor %}
+  </div>
+  <details class="tr-legend">
+    <summary>How to read the cards</summary>
+    <p class="tr-kinds small"><span class="tr-kind tr-kind-today">Today</span> the duty paid now · <span class="tr-kind tr-kind-after">After</span> the negotiated duty once the deal applies · <span class="tr-kind tr-kind-phased">Phased</span> the cut comes in steps over the years shown · <span class="tr-kind tr-kind-quota">Quota</span> the lower duty only up to a set amount · <span class="tr-kind tr-kind-out">Not covered</span> left out; today's duty stays</p>
+    <p class="tr-bar-legend small"><span class="tr-bar tr-bar-demo" aria-hidden="true" style="--today:100%;--after:35%"><span class="tr-bar-cut"></span><span class="tr-bar-after"></span></span> Bars: full length = the duty today; solid part = the duty left once the deal applies; striped part = the cut. The figures are always written out under each bar.</p>
+  </details>
   {%- assign dirs = "in-eu,eu-in" | split: "," %}{% if first == "eu-in" %}{% assign dirs = "eu-in,in-eu" | split: "," %}{% endif %}{% if include.only %}{% assign dirs = first | split: "," %}{% endif %}
   {%- for dir in dirs %}
   <section class="tr-dir-panel" data-panel="{{ dir }}" aria-labelledby="tr-dir-{{ dir }}">
@@ -32,5 +41,6 @@
   </section>
   {%- endfor %}
   {%- if include.only %}<p class="small">Looking for the other direction? <a href="{{ '/india-eu-trade/' | relative_url }}#sectors">See duties both ways on the full guide</a>.</p>{% endif %}
+  <p class="tr-filter-none small" hidden>There is no separate card for this sector in this direction yet: the "All" card covers it.</p>
   <p class="small muted">Sectors with no card here have no figure in the official factsheets yet; the "All" card covers them. Check your exact product in <a href="https://trade.ec.europa.eu/access-to-markets/en/my-trade-assistant">Access2Markets</a>.</p>
 </div>

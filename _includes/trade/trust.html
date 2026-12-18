@@ -1,0 +1,22 @@
+{%- comment -%} "How this guide is checked": where the facts come from, how they're kept current, and what the guide can't do. {%- endcomment -%}
+{%- assign T = site.data.india_eu_trade -%}{%- assign ms = T.status.milestones -%}{%- assign oldest = ms | sort: "verified_on" | first -%}{%- assign combos = T.sources.needs.size | plus: 1 | times: T.sectors.sectors.size | plus: T.sources.needs.size | plus: 1 | times: T.sources.roles.size -%}
+<section class="tr-part tr-trust" id="trust" aria-labelledby="trust-h">
+  <p class="tr-kicker">How it's checked</p>
+  <h2 id="trust-h">Every figure has a source and a date</h2>
+  <ul class="tr-trust-grid">
+    <li><b>Official sources first</b><span>Duties, dates and status come only from the European Commission and the Government of India. Every figure links to the page it came from.</span></li>
+    <li><b>Checked dates on everything</b><span>Each card and source shows the day it was last checked. Anything not re-checked for 90 days gets an amber "may be out of date" note.</span></li>
+    <li><b>Tested on every update</b><span>Before any change goes live, the data is checked for missing sources and impossible figures, and all {{ combos }} Lead Finder choices are tested. A failure stops the update.</span></li>
+    <li><b>A monthly check</b><span>Every link is opened once a month, and the Commission's Q&amp;A on the deal is re-read, so news such as the European Parliament's vote is noticed.</span></li>
+  </ul>
+  <div class="tr-limits">
+    <h3>What this guide doesn't do</h3>
+    <ul>
+      <li>It isn't legal, customs or tax advice. Check your exact product code before pricing or shipping.</li>
+      <li>It shows headline rates for each sector, not every product. Negotiated rates don't apply until the deal starts to apply.</li>
+      <li>The Lead Finder points to official and well-known places to look. It has no contact lists and can't promise buyers, suppliers or leads.</li>
+      <li>Where two official pages give different figures, the card says so instead of picking one quietly.</li>
+    </ul>
+  </div>
+  <p class="tr-trust-more small">Deal status last verified {{ oldest.verified_on | date: "%-d %b %Y" }}. <a href="{{ '/projects/india-eu-trade/' | relative_url }}">How this guide was built</a>, its data, checks and design decisions.</p>
+</section>

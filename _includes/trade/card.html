@@ -2,7 +2,7 @@
 {% include trade/card.html c=card applies=applies_milestone %}: used by sectors.html (the guide) and the case study. {%- endcomment -%}
 {%- assign c = include.c -%}{%- assign sec = site.data.india_eu_trade.sectors.sectors | where: "id", c.sector | first -%}
 <li class="tr-card card" data-sector="{{ c.sector }}">
-  <p class="tr-card-top"><span class="tr-sec">{% if c.sector != "all" %}{% include trade/icon.html name=c.sector %}{{ sec.name }}{% else %}All sectors{% endif %}</span> <span class="tr-badge tr-badge-{{ c.status }}">{% if c.status == "confirmed" %}Confirmed{% else %}Pending: not yet in force{% endif %}</span></p>
+  <p class="tr-card-top"><span class="tr-sec">{% if c.sector != "all" %}{% include trade/icon.html name=c.sector %}{{ sec.name }}{% else %}All sectors{% endif %}</span> <span class="tr-badge tr-badge-{{ c.status }}">{% if c.status == "confirmed" %}In force{% else %}Negotiated · not in force{% endif %}</span></p>
   <h4>{{ c.title }}</h4>
   <p>{{ c.summary }}</p>
   {%- assign barred = c.rates | where_exp: "r", "r.today_pct != nil" | where_exp: "r", "r.after_pct != nil" %}{% assign maxp = 0 %}{% for r in barred %}{% if r.today_pct > maxp %}{% assign maxp = r.today_pct %}{% endif %}{% endfor %}

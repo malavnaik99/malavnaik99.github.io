@@ -41,7 +41,7 @@
   {% include schema.html %}
   <noscript><style>[role="tabpanel"][hidden]{display:block}</style></noscript>
 </head>
-<body>
+<body{% if page.body_class %} class="{{ page.body_class }}"{% endif %}>
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="container">

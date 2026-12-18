@@ -3,53 +3,73 @@
   Text that differs per page (h1, lede, intro) comes from the page's front matter; every fact comes from _data/india_eu_trade/.
   page.trade_role (or include.role): the visitor type a role page is for. It preselects the Lead Finder, shows only that
   direction of duties, the role's "Get ready" checklist and its own FAQ questions (faq.html), so each role page is its own page.
+  Order, most useful first: hero → (main page) the four journeys / (role page) get ready → Lead Finder → where the deal
+  stands and the key figures → duties by sector → how it's checked → questions → next steps.
+  Section ids (#journeys #finder #understand #timeline #sectors #trust #faq) are linked from other pages: keep them.
 {%- endcomment -%}
-{%- assign T = site.data.india_eu_trade -%}{%- assign rid = include.role | default: page.trade_role -%}{%- assign role = nil -%}{%- if rid -%}{%- assign role = T.sources.roles | where: "id", rid | first -%}{%- endif -%}
+{%- assign T = site.data.india_eu_trade -%}{%- assign applies = T.status.milestones | where: "id", "applies" | first -%}{%- assign rid = include.role | default: page.trade_role -%}{%- assign role = nil -%}{%- if rid -%}{%- assign role = T.sources.roles | where: "id", rid | first -%}{%- endif -%}
 <div class="tr" data-tr>
-<p class="eyebrow">{% if role %}<a href="{{ '/india-eu-trade/' | relative_url }}">India–EU Trade Deal</a> / {{ role.name }}{% else %}Guides / India–EU Trade Deal{% endif %}</p>
 <section class="tr-hero" aria-labelledby="tr-h1">
   <div class="tr-hero-copy">
+    <p class="tr-eyebrow">{% if role %}<a href="{{ '/india-eu-trade/' | relative_url }}">India–EU Trade Deal</a> <span aria-hidden="true">/</span> {{ role.name }}{% else %}India <span aria-hidden="true">×</span><span class="sr-only">and</span> Europe <span aria-hidden="true">·</span> Free trade agreement guide{% endif %}</p>
     <h1 id="tr-h1">{{ page.h1 }}</h1>
     <p class="tr-lede">{{ page.lede }}</p>
-    {% include trade/statusbar.html %}
-    <p class="tr-cta"><a class="btn" href="#understand">Understand the deal</a> <a class="btn btn-accent" href="#finder">Find buyers &amp; suppliers</a></p>
+    <p class="tr-cta">{% if role %}<a class="btn btn-accent" href="#finder">Find partners</a> <a class="btn" href="#sectors">See what changes</a>{% else %}<a class="btn btn-accent" href="#journeys">Explore trade opportunities</a> <a class="btn" href="#finder">Find buyers &amp; suppliers</a>{% endif %}</p>
   </div>
   {% include trade/hero-flow.html %}
+  {% include trade/statusbar.html %}
 </section>
 
-<nav class="tr-onpage noprint" aria-label="On this page"><a href="#understand">Where it stands</a><a href="#sectors">Duties by sector</a><a href="#finder">Lead Finder</a><a href="#faq">Questions</a></nav>
+<nav class="tr-onpage noprint" aria-label="On this page">{% unless role %}<a href="#journeys">Your journey</a>{% endunless %}<a href="#finder">Lead Finder</a><a href="#understand">Where it stands</a><a href="#sectors">Duties by sector</a><a href="#trust">How it's checked</a><a href="#faq">Questions</a></nav>
 
+{% if role %}
 {% if page.intro %}<div class="tr-intro prose">{{ page.intro | markdownify }}</div>{% endif %}
-{% if role %}{% include trade/ready.html role=role %}{% endif %}
-
-<section class="tr-part" id="understand" aria-labelledby="understand-h">
-  <p class="label">Part 1 · a 2-minute read</p>
-  <h2 id="understand-h">Understand the deal</h2>
-  <h3>In 30 seconds</h3>
-  {% include trade/summary.html %}
-  <h3>Where it stands</h3>
-  {% include trade/timeline.html %}
-  <h3>What's in it for you</h3>
-  {% include trade/roles.html role=rid %}
+{% include trade/ready.html role=role %}
+{% else %}
+<section class="tr-part" id="journeys" aria-labelledby="journeys-h">
+  <p class="tr-kicker">01 · Start here</p>
+  <h2 id="journeys-h">Which way are you trading?</h2>
+  <p class="tr-part-lede">Four guides, one for each side of the trade. Each shows only the duties that matter to you, a short checklist and the best places to find partners.</p>
+  {% include trade/roles.html %}
 </section>
-
-<section class="tr-part" id="sectors" aria-labelledby="sectors-h">
-  <p class="label">Part 2 · duties by sector</p>
-  <h2 id="sectors-h">What changes for me?</h2>
-  <p>Duty is the tax paid on goods when they cross the border. These are the official headline rates for each sector: the duty today, and the duty once the deal applies. Some cuts are phased in over several years, some only apply within a quota, and some products are left out. Your exact product can differ.</p>
-  {% include trade/sectors.html dir=role.direction only=role %}
-</section>
+{% endif %}
 
 <section class="tr-part" id="finder" aria-labelledby="finder-h">
-  <p class="label">Part 3 · Lead Finder</p>
+  <p class="tr-kicker">{% if role %}01{% else %}02{% endif %} · Lead Finder</p>
   <h2 id="finder-h">Find buyers, suppliers, agents and trade fairs</h2>
-  <p>Three taps: who you are, your sector, what you need. You get the best official and well-known places to start, each with steps. No sign-up.</p>
+  <p class="tr-part-lede">Three taps: who you are, your sector, what you need. You get the best official and well-known places to start, each with steps. No sign-up.</p>
   {% include trade/finder.html role=rid %}
-  <h3 class="tr-lists-h">All sources, with steps</h3>
   {% include trade/lists.html role=rid %}
 </section>
 
-<div class="tr-part prose">{% include faq.html %}</div>
+<section class="tr-part" id="understand" aria-labelledby="understand-h">
+  <p class="tr-kicker">{% if role %}02{% else %}03{% endif %} · Where it stands</p>
+  <h2 id="understand-h">{% if applies.state == "done" %}The deal now applies{% else %}Signed, but not in force yet{% endif %}</h2>
+  {% include trade/timeline.html %}
+  <h3>The deal in numbers</h3>
+  {% include trade/figures.html %}
+  <h3>In 30 seconds</h3>
+  {% include trade/summary.html %}
+  {% if role %}<h3>What's in it for you</h3>
+  {% include trade/roles.html role=rid %}{% endif %}
+</section>
+
+<section class="tr-part" id="sectors" aria-labelledby="sectors-h">
+  <p class="tr-kicker">{% if role %}03{% else %}04{% endif %} · Duties by sector</p>
+  <h2 id="sectors-h">What changes for my sector?</h2>
+  <p class="tr-part-lede">Duty is the tax paid on goods when they cross the border. Each card shows the official headline rate today and the negotiated rate once the deal applies. Some cuts come in steps over several years, some only within a quota, and some products are left out. Your exact product can differ.</p>
+  {% include trade/sectors.html dir=role.direction only=role %}
+</section>
+
+{% include trade/trust.html %}
+
+<div class="tr-part tr-faq prose">{% include faq.html %}</div>
+
+<section class="tr-next" aria-labelledby="tr-next-h">
+  <h2 id="tr-next-h">Ready to look for partners?</h2>
+  <p>The deal {% if applies.state == "done" %}now applies{% else %}isn't in force yet ({{ applies.expected }}){% endif %}, but buyers and suppliers are already looking. Start with the places that fit you.</p>
+  <p class="tr-cta"><a class="btn btn-accent" href="#finder">Open the Lead Finder</a> {% if role %}<a class="btn" href="{{ '/india-eu-trade/' | relative_url }}">The full guide</a>{% else %}<a class="btn" href="#sectors">Check duties for my sector</a>{% endif %}</p>
+</section>
 
 {% include trade/foot.html %}
 </div>

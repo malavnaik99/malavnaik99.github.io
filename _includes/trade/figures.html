@@ -1,0 +1,5 @@
+{%- comment -%} "The deal in numbers": the figures list in status.json. Each figure says what kind of number it is (trade today, a share of
+trade once the deal applies, or an estimate), so actual trade values, coverage and projections are never mixed up. {%- endcomment -%}
+<ul class="tr-figures">{% for x in site.data.india_eu_trade.status.figures %}
+  <li><p class="tr-fig-kind">{{ x.kind }}</p><p class="tr-fig-v">{{ x.value }}</p><p class="tr-fig-l">{{ x.label }}</p><p class="tr-fig-src"><a href="{{ x.source_url }}">{{ x.source_name }}</a> · {% include trade/fresh.html d=x.verified_on %}</p></li>{% endfor %}
+</ul>

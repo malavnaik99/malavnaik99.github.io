@@ -1,12 +1,14 @@
-{%- comment -%} "What's in it for you": one card per role, 3 benefits each, from the roles list in sources.json.
-On a role page (include.role) only that role's card is shown in full; the others become short links. {%- endcomment -%}
-{%- if include.role %}{% assign others = site.data.india_eu_trade.sources.roles | where_exp: "r", "r.id != include.role" %}{% endif -%}
+{%- comment -%} The four journeys: one card per visitor type, with 3 benefits each, from the roles list in sources.json.
+On the main page all four show (a heading level below "Which way are you trading?"). On a role page (include.role) only that
+role's card is shown in full; the others become short links. {%- endcomment -%}
+{%- if include.role %}{% assign others = site.data.india_eu_trade.sources.roles | where_exp: "r", "r.id != include.role" %}{% assign hl = "h4" %}{% else %}{% assign hl = "h3" %}{% endif -%}
 <ul class="tr-roles{% if include.role %} tr-roles-one{% endif %}">{% for r in site.data.india_eu_trade.sources.roles %}{% if include.role and r.id != include.role %}{% continue %}{% endif %}
-  <li class="tr-role card{% if include.role == r.id %} tr-role-me{% endif %}">
-    <h4><a href="{{ r.page | relative_url }}">{{ r.name }}</a></h4>
-    <p class="small muted">{{ r.short }}</p>
+  <li class="tr-role tr-role-{{ r.direction }}{% if include.role == r.id %} tr-role-me{% endif %}">
+    <p class="tr-role-dir">{% if r.direction == "in-eu" %}India <span aria-hidden="true">→</span><span class="sr-only">to</span> EU{% else %}EU <span aria-hidden="true">→</span><span class="sr-only">to</span> India{% endif %}</p>
+    <{{ hl }}><a href="{{ r.page | relative_url }}">{{ r.name }}</a></{{ hl }}>
+    <p class="tr-role-short">{{ r.short }}</p>
     <ul>{% for b in r.benefits %}<li>{% include trade/icon.html name=b.icon %}<span>{{ b.text }} <a class="tr-src-link" href="{{ b.source_url }}" aria-label="Source for: {{ b.text | escape }}">source</a></span></li>{% endfor %}</ul>
-    <p class="tr-role-go"><a href="{{ r.page | relative_url }}">{% if include.role == r.id %}You're here{% else %}Find leads <span aria-hidden="true">→</span><span class="sr-only"> for {{ r.name }}</span>{% endif %}</a></p>
+    {% unless include.role == r.id %}<p class="tr-role-go"><a href="{{ r.page | relative_url }}">Open the {{ r.name | downcase | replace: "eu ", "EU " | replace: "indian", "Indian" }} guide <span aria-hidden="true">→</span></a></p>{% endunless %}
   </li>{% endfor %}
 </ul>
 {%- if include.role %}

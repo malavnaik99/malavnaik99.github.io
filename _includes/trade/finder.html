@@ -8,7 +8,9 @@
 {%- endcomment -%}
 {%- assign T = site.data.india_eu_trade -%}{%- assign S = T.sources -%}
 <div class="tr-finder" data-tr-finder{% if include.role %} data-role="{{ include.role }}"{% endif %}>
+  <p class="tr-finder-note"><b>What you get:</b> official and well-known places to look, each with steps. <b>What you don't:</b> contact lists, or any promise of buyers, suppliers or leads.</p>
   <div class="tr-picker no-js-hide">
+    <p class="tr-progress" aria-hidden="true"><span class="tr-progress-bar"><span></span></span><span class="tr-progress-t">Step 1 of 3</span></p>
     <fieldset class="tr-step" data-step="role">
       <legend><span class="tr-step-n">1</span> Who are you?</legend>
       <div class="tr-chips">{% for r in S.roles %}<button type="button" class="tr-chip" data-k="role" data-v="{{ r.id }}" data-dir="{{ r.direction }}" aria-pressed="false">{{ r.name }}<small>{{ r.short }}</small></button>{% endfor %}</div>
@@ -30,7 +32,7 @@
       <button type="button" class="btn small" data-tr-print>Save as PDF</button>
       <span class="tr-share-more" hidden><button type="button" class="btn small" data-tr-copy>Copy link</button> <a class="btn small" data-tr-li href="#" rel="noopener">LinkedIn</a></span>
     </div>
-    <p class="tr-print-only small">From malavnaik.com/india-eu-trade/, Malav Naik. Information only, not legal, customs or tax advice. The India–EU FTA is signed but not yet in force.</p>
+    <p class="tr-print-only small">From malavnaik.com/india-eu-trade/, Malav Naik<span data-tr-date></span>. Information only, not legal, customs or tax advice. The India–EU FTA is signed but not yet in force.</p>
   </div>
   <template id="tr-pool">{% if include.role %}{% for s in S.sources %}{% unless s.roles contains include.role %}{% include trade/source.html s=s %}{% endunless %}{% endfor %}{% endif %}</template>
 </div>

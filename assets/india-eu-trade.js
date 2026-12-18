@@ -39,10 +39,25 @@ if (typeof document !== "undefined") (function () {
     if (!sectors || !$('[data-panel="' + dir + '"]', sectors)) return; // role pages show one direction only
     $$("[data-dir]", sectors).forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.dir === dir)); });
     $$("[data-panel]", sectors).forEach(function (p) { p.hidden = p.dataset.panel !== dir; });
+    if (fsec) filterSec(fsec); // keep the chosen sector when the direction changes (the switch, or a Lead Finder visitor type)
+  }
+  // One sector at a time: its card(s) plus the "All" card stay; with no card of its own, a note says the "All" card covers it.
+  var fsec = "";
+  function filterSec(id) {
+    fsec = id;
+    $$("[data-fsec]", sectors).forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.fsec === id)); });
+    var mine = 0;
+    $$(".tr-cards > li", sectors).forEach(function (li) {
+      var sec = li.dataset.sector || "out", show = !id || sec === "all" || sec === id;
+      li.hidden = !show;
+      if (id && sec === id && !li.closest("[hidden]")) mine++;
+    });
+    $(".tr-filter-none", sectors).hidden = !id || mine > 0;
   }
   if (sectors) {
     showDir(sectors.dataset.first);
     $$("[data-dir]", sectors).forEach(function (b) { b.addEventListener("click", function () { showDir(b.dataset.dir); }); });
+    $$("[data-fsec]", sectors).forEach(function (b) { b.addEventListener("click", function () { filterSec(b.dataset.fsec); }); });
   }
 
   // ---------- Lead Finder ----------
@@ -54,6 +69,7 @@ if (typeof document !== "undefined") (function () {
     .sort(function (a, b) { return a.dataset.n - b.dataset.n; });
   var list = $(".tr-list", finder), msg = $(".tr-results-msg", finder), tools = $(".tr-tools", finder), more = $(".tr-share-more", finder);
   var chips = $$(".tr-chip", finder);
+  var touched = {}; // steps the visitor has answered (sector and need start on "Any", which counts once tapped or shared)
 
   function valid(k, v) { return !v || !!chip(k, v); }
   function chip(k, v) { return chips.filter(function (c) { return c.dataset.k === k && c.dataset.v === v; })[0]; }
@@ -63,6 +79,7 @@ if (typeof document !== "undefined") (function () {
     var q = new URLSearchParams(location.search), st = {};
     ["role", "sector", "need"].forEach(function (k) { var v = q.get(k) || ""; st[k] = valid(k, v) ? v : ""; });
     if (!st.role && finder.dataset.role) st.role = finder.dataset.role;
+    ["role", "sector", "need"].forEach(function (k) { if (q.get(k) || (k === "role" && st.role)) touched[k] = true; });
     return st;
   }
   function toUrl(st) {
@@ -74,8 +91,15 @@ if (typeof document !== "undefined") (function () {
 
   var items = pool.map(function (c) { return { roles: c.dataset.roles.split(" "), sectors: c.dataset.sectors.split(" "), needs: c.dataset.needs.split(" ") }; });
 
+  function progress() {
+    var keys = ["role", "sector", "need"], done = keys.filter(function (k) { return touched[k]; }).length;
+    keys.forEach(function (k) { $('[data-step="' + k + '"]', finder).classList.toggle("tr-step-done", !!touched[k]); });
+    $(".tr-progress-bar span", finder).style.width = (done / 3 * 100) + "%";
+    $(".tr-progress-t", finder).textContent = done === 3 ? "All 3 steps done: your results are below" : "Step " + (keys.filter(function (k) { return !touched[k]; }).map(function (k) { return keys.indexOf(k) + 1; })[0]) + " of 3";
+  }
   function render(st) {
     chips.forEach(function (c) { c.setAttribute("aria-pressed", String(c.dataset.v === st[c.dataset.k])); });
+    progress();
     list.textContent = "";
     if (!st.role) {
       msg.textContent = "Pick who you are to see your best 3 to 5 places to start.";
@@ -90,6 +114,7 @@ if (typeof document !== "undefined") (function () {
     picked.forEach(function (card, i) {
       var c = card.cloneNode(true);
       if (i >= exact) c.classList.add("tr-broader");
+      else if (i === 0) c.classList.add("tr-best");
       list.appendChild(c);
     });
     tools.hidden = false;
@@ -107,8 +132,13 @@ if (typeof document !== "undefined") (function () {
       next[c.dataset.k] = c.dataset.v;
       if (next.role === state.role && next.sector === state.sector && next.need === state.need) return;
       state = next;
+      touched[c.dataset.k] = true;
       history.pushState(state, "", toUrl(state));
       render(state);
+      // After the last step, bring the results into view if they're below the screen (phones).
+      var res = $("#tr-results");
+      if (c.dataset.k === "need" && state.role && res.getBoundingClientRect().top > window.innerHeight * 0.6)
+        res.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     });
   });
   window.addEventListener("popstate", function () { state = fromUrl(); render(state); });
@@ -118,6 +148,7 @@ if (typeof document !== "undefined") (function () {
       if (!chip("sector", a.dataset.trLead)) return;
       e.preventDefault();
       state = { role: state.role, sector: a.dataset.trLead, need: state.need };
+      touched.sector = true;
       history.pushState(state, "", toUrl(state));
       render(state);
       $("#finder").scrollIntoView();
@@ -143,6 +174,7 @@ if (typeof document !== "undefined") (function () {
   });
   $("[data-tr-print]", finder).addEventListener("click", function () {
     document.documentElement.classList.add("tr-printing");
+    $("[data-tr-date]", finder).textContent = ", saved " + new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
     window.print();
   });
   window.addEventListener("afterprint", function () { document.documentElement.classList.remove("tr-printing"); });
