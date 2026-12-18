@@ -73,15 +73,20 @@
       "name": {{ page.title | jsonify }},
       "description": {{ page.description | jsonify }},
       "url": {{ page_url | jsonify }},{% if page.code_url %}
-      "codeRepository": {{ page.code_url | jsonify }},{% endif %}{% if page.tech %}
+      "codeRepository": {{ page.code_url | jsonify }},{% endif %}{% if page.schema_app %}
+      "targetProduct": { "@type": "WebApplication", "@id": {{ page.schema_app.url | absolute_url | append: "#app" | jsonify }}, "name": {{ page.schema_app.name | jsonify }}, "url": {{ page.schema_app.url | absolute_url | jsonify }} },{% endif %}{% if page.screenshots %}
+      "image": {{ page.screenshots | map: "src" | first | absolute_url | jsonify }},{% endif %}{% if page.tech %}
       "keywords": {{ page.tech | join: ", " | jsonify }},{% endif %}
       "author": { "@id": {{ person_id | jsonify }}, "name": "Malav Naik" }
     }{% endif %}{% if page.web_app %},
+    {%- comment -%} web_app.url: the app's home page when several pages carry the same app (the India–EU role pages), so they all describe one app. {%- endcomment %}
+    {%- assign app_url = page.web_app.url | default: page.url | absolute_url %}
     {
       "@type": "WebApplication",
+      "@id": {{ app_url | append: "#app" | jsonify }},
       "name": {{ page.web_app.name | jsonify }},
       "description": {{ page.description | jsonify }},
-      "url": {{ page_url | jsonify }},
+      "url": {{ app_url | jsonify }},
       "applicationCategory": {{ page.web_app.category | jsonify }},
       "operatingSystem": "Any",
       "isAccessibleForFree": true,
