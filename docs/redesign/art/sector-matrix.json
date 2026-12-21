@@ -1,0 +1,141 @@
+[
+ {
+  "id": "textiles",
+  "name": "Textiles & clothing",
+  "in_eu": {
+   "rate": "up to 12% → 0%",
+   "timing": "From day one"
+  },
+  "eu_in": null,
+  "resources": 1,
+  "fairs": 1
+ },
+ {
+  "id": "leather",
+  "name": "Leather & footwear",
+  "in_eu": {
+   "rate": "up to 17% → 0%",
+   "timing": "From day one"
+  },
+  "eu_in": null,
+  "resources": 0,
+  "fairs": 0
+ },
+ {
+  "id": "gems",
+  "name": "Gems & jewellery",
+  "in_eu": {
+   "rate": "up to 4% → 0%",
+   "timing": "From day one"
+  },
+  "eu_in": {
+   "rate": "Cut; no single rate published",
+   "timing": "Over up to 10 years, mostly 5"
+  },
+  "resources": 1,
+  "fairs": 0
+ },
+ {
+  "id": "marine",
+  "name": "Fish & seafood",
+  "in_eu": {
+   "rate": "Cut; no single rate published",
+   "timing": "Day one to 5 years"
+  },
+  "eu_in": null,
+  "resources": 1,
+  "fairs": 1
+ },
+ {
+  "id": "food",
+  "name": "Food & drink",
+  "in_eu": {
+   "rate": "Cut; no single rate published",
+   "timing": "Day one to 5 years"
+  },
+  "eu_in": {
+   "rate": "Wine (premium): 150% → 20% (+5 more)",
+   "timing": ""
+  },
+  "resources": 2,
+  "fairs": 1
+ },
+ {
+  "id": "chemicals",
+  "name": "Chemicals & plastics",
+  "in_eu": {
+   "rate": "up to 12.8% → 0%",
+   "timing": "From day one"
+  },
+  "eu_in": {
+   "rate": "Chemicals: up to 22% → 0% (+1 more)",
+   "timing": "Day one to 10 years"
+  },
+  "resources": 1,
+  "fairs": 2
+ },
+ {
+  "id": "pharma",
+  "name": "Pharma & medical",
+  "in_eu": {
+   "rate": "up to 6.7% → 0%",
+   "timing": ""
+  },
+  "eu_in": {
+   "rate": "Pharmaceuticals: 11% → 0% (+1 more)",
+   "timing": "Day one to 10 years"
+  },
+  "resources": 1,
+  "fairs": 3
+ },
+ {
+  "id": "machinery",
+  "name": "Machinery & engineering",
+  "in_eu": {
+   "rate": "Cut; no single rate published",
+   "timing": ""
+  },
+  "eu_in": {
+   "rate": "Machinery and electrical equipment: up to 44% → 0% (+2 more)",
+   "timing": "Day one to 10 years"
+  },
+  "resources": 0,
+  "fairs": 1
+ },
+ {
+  "id": "auto",
+  "name": "Cars & parts",
+  "in_eu": {
+   "rate": "Cut; no single rate published",
+   "timing": ""
+  },
+  "eu_in": {
+   "rate": "110% → 10% in quota",
+   "timing": "Gradually"
+  },
+  "resources": 0,
+  "fairs": 1
+ },
+ {
+  "id": "home",
+  "name": "Home décor & crafts",
+  "in_eu": {
+   "rate": "Cut; no single rate published",
+   "timing": ""
+  },
+  "eu_in": null,
+  "resources": 1,
+  "fairs": 2
+ },
+ {
+  "id": "toys",
+  "name": "Toys & sports goods",
+  "in_eu": {
+   "rate": "Cut; no single rate published",
+   "timing": "From day one"
+  },
+  "eu_in": null,
+  "resources": 0,
+  "fairs": 2
+ }
+]
