@@ -1,15 +1,15 @@
 {
- "posts_published": 21,
- "posts_queued": 33,
+ "posts_published": 22,
+ "posts_queued": 32,
  "platforms": {
-  "Blog": 21,
-  "DEV": 13,
-  "LinkedIn": 21,
+  "Blog": 22,
+  "DEV": 14,
+  "LinkedIn": 22,
   "Medium": 5
  },
  "last_post": {
-  "title": "Building a Hybrid Data Warehouse Across SQL Server, PostgreSQL and MongoDB",
-  "url": "https://malavnaik.com/blog/hybrid-data-warehouse-sql-postgres-mongodb/"
+  "title": "Evals Are the New Unit Tests: Why Every LLM Feature Needs an Evaluation Suite",
+  "url": "https://malavnaik.com/blog/evals-are-the-new-unit-tests/"
  },
  "updated": "2026-12-21"
 }
