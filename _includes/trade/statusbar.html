@@ -1,10 +1,22 @@
-{%- comment -%} The status strip under the hero: the steps marked "bar": true in _data/india_eu_trade/status.json, joined by a line
-that is solid up to the last done step. include.timeline: where "Full timeline" links (default: #timeline on the same page). {%- endcomment -%}
+{%- comment -%}
+  Agreement status: every step in _data/india_eu_trade/status.json, done ones solid green, pending ones dashed amber,
+  "You are here" after the last done step, a source link on every step and what each step means underneath.
+  It sits in the hero, so the guide's first screen says whether the deal applies. id="timeline" is linked from elsewhere.
+{%- endcomment -%}
 {%- assign T = site.data.india_eu_trade -%}{%- assign ms = T.status.milestones -%}{%- assign oldest = ms | sort: "verified_on" | first -%}
-<div class="tr-status" aria-label="Where the deal stands">
-  <p class="tr-st-title"><span class="tr-st-pulse" aria-hidden="true"></span>Deal status</p>
-  <ol>{% for m in ms %}{% unless m.bar %}{% continue %}{% endunless %}
-    <li class="tr-st-{{ m.state }}"><span class="tr-st-mark" aria-hidden="true">{% if m.state == "done" %}✓{% endif %}</span><span class="tr-st-text"><b>{{ m.name }}</b> <span class="tr-st-when">{% if m.state == "done" %}{{ m.date | date: "%-d %b %Y" }}{% else %}<span class="sr-only">Not yet: </span>{{ m.expected }}{% endif %}</span></span></li>{% endfor %}
+{%- assign done = ms | where: "state", "done" -%}{%- assign here = done | last -%}{%- assign applies = ms | where: "id", "applies" | first -%}
+{%- assign signed = ms | where: "id", "signed" | first -%}
+<div class="tr-status" id="timeline" aria-labelledby="tr-st-h">
+  <div class="tr-st-head">
+    <div><p class="tr-st-title">Agreement status</p>
+    <h2 id="tr-st-h" class="tr-st-big">{% if applies.state == "done" %}The deal applies{% if applies.date != "" %} since {{ applies.date | date: "%-d %b %Y" }}{% endif %}.{% else %}Signed {{ signed.date | date: "%-d %b %Y" }}. <span>Not in force yet.</span>{% endif %}</h2></div>
+    {% unless applies.state == "done" %}<p class="tr-st-side">Duty cuts start only when the deal starts to apply. {{ applies.expected }}: a target, not a fixed date.</p>{% endunless %}
+  </div>
+  <ol class="tr-steps">{% for m in ms %}
+    <li class="tr-st-{{ m.state }}{% if m.id == here.id %} tr-st-here{% endif %}"><span class="tr-st-when">{% if m.state == "done" %}<span aria-hidden="true">✓ </span>Done{% if m.date != "" %} · {{ m.date | date: "%-d %b %Y" }}{% endif %}{% else %}<span class="sr-only">Not yet: </span>{{ m.expected }}{% endif %}</span><b>{{ m.name }}</b> <a class="tr-st-src" href="{{ m.source_url }}">Source<span class="sr-only">: {{ m.name }}</span></a>{% if m.id == here.id %}<span class="tr-here">You are here</span>{% endif %}</li>{% endfor %}
   </ol>
-  <p class="tr-st-note">Last verified {{ oldest.verified_on | date: "%-d %b %Y" }} on official EU and Indian government pages · <a href="{{ include.timeline | default: '#timeline' }}">Full timeline</a></p>
+  <details class="tr-st-more"><summary>What each step means</summary>
+    <dl>{% for m in ms %}<dt>{{ m.name }}</dt><dd>{{ m.note }} {% include trade/fresh.html d=m.verified_on %}</dd>{% endfor %}</dl>
+  </details>
+  <p class="tr-st-note">Last verified {{ oldest.verified_on | date: "%-d %b %Y" }} on official EU and Indian government pages, and checked again every month by an automatic job.</p>
 </div>

@@ -11,6 +11,8 @@
   <p class="tr-finder-note"><b>What you get:</b> official and well-known places to look, each with steps. <b>What you don't:</b> contact lists, or any promise of buyers, suppliers or leads.</p>
   <div class="tr-picker no-js-hide">
     <p class="tr-progress" aria-hidden="true"><span class="tr-progress-bar"><span></span></span><span class="tr-progress-t">Step 1 of 3</span></p>
+    {%- comment -%} Phones show one step at a time (assets/india-eu-trade.js sets data-cur on the finder; CSS hides the other steps). {%- endcomment %}
+    <p class="tr-phone-nav"><button type="button" class="tr-back" data-tr-back>← Back</button> <span data-tr-picked></span></p>
     <fieldset class="tr-step" data-step="role">
       <legend><span class="tr-step-n">1</span> Who are you?</legend>
       <div class="tr-chips">{% for r in S.roles %}<button type="button" class="tr-chip" data-k="role" data-v="{{ r.id }}" data-dir="{{ r.direction }}" aria-pressed="false">{{ r.name }}<small>{{ r.short }}</small></button>{% endfor %}</div>
@@ -23,6 +25,7 @@
       <legend><span class="tr-step-n">3</span> What do you need?</legend>
       <div class="tr-chips"><button type="button" class="tr-chip" data-k="need" data-v="" aria-pressed="true">Anything</button>{% for n in S.needs %}<button type="button" class="tr-chip" data-k="need" data-v="{{ n.id }}" aria-pressed="false">{{ n.name }}</button>{% endfor %}</div>
     </fieldset>
+    <button type="button" class="btn tr-next-step" data-tr-next>Next</button>
   </div>
   <a class="tr-jump" href="#tr-results" hidden>Show my results <span aria-hidden="true">↓</span></a>
   <div class="tr-results no-js-hide" id="tr-results" aria-live="polite">

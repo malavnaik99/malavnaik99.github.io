@@ -37,6 +37,7 @@ case_shots:
 # Case study page design: _includes/trade/case-study.html (its counts come from the data files; only these two are typed in)
 wide: true
 body_class: tr-page   # India–EU trade design (fonts and colours scoped to .tr-page in assets/site.css)
+theme: light   # the trade design is light only (navy and ivory); the theme button is hidden
 case_study: trade/case-study.html
 lighthouse: { date: 2026-12-18, performance: 98, accessibility: 100, best_practices: 96, seo: 100 }   # Lighthouse 12.8, mobile, live site, the guide /india-eu-trade/ after the second redesign (lowest of 2 runs); see india-eu-trade/README.md
 featured: true

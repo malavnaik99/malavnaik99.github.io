@@ -1,5 +1,5 @@
 {
-  "_help": "Every place the Lead Finder can point to. roles, sectors and needs use the ids listed below (sectors: ids from sectors.json, or \"all\"). cost: free (the source itself says it's free), browse (free to look through, no sign-up), membership (a members' body: joining usually costs money), check (cost not published: check on the site). Fairs have need \"fair\" and an optional next_edition, filled in only when the fair's own site publishes the dates. Guide: india-eu-trade/README.md Each role's \"get_ready\" list is the short \"Get ready\" checklist on its own page (every line needs a source_url).",
+  "_help": "Every place the Lead Finder can point to. roles, sectors and needs use the ids listed below (sectors: ids from sectors.json, or \"all\"). cost: free (the source itself says it's free), browse (free to look through, no sign-up), membership (a members' body: joining usually costs money), check (cost not published: check on the site). Fairs have need \"fair\" and an optional next_edition, filled in only when the fair's own site publishes the dates. Guide: india-eu-trade/README.md Each role's \"get_ready\" list is the short \"Get ready\" checklist on its own page (every line needs a source_url). \"group\": what kind of place a source is (one of the \"groups\" ids); the Resources section sorts the sources by it.",
   "roles": [
     {
       "id": "in-exporter",
@@ -196,11 +196,34 @@
       "name": "Duties & market info"
     }
   ],
+  "groups": [
+    {
+      "id": "discovery",
+      "name": "Partner discovery databases"
+    },
+    {
+      "id": "market",
+      "name": "Duties, rules and market information"
+    },
+    {
+      "id": "council",
+      "name": "Indian export councils and boards"
+    },
+    {
+      "id": "chamber",
+      "name": "Chambers of commerce"
+    },
+    {
+      "id": "fair",
+      "name": "Trade fairs"
+    }
+  ],
   "sources": [
     {
       "id": "een",
       "name": "Enterprise Europe Network: partnering opportunities",
       "url": "https://een.ec.europa.eu/partnering-opportunities",
+      "group": "discovery",
       "what": "The EU's database of companies looking for partners: firms offering products and firms looking for them. The network has 600 member organisations in more than 60 countries, and India has a local contact point.",
       "roles": [
         "in-exporter",
@@ -229,6 +252,7 @@
       "id": "access2markets",
       "name": "Access2Markets: My Trade Assistant",
       "url": "https://trade.ec.europa.eu/access-to-markets/en/my-trade-assistant",
+      "group": "market",
       "what": "The European Commission's official tool for duties, taxes, rules of origin and product rules, for goods going into the EU and EU goods going abroad.",
       "roles": [
         "in-exporter",
@@ -255,6 +279,7 @@
       "id": "cbi",
       "name": "CBI (Netherlands): European market studies",
       "url": "https://www.cbi.eu/market-information",
+      "group": "market",
       "what": "A Dutch government centre that helps small exporters from partner countries sell to Europe. It publishes free studies on European demand and rules, and India is one of its 23 countries for new projects.",
       "roles": [
         "in-exporter"
@@ -279,6 +304,7 @@
       "id": "iucab",
       "name": "IUCAB: find a commercial agent",
       "url": "https://iucab.com/b2b-platform/",
+      "group": "discovery",
       "what": "The global alliance of national commercial-agent associations. Its B2B platform lists over 15,000 independent sales agents who sell for manufacturers abroad.",
       "roles": [
         "in-exporter"
@@ -302,6 +328,7 @@
       "id": "finnpartnership",
       "name": "Finnpartnership: B2B Matchmaking (Finland)",
       "url": "https://finnpartnership.fi/en/find-a-business-partner/matchmaking-companies/",
+      "group": "discovery",
       "what": "A free Finnish matchmaking service. Its database lists checked companies from Africa, Asia, Latin America and Southeast Europe that want Finnish partners.",
       "roles": [
         "in-exporter",
@@ -328,6 +355,7 @@
       "id": "aepc",
       "name": "AEPC: Apparel Export Promotion Council",
       "url": "https://www.aepcindia.com/",
+      "group": "council",
       "what": "India's official body for clothing exporters, with a members directory, export statistics and tariff information.",
       "roles": [
         "in-exporter",
@@ -353,6 +381,7 @@
       "id": "gjepc",
       "name": "GJEPC: Gem & Jewellery Export Promotion Council",
       "url": "https://gjepc.org/",
+      "group": "council",
       "what": "India's official body for gem and jewellery exporters. It runs the IIJS trade shows, buyer-seller meets and a members directory.",
       "roles": [
         "in-exporter",
@@ -379,6 +408,7 @@
       "id": "pharmexcil",
       "name": "Pharmexcil: Pharmaceuticals Export Promotion Council",
       "url": "https://pharmexcil.com/",
+      "group": "council",
       "what": "India's official body for medicine exporters, with a list of member companies and trade enquiries.",
       "roles": [
         "in-exporter",
@@ -404,6 +434,7 @@
       "id": "chemexcil",
       "name": "Chemexcil: Basic Chemicals Export Promotion Council",
       "url": "https://chemexcil.in/",
+      "group": "council",
       "what": "India's official body for chemical, dye and intermediate exporters, with a member directory and a trade enquiry board.",
       "roles": [
         "in-exporter",
@@ -430,6 +461,7 @@
       "id": "apeda",
       "name": "APEDA: Agricultural & Processed Food Products Export Development Authority",
       "url": "https://apeda.gov.in/",
+      "group": "council",
       "what": "The Indian government body for farm and processed food exports. It registers exporters and lists trade enquiries, trade fairs and trade information.",
       "roles": [
         "in-exporter",
@@ -457,6 +489,7 @@
       "id": "mpeda",
       "name": "MPEDA: Marine Products Export Development Authority",
       "url": "https://mpeda.gov.in/",
+      "group": "council",
       "what": "The Indian government body for seafood exports. It lists approved processing plants and cold storages, and offers market analysis tools.",
       "roles": [
         "in-exporter",
@@ -482,6 +515,7 @@
       "id": "spices",
       "name": "Spices Board India",
       "url": "https://www.indianspices.com/",
+      "group": "council",
       "what": "The Indian government body for spice exports. It registers exporters and explains the tests and rules spices must pass for export.",
       "roles": [
         "in-exporter",
@@ -506,6 +540,7 @@
       "id": "epch",
       "name": "EPCH: Export Promotion Council for Handicrafts",
       "url": "https://www.epch.in/",
+      "group": "council",
       "what": "India's official body for handicraft, home décor and gift exporters. It runs the IHGF Delhi Fair, and its services are used by both exporters and importers.",
       "roles": [
         "in-exporter",
@@ -531,6 +566,7 @@
       "id": "dgft",
       "name": "DGFT: Importer-Exporter Code (IEC)",
       "url": "https://www.dgft.gov.in/CP/",
+      "group": "market",
       "what": "India's foreign trade directorate. You need an Importer-Exporter Code (IEC) before you can import or export from India.",
       "roles": [
         "in-exporter",
@@ -555,6 +591,7 @@
       "id": "ifcci",
       "name": "IFCCI: Indo-French Chamber of Commerce & Industry",
       "url": "https://www.ifcci.org.in/",
+      "group": "chamber",
       "what": "A chamber with over 750 members that links French and Indian businesses, with business support services, events and a members directory.",
       "roles": [
         "eu-exporter",
@@ -581,6 +618,7 @@
       "id": "igcc",
       "name": "Indo-German Chamber of Commerce",
       "url": "https://indien.ahk.de/en",
+      "group": "chamber",
       "what": "The German chamber of commerce in India. It offers business advice, business delegations, trade fair services and a members' directory.",
       "roles": [
         "eu-exporter",
@@ -608,6 +646,7 @@
       "id": "fair-heimtextil",
       "name": "Heimtextil, Frankfurt",
       "url": "https://heimtextil.messefrankfurt.com/frankfurt/en.html",
+      "group": "fair",
       "what": "International trade fair for home and contract textiles.",
       "roles": [
         "in-exporter",
@@ -631,6 +670,7 @@
       "id": "fair-ambiente",
       "name": "Ambiente, Frankfurt",
       "url": "https://ambiente.messefrankfurt.com/frankfurt/en.html",
+      "group": "fair",
       "what": "International consumer goods fair.",
       "roles": [
         "in-exporter",
@@ -655,6 +695,7 @@
       "id": "fair-seafood",
       "name": "Seafood Expo Global, Barcelona",
       "url": "https://www.seafoodexpo.com/global/",
+      "group": "fair",
       "what": "The world's largest seafood trade event, with a buyer programme.",
       "roles": [
         "in-exporter",
@@ -679,6 +720,7 @@
       "id": "fair-anuga",
       "name": "Anuga, Cologne",
       "url": "https://www.anuga.com/",
+      "group": "fair",
       "what": "Global trade fair for food and drink.",
       "roles": [
         "in-exporter",
@@ -703,6 +745,7 @@
       "id": "fair-cphi-eu",
       "name": "CPHI Frankfurt",
       "url": "https://www.cphi.com/europe/",
+      "group": "fair",
       "what": "Pharma trade show, 2027 edition in Frankfurt.",
       "roles": [
         "in-exporter",
@@ -727,6 +770,7 @@
       "id": "fair-spielwarenmesse",
       "name": "Spielwarenmesse, Nuremberg",
       "url": "https://www.spielwarenmesse.de/en",
+      "group": "fair",
       "what": "The world's biggest toy fair.",
       "roles": [
         "in-exporter",
@@ -750,6 +794,7 @@
       "id": "fair-ispo",
       "name": "ISPO, Amsterdam",
       "url": "https://www.ispo.com/",
+      "group": "fair",
       "what": "Trade show for the sporting and outdoor goods industry.",
       "roles": [
         "in-exporter",
@@ -773,6 +818,7 @@
       "id": "fair-medica",
       "name": "MEDICA, Düsseldorf",
       "url": "https://www.medica-tradefair.com/",
+      "group": "fair",
       "what": "Trade fair for medical technology and healthcare.",
       "roles": [
         "in-exporter",
@@ -796,6 +842,7 @@
       "id": "fair-hannover",
       "name": "Hannover Messe",
       "url": "https://www.hannovermesse.de/en/",
+      "group": "fair",
       "what": "World trade fair for the manufacturing industry.",
       "roles": [
         "in-exporter",
@@ -821,6 +868,7 @@
       "id": "fair-ihgf",
       "name": "IHGF Delhi Fair",
       "url": "https://www.epch.in/",
+      "group": "fair",
       "what": "India's handicrafts and gifts fair, run by EPCH, where buyers meet Indian makers.",
       "roles": [
         "eu-buyer",
@@ -845,6 +893,7 @@
       "id": "fair-cphi-india",
       "name": "CPHI & PMEC India, Delhi",
       "url": "https://www.cphi.com/india/",
+      "group": "fair",
       "what": "Pharma trade show in Delhi, 2027 edition.",
       "roles": [
         "eu-exporter",

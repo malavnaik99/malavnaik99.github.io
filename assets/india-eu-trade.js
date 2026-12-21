@@ -130,26 +130,50 @@ if (typeof document !== "undefined") (function () {
     if (role && role.dataset.dir) showDir(role.dataset.dir);
   }
 
+  // Phones (CSS, under 641px): one step at a time. cur is the step on show (3 = all done: only the results and a summary).
+  // A shared link with a visitor type opens on the results. On wider screens every step shows and this changes nothing.
+  var KEYS = ["role", "sector", "need"], NEXT = ["Next: your sector", "Next: what you need", "Show my results"], cur = 0;
+  var back = $("[data-tr-back]", finder), nextBtn = $("[data-tr-next]", finder), picked = $("[data-tr-picked]", finder);
+  function step(n) {
+    cur = Math.max(0, Math.min(3, n));
+    finder.dataset.cur = KEYS[cur] || "done";
+    back.hidden = cur === 0;
+    back.textContent = cur === 3 ? "Change my choices" : "← Back";
+    nextBtn.hidden = cur === 3 || (cur === 0 && !state.role);
+    nextBtn.textContent = NEXT[cur] || "";
+    picked.textContent = KEYS.slice(0, cur).map(function (k) { return (state[k] ? chipText(k, state[k]) : (k === "sector" ? "Any sector" : "Anything")) + " ✓"; }).join(" · ");
+  }
+  function phone() { return window.innerWidth < 641; }
+  function advance() {
+    step(cur + 1);
+    if (cur === 3) $("#tr-results").scrollIntoView({ block: "start" });
+    else finder.scrollIntoView({ block: "start" });
+  }
+  back.addEventListener("click", function () { step(cur === 3 ? 0 : cur - 1); });
+  nextBtn.addEventListener("click", advance);
+
   var state = fromUrl();
   render(state);
   showJump();
+  step(state.role && location.search ? 3 : 0);
   chips.forEach(function (c) {
     c.addEventListener("click", function () {
       var next = { role: state.role, sector: state.sector, need: state.need };
       next[c.dataset.k] = c.dataset.v;
-      if (next.role === state.role && next.sector === state.sector && next.need === state.need) return;
+      if (next.role === state.role && next.sector === state.sector && next.need === state.need) { if (phone() && KEYS[cur] === c.dataset.k) advance(); return; }
       state = next;
       touched[c.dataset.k] = true;
       history.pushState(state, "", toUrl(state));
       render(state);
       showJump();
+      if (phone() && KEYS[cur] === c.dataset.k) { advance(); return; }
       // After the last step, bring the results into view if they're below the screen (phones).
       var res = $("#tr-results");
       if (c.dataset.k === "need" && state.role && res.getBoundingClientRect().top > window.innerHeight * 0.6)
         res.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     });
   });
-  window.addEventListener("popstate", function () { state = fromUrl(); render(state); showJump(); });
+  window.addEventListener("popstate", function () { state = fromUrl(); render(state); showJump(); step(state.role ? 3 : 0); });
   // "Find leads for …" on a sector card: keep the visitor's other choices, set the sector, go to the results.
   $$("[data-tr-lead]").forEach(function (a) {
     a.addEventListener("click", function (e) {

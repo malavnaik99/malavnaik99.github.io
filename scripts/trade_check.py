@@ -126,6 +126,8 @@ def check(d, today=None):
             errors.append(f"{w}: sectors must be \"all\" or ids from sectors.json")
         if s.get("cost") not in COSTS:
             errors.append(f"{w}: cost must be one of {sorted(COSTS)}")
+        if s.get("group") not in {g["id"] for g in src.get("groups", [])}:
+            errors.append(f"{w}: group must be one of the ids in sources.json \"groups\"")
         if not 1 <= len(s.get("steps", [])) <= 4:
             errors.append(f"{w}: give 1 to 4 \"how to use it\" steps")
         dated(w, s)
@@ -241,11 +243,11 @@ def self_test():
     bad["status"]["milestones"][0]["state"] = "maybe"
     bad["sectors"]["cards"][1]["rates"][0]["after_pct"] = 50
     s = bad["sources"]["sources"][0]
-    s["url"], s["cost"], s["verified_on"] = "http://insecure.example", "cheap", "2020-01-01"
+    s["url"], s["cost"], s["verified_on"], s["group"] = "http://insecure.example", "cheap", "2020-01-01", "misc"
     bad["sources"]["sources"].append(dict(good["sources"]["sources"][1]))
     e, stale = check(bad, today=datetime.date(2026, 12, 17))
     text = "\n".join(e)
-    for want in ("state must be", "after_pct must be", "url must be an https", "cost must be", "used twice"):
+    for want in ("state must be", "after_pct must be", "url must be an https", "cost must be", "group must be", "used twice"):
         assert want in text, f"self-test: the check missed '{want}'"
     assert any("2020-01-01" in x for x in stale), "self-test: the 90-day check missed an old record"
     assert any("een.ec.europa.eu" in u for u in urls(good)), "self-test: link list is missing sources"

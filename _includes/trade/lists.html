@@ -1,17 +1,14 @@
-{%- comment -%} Every source, with steps, in the page itself (works without JavaScript, and search engines read it). include.role: only that role's sources; otherwise all of them, each once.
-The heading gives the total and how it splits, so "27 sources" (the case study) and the two lists (places to find partners + trade fairs) always add up. {%- endcomment -%}
+{%- comment -%} Every source, with steps, in the page itself (works without JavaScript, and search engines read it), sorted by what kind
+of place it is ("group" in sources.json, in the order of its "groups" list). include.role: only that role's sources; otherwise all,
+each once. The Lead Finder also reads its results from these cards (.tr-role-list .tr-src). The heading gives the total. {%- endcomment -%}
 {%- assign S = site.data.india_eu_trade.sources -%}
 {%- if include.role %}{% assign mine = S.sources | where_exp: "s", "s.roles contains include.role" %}{% else %}{% assign mine = S.sources %}{% endif %}
-{%- assign leads = mine | where_exp: "s", "s.needs.first != 'fair'" %}{% assign fairs = mine | where_exp: "s", "s.needs.first == 'fair'" %}
-<h3 class="tr-lists-h">All {{ mine.size }} resources{% if include.role %} for you{% endif %}, with steps</h3>
-<p class="tr-lists-sub small">{{ leads.size }} partner-discovery resources{% if fairs.size > 0 %} plus {{ fairs.size }} trade fair{% if fairs.size != 1 %}s{% endif %}{% endif %}. The Lead Finder above picks the best 3 to 5 for you.</p>
+<p class="tr-lists-sub">{{ mine.size }} {% if include.role %}places for you{% else %}places{% endif %}, each with steps, a cost note, an official link and the date it was checked. The Lead Finder above picks the best 3 to 5.</p>
+<div class="tr-groups">
+{%- for g in S.groups %}{% assign these = mine | where: "group", g.id %}{% if these.size == 0 %}{% continue %}{% endif %}
 <details class="tr-role-list" open>
-  <summary><h4>Partner-discovery resources <span class="muted small">({{ leads.size }})</span></h4></summary>
-  <ul class="tr-list">{% for s in leads %}{% include trade/source.html s=s %}{% endfor %}</ul>
+  <summary><h3>{{ g.name }} <span class="tr-count">{{ these.size }}</span></h3></summary>
+  <ul class="tr-list">{% for s in these %}{% include trade/source.html s=s %}{% endfor %}</ul>
 </details>
-{%- if fairs.size > 0 %}
-<details class="tr-role-list" open>
-  <summary><h4>Trade fairs <span class="muted small">({{ fairs.size }})</span></h4></summary>
-  <ul class="tr-list">{% for s in fairs %}{% include trade/source.html s=s %}{% endfor %}</ul>
-</details>
-{%- endif %}
+{%- endfor %}
+</div>

@@ -3,62 +3,73 @@
   Text that differs per page (h1, lede, intro) comes from the page's front matter; every fact comes from _data/india_eu_trade/.
   page.trade_role (or include.role): the visitor type a role page is for. It preselects the Lead Finder, shows only that
   direction of duties, the role's "Get ready" checklist and its own FAQ questions (faq.html), so each role page is its own page.
-  Order, most useful first: hero → (main page) the four journeys / (role page) get ready → Lead Finder → where the deal
-  stands and the key figures → duties by sector → how it's checked → questions → next steps.
-  Section ids (#journeys #finder #understand #timeline #sectors #trust #faq) are linked from other pages: keep them.
+  Order (Dec 2026 redesign, docs/redesign/DESIGN-BRIEF.md): navy hero with the corridor map and the agreement status →
+  the key figures → (main page) the four journeys / (role page) get ready → Lead Finder → duties by sector (chart and
+  overview on the main page, then the sector cards) → resources by kind → how it's checked → questions → next steps.
+  Section ids (#journeys #finder #understand #timeline #sectors #resources #trust #faq) are linked from other pages: keep them.
 {%- endcomment -%}
 {%- assign T = site.data.india_eu_trade -%}{%- assign applies = T.status.milestones | where: "id", "applies" | first -%}{%- assign rid = include.role | default: page.trade_role -%}{%- assign role = nil -%}{%- if rid -%}{%- assign role = T.sources.roles | where: "id", rid | first -%}{%- endif -%}
 <div class="tr" data-tr>
 <section class="tr-hero" aria-labelledby="tr-h1">
   <div class="tr-hero-copy">
-    <p class="tr-eyebrow">{% if role %}<a href="{{ '/india-eu-trade/' | relative_url }}">India–EU Trade Deal</a> <span aria-hidden="true">/</span> {{ role.name }}{% else %}India <span aria-hidden="true">×</span><span class="sr-only">and</span> Europe <span aria-hidden="true">·</span> Free trade agreement guide{% endif %}</p>
+    <p class="tr-eyebrow">{% if role %}<a href="{{ '/india-eu-trade/' | relative_url }}">India–EU Trade Deal</a> <span aria-hidden="true">/</span> {{ role.name }}{% else %}India <span aria-hidden="true">×</span><span class="sr-only">and</span> European Union <span aria-hidden="true">·</span> Free trade agreement guide{% endif %}</p>
     <h1 id="tr-h1">{{ page.h1 }}</h1>
     <p class="tr-lede">{{ page.lede }}</p>
-    <p class="tr-cta">{% if role %}<a class="btn btn-accent" href="#finder">Find partners</a> <a class="btn" href="#sectors">See what changes</a>{% else %}<a class="btn btn-accent" href="#journeys">Explore trade opportunities</a> <a class="btn" href="#finder">Find buyers &amp; suppliers</a>{% endif %}</p>
+    <p class="tr-cta">{% if role %}<a class="btn btn-accent" href="#finder">Find partners</a> <a class="btn" href="#sectors">See what changes</a>{% else %}<a class="btn btn-accent" href="#finder">Open the Lead Finder</a> <a class="btn" href="#sectors">What changes for my sector</a>{% endif %}</p>
   </div>
-  {% include trade/hero-flow.html %}
+  <figure class="tr-hero-fig">
+    <picture><source media="(max-width: 700px)" srcset="{{ '/assets/art/corridor-m.svg' | relative_url }}"><img src="{{ '/assets/art/corridor.svg' | relative_url }}" width="960" height="560" alt="Map from Europe to India: the 27 EU countries shaded blue, India shaded amber, joined by a dotted line from Brussels, where the deal was signed, to New Delhi."></picture>
+  </figure>
   {% include trade/statusbar.html %}
 </section>
 
-<nav class="tr-onpage noprint" aria-label="On this page">{% unless role %}<a href="#journeys">Your journey</a>{% endunless %}<a href="#finder">Lead Finder</a><a href="#understand">Where it stands</a><a href="#sectors">Duties by sector</a><a href="#trust">How it's checked</a><a href="#faq">Questions</a></nav>
+<nav class="tr-onpage noprint" aria-label="On this page">{% unless role %}<a href="#journeys">Your direction</a>{% endunless %}<a href="#understand">In numbers</a><a href="#sectors">Duties by sector</a><a href="#resources">Resources</a><a href="#trust">Sources &amp; method</a><a href="#faq">Questions</a><a class="tr-onpage-lf" href="#finder">Lead Finder</a></nav>
+
+<section class="tr-part tr-numbers" id="understand" aria-labelledby="understand-h">
+  <h2 id="understand-h" class="sr-only">The deal in numbers</h2>
+  {% include trade/figures.html %}
+  <details class="tr-30s"><summary>The deal in 30 seconds</summary>{% include trade/summary.html %}</details>
+  {% if role %}<h3>What's in it for you</h3>
+  {% include trade/roles.html role=rid %}{% endif %}
+</section>
 
 {% if role %}
 {% if page.intro %}<div class="tr-intro prose">{{ page.intro | markdownify }}</div>{% endif %}
 {% include trade/ready.html role=role %}
 {% else %}
 <section class="tr-part" id="journeys" aria-labelledby="journeys-h">
-  <p class="tr-kicker">01 · Start here</p>
+  <p class="tr-kicker">01 · Your direction</p>
   <h2 id="journeys-h">Which way are you trading?</h2>
-  <p class="tr-part-lede">Four guides, one for each side of the trade. Each shows only the duties that matter to you, a short checklist and the best places to find partners.</p>
+  <p class="tr-part-lede">Four guides, one for each side of the trade. Each shows only the duties that apply in your direction, a short checklist and the best places to find partners.</p>
   {% include trade/roles.html %}
 </section>
 {% endif %}
 
 <section class="tr-part" id="finder" aria-labelledby="finder-h">
-  <p class="tr-kicker">{% if role %}01{% else %}02{% endif %} · Lead Finder</p>
-  <h2 id="finder-h">Find buyers, suppliers, agents and trade fairs</h2>
-  <p class="tr-part-lede">Three taps: who you are, your sector, what you need. You get the best official and well-known places to start, each with steps. No sign-up.</p>
+  <p class="tr-kicker">{% if role %}01{% else %}02{% endif %} · Lead Finder · no sign-up</p>
+  <h2 id="finder-h">Three choices. Your best places to start.</h2>
+  <p class="tr-part-lede">Who you are, your sector, what you need: you get the best official and well-known places to start, each with steps. No sign-up.</p>
   {% include trade/finder.html role=rid %}
-  {% include trade/lists.html role=rid %}
-</section>
-
-<section class="tr-part" id="understand" aria-labelledby="understand-h">
-  <p class="tr-kicker">{% if role %}02{% else %}03{% endif %} · Where it stands</p>
-  <h2 id="understand-h">{% if applies.state == "done" %}The deal now applies{% else %}Signed, but not in force yet{% endif %}</h2>
-  {% include trade/timeline.html %}
-  <h3>The deal in numbers</h3>
-  {% include trade/figures.html %}
-  <h3>In 30 seconds</h3>
-  {% include trade/summary.html %}
-  {% if role %}<h3>What's in it for you</h3>
-  {% include trade/roles.html role=rid %}{% endif %}
 </section>
 
 <section class="tr-part" id="sectors" aria-labelledby="sectors-h">
-  <p class="tr-kicker">{% if role %}03{% else %}04{% endif %} · Duties by sector</p>
-  <h2 id="sectors-h">What changes for my sector?</h2>
-  <p class="tr-part-lede">Duty is the tax paid on goods when they cross the border. Each card shows the official headline rate today and the negotiated rate once the deal applies. Some cuts come in steps over several years, some only within a quota, and some products are left out. Your exact product can differ.</p>
+  <p class="tr-kicker">{% if role %}02{% else %}03{% endif %} · Duties by sector</p>
+  <h2 id="sectors-h">Today's duty, and the negotiated one.</h2>
+  <p class="tr-part-lede">Duty is the tax paid on goods when they cross the border. The figures are official headline rates, usually upper limits, today and once the deal applies. Some cuts come in steps over several years, some only within a quota, and some products are left out. Your exact product can differ.</p>
+  {% unless role %}<figure class="tr-chart">
+    <picture><source media="(max-width: 700px)" srcset="{{ '/assets/art/tariffs-m.svg' | relative_url }}"><img src="{{ '/assets/art/tariffs.svg' | relative_url }}" width="960" height="766" loading="lazy" alt="Dot chart: today's headline duty and the negotiated duty for every product group with a published figure. EU duties on Indian textiles, leather, gems, chemicals and medical devices fall to 0%. India's duties on EU machinery, chemicals, plastics, medicines and processed food fall to 0%; cars from 110% to 10% within a quota; wine from 150% to 20 or 30%; spirits to 40%; beer to 50%."></picture>
+    <figcaption>Only product groups with a published figure are drawn. Sources: European Commission Q&amp;A and factsheet; Government of India factsheet. Where they differ, the sector card below says so.</figcaption>
+  </figure>
+  <h3>Sector overview</h3>
+  {% include trade/matrix.html %}
+  <h3>Every sector, with notes and sources</h3>{% endunless %}
   {% include trade/sectors.html dir=role.direction only=role %}
+</section>
+
+<section class="tr-part" id="resources" aria-labelledby="resources-h">
+  <p class="tr-kicker">{% if role %}03{% else %}04{% endif %} · Resources</p>
+  <h2 id="resources-h">{% if role %}Every place for you, sorted by what it does{% else %}Every place, sorted by what it does{% endif %}</h2>
+  {% include trade/lists.html role=rid %}
 </section>
 
 {% include trade/trust.html %}
