@@ -16,16 +16,16 @@
 
 :root {
   /* Light = the home page's look (Dec 2026): warm ivory, ink, one cobalt accent, stone for decoration only.
-     Text pairs pass 4.5:1: ink 15:1, #5F5B55 5.8:1, cobalt 4.75:1 on ivory. --band: the full-width ink sections. */
+     Text pairs pass 4.5:1: ink 15:1, #5F5B55 5.8:1, cobalt #2A4FD6 5.7:1 on ivory (5.0:1 on tinted tags and the paper band). --band: the full-width ink sections. */
   color-scheme: light;
-  --bg: #F1EEE7; --card: #FFFFFF; --line: #D6D0C4; --text: #171A20; --muted: #5F5B55; --sub: #3A3833; --label: #315BEA;
-  --accent: #315BEA; --accent-hover: #1F3FB8; --on-accent: #FFFFFF; --live: #047857; --header: rgba(241,238,231,.92); --soft: rgba(49,91,234,.08);
+  --bg: #F1EEE7; --card: #FFFFFF; --line: #D6D0C4; --text: #171A20; --muted: #5F5B55; --sub: #3A3833; --label: #2A4FD6;
+  --accent: #2A4FD6; --accent-hover: #1F3FB8; --on-accent: #FFFFFF; --live: #047857; --header: rgba(241,238,231,.92); --soft: rgba(49,91,234,.08);
   --glass: rgba(23,26,32,.03); --glass-line: #D6D0C4; --kbd: #FFFFFF;
   --paper2: #EAE6DC; --stone: #B7A58B; --band: #171A20;
   --c-key: #8b2fb3; --c-str: #116329; --c-com: #6a6f78; --c-num: #9a4b00; --c-fn: #1D4ED8;
   --ring1: rgba(49,91,234,.28);
   --palette: #FFFFFF; --palette-shadow: none;
-  --dg-n: #64748B; --dg-n-bg: #F1F4F9; --dg-ok: #047857; --dg-ok-bg: #E3F7EE; --dg-warn: #B45309; --dg-warn-bg: #FEF3DA;
+  --dg-n: #5B6880; --dg-n-bg: #F1F4F9; --dg-ok: #047857; --dg-ok-bg: #E3F7EE; --dg-warn: #B45309; --dg-warn-bg: #FEF3DA;
   --dg-bad: #B91C1C; --dg-bad-bg: #FDE8E8; --dg-user: #1D4ED8; --dg-user-bg: #E2EAFE;
   --font: Inter, "Inter Fallback", system-ui, sans-serif;
   --font-head: var(--font); /* small interface headings; h1–h3 use the serif */
@@ -1568,7 +1568,7 @@ body.tr-page { --tr-eu: #1F4E8C; --tr-in: #8A6430; --tr-amber: #B88B50; --tr-nav
   .tr-cta .btn { flex: 1 1 100%; }
   .tr-step .tr-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .tr-chip { font-size: .84rem; padding: .45rem .65rem; }
-  .tr-filter { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -24px; padding-right: 24px; } .tr-fchip { flex: none; }
+  .tr-filter { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: calc(-1 * var(--pad)); padding-right: var(--pad); } .tr-fchip { flex: none; }
   .tr-next { padding: 1.6rem 1.2rem; }
   .tr-part { padding-top: 2.6rem; }
 }
@@ -1924,7 +1924,7 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, summary:focus-visible
 .hm-method ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 2px solid var(--text); }
 .hm-method li { padding: 20px 20px 0; border-left: 1px solid #C9C2B4; }
 .hm-method li:first-child { padding-left: 0; border-left: 0; }
-.hm-method li .hm-k { color: #2A4FD6; margin: 0; } /* a little deeper than the cobalt: 4.5:1 on this darker band */
+.hm-method li .hm-k { color: var(--accent); margin: 0; }
 .hm-method h3 { margin: 8px 0 8px; font-size: 1.8rem; }
 .hm-method p { margin: 0; font-size: .9rem; color: var(--sub); }
 

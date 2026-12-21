@@ -302,3 +302,22 @@ already updates. `MAINTENANCE.md` would gain a "Redesign: if a chart looks wrong
 10. "Run by" and "Official / independent" for the 27 trade sources: **not added**; each needs checking on the web first. Still open. Sources got a `group` field instead (what kind of place it is).
 11. Fonts: Instrument Serif and Newsreader added; Source Serif 4 retired. Inter Tight stays (the rest of the site uses it).
 12. Demos moved off the home page; they stay in Labs, linked from each project.
+
+## Jan 2027: one design system for the whole site, with dark and light themes
+
+At Malav's request the home page became the single design reference for every page (his "Approve plan" on the unification
+plan). What changed:
+- Tokens at the top of `assets/site.css`: light = the home page (ivory #F1EEE7, ink #171A20, cobalt #2A4FD6, stone for
+  decoration, ink bands `--band`); dark = the same design at night (#121418, charcoal #1B1E24, text #F2F1EC, grey #A3A6AE,
+  cobalt #7C97FF, bands #0A0B0D). The light cobalt moved from #315BEA to #2A4FD6 so links pass 4.5:1 on tinted tags and the
+  paper band too. Every text pair was checked; an automated scan of 31 pages × 2 themes × 4 widths found no failures.
+- One theme controller: the head script in `_layouts/default.html` (saved choice, else system setting; runs before the
+  stylesheet, so no flash) and the button in `assets/site.js` (toggle with aria-pressed, follows a system change while no
+  choice is saved, 150 ms fade only without reduced motion). The `theme: light` front-matter lock was removed.
+- Every page: Instrument Serif h1–h3 and big numbers, mono labels, square outlined buttons, cobalt focus ring, the ink
+  contact footer; no rounded corners or decorative shadows outside the exceptions below. The trade guide and Cost Rental
+  use the shared tokens (India keeps amber; Cost Rental keeps its urgency colours, with a dark version).
+- Exceptions kept on purpose: the BREAK RSA game screen, Free Parking's road-sign colours and dusk sun panel, white map
+  pop-ups, the résumé's print layout.
+- Charts from `scripts/make_art.mjs` have light and dark versions (`_includes/art.html` shows the matching one).
+- Inter Tight and Newsreader are no longer loaded (Inter Tight remains only for `scripts/make_og_images.py`).

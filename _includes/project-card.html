@@ -59,7 +59,7 @@ and "Screens" (only if the project lists screenshots). Without JavaScript every 
       {%- when "results" %}{% include charts/{{ p.chart }}.html %}
       {%- when "try" %}{% include sandbox-{{ p.sandbox }}.html %}
       {%- else %}
-      <ul class="pshots">{% for shot in p.screenshots %}<li><img src="{{ shot.src | relative_url }}" alt="{{ shot.alt | escape }}" width="{{ shot.width }}" height="{{ shot.height }}" loading="lazy" decoding="async"></li>{% endfor %}</ul>
+      <ul class="pshots" tabindex="0" aria-label="Screenshots (scroll sideways)">{% for shot in p.screenshots %}<li><img src="{{ shot.src | relative_url }}" alt="{{ shot.alt | escape }}" width="{{ shot.width }}" height="{{ shot.height }}" loading="lazy" decoding="async"></li>{% endfor %}</ul>
       {%- endcase %}
     </div>
     {%- endfor %}
