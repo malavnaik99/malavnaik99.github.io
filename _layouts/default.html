@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 {%- comment -%} The one theme controller, part 1 (part 2 is the button in assets/site.js). Runs before anything paints, so a page never
   flashes the wrong theme: the visitor's saved choice, else their system setting. {%- endcomment %}
-  <script>(function(d){var t;try{t=localStorage.getItem("theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js")})(document.documentElement)</script>
+  {%- comment -%} Phone browser bar colour = the page background (--bg in assets/site.css; scripts/check_tokens.py checks they match). {%- endcomment %}
+  <meta name="theme-color" content="#F1EEE7" data-light="#F1EEE7" data-dark="#121418">
+  <script>(function(d){var t;try{t=localStorage.getItem("theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");var m=d.querySelector('meta[name="theme-color"]');m.content=m.dataset[t]})(document.documentElement)</script>
   {%- comment -%} jekyll-seo-tag's own JSON-LD is cut off here; _includes/schema.html writes the structured data instead. {%- endcomment -%}
   {%- comment -%} <title> is written here, not by the plugin: exactly the full branding title on the home and About pages (Malav's fixed rule in CLAUDE.md), "<page> | Malav Naik" elsewhere (short enough not to be cut off in Google). A post can set seo_title for a shorter tab/Google title. {%- endcomment %}
   <title>{% if page.url == "/" or page.url == "/about/" %}{{ site.title | escape }}{% else %}{{ page.seo_title | default: page.title | escape }} | Malav Naik{% endif %}</title>
@@ -50,6 +52,8 @@
   <header class="site-header">
     <div class="container">
       <a class="brand" href="{{ '/' | relative_url }}"><span class="avatar"><img src="{{ '/images/malav-naik-avatar.jpg' | relative_url }}" alt="" width="36" height="36"></span><span class="brand-name">Malav Naik</span></a>
+      {%- comment -%} Menu button before the menu in the page order, so Tab goes from it straight into the open menu (CSS shows it on the right). {%- endcomment %}
+      <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
       <nav class="site-nav" id="site-nav" aria-label="Main">
         <ul>
         {%- comment -%} Toolkit and Journey stay on the home page (/#toolkit, /#journey still work); they are no longer menu items. {%- endcomment %}
@@ -70,7 +74,6 @@
       {%- comment -%} Google Translate's proxy shows this same page in Gujarati: no script or cookies on this site. {%- endcomment %}
       <a class="icon-btn lang-btn notranslate" translate="no" href="https://malavnaik-com.translate.goog{{ page.url }}?_x_tr_sl=en&amp;_x_tr_tl=gu&amp;_x_tr_hl=gu" lang="gu" hreflang="gu" rel="nofollow" title="Read this page in Gujarati (Google Translate)">ગુજરાતી</a>
       <a class="btn btn-accent header-resume" href="{{ '/resume/' | relative_url }}">Résumé</a>
-      <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
     </div>
   </header>
   <main id="main">
@@ -80,11 +83,17 @@
     <div class="container">
       <p class="label">Contact</p>
       <a class="email" href="mailto:{{ site.data.identity.email }}">{{ site.data.identity.email }}</a>
-      <ul>{% include profile-links.html %}</ul>
-      <ul class="small"><li><a href="{{ '/about/' | relative_url }}">About</a></li><li><a href="{{ '/contact/' | relative_url }}">Contact</a></li><li><a href="{{ '/now/' | relative_url }}">Now</a></li><li><a href="{{ '/feed.xml' | relative_url }}">RSS</a></li><li><a href="{{ '/privacy/' | relative_url }}">Privacy</a></li><li>© {{ site.time | date: "%Y" }} Malav Naik</li></ul>
-      <p class="launch-badge"><a href="https://websitelaunches.com/site/malavnaik.com" target="_blank" rel="noopener"><img class="badge-dark" src="https://websitelaunches.com/badge/malavnaik.com.svg?theme=dark" alt="Established online - Public launch record" width="255" height="55" loading="lazy" onerror="this.parentNode.classList.add('badge-off')"><img class="badge-light" src="https://websitelaunches.com/badge/malavnaik.com.svg" alt="Established online - Public launch record" width="255" height="55" loading="lazy" onerror="this.parentNode.classList.add('badge-off')"><span class="badge-text">Established online · Public launch record ↗</span></a></p>
-      <svg class="footer-mark" viewBox="0 0 48 32" aria-hidden="true" focusable="false"><path d="M4 26 V6 L14 17 L24 6 V26 V6 L40 26 V6" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="40" cy="6" r="3.4" fill="#34D399"/></svg>
-      <div class="footer-wordmark notranslate" translate="no" aria-hidden="true">MALAV NAIK</div>
+      <p class="footer-id">{{ site.data.identity.job_title }} · {{ site.data.identity.location.city }}, {{ site.data.identity.location.country }}</p>
+      {%- comment -%} "Site" reuses the header's list (nav, above), so the two menus can't drift apart. Profiles appear once, here. {%- endcomment %}
+      <div class="footer-cols">
+        <nav aria-label="Footer"><p class="label">Site</p><ul>{% for item in nav %}{% assign p = item | split: "|" %}<li><a href="{{ p[0] | relative_url }}">{{ p[1] }}</a></li>{% endfor %}<li><a href="{{ '/resume/' | relative_url }}">Résumé</a></li></ul></nav>
+        <div><p class="label">Elsewhere</p><ul>{% include profile-links.html %}</ul></div>
+        <div><p class="label">More</p><ul><li><a href="{{ '/contact/' | relative_url }}">Contact</a></li><li><a href="{{ '/now/' | relative_url }}">Now</a></li><li><a href="{{ '/feed.xml' | relative_url }}">RSS</a></li><li><a href="{{ '/privacy/' | relative_url }}">Privacy</a></li></ul></div>
+      </div>
+      <div class="footer-base">
+        <p>© {{ site.time | date: "%Y" }} Malav Naik</p>
+        <p class="launch-badge"><a href="https://websitelaunches.com/site/malavnaik.com" target="_blank" rel="noopener"><img src="https://websitelaunches.com/badge/malavnaik.com.svg?theme=dark" alt="Established online - Public launch record" width="255" height="55" loading="lazy" onerror="this.parentNode.classList.add('badge-off')"><span class="badge-text">Established online · Public launch record ↗</span></a></p>
+      </div>
     </div>
   </footer>
   <script src="{{ '/assets/site.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>

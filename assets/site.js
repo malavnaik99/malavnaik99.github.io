@@ -18,6 +18,7 @@
     var setTheme = function (t, save) {
       root.classList.add("theme-fade"); // a short fade (none with reduced motion), removed so it never slows other changes
       root.dataset.theme = t; sync();
+      var bar = $('meta[name="theme-color"]'); if (bar) bar.content = bar.dataset[t]; // phone browser bar follows the theme
       if (save) try { localStorage.setItem("theme", t); } catch (e) {}
       setTimeout(function () { root.classList.remove("theme-fade"); }, 250);
     };
@@ -36,8 +37,7 @@
     langBtn.textContent = "English"; langBtn.lang = "en"; langBtn.hreflang = "en"; langBtn.title = "Back to the English page";
     langBtn.href = original;
     langBtn.addEventListener("click", function (e) { e.preventDefault(); location.href = original.split("#")[0] + location.hash; });
-    // Malav's own spelling of his name is માલવ નાયક: set it on the wordmarks, and correct Google's "નાઈક" wherever it translates the name.
-    $$(".wordmark, .footer-wordmark").forEach(function (w) { w.textContent = "માલવ નાયક"; w.lang = "gu"; });
+    // Malav's own spelling of his name is માલવ નાયક: correct Google's "નાઈક" wherever it translates the name.
     var fixName = function () {
       var walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
       while ((n = walk.nextNode())) if (/નાઈક/.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/નાઈક/g, "નાયક");
@@ -51,9 +51,15 @@
     x: "language translate gujarati english ગુજરાતી", run: function () { langBtn.click(); } });
 
   var menuBtn = $(".menu-btn"), nav = $("#site-nav");
-  if (menuBtn && nav) menuBtn.addEventListener("click", function () {
-    menuBtn.setAttribute("aria-expanded", nav.classList.toggle("open"));
-  });
+  if (menuBtn && nav) {
+    // Phone menu: the button says "Close" while open; Escape, choosing a link or widening the window past the fold closes it.
+    var setMenu = function (open) { nav.classList.toggle("open", open); menuBtn.setAttribute("aria-expanded", String(open)); menuBtn.textContent = open ? "Close" : "Menu"; };
+    menuBtn.addEventListener("click", function () { setMenu(!nav.classList.contains("open")); });
+    nav.addEventListener("click", function (e) { if (e.target.closest("a")) setMenu(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && nav.classList.contains("open")) { setMenu(false); menuBtn.focus(); } });
+    var wide = window.matchMedia && matchMedia("(min-width: 881px)"); // same fold as the CSS (.menu-btn shows below 881px)
+    if (wide && wide.addEventListener) wide.addEventListener("change", function (e) { if (e.matches) setMenu(false); });
+  }
 
   // Everything below waits one turn, so the browser can lay out and paint the page in between: two short tasks
   // instead of one long one keeps the page responsive while it loads (and Lighthouse's blocking time near zero).
