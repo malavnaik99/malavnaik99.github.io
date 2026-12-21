@@ -1,0 +1,104 @@
+// Theme, header and footer test in a real browser (run by hand after design changes; needs Playwright + Chromium).
+//   node scripts/theme_test.js http://localhost:4000      (a local build)   or   node scripts/theme_test.js https://malavnaik.com
+// Checks, on representative pages, in both themes, at phone / tablet / laptop / large widths:
+//   the theme is set before the page body exists (no flash of the wrong theme), nothing sticks out sideways,
+//   no script errors, readable text in the header and footer, and the current page is marked in the menu.
+// Then: the choice is remembered across pages and reloads, the system setting is followed until the visitor chooses,
+// and the phone menu opens, says "Close", and closes with Escape. Prints PASS/FAIL lines; exit 1 on any failure.
+const { chromium } = require("playwright");
+
+const BASE = (process.argv[2] || "http://localhost:4000").replace(/\/$/, "");
+const PAGES = ["/", "/work/", "/labs/", "/writing/", "/ireland-guides/", "/about/", "/resume/", "/blog/azure-sql-migration-25-percent/",
+  "/projects/india-eu-trade/", "/india-eu-trade/", "/cost-rental/", "/free-parking/", "/labs/rsa/", "/rent/", "/permits-2025/", "/now/"];
+const WIDTHS = [375, 768, 1280, 1680];
+const BG = { light: "rgb(241, 238, 231)", dark: "rgb(18, 20, 24)" };
+// Requests this test can't control (outside hosts blocked in some networks): not site errors.
+const IGNORE = /Failed to load resource|ERR_|net::|gc\.zgo\.at|websitelaunches|cloudflareinsights|tile\.openstreetmap|jsdelivr|youtube/i;
+
+let failed = 0;
+const check = (ok, what) => { if (!ok) failed++; if (!ok || process.env.VERBOSE) console.log((ok ? "PASS " : "FAIL ") + what); };
+
+// Contrast ratio of two "rgb(...)" colours (WCAG formula).
+const contrast = (a, b) => {
+  const lum = (c) => { const v = c.match(/[\d.]+/g).slice(0, 3).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+  const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05);
+};
+
+(async () => {
+  const browser = await chromium.launch();
+  for (const theme of ["light", "dark"]) {
+    for (const width of WIDTHS) {
+      const ctx = await browser.newContext({ viewport: { width, height: 900 } });
+      await ctx.addInitScript((t) => {
+        try { localStorage.setItem("theme", t); } catch (e) {}
+        // Record the theme at the moment <body> appears: if it is already right, the page never paints the wrong one.
+        new MutationObserver((m, o) => { if (document.body) { window.__themeAtBody = document.documentElement.dataset.theme; o.disconnect(); } })
+          .observe(document, { childList: true, subtree: true });
+      }, theme);
+      const page = await ctx.newPage();
+      const errors = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      page.on("console", (m) => { if (m.type() === "error" && !IGNORE.test(m.text())) errors.push(m.text()); });
+      for (const path of PAGES) {
+        const where = `${path} ${theme} ${width}px`;
+        errors.length = 0;
+        const res = await page.goto(BASE + path, { waitUntil: "load" });
+        check(res && res.ok(), `${where}: page loads`);
+        const r = await page.evaluate(() => {
+          const cs = (sel, prop) => { const el = document.querySelector(sel); return el ? getComputedStyle(el)[prop] : null; };
+          const visibleBg = (el) => { for (; el; el = el.parentElement) { const b = getComputedStyle(el).backgroundColor; if (!/rgba\(0, 0, 0, 0\)|transparent/.test(b)) return b; } return getComputedStyle(document.body).backgroundColor; };
+          const pair = (sel) => { const el = document.querySelector(sel); return el ? [getComputedStyle(el).color, visibleBg(el)] : null; };
+          return {
+            atBody: window.__themeAtBody, theme: document.documentElement.dataset.theme,
+            bg: cs("body", "backgroundColor"), overflow: document.documentElement.scrollWidth - innerWidth,
+            current: [...document.querySelectorAll(".site-nav a[aria-current]")].map((a) => a.getAttribute("href")),
+            pairs: { "header name": pair(".brand-name"), "menu link": pair(".site-nav a"), "footer link": pair(".site-footer ul a"),
+              "footer label": pair(".site-footer .label"), "body text": pair("main p") },
+            bar: (document.querySelector('meta[name="theme-color"]') || {}).content,
+          };
+        });
+        check(r.atBody === theme, `${where}: theme set before the page appears (was ${r.atBody})`);
+        check(r.theme === theme && r.bg === BG[theme], `${where}: page background is the ${theme} one (${r.bg})`);
+        check(r.overflow <= 1, `${where}: nothing sticks out sideways (${r.overflow}px)`);
+        check(errors.length === 0, `${where}: no script errors ${errors.join(" | ")}`);
+        check(r.bar === (theme === "light" ? "#F1EEE7" : "#121418"), `${where}: phone browser bar colour (${r.bar})`);
+        for (const [name, p] of Object.entries(r.pairs)) if (p) {
+          const c = contrast(p[0], p[1]);
+          check(c >= 4.5, `${where}: ${name} readable (contrast ${c.toFixed(1)}:1)`);
+        }
+        const section = { "/work/": "/work/", "/labs/": "/labs/", "/writing/": "/writing/", "/blog/azure-sql-migration-25-percent/": "/writing/",
+          "/ireland-guides/": "/ireland-guides/", "/rent/": "/ireland-guides/", "/about/": "/about/", "/projects/india-eu-trade/": "/work/" }[path];
+        if (section) check(r.current.length === 1 && r.current[0] === section, `${where}: menu marks ${section} as the current page (${r.current})`);
+      }
+      await ctx.close();
+    }
+  }
+
+  // Remembered choice, system setting, no reload, phone menu.
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 800 }, colorScheme: "dark" });
+  const page = await ctx.newPage();
+  await page.goto(BASE + "/work/");
+  check(await page.evaluate(() => document.documentElement.dataset.theme) === "dark", "no saved choice + system dark: page is dark");
+  await page.evaluate(() => { window.__noReload = 1; });
+  await page.click(".theme-btn");
+  check(await page.evaluate(() => document.documentElement.dataset.theme === "light" && window.__noReload === 1), "theme button switches to light without reloading");
+  check(await page.getAttribute(".theme-btn", "aria-pressed") === "false", "theme button reports its state (aria-pressed)");
+  await page.goto(BASE + "/about/");
+  check(await page.evaluate(() => document.documentElement.dataset.theme) === "light", "light choice remembered on the next page, over the system's dark");
+  await page.reload();
+  check(await page.evaluate(() => document.documentElement.dataset.theme) === "light", "light choice remembered after a reload");
+  const menu = page.locator(".menu-btn");
+  await menu.click();
+  check(await menu.getAttribute("aria-expanded") === "true" && (await menu.textContent()).trim() === "Close" && await page.isVisible(".site-nav a[href='/work/']"), "phone menu opens and says Close");
+  await page.keyboard.press("Escape");
+  check(await menu.getAttribute("aria-expanded") === "false" && await page.evaluate(() => document.activeElement.classList.contains("menu-btn")) && !(await page.isVisible(".site-nav a[href='/work/']")),
+    "Escape closes the phone menu and puts focus back on the button");
+  await menu.focus(); await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  check(await page.evaluate(() => !!document.activeElement.closest(".site-nav")), "keyboard: Enter opens the menu, Tab moves into it");
+  await ctx.close();
+  await browser.close();
+  console.log(failed ? `\n${failed} check(s) FAILED` : "\nAll theme, header and footer checks passed.");
+  process.exit(failed ? 1 : 0);
+})();

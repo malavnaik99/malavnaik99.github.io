@@ -1,0 +1,98 @@
+# malavnaik.com design system (Phase 1, Dec 2026)
+
+One stylesheet, `assets/site.css`. Every setting below is a CSS variable defined at its top. New CSS uses these
+variables, never typed-in colours or sizes. Concept: premium editorial + modern engineering (serif headlines, square
+edges, one cobalt accent, hairline rules, an ink band for the footer and dark sections).
+
+## Colours (change with the theme)
+
+| Role | Variable | Light | Dark |
+|---|---|---|---|
+| Page background | `--bg` | `#F1EEE7` warm ivory | `#121418` ink |
+| Second background (bands, panels) | `--paper2` | `#EAE6DC` | `#181B20` |
+| Surface (cards) | `--card` | `#FFFFFF` | `#1B1E24` |
+| Raised surface | `--card-2` | `#FBFAF7` | `#22262D` |
+| Main text | `--text` | `#171A20` (15:1) | `#F2F1EC` (16:1) |
+| Secondary text | `--sub` | `#3A3833` | `#C9CBD1` |
+| Faint text, metadata | `--muted` | `#5F5B55` (5.8:1) | `#A3A6AE` (7.6:1) |
+| Borders / hairlines | `--line` | `#D6D0C4` | `#2C3038` |
+| Stronger border (hover) | `--line-strong` | `#A9A091` | `#464C57` |
+| Accent (links, current page, focus) | `--accent` | `#2A4FD6` (5.7:1) | `#7C97FF` (6.8:1) |
+| Accent on hover | `--accent-hover` | `#1F3FB8` | `#9DB1FF` |
+| Text on accent | `--on-accent` | `#FFFFFF` | `#0A0B0D` |
+| Success / warning / error | `--ok` `--warn` `--bad` | `#047857` `#B45309` `#B91C1C` | `#34D399` `#FBBF24` `#F87171` |
+| Ink band (footer, dark sections) | `--band` | `#171A20` | `#0A0B0D` |
+
+Ink band text (same in both themes, the band is always dark): `--band-text #E9ECF5`, `--band-sub #C9CEDA`,
+`--band-muted #9AA0AE`, `--band-line #343846`, `--band-accent #7C97FF`. Code colours: `--c-key --c-str --c-com --c-num --c-fn`.
+Neither theme uses pure black or pure white for the page background.
+
+## Typography
+
+| Use | Font | Size variable |
+|---|---|---|
+| Page title (h1) | Instrument Serif 400 | `--step-4` clamp(2.6rem, 6vw, 4.5rem) |
+| Section heading (h2) | Instrument Serif 400 | `--step-3` clamp(1.9rem, 3.6vw, 2.75rem) |
+| Sub-heading (h3), post h2 | Instrument Serif 400 | `--step-2` 1.55rem |
+| Lead text | Inter | `--step-1` 1.25rem |
+| Body | Inter 400, line-height 1.65 | `--step-0` 17px (posts 18px) |
+| Navigation, small UI | Inter 500 | `--step--1` 0.875rem |
+| Labels, kickers, metadata | JetBrains Mono 500, caps, +0.08em | `--step--2` 0.75rem |
+| Code | JetBrains Mono | 0.85–0.88em |
+
+Two main families (serif display + Inter text) plus the mono for code and labels. All are self-hosted with
+size-matched fallbacks so text doesn't jump while fonts load.
+
+## Spacing and layout
+
+`--space-1`…`--space-9` = 4, 8, 12, 16, 24, 32, 48, 64, 96 px. `--section` = space between big sections
+(72–120 px), `--gap` = grid gap (16–32 px). `--max` 1280 px page width, `--pad` side padding (20–64 px),
+`--read` 680 px reading column, `--header-h` 68 px, `--tap` 44 px minimum touch target.
+
+Screen widths (CSS can't hold these in variables, so use these numbers): **480** small phone, **640** phone,
+**880** header folds into the Menu button below 881, **1100** laptop.
+
+## Shape, motion, focus
+
+`--radius: 0` (square corners are the house style), `--radius-round: 50%` (avatar, dots only).
+`--dur: .15s` with `--ease`; motion is switched off for visitors who ask for reduced motion.
+`--focus: 3px solid var(--accent)`, offset 3px, on every link, button and field.
+
+## Shared components
+
+| Component | Class | Look |
+|---|---|---|
+| Button | `.btn` | Outline in text colour, 48 px tall, fills on hover |
+| Primary button | `.btn.btn-accent` | Solid accent |
+| Small button | `.btn.small` | 36 px tall |
+| Icon button | `.icon-btn` | 40 px square, hairline border |
+| Link | `a` | Accent, 1 px underline, 2 px on hover |
+| Menu item | `.site-nav a` | Secondary text; current page: text colour + 2 px accent underline (left bar on phones) |
+| Card | `.card` / `--card` | Surface colour, hairline border, square |
+| Badge / tag | `.tag`, `.chips li` | Mono, small, accent on tint / hairline |
+| Divider | `hr` | 1 px `--line` |
+| Form fields | `input`, `select` | Hairline border, focus ring |
+| Label | `.label` | Mono caps kicker |
+
+## Theme
+
+- One controller: the first script in `_layouts/default.html` picks the saved choice (localStorage `theme`),
+  else the system setting, and sets `data-theme` on `<html>` before anything is drawn (no flash).
+- The header button (`assets/site.js`) switches and saves; until a visitor chooses, the site follows the system
+  setting live. The phone browser bar (`meta theme-color`) follows the theme.
+- Without JavaScript, a `prefers-color-scheme` copy of the dark colours applies. `scripts/check_tokens.py` keeps
+  the two copies identical in every deploy.
+- Charts with a dark version: `_includes/art.html` shows the matching one.
+
+## Products with their own look (deliberately not forced into the portfolio theme)
+
+India–EU Trade (`body.tr-page`, inherits the tokens and adds its own), BREAK RSA (a dark game screen in both themes),
+Free Parking (Irish road-sign colours), Cost Rental, and the embeddable rent box `rent/embed/` (system theme only,
+it lives inside other people's pages).
+
+## Tests
+
+- `python3 scripts/check_tokens.py`: every deploy.
+- `node scripts/theme_test.js <address>`: by hand after design changes. Checks 16 pages × 2 themes × 4 widths for
+  theme before first paint, no sideways overflow, no script errors, readable header/footer text, current-page marking,
+  then the remembered choice, the system setting and keyboard use of the phone menu.
