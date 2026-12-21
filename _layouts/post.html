@@ -23,7 +23,8 @@ layout: default
     {% for part in h2s offset: 1 %}{% assign id = part | split: '"' | first %}<li><a href="#{{ id }}">{{ part | split: '</h2>' | first | remove_first: id | remove_first: '">' | strip_html }}</a></li>
     {% endfor %}</ol></nav>{% endif %}
   <div class="post-body">
-    {{ content | replace: '<img ', '<img loading="lazy" decoding="async" ' | replace_first: 'loading="lazy"', 'fetchpriority="high"' }}
+    {%- comment -%} Photos show as their small WebP copies (scripts/make_webp.py, run by the deploy); the .jpg stays the share picture. {%- endcomment %}
+    {{ content | replace: '.jpg" alt="', '.webp" alt="' | replace: '.jpeg" alt="', '.webp" alt="' | replace: '<img ', '<img loading="lazy" decoding="async" ' | replace_first: 'loading="lazy"', 'fetchpriority="high"' }}
   </div>
   {% include faq.html %}
   {% include sources.html %}
