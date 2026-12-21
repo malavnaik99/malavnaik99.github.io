@@ -1,15 +1,15 @@
 {
- "posts_published": 20,
- "posts_queued": 34,
+ "posts_published": 21,
+ "posts_queued": 33,
  "platforms": {
-  "Blog": 20,
-  "DEV": 12,
-  "LinkedIn": 20,
+  "Blog": 21,
+  "DEV": 13,
+  "LinkedIn": 21,
   "Medium": 5
  },
  "last_post": {
-  "title": "RAG Took My Chatbot to 87% Recommendation Accuracy. Here's How I Measured It",
-  "url": "https://malavnaik.com/blog/rag-87-percent-recommendation-accuracy/"
+  "title": "Building a Hybrid Data Warehouse Across SQL Server, PostgreSQL and MongoDB",
+  "url": "https://malavnaik.com/blog/hybrid-data-warehouse-sql-postgres-mongodb/"
  },
- "updated": "2026-12-14"
+ "updated": "2026-12-21"
 }
