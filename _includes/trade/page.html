@@ -18,7 +18,7 @@
     <p class="tr-cta">{% if role %}<a class="btn btn-accent" href="#finder">Find partners</a> <a class="btn" href="#sectors">See what changes</a>{% else %}<a class="btn btn-accent" href="#finder">Open the Lead Finder</a> <a class="btn" href="#sectors">What changes for my sector</a>{% endif %}</p>
   </div>
   <figure class="tr-hero-fig">
-    <picture><source media="(max-width: 700px)" srcset="{{ '/assets/art/corridor-m.svg' | relative_url }}"><img src="{{ '/assets/art/corridor.svg' | relative_url }}" width="960" height="560" alt="Map from Europe to India: the 27 EU countries shaded blue, India shaded amber, joined by a dotted line from Brussels, where the deal was signed, to New Delhi."></picture>
+    {% include art.html name="corridor" w=960 h=560 m=true lazy=false one=true alt="Map from Europe to India: the 27 EU countries shaded blue, India shaded amber, joined by a dotted line from Brussels, where the deal was signed, to New Delhi." %}
   </figure>
   {% include trade/statusbar.html %}
 </section>
@@ -57,7 +57,7 @@
   <h2 id="sectors-h">Today's duty, and the negotiated one.</h2>
   <p class="tr-part-lede">Duty is the tax paid on goods when they cross the border. The figures are official headline rates, usually upper limits, today and once the deal applies. Some cuts come in steps over several years, some only within a quota, and some products are left out. Your exact product can differ.</p>
   {% unless role %}<figure class="tr-chart">
-    <picture><source media="(max-width: 700px)" srcset="{{ '/assets/art/tariffs-m.svg' | relative_url }}"><img src="{{ '/assets/art/tariffs.svg' | relative_url }}" width="960" height="766" loading="lazy" alt="Dot chart: today's headline duty and the negotiated duty for every product group with a published figure. EU duties on Indian textiles, leather, gems, chemicals and medical devices fall to 0%. India's duties on EU machinery, chemicals, plastics, medicines and processed food fall to 0%; cars from 110% to 10% within a quota; wine from 150% to 20 or 30%; spirits to 40%; beer to 50%."></picture>
+    {% include art.html name="tariffs" w=960 h=766 m=true alt="Dot chart: today's headline duty and the negotiated duty for every product group with a published figure. EU duties on Indian textiles, leather, gems, chemicals and medical devices fall to 0%. India's duties on EU machinery, chemicals, plastics, medicines and processed food fall to 0%; cars from 110% to 10% within a quota; wine from 150% to 20 or 30%; spirits to 40%; beer to 50%." %}
     <figcaption>Only product groups with a published figure are drawn. Sources: European Commission Q&amp;A and factsheet; Government of India factsheet. Where they differ, the sector card below says so.</figcaption>
   </figure>
   <h3>Sector overview</h3>

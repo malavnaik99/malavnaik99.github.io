@@ -25,7 +25,7 @@ description: "Malav Naik, Data & GenAI Engineer in Dublin, Ireland: tested data 
     <p class="hm-open">{{ id.open_to | escape }}</p>
   </div>
   <figure class="hm-fig hm-hero-fig">
-    <picture><source media="(max-width: 700px)" srcset="{{ '/assets/art/signal-m.svg' | relative_url }}"><img src="{{ '/assets/art/signal.svg' | relative_url }}" width="640" height="440" alt="Dublinbikes station readings, placed at their real positions, pass through a validation line and become an ordered table, one cell per station."></picture>
+    {% include art.html name="signal" w=640 h=440 m=true lazy=false alt="Dublinbikes station readings, placed at their real positions, pass through a validation line and become an ordered table, one cell per station." %}
     <figcaption>Fig. 1 · The Engineering Signal. {{ site.data.sky.stations | size }} real Dublinbikes stations, scattered as collected, checked, then modelled into one ranked table.</figcaption>
   </figure>
 </section>
@@ -66,7 +66,7 @@ description: "Malav Naik, Data & GenAI Engineer in Dublin, Ireland: tested data 
 <div class="hm-wrap">
   <article class="hm-split" aria-labelledby="p2">
     <figure class="hm-fig hm-split-fig">
-      <picture><source media="(max-width: 700px)" srcset="{{ '/assets/art/moderation-m.svg' | relative_url }}"><img src="{{ '/assets/art/moderation.svg' | relative_url }}" width="720" height="400" loading="lazy" alt="Line chart: as the flag threshold rises, recall falls and precision rises; at the chosen review threshold of 0.22, precision is 54.3% and recall 79.7%."></picture>
+      {% include art.html name="moderation" w=720 h=400 m=true alt="Line chart: as the flag threshold rises, recall falls and precision rises; at the chosen review threshold of 0.22, precision is 54.3% and recall 79.7%." %}
       <figcaption>Fig. 2 · Evaluation, not a prediction: how precision and recall trade off as the flag line moves. From the published test results.</figcaption>
     </figure>
     <div class="hm-split-copy">
@@ -87,7 +87,7 @@ description: "Malav Naik, Data & GenAI Engineer in Dublin, Ireland: tested data 
       <p class="hm-more"><a href="{{ '/labs/' | relative_url }}#lab-dsa">Ask it a question in Labs →</a> <a href="{{ '/projects/ask-the-dsa/' | relative_url }}">Case study</a></p>
     </div>
     <figure class="hm-fig hm-split-fig">
-      <picture><source media="(max-width: 700px)" srcset="{{ '/assets/art/dsa-m.svg' | relative_url }}"><img src="{{ '/assets/art/dsa.svg' | relative_url }}" width="720" height="360" loading="lazy" alt="The 93 articles of the Digital Services Act; for a test question about very large online platforms, semantic search returned articles 33, 19 and 92, in that order."></picture>
+      {% include art.html name="dsa" w=720 h=360 m=true alt="The 93 articles of the Digital Services Act; for a test question about very large online platforms, semantic search returned articles 33, 19 and 92, in that order." %}
       <figcaption>Fig. 3 · A real test question and the three articles semantic search returned. Tested on 25 questions: the right article was in the top 3 for 21.</figcaption>
     </figure>
   </article>
@@ -104,7 +104,7 @@ description: "Malav Naik, Data & GenAI Engineer in Dublin, Ireland: tested data 
       <p class="hm-more"><a href="{{ '/work/' | relative_url }}">All projects, apps and games →</a></p>
     </div>
     <figure class="hm-fig hm-rent-fig">
-      <img src="{{ '/assets/art/rent-m.svg' | relative_url }}" width="360" height="578" loading="lazy" alt="Bar chart of new rent as a share of typical take-home pay in each of 26 counties; Dublin is highest.">
+      {% include art.html name="rent-m" w=360 h=578 alt="Bar chart of new rent as a share of typical take-home pay in each of 26 counties; Dublin is highest." %}
       <figcaption>Fig. 4 · From project 06. Source and date are part of the chart.</figcaption>
     </figure>
   </section>

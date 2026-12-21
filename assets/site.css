@@ -62,6 +62,12 @@
 /* Page colours resolved on the root (they follow the theme): a panel inside an ink band (--band) sets
    --text: var(--page-text) etc. to get the page's own colours back. */
 :root { --page-bg: var(--bg); --page-card: var(--card); --page-text: var(--text); --page-muted: var(--muted); --page-sub: var(--sub); --page-line: var(--line); --page-accent: var(--accent); --page-label: var(--label); }
+/* Charts drawn for each theme (_includes/art.html): show the matching one. Both copies carry the description; the hidden
+   one (display: none) is skipped by screen readers, so a chart is never read twice. */
+.art { display: block; } .art img { display: block; width: 100%; height: auto; }
+.art-dark { display: none; }
+:root[data-theme="dark"] .art-light { display: none; } :root[data-theme="dark"] .art-dark { display: block; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .art-light { display: none; } :root:not([data-theme]) .art-dark { display: block; } }
 /* Theme change: a short fade on the button press only (html.theme-fade, set by assets/site.js), never on page load. */
 @media (prefers-reduced-motion: no-preference) { html.theme-fade, html.theme-fade * { transition: background-color .15s ease, border-color .15s ease, color .15s ease, fill .15s ease, stroke .15s ease !important; } }
 

@@ -20,9 +20,15 @@ const T = { navy: '#142238', ivory: '#F4F1EA', amber: '#B88B50', amberText: '#8A
 const SANS = 'Inter, Arial, sans-serif', MONO = "'JetBrains Mono', ui-monospace, monospace";
 const r1 = (n) => Math.round(n * 10) / 10;
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+// Each chart is written twice: name.svg for the light theme and name-dark.svg for the dark one (the same drawing with the
+// light colours swapped for the dark theme's; _includes/art.html shows the one that matches the page). The corridor maps
+// sit on the ink band in both themes, so they have one version.
+const DARK = { [C.ivory]: '#121418', [C.ink]: '#F2F1EC', [C.cobalt]: '#7C97FF', [C.grey]: '#8D9099', [C.text2]: '#A3A6AE',
+  [T.ivory]: '#121418', [T.charcoal]: '#F2F1EC', [T.slate]: '#A3A6AE', [T.green]: '#34D399' };
 const svg = (name, w, h, label, body) => {
   const s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}">${body}</svg>`;
   fs.writeFileSync(OUT + name + '.svg', s);
+  if (!name.startsWith('corridor')) fs.writeFileSync(OUT + name + '-dark.svg', s.replace(/#[0-9A-F]{6}\b/g, (c) => DARK[c] || c));
   written.push(name);
   return s;
 };
@@ -147,14 +153,14 @@ if (d3) {
   proj.clipExtent([[0, 0], [W, H]]);
   const path = d3.geoPath(proj).digits(1);
   const feats = topojson.feature(world, world.objects.countries).features;
-  let b = `<rect width="${W}" height="${H}" fill="${T.navy}"/>`;
+  let b = ''; // transparent: the map sits on the page\'s ink band
   const grat = d3.geoGraticule().step([10, 10])();
   b += `<path d="${path(grat)}" fill="none" stroke="#F4F1EA" stroke-opacity=".06"/>`;
   for (const f of feats) {
     const c = d3.geoCentroid(f); if (c[0] < -30 || c[0] > 120 || c[1] < -5 || c[1] > 80) continue;
     const p = path(f); if (!p) continue;
     const eu = EU.has(f.id), ind = f.id === '356';
-    b += `<path d="${p}" fill="${ind ? T.amber : eu ? '#3A5480' : '#1E2F4A'}" stroke="${T.navy}" stroke-width=".6"/>`;
+    b += `<path d="${p}" fill="${ind ? T.amber : eu ? '#3A5480' : '#2A2F3A'}" stroke="#171A20" stroke-width=".6"/>`;
   }
   const bru = proj([4.35, 50.85]), del = proj([77.21, 28.61]);
   const mx = (bru[0] + del[0]) / 2, my = Math.min(bru[1], del[1]) - 130;
@@ -236,8 +242,8 @@ if (d3) { // corridor
   const proj = d3.geoConicConformal().parallels([20, 55]).rotate([-40, 0]).fitExtent([[8, 50], [W - 8, H - 40]], { type: 'MultiPoint', coordinates: [[-10, 58], [30, 60], [90, 26], [78, 8], [-9, 37]] });
   proj.clipExtent([[0, 0], [W, H]]);
   const path = d3.geoPath(proj).digits(1);
-  let b = `<rect width="${W}" height="${H}" fill="${T.navy}"/>`;
-  for (const f of topojson.feature(world, world.objects.countries).features) { const c = d3.geoCentroid(f); if (c[0] < -30 || c[0] > 120 || c[1] < -5 || c[1] > 80) continue; const p = path(f); if (p) b += `<path d="${p}" fill="${f.id === '356' ? T.amber : EU.has(f.id) ? '#3A5480' : '#1E2F4A'}" stroke="${T.navy}" stroke-width=".5"/>`; }
+  let b = ''; // transparent: the map sits on the page\'s ink band
+  for (const f of topojson.feature(world, world.objects.countries).features) { const c = d3.geoCentroid(f); if (c[0] < -30 || c[0] > 120 || c[1] < -5 || c[1] > 80) continue; const p = path(f); if (p) b += `<path d="${p}" fill="${f.id === '356' ? T.amber : EU.has(f.id) ? '#3A5480' : '#2A2F3A'}" stroke="#171A20" stroke-width=".5"/>`; }
   const bru = proj([4.35, 50.85]), del = proj([77.21, 28.61]);
   b += `<path d="M${r1(bru[0])} ${r1(bru[1])} Q ${r1((bru[0] + del[0]) / 2)} ${r1(Math.min(bru[1], del[1]) - 70)} ${r1(del[0])} ${r1(del[1])}" fill="none" stroke="${T.ivory}" stroke-width="1.5" stroke-dasharray="1 5" stroke-linecap="round"/>`;
   b += `<circle cx="${r1(bru[0])}" cy="${r1(bru[1])}" r="3.5" fill="${T.ivory}"/><circle cx="${r1(del[0])}" cy="${r1(del[1])}" r="3.5" fill="${T.ivory}"/>`;
@@ -278,6 +284,7 @@ if (process.argv.includes('--test')) {
   const want = ['signal', 'signal-m', 'moderation', 'moderation-m', 'dsa', 'dsa-m', 'rent', 'rent-m', 'tariffs', 'tariffs-m'];
   for (const n of want) {
     const t = fs.readFileSync(OUT + n + '.svg', 'utf8');
+    if (!fs.existsSync(OUT + n + '-dark.svg')) throw new Error(n + '-dark.svg is missing');
     if (!written.includes(n) || !t.startsWith('<svg') || !/aria-label="[^"]{20,}"/.test(t) || /NaN|undefined/.test(t)) throw new Error(n + '.svg is missing, empty or broken');
   }
   for (const n of ['corridor', 'corridor-m']) if (!fs.existsSync(OUT + n + '.svg')) throw new Error(n + '.svg is missing: redraw it (see the top of this file)');
