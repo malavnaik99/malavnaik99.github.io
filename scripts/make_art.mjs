@@ -1,6 +1,6 @@
 // Draws the charts and maps on the home page and the India–EU trade guide from the site's own data files, so every dot,
 // bar and border is real. The deploy runs it before the site is built (node scripts/make_art.mjs), so a chart always
-// matches the data it was built from. Output: assets/art/*.svg (shown with <img>; "-m" files are the phone versions).
+// matches the data it was built from. Output: assets/art/*.svg (shown as pictures on the pages; "-m" files are the phone versions).
 //
 // The two corridor maps need map libraries (borders from Natural Earth via world-atlas). Borders don't change, so the
 // deploy skips them and keeps the committed files. To redraw them: npm i d3-geo@3 topojson-client@3 world-atlas@2 in a

@@ -1,4 +1,5 @@
-// Hero map: the background map behind the home page hero, and "Explore the live map" (a full-screen street map).
+// Bike map: the live station map in the home page's Dublin bikes section (inside [data-sky-root]), and "Explore the live
+// map" (a full-screen street map).
 //
 // What it does
 //   - Projects latitude/longitude onto the hero canvas. assets/islands/sky.js draws the Dublinbikes stations through the
@@ -29,10 +30,10 @@
 
   window.islands = window.islands || {};
   window.islands.heroMap = function (bar) {
-    var hero = bar.closest(".hero"), sky = hero.querySelector(".sky"), canvas = sky.querySelector("[data-sky-map]");
+    var hero = bar.closest("[data-sky-root]"), sky = hero.querySelector(".sky"), canvas = sky.querySelector("[data-sky-map]");
     var ctx = canvas.getContext("2d"), places = [].slice.call(sky.querySelectorAll("[data-place]"));
     var dialog = hero.querySelector(".sky-explore"), openers = [].slice.call(hero.querySelectorAll("[data-explore-open]"));
-    var covers = [].slice.call(hero.querySelectorAll(".sky-head, .hero-copy, .hero-demo, .sky-bar"));
+    var covers = [].slice.call(hero.querySelectorAll("[data-sky-cover]")); // text the map should fade out under (none at present)
     var data = { lines: {}, labels: {} }, layer = null, dpr = 1, xy = null, holes = [], ink = "";
     var map = {
       xy: function (lat, lon) { return xy(lat, lon); },
@@ -43,7 +44,7 @@
       status: function (label) { dialog.querySelector("[data-sky-nolive]").hidden = label === "live"; }
     };
 
-    function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+    function css(v) { return getComputedStyle(canvas).getPropertyValue(v).trim(); } // the section's own colours (it can be dark on a light page)
     function fit() {
       var r = canvas.getBoundingClientRect();
       dpr = 1; // a faint background: 1x is enough, and a third of the pixel work of a sharp phone screen

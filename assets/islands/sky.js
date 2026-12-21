@@ -35,7 +35,7 @@
 
   window.islands = window.islands || {};
   window.islands.sky = function (bar, map) {
-    var hero = bar.closest(".hero"), canvas = hero.querySelector("[data-sky-map]"), tip = hero.querySelector(".sky-tip");
+    var hero = bar.closest("[data-sky-root]"), canvas = hero.querySelector("[data-sky-map]"), tip = hero.querySelector(".sky-tip");
     var texts = hero.querySelectorAll("[data-sky-text]"), range = bar.querySelector("[data-sky-hour]"), play = bar.querySelector("[data-sky-play]"), time = bar.querySelector("[data-sky-time]");
     var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     var d, label = "saved snapshot", hour = 0, timer = null, pts = [], dpr = 1;
@@ -53,7 +53,7 @@
       if (!still) setTimeout(function () { if (!touched) toggle(); }, REPLAY_AFTER_MS);
     }).catch(function () { map.status(null); }); // the map keeps its outlines and the summary text stays as it was built
 
-    function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+    function css(v) { return getComputedStyle(canvas).getPropertyValue(v).trim(); } // the map section's own colours
     // Drawn by hero-map.js on every redraw (resize, theme, explore), between the outlines and the fade under the text.
     function stations(ctx) {
       var ink = css("--text"), empty = css("--dg-warn");
