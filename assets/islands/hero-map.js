@@ -41,7 +41,7 @@
       layer: function (fn) { layer = fn; render(); },
       render: render,
       // "live", "saved snapshot" or null (no station data): anything but live shows the note in explore mode.
-      status: function (label) { dialog.querySelector("[data-sky-nolive]").hidden = label === "live"; }
+      status: function (label) { var n = dialog.querySelector("[data-sky-nolive]"); n.textContent = "Live data unavailable"; n.hidden = label === "live"; } // words written here, not in the page, so search engines never read them
     };
 
     function css(v) { return getComputedStyle(canvas).getPropertyValue(v).trim(); } // the section's own colours (it can be dark on a light page)

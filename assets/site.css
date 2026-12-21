@@ -24,9 +24,7 @@
   --paper2: #EAE6DC; --stone: #B7A58B; --band: #171A20;
   --card-2: #FBFAF7; --line-strong: #A9A091;
   --c-key: #8b2fb3; --c-str: #116329; --c-com: #6a6f78; --c-num: #9a4b00; --c-fn: #1D4ED8;
-  --ring1: rgba(49,91,234,.28);
-  --palette: #FFFFFF; --palette-shadow: none;
-  --dg-n: #5B6880; --dg-n-bg: #F1F4F9; --dg-ok: #047857; --dg-ok-bg: #E3F7EE; --dg-warn: #B45309; --dg-warn-bg: #FEF3DA;
+   --dg-n: #5B6880; --dg-n-bg: #F1F4F9; --dg-ok: #047857; --dg-ok-bg: #E3F7EE; --dg-warn: #B45309; --dg-warn-bg: #FEF3DA;
   --dg-bad: #B91C1C; --dg-bad-bg: #FDE8E8; --dg-user: #1D4ED8; --dg-user-bg: #E2EAFE;
   --font: Inter, "Inter Fallback", system-ui, sans-serif;
   --font-head: var(--font); /* small interface headings; h1–h3 use the serif */
@@ -43,8 +41,6 @@
   --paper2: #181B20; --stone: #B7A58B; --band: #0A0B0D;
   --card-2: #22262D; --line-strong: #464C57;
   --c-key: #d2a8ff; --c-str: #8fd19e; --c-com: #9198a1; --c-num: #ffb86b; --c-fn: #6EA2FF;
-  --ring1: rgba(124,151,255,.35);
-  --palette: #1B1E24; --palette-shadow: none;
   --dg-n: #7C869C; --dg-n-bg: #151821; --dg-ok: #34D399; --dg-ok-bg: #0F2A22; --dg-warn: #FBBF24; --dg-warn-bg: #2E2410;
   --dg-bad: #F87171; --dg-bad-bg: #331617; --dg-user: #60A5FA; --dg-user-bg: #102341;
 }
@@ -57,8 +53,6 @@
   --paper2: #181B20; --stone: #B7A58B; --band: #0A0B0D;
   --card-2: #22262D; --line-strong: #464C57;
   --c-key: #d2a8ff; --c-str: #8fd19e; --c-com: #9198a1; --c-num: #ffb86b; --c-fn: #6EA2FF;
-  --ring1: rgba(124,151,255,.35);
-  --palette: #1B1E24; --palette-shadow: none;
   --dg-n: #7C869C; --dg-n-bg: #151821; --dg-ok: #34D399; --dg-ok-bg: #0F2A22; --dg-warn: #FBBF24; --dg-warn-bg: #2E2410;
   --dg-bad: #F87171; --dg-bad-bg: #331617; --dg-user: #60A5FA; --dg-user-bg: #102341;
 } }
@@ -81,6 +75,8 @@
   --dur: .15s; --ease: cubic-bezier(.2, .7, .2, 1);
   --focus: 3px solid var(--accent);
 }
+/* Dark sections (always ink, in both themes): focus outline in the lighter accent, 6.4:1 on ink. */
+.site-footer, .hm-feature, .hm-labs, .tr-hero, #finder.tr-part { --focus: 3px solid var(--band-accent); }
 /* Page colours resolved on the root (they follow the theme): a panel inside an ink band (--band) sets
    --text: var(--page-text) etc. to get the page's own colours back. */
 :root { --page-bg: var(--bg); --page-card: var(--card); --page-text: var(--text); --page-muted: var(--muted); --page-sub: var(--sub); --page-line: var(--line); --page-accent: var(--accent); --page-label: var(--label); }
@@ -267,7 +263,6 @@ html:has(.sky-explore[open]) { overflow: hidden; }
 
 /* Shared bits: badges, step diagrams (automation sandbox) and button rows. */
 .badge { display: inline-flex; align-items: center; font: 500 .78rem var(--font-mono); border: 1px solid var(--line); border-radius: 0; padding: .2rem .7rem; color: var(--muted); }
-@media (max-width: 860px) { .flow { grid-template-columns: 1fr; } .flow li:not(:last-child)::after { content: "↓"; right: auto; left: 1rem; top: auto; bottom: -.95rem; transform: none; } }
 .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0; }
 
 /* Featured project and the mixed-colour project cards (home page), restored at Malav's request after Phase 2. */
@@ -286,7 +281,6 @@ html:has(.sky-explore[open]) { overflow: hidden; }
 .pstrip li, .pcard-stats li { display: flex; flex-direction: column; gap: .3rem; min-width: 0; }
 .pstrip b, .pcard-stats b, .pmini-stat b { font: 400 clamp(2rem, 3.6vw, 2.75rem)/1 var(--font-serif); letter-spacing: -.01em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .pstrip span, .pcard-stats span, .pmini-stat span { font-size: .85rem; color: var(--muted); }
-.js .pfilter-wrap.no-js-hide { display: block !important; } /* a full-width block, not inline */
 .pfilter { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.75rem 0 .5rem; }
 .pfilter [aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
 .pfilter .count { font: 500 .75rem var(--font-mono); opacity: .75; }
@@ -536,6 +530,7 @@ ul.plain { list-style: none; padding: 0; } ul.plain li { margin: 0 0 1rem; }
 .flow b { display: block; font-weight: 600; }
 .flow span { color: var(--muted); font-size: .8rem; }
 .sandbox-card .flow { margin-top: 1rem; }
+@media (max-width: 860px) { .flow { grid-template-columns: 1fr; } .flow li:not(:last-child)::after { content: "↓"; right: auto; left: 1rem; top: auto; bottom: -.95rem; transform: none; } }
 .schema summary { cursor: pointer; font-size: .9rem; min-height: 32px; }
 .schema ul { margin: .5rem 0 0; padding-left: 1.1rem; }
 .examples-sql { display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -951,7 +946,7 @@ html.br-noscroll, html.br-noscroll body { overflow: hidden; }
 .crx-hero { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 2rem 3.5rem; align-items: end; }
 .crx-hero.crx-solo { grid-template-columns: minmax(0, 1fr); }
 .crx-hero .actions { margin-top: 1.5rem; }
-.crx-next { --u: var(--crx-calm); position: relative; padding: 1.4rem 1.5rem 1.3rem; border-radius: 0; box-shadow: var(--palette-shadow); overflow: hidden; }
+.crx-next { --u: var(--crx-calm); position: relative; padding: 1.4rem 1.5rem 1.3rem; border-radius: 0; overflow: hidden; }
 .crx-next[data-urgency="hot"] { --u: var(--crx-hot); } .crx-next[data-urgency="warm"] { --u: var(--crx-warm); }
 .crx-next::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--u); }
 .crx-next h2 { display: flex; align-items: center; gap: .5rem; margin: 0 0 .7rem; font: 600 .95rem/1.3 var(--font); color: var(--muted); letter-spacing: 0; }
@@ -1618,7 +1613,6 @@ body.tr-page { --tr-eu: #1F4E8C; --tr-in: #8A6430; --tr-amber: #B88B50; --tr-nav
 
 /* ---------- Redesign layer (Dec 2026): navy product header and hero, agreement status card, Lead Finder band, duty chart,
    sector overview table, resources by kind. Square corners, rules instead of shadows. */
-.tr-page .site-header .icon-btn, .tr-page .btn, .tr-page .btn.header-resume { border-radius: 0; }
 .tr .btn { border-radius: 0; border: 1.5px solid var(--text); font-weight: 500; }
 .tr :is(a, button, summary):focus-visible { outline: 3px solid var(--tr-amber); outline-offset: 2px; }
 .tr-page main > .container { max-width: 1280px; }
@@ -1688,7 +1682,6 @@ body.tr-page { --tr-eu: #1F4E8C; --tr-in: #8A6430; --tr-amber: #B88B50; --tr-nav
 #finder h2 { color: #fff; } #finder .tr-kicker { color: var(--stone); } #finder .tr-kicker::after { background: var(--stone); }
 .tr-finder { --bg: var(--page-bg); --card: var(--page-card); --text: var(--page-text); --muted: var(--page-muted); --sub: var(--page-sub); --line: var(--page-line); --accent: var(--page-accent); --label: var(--page-label); background: var(--bg); color: var(--text); border: 0; border-radius: 0; }
 .tr-chip { border-radius: 0; }
-.tr-chip[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
 .tr-progress-bar { border-radius: 0; } .tr-progress-bar span { background: var(--tr-navy); }
 .tr-step-n { border-radius: 0; }
 .tr-src.card, .tr-card.card { border-radius: 0; box-shadow: none; }
@@ -1862,7 +1855,7 @@ body.tr-page { --tr-eu: #1F4E8C; --tr-in: #8A6430; --tr-amber: #B88B50; --tr-nav
 /* ==== Home page (body.hm-page, index.md), Dec 2026, and the parts every page now shares (buttons, focus ring, header,
    footer). The home page is the site's design master (docs/redesign/DESIGN-BRIEF.md); colours come from the tokens at the top,
    so it works in both themes. The ink sections (Dublin bikes, Labs, footer) use --band: ink in light, near-black in dark. */
-body.hm-page { --hm-ink: var(--band); --hm-stone: var(--stone); --hm-paper2: var(--paper2); --hm-max: var(--max); --hm-pad: var(--pad); }
+body.hm-page { --hm-stone: var(--stone); --hm-paper2: var(--paper2); --hm-max: var(--max); --hm-pad: var(--pad); }
 a:focus-visible, button:focus-visible, .btn:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: var(--focus); outline-offset: 3px; }
 .hm-page h3 a, .hm-list a, .hm-lead, .hm-posts a { color: inherit; text-decoration: none; }
 .hm-page h3 a:hover, .hm-list a:hover, .hm-lead:hover .hm-lead-t, .hm-posts a:hover span:last-child { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }

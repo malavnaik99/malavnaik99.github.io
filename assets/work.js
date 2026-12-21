@@ -6,8 +6,11 @@
   var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function init() {
+    var empty = document.querySelector(".pfilter-empty");
+    empty.innerHTML = 'No projects of this type yet. <button type="button" class="btn small" data-type-filter="all">Show all projects</button>';
+    document.querySelector(".pfilter-wrap").hidden = false;
     var cards = $$("[data-type]"), filters = $$("[data-type-filter]");
-    var status = document.getElementById("pfilter-status"), empty = document.querySelector(".pfilter-empty");
+    var status = document.getElementById("pfilter-status");
     var visible = function () { return cards.filter(function (c) { return !c.hidden; }); };
 
     // Filters: show only one type of project; the choice goes into the address so a filtered view can be shared.

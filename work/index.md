@@ -44,7 +44,9 @@ Everything on this page is read from the _projects/*.md files: to add a project,
   <li><b data-count="{{ r.value | remove: ',' }}">{{ r.value }}</b><span>Irish {{ r.label }}, cleaned into one table</span></li>
 </ul>
 
-<div class="pfilter-wrap no-js-hide">
+{%- comment -%} Hidden until assets/work.js runs, so the buttons only show when they work. The empty-state words are written by work.js
+  too, so search engines never read "No projects of this type yet" as page text. {%- endcomment %}
+<div class="pfilter-wrap" hidden>
   <div class="pfilter" role="group" aria-label="Show projects by type">
     {%- assign types = "all|All,pipelines|Pipelines,genai|GenAI,automation|Automation,tools|Tools,apps|Apps & games" | split: "," %}
     {%- for pair in types %}{% assign t = pair | split: "|" %}{% if t[0] == "all" %}{% assign n = projects.size %}{% else %}{% assign n = projects | where: "category", t[0] | size %}{% endif %}
@@ -54,7 +56,7 @@ Everything on this page is read from the _projects/*.md files: to add a project,
   </div>
   <p class="small muted pfilter-hint">Press <kbd>J</kbd> and <kbd>K</kbd> to jump to the next and previous project.</p>
   <p class="small muted" id="pfilter-status" role="status"></p>
-  <p class="pfilter-empty" hidden>No projects of this type yet. <button type="button" class="btn small" data-type-filter="all">Show all projects</button></p>
+  <p class="pfilter-empty" hidden></p>
 </div>
 
 <h2 class="sr-only">Main projects</h2>

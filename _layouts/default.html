@@ -58,11 +58,15 @@
         <ul>
         {%- comment -%} Toolkit and Journey stay on the home page (/#toolkit, /#journey still work); they are no longer menu items. {%- endcomment %}
         {% assign nav = "/work/|Work,/labs/|Labs,/writing/|Writing,/ireland-guides/|Ireland Guides,/about/|About" | split: "," %}
+        {%- comment -%} Which menu item a page belongs to, by the first part of its address (/rent/..., /labs/rsa/...).
+          Projects with their own pages (India–EU guide, Permits) are Work; the Ireland tools are Ireland Guides. {%- endcomment %}
+        {%- assign sect_key = page.url | split: "/" %}{% assign sect_key = "," | append: sect_key[1] | append: "," %}
+        {%- assign work_sects = ",india-eu-trade,permits-2025," %}{% assign guide_sects = ",rent,dublin-bikes,living-in-ireland,cost-rental,free-parking,rent-tax-credit,rent-vs-minimum-wage," %}
         {% for item in nav %}{% assign p = item | split: "|" %}{% assign cur = false %}
-          {% if page.url == p[0] %}{% assign cur = true %}{% elsif p[0] == "/work/" and page.collection == "projects" %}{% assign cur = true %}{% elsif p[0] == "/writing/" and page.url contains "/blog/" %}{% assign cur = true %}{% elsif p[0] == "/ireland-guides/" %}{% assign sect = page.url | split: "/" %}{% if sect[1] == "rent" or sect[1] == "dublin-bikes" or sect[1] == "living-in-ireland" or sect[1] == "cost-rental" or sect[1] == "free-parking" %}{% assign cur = true %}{% endif %}{% endif %}
+          {% if page.url == p[0] %}{% assign cur = true %}{% elsif p[0] == "/work/" %}{% if page.collection == "projects" or work_sects contains sect_key %}{% assign cur = true %}{% endif %}{% elsif p[0] == "/writing/" and sect_key == ",blog," %}{% assign cur = true %}{% elsif p[0] == "/labs/" and sect_key == ",labs," %}{% assign cur = true %}{% elsif p[0] == "/ireland-guides/" and guide_sects contains sect_key %}{% assign cur = true %}{% endif %}
           <li><a href="{{ p[0] | relative_url }}"{% if cur %} aria-current="page"{% endif %}>{{ p[1] }}</a></li>
         {% endfor %}
-          <li class="nav-resume"><a href="{{ '/resume/' | relative_url }}">Résumé</a></li>
+          <li class="nav-resume"><a href="{{ '/resume/' | relative_url }}"{% if page.url == "/resume/" %} aria-current="page"{% endif %}>Résumé</a></li>
         </ul>
         {%- comment -%} Inside the nav so it folds into "Menu" on phones; the "Ctrl K" hint is CSS-only. {%- endcomment %}
         <button class="icon-btn search-btn no-js-hide" type="button" aria-label="Search (Ctrl+K)" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="search-label">Search</span></button>
@@ -73,7 +77,7 @@
       </button>
       {%- comment -%} Google Translate's proxy shows this same page in Gujarati: no script or cookies on this site. {%- endcomment %}
       <a class="icon-btn lang-btn notranslate" translate="no" href="https://malavnaik-com.translate.goog{{ page.url }}?_x_tr_sl=en&amp;_x_tr_tl=gu&amp;_x_tr_hl=gu" lang="gu" hreflang="gu" rel="nofollow" title="Read this page in Gujarati (Google Translate)">ગુજરાતી</a>
-      <a class="btn btn-accent header-resume" href="{{ '/resume/' | relative_url }}">Résumé</a>
+      <a class="btn btn-accent header-resume" href="{{ '/resume/' | relative_url }}"{% if page.url == "/resume/" %} aria-current="page"{% endif %}>Résumé</a>
     </div>
   </header>
   <main id="main">
