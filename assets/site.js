@@ -11,11 +11,21 @@
   var themeBtn = $(".theme-btn");
   // Commands in the Ctrl+K dialog (assets/islands/search.js); page scripts such as cost-rental.js add their own.
   var commands = window.siteCommands = window.siteCommands || [];
+  // The one theme controller, part 2 (part 1 is in the <head> of _layouts/default.html). The button is a toggle: "Dark theme",
+  // pressed when dark is on. Until the visitor chooses, the site follows their system setting, also when it changes.
   if (themeBtn) {
-    themeBtn.addEventListener("click", function () {
-      root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
-      try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
-    });
+    var sync = function () { themeBtn.setAttribute("aria-pressed", String(root.dataset.theme === "dark")); };
+    var setTheme = function (t, save) {
+      root.classList.add("theme-fade"); // a short fade (none with reduced motion), removed so it never slows other changes
+      root.dataset.theme = t; sync();
+      if (save) try { localStorage.setItem("theme", t); } catch (e) {}
+      setTimeout(function () { root.classList.remove("theme-fade"); }, 250);
+    };
+    sync();
+    themeBtn.addEventListener("click", function () { setTheme(root.dataset.theme === "light" ? "dark" : "light", true); });
+    var sys = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+    var chosen = function () { try { return localStorage.getItem("theme"); } catch (e) { return null; } };
+    if (sys && sys.addEventListener) sys.addEventListener("change", function (e) { if (!chosen()) setTheme(e.matches ? "dark" : "light", false); });
     commands.push({ k: "Command", t: "Switch between dark and light theme", x: "mode colour color appearance", run: function () { themeBtn.click(); } });
   }
 

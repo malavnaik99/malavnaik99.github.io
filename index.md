@@ -4,7 +4,6 @@ layout: default
 title: "Malav Naik | Data & GenAI Engineer | Dublin, Ireland"
 wide: true
 body_class: hm-page   # home page design: fonts and colours scoped to .hm-page in assets/site.css
-theme: light          # this design has no dark version: the page always loads light and hides the theme button
 description: "Malav Naik, Data & GenAI Engineer in Dublin, Ireland: tested data pipelines with dbt and DuckDB, GenAI and AI automation, and writing on data engineering and trust & safety."
 ---
 {%- comment -%}
