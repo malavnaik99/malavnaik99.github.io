@@ -9,7 +9,7 @@ const { chromium } = require("playwright");
 
 const BASE = (process.argv[2] || "http://localhost:4000").replace(/\/$/, "");
 const PAGES = ["/", "/work/", "/labs/", "/writing/", "/ireland-guides/", "/about/", "/resume/", "/blog/azure-sql-migration-25-percent/",
-  "/projects/india-eu-trade/", "/india-eu-trade/", "/cost-rental/", "/free-parking/", "/labs/rsa/", "/rent/", "/permits-2025/", "/now/"];
+  "/projects/india-eu-trade/", "/india-eu-trade/", "/cost-rental/", "/free-parking/", "/labs/rsa/", "/rent/", "/permits-2025/", "/now/", "/projects/blog-automation-bot/", "/rent-tax-credit/"];
 const WIDTHS = [375, 768, 1280, 1680];
 const BG = { light: "rgb(241, 238, 231)", dark: "rgb(18, 20, 24)" };
 // Requests this test can't control (outside hosts blocked in some networks): not site errors.
@@ -68,11 +68,23 @@ const contrast = (a, b) => {
           check(c >= 4.5, `${where}: ${name} readable (contrast ${c.toFixed(1)}:1)`);
         }
         const section = { "/work/": "/work/", "/labs/": "/labs/", "/writing/": "/writing/", "/blog/azure-sql-migration-25-percent/": "/writing/",
-          "/ireland-guides/": "/ireland-guides/", "/rent/": "/ireland-guides/", "/about/": "/about/", "/projects/india-eu-trade/": "/work/" }[path];
+          "/ireland-guides/": "/ireland-guides/", "/rent/": "/ireland-guides/", "/about/": "/about/", "/projects/india-eu-trade/": "/work/", "/india-eu-trade/": "/work/", "/permits-2025/": "/work/",
+          "/labs/rsa/": "/labs/", "/rent-tax-credit/": "/ireland-guides/", "/resume/": "/resume/" }[path];
+        // The focus outline colour links in the footer get (the --focus setting there), against the footer's background.
+        const ring = await page.evaluate(() => { const a = document.querySelector(".site-footer ul a"), x = document.createElement("i");
+          x.style.color = getComputedStyle(a).getPropertyValue("--focus").trim().split(/\s+/).slice(2).join(" "); a.append(x);
+          const o = getComputedStyle(x).color; x.remove(); return [o, getComputedStyle(document.querySelector(".site-footer")).backgroundColor]; });
+        check(contrast(ring[0], ring[1]) >= 3, `${where}: footer focus outline visible on the dark footer (${contrast(ring[0], ring[1]).toFixed(1)}:1)`);
         if (section) check(r.current.length === 1 && r.current[0] === section, `${where}: menu marks ${section} as the current page (${r.current})`);
       }
       await ctx.close();
     }
+  }
+
+  // Words that only make sense in a state the page isn't in must not be in the page text (search engines read hidden text).
+  for (const [path, words] of [["/work/", "No projects of this type yet"], ["/", "Live data unavailable"]]) {
+    const html = await (await fetch(BASE + path)).text();
+    check(!html.includes(words), `${path}: "${words}" is not in the page text`);
   }
 
   // Remembered choice, system setting, no reload, phone menu.
