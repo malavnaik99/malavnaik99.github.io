@@ -34,6 +34,10 @@ jobs:
           python3 scripts/pipeline_tests.py
       - name: Copy identity.json into the site and check nothing has drifted from it
         run: python3 scripts/check_identity.py
+      - name: Check the dark and light theme colours haven't drifted apart (scripts/check_tokens.py)
+        run: |
+          python3 scripts/check_tokens.py --self-test
+          python3 scripts/check_tokens.py
       - name: Check the Living in Ireland data (quotes word for word, wording rule)
         run: |
           python3 -m pip install --quiet pyyaml
