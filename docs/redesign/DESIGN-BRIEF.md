@@ -1,11 +1,11 @@
 # Redesign: malavnaik.com home page + India–EU Trade guide
 
-Status: **design and planning only.** Nothing on the live site has changed. Building starts only after Malav approves the
-checklist in section G.
+Status: **approved 21 Dec 2026 ("Approve and build") and built on branch `claude/stoic-tesla-4gxr07`**, not yet published.
+Where section G asked a question, the recommended answer was used; see "Decisions taken" at the end.
 
 - High-fidelity concepts (desktop 1440 and 1280, phone 390 and 375, plus the Lead Finder phone flow): the private design
   canvas "Malavnaik.com + India–EU Trade redesign concepts" on claude.ai.
-- Artwork source: `docs/redesign/art/` (every chart and map is drawn by `make_art.mjs` from the site's own data files).
+- Artwork: `scripts/make_art.mjs` draws every chart and map from the site's own data files into `assets/art/`, at each deploy.
 - `docs/` is excluded from the Jekyll build, so nothing in this folder is published.
 
 ---
@@ -287,3 +287,18 @@ already updates. `MAINTENANCE.md` would gain a "Redesign: if a chart looks wrong
 11. **Fonts:** add Instrument Serif and Newsreader (self-hosted, free licence), retire Inter Tight and Source Serif 4.
 12. **Sandboxes:** keep the in-page demos on the home page (inside project sections) or move them to Labs and project
     pages only (lighter home page, recommended)?
+
+### Decisions taken when building (21 Dec 2026)
+
+1. Both directions built as designed.
+2. Home headline: "I turn raw data into systems that prove they work."
+3. Trade headline: kept each page's own `h1` (the SEO titles were tuned in Dec 2026); the hero buttons now lead with the Lead Finder.
+4. Light only on the redesigned pages (`theme: light` in front matter hides the theme button); every other page keeps dark/light.
+5. Navigation unchanged (Work · Labs · Writing · Ireland Guides · About + Résumé); the trade pages add their own on-page bar with a Lead Finder button.
+6. Removed from the home page: ticker, Ask box (search stays in the header, Ctrl+K), toolkit tabs and constellation (the tools are listed under Experience, `/#toolkit` still works), giant footer name.
+7. The live bike map moved into the Dublin bikes section; `/#live-map` still opens it.
+8. Project names: kept as they are (not changed without Malav's say).
+9. Role wording: **not added**; the site states no role per project and nothing was invented. Still open.
+10. "Run by" and "Official / independent" for the 27 trade sources: **not added**; each needs checking on the web first. Still open. Sources got a `group` field instead (what kind of place it is).
+11. Fonts: Instrument Serif and Newsreader added; Source Serif 4 retired. Inter Tight stays (the rest of the site uses it).
+12. Demos moved off the home page; they stay in Labs, linked from each project.
