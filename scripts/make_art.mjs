@@ -1,13 +1,20 @@
-// Draws the redesign's artwork from the site's own data files, so every dot, bar and border is real.
-// Run from the repo root: NODE_PATH=<dir with d3-geo, topojson-client, world-atlas> node docs/redesign/art/make_art.mjs
-// (npm i d3-geo@3 topojson-client@3 world-atlas@2 in a scratch folder; nothing here is installed in the repo).
+// Draws the charts and maps on the home page and the India–EU trade guide from the site's own data files, so every dot,
+// bar and border is real. The deploy runs it before the site is built (node scripts/make_art.mjs), so a chart always
+// matches the data it was built from. Output: assets/art/*.svg (shown with <img>; "-m" files are the phone versions).
+//
+// The two corridor maps need map libraries (borders from Natural Earth via world-atlas). Borders don't change, so the
+// deploy skips them and keeps the committed files. To redraw them: npm i d3-geo@3 topojson-client@3 world-atlas@2 in a
+// scratch folder, then NODE_PATH=<that folder>/node_modules node scripts/make_art.mjs
+// Self-test: node scripts/make_art.mjs --test (checks every file was written, is an SVG and has a description).
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(process.env.NODE_PATH ? process.env.NODE_PATH + '/' : import.meta.url);
-const d3 = require('d3-geo');
-const topojson = require('topojson-client');
+let d3 = null, topojson = null;
+try { d3 = require('d3-geo'); topojson = require('topojson-client'); require('world-atlas/countries-110m.json'); } catch (e) { d3 = null; }
 const J = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
-const OUT = 'docs/redesign/art/';
+const OUT = 'assets/art/';
+fs.mkdirSync(OUT, { recursive: true });
+const written = [];
 const C = { ivory: '#F1EEE7', ink: '#171A20', cobalt: '#315BEA', stone: '#B7A58B', grey: '#77736D', text2: '#5F5B55' };
 const T = { navy: '#142238', ivory: '#F4F1EA', amber: '#B88B50', amberText: '#8A6430', slate: '#526174', charcoal: '#202630', green: '#2F6B4F' };
 const SANS = 'Inter, Arial, sans-serif', MONO = "'JetBrains Mono', ui-monospace, monospace";
@@ -16,6 +23,7 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const svg = (name, w, h, label, body) => {
   const s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}">${body}</svg>`;
   fs.writeFileSync(OUT + name + '.svg', s);
+  written.push(name);
   return s;
 };
 const txt = (x, y, s, o = {}) => `<text x="${r1(x)}" y="${r1(y)}" font-family="${o.mono ? MONO : SANS}" font-size="${o.size || 11}" fill="${o.fill || C.text2}"${o.anchor ? ` text-anchor="${o.anchor}"` : ''}${o.weight ? ` font-weight="${o.weight}"` : ''}${o.ls ? ` letter-spacing="${o.ls}"` : ''}>${esc(s)}</text>`;
@@ -75,28 +83,6 @@ function signal(mobile) {
 }
 signal(false); signal(true);
 
-// 2. Dublinbikes project: station map with a freshness stamp, from the same snapshot.
-{
-  const W = 720, H = 360, out = J('assets/data/dublin-outlines.json');
-  const kx = 4200, ky = kx * 1.66, lx = -6.318, ty = 53.362;
-  const X = (lo) => 30 + (lo - lx) * kx, Y = (la) => 20 + (ty - la) * ky;
-  let b = `<rect width="${W}" height="${H}" fill="${C.ink}"/>`;
-  for (const [k, lines] of Object.entries(out.lines)) {
-    const col = k === 'coast' ? '#8C94A8' : k.includes('liffey') ? C.cobalt : '#5A6070';
-    for (const l of lines) b += `<polyline points="${l.map(([la, lo]) => r1(X(lo)) + ',' + r1(Y(la))).join(' ')}" fill="none" stroke="${col}" stroke-width="${k.includes('liffey') ? 2 : 1}" stroke-opacity=".8"/>`;
-  }
-  for (const s of st) {
-    const f = s.cap ? s.bikes / s.cap : 0;
-    b += s.bikes ? `<circle cx="${r1(X(s.lon))}" cy="${r1(Y(s.lat))}" r="${r1(2 + 5 * f)}" fill="#E9ECF5" fill-opacity="${r1(0.35 + 0.65 * f)}"/>` : `<circle cx="${r1(X(s.lon))}" cy="${r1(Y(s.lat))}" r="4" fill="none" stroke="${C.stone}" stroke-width="1.4"/>`;
-  }
-  const empty = st.filter((s) => !s.bikes).length, total = st.reduce((a, s) => a + s.bikes, 0);
-  b += `<rect x="${W - 262}" y="20" width="242" height="58" fill="${C.ink}" stroke="${C.stone}"/>`;
-  b += txt(W - 250, 42, 'SAVED SNAPSHOT · NOT LIVE', { mono: 1, size: 11, fill: C.stone, ls: '.06em' });
-  b += txt(W - 250, 62, `${sky.generated_utc.replace('T', ' ').slice(0, 16)} UTC`, { mono: 1, size: 11, fill: '#E9ECF5' });
-  b += txt(30, H - 20, `${total.toLocaleString('en-IE')} bikes · ${st.length} stations · ${empty} empty (rings) · lines © OpenStreetMap contributors`, { mono: 1, size: 10, fill: '#B4BBCB' });
-  svg('dublinbikes', W, H, `Map of ${st.length} Dublinbikes stations from a saved snapshot; brighter dots have more bikes free, rings are empty stations.`, b);
-}
-
 // 3. Moderation classifier: precision and recall against the flagging threshold (assets/data/moderation-sweep.json).
 {
   const m = J('assets/data/moderation-sweep.json'), W = 720, H = 400, L = 60, R = 690, Tp = 60, B = 330;
@@ -153,7 +139,7 @@ signal(false); signal(true);
 // ---- India–EU trade ---------------------------------------------------------------------------------
 const TR = (f) => J('_data/india_eu_trade/' + f + '.json');
 // 6. Corridor map: real borders (Natural Earth via world-atlas), EU-27 and India shaded, one labelled link.
-{
+if (d3) {
   const world = require('world-atlas/countries-110m.json');
   const EU = new Set(['040','056','100','191','196','203','208','233','246','250','276','300','348','372','380','428','440','442','470','528','616','620','642','703','705','724','752']);
   const W = 960, H = 560;
@@ -208,23 +194,6 @@ const TR = (f) => J('_data/india_eu_trade/' + f + '.json');
   svg('tariffs', W, H, 'Dot chart comparing today’s headline duty with the negotiated duty for each product group with a published figure.', `<rect width="${W}" height="${H}" fill="${T.ivory}"/>` + b);
 }
 
-// 8. Sector matrix data (rendered as an HTML table in the concepts): real counts from sources.json and sectors.json.
-{
-  const S = TR('sectors'), src = TR('sources').sources;
-  const m = S.sectors.map((s) => {
-    const card = (dir) => S.cards.find((c) => c.sector === s.id && c.direction === dir);
-    const fmt = (c) => {
-      if (!c) return null;
-      const q = c.rates[0], more = c.rates.length - 1;
-      const rate = !q ? 'Cut; no single rate published' : `${c.rates.length > 1 ? q.label + ': ' : ''}${q.duty_today} → ${q.duty_after.includes('quota') ? q.duty_after.replace('(within the quota)', 'in quota') : q.duty_after.replace(/ \(.*/, '')}${more ? ` (+${more} more)` : ''}`;
-      return { rate, timing: c.timing || '' };
-    };
-    const own = src.filter((x) => x.sectors.includes(s.id));
-    return { id: s.id, name: s.name, in_eu: fmt(card('in-eu')), eu_in: fmt(card('eu-in')), resources: own.filter((x) => !x.id.startsWith('fair-')).length, fairs: own.filter((x) => x.id.startsWith('fair-')).length };
-  });
-  fs.writeFileSync(OUT + 'sector-matrix.json', JSON.stringify(m, null, 1));
-}
-console.log('done');
 
 // ---- Phone versions: drawn at 360 px wide so every label stays at least 11 px on a phone ----------------
 { // moderation
@@ -241,16 +210,6 @@ console.log('done');
   b += txt(16, 42, `threshold ${c.review_threshold.toFixed(2)} → precision ${(c.review_precision * 100).toFixed(1)}%, recall ${(c.review_recall * 100).toFixed(1)}%`, { mono: 1, size: 11, fill: C.cobalt });
   [['recall', C.ink], ['precision', C.cobalt], ['flagged', C.grey]].forEach(([n, col], i) => { b += `<line x1="${16 + i * 110}" x2="${32 + i * 110}" y1="${H - 22}" y2="${H - 22}" stroke="${col}" stroke-width="2"/>` + txt(38 + i * 110, H - 18, n, { size: 12 }); });
   svg('moderation-m', W, H, 'Line chart: as the flag threshold rises, recall falls and precision rises; the chosen review threshold is marked.', b);
-}
-{ // bikes
-  const out = J('assets/data/dublin-outlines.json'), W = 360, H = 330, kx = 3300, ky = kx * 1.66, lx = -6.312, ty = 53.366;
-  const X = (lo) => 10 + (lo - lx) * kx, Y = (la) => 70 + (ty - la) * ky;
-  let b = `<rect width="${W}" height="${H}" fill="${C.ink}"/>`;
-  for (const [k, lines] of Object.entries(out.lines)) for (const l of lines) b += `<polyline points="${l.map(([la, lo]) => r1(X(lo)) + ',' + r1(Y(la))).join(' ')}" fill="none" stroke="${k.includes('liffey') ? C.cobalt : '#5A6070'}" stroke-width="${k.includes('liffey') ? 2 : 1}"/>`;
-  for (const s of st) { const f = s.cap ? s.bikes / s.cap : 0; b += s.bikes ? `<circle cx="${r1(X(s.lon))}" cy="${r1(Y(s.lat))}" r="${r1(1.5 + 3.5 * f)}" fill="#E9ECF5" fill-opacity="${r1(0.35 + 0.65 * f)}"/>` : `<circle cx="${r1(X(s.lon))}" cy="${r1(Y(s.lat))}" r="3" fill="none" stroke="${C.stone}" stroke-width="1.3"/>`; }
-  b += `<rect x="0" y="0" width="${W}" height="44" fill="${C.ink}"/>` + txt(16, 27, `SNAPSHOT · ${sky.generated_utc.slice(0, 16).replace('T', ' ')} UTC · NOT LIVE`, { mono: 1, size: 11, fill: C.stone });
-  b += `<rect x="0" y="${H - 36}" width="${W}" height="36" fill="${C.ink}"/>` + txt(16, H - 14, `${st.length} stations · rings = empty · © OpenStreetMap`, { mono: 1, size: 11, fill: '#B4BBCB' });
-  svg('dublinbikes-m', W, H, 'Map of Dublinbikes stations from a saved snapshot; rings are empty stations.', b);
 }
 { // tariffs: one block per product group, label above its line
   const cards = TR('sectors').cards, rows = [];
@@ -271,7 +230,7 @@ console.log('done');
   const H = y + 16;
   svg('tariffs-m', W, H, 'Dot chart comparing today’s headline duty with the negotiated duty for each product group with a published figure.', `<rect width="${W}" height="${H}" fill="${T.ivory}"/>` + b);
 }
-{ // corridor
+if (d3) { // corridor
   const world = require('world-atlas/countries-110m.json'), W = 360, H = 400;
   const EU = new Set(['040','056','100','191','196','203','208','233','246','250','276','300','348','372','380','428','440','442','470','528','616','620','642','703','705','724','752']);
   const proj = d3.geoConicConformal().parallels([20, 55]).rotate([-40, 0]).fitExtent([[8, 50], [W - 8, H - 40]], { type: 'MultiPoint', coordinates: [[-10, 58], [30, 60], [90, 26], [78, 8], [-9, 37]] });
@@ -301,5 +260,27 @@ console.log('done');
   b += txt(0, H - 26, 'Source: RTB rents via CSO, updated', { mono: 1, size: 11 }) + txt(0, H - 10, `${r.data_updated}; take-home: ${r.earnings_year} pay.`, { mono: 1, size: 11 });
   svg('rent-m', W, H, 'Bar chart of new rent as a share of typical take-home pay in each of 26 counties; Dublin is highest at ' + cs[0].share_pct + '%.', b);
 }
-console.log('phone versions done');
+
+{ // DSA search, phone: the 93 articles in 12 columns, then the top 3
+  const d = J('assets/data/dsa-examples.json'), ex = d.examples[0], res = ex.vector || ex.keyword, hits = res.map((a) => a.article);
+  const W = 360, cols = 12, cw = 27.3, top = 56;
+  let b = `<rect width="${W}" height="100%" fill="${C.ivory}"/>` + txt(0, 18, 'DSA · 93 ARTICLES', { mono: 1, size: 11, fill: C.ink, ls: '.06em' }) + txt(0, 36, 'top 3 for a real test question', { mono: 1, size: 11 });
+  for (let a = 1; a <= 93; a++) {
+    const i = a - 1, x = (i % cols) * cw, y = top + Math.floor(i / cols) * 22, on = hits.includes(a);
+    b += `<rect x="${r1(x)}" y="${y}" width="${r1(cw - 4)}" height="18" fill="${on ? C.cobalt : C.ink}" fill-opacity="${on ? 1 : 0.07}"/>`;
+    if (on) b += txt(x + (cw - 4) / 2, y + 13, hits.indexOf(a) + 1, { mono: 1, size: 11, fill: '#fff', anchor: 'middle' });
+  }
+  const H = top + Math.ceil(93 / cols) * 22 + 8;
+  svg('dsa-m', W, H, 'The 93 articles of the Digital Services Act; the three returned for a sample question, articles ' + hits.slice(0, 3).join(', ') + ', are highlighted.', b.replace('height="100%"', `height="${H}"`));
+}
+
+if (process.argv.includes('--test')) {
+  const want = ['signal', 'signal-m', 'moderation', 'moderation-m', 'dsa', 'dsa-m', 'rent', 'rent-m', 'tariffs', 'tariffs-m'];
+  for (const n of want) {
+    const t = fs.readFileSync(OUT + n + '.svg', 'utf8');
+    if (!written.includes(n) || !t.startsWith('<svg') || !/aria-label="[^"]{20,}"/.test(t) || /NaN|undefined/.test(t)) throw new Error(n + '.svg is missing, empty or broken');
+  }
+  for (const n of ['corridor', 'corridor-m']) if (!fs.existsSync(OUT + n + '.svg')) throw new Error(n + '.svg is missing: redraw it (see the top of this file)');
+}
+console.log('Artwork drawn from the data files: ' + written.length + ' charts' + (d3 ? ', maps included' : ' (maps kept as committed)') + '.');
 

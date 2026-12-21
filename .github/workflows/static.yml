@@ -60,6 +60,8 @@ jobs:
           python3 scripts/trade_check.py --self-test
           python3 scripts/trade_check.py
           node scripts/trade_finder_test.js
+      - name: Draw the charts and maps on the home page and trade guide from the data files (assets/art/)
+        run: node scripts/make_art.mjs --test
       - uses: actions/jekyll-build-pages@v1
       - name: Check every image has alt text
         run: |
