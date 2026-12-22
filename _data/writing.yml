@@ -1,0 +1,35 @@
+# Kept here, not in the posts: editing a post changes its "Last updated" date, and these links are not a change to the article.
+# Post names are the last part of the post's address.
+
+# The three articles at the top of /writing/. Swap any of them by changing the name and the line.
+start_here:
+  - post: trust-safety-dashboard-public-data
+    why: A good overall score hid who the model gets wrong. How I found it, with public data.
+  - post: searching-the-eu-digital-services-act
+    why: Searching a law by meaning, and the 25 questions that show where it fails.
+  - post: dublin-bikes-data-pipeline
+    why: Collecting data nobody else keeps, testing it every hour, and running it for €0.
+
+# post: { project: file name in _projects/, line: how they are connected }. A post with no real link to a project is left out.
+projects:
+  trust-safety-dashboard-public-data: { project: moderation-classifier, line: "The model, the fairness check and the limits behind this article." }
+  precision-recall-content-moderation: { project: moderation-classifier, line: "See this trade-off on 180,488 real comments: move the threshold and watch both numbers." }
+  prevalence-metric-trust-safety: { project: moderation-classifier, line: "Another way one headline number misleads: a classifier tested for who it gets wrong." }
+  human-in-the-loop-llm-classifiers: { project: moderation-classifier, line: "A worked example: one threshold sends a comment to human review, a stricter one is meant for automatic action." }
+  searching-the-eu-digital-services-act: { project: ask-the-dsa, line: "The search tool in this article, with its decisions, its misses and its limits." }
+  measuring-llm-hallucinations: { project: ask-the-dsa, line: "One way to avoid the problem: a tool that quotes the law and never writes an answer of its own." }
+  evals-are-the-new-unit-tests: { project: ask-the-dsa, line: "A small evaluation in practice: 25 hand-written questions, with the misses shown." }
+  dublin-bikes-data-pipeline: { project: dublin-bikes-pipeline, line: "The full case study, with the results so far and what broke." }
+  data-quality-monitoring-checks: { project: dublin-bikes-pipeline, line: "Checks like these run every hour on this pipeline." }
+  ssis-vs-airflow: { project: dublin-bikes-pipeline, line: "A pipeline I built after those five years, with its decisions and what broke." }
+  analytics-ready-data-models: { project: dublin-bikes-pipeline, line: "A small star schema you can query yourself." }
+  maintenance-window-failed-deployment-rollback: { project: dublin-bikes-pipeline, line: "A real outage of my own: the timeline, the cause and the fix." }
+  dublin-bikes-before-it-ends: { project: dublin-bikes-pipeline, line: "Where these numbers come from, and how they are tested." }
+  dublin-bikes-in-numbers-october-2026: { project: dublin-bikes-pipeline, line: "Where these numbers come from, and how they are tested." }
+  dublin-bikes-in-numbers-november-2026: { project: dublin-bikes-pipeline, line: "Where these numbers come from, and how they are tested." }
+  cleaning-irish-rents-open-data: { project: irish-rents, line: "The cleaned dataset from this article, free to download." }
+  rent-tool-that-updates-itself: { project: irish-rents, line: "The same official rent table, cleaned and free to download." }
+  fine-tuning-vs-rag: { project: skillbot, line: "The project that used both." }
+  rag-87-percent-recommendation-accuracy: { project: skillbot, line: "Where the 87% comes from, and the smaller version you can try." }
+  skillbot-llm-knowledge-graph: { project: skillbot, line: "The case study, and the smaller version you can try." }
+  from-surat-to-dublin: { project: skillbot, line: "The MSc project mentioned in this article." }

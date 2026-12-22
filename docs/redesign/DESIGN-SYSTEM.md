@@ -93,6 +93,12 @@ projects, on `.hm-list`), `.wk-apps` (app tiles).
 Classes prefixed `lb-`: `.lb` (one demo: question, `.lb-guide` with what to try and what to see, the demo box, the case-study
 link) and `.lb-game` (the BREAK RSA band, on `.hm-labs`).
 
+## Articles and Writing (Phase 3)
+
+Classes prefixed `ps-`: `.ps-hero` (title, then the post's own photo and the author line), `.ps-main` (the text), `.ps-project`
+(related project) and `.ps-start` (Start here, on /writing/). The contents list is `.st-toc` at the side on wide screens and
+the folded `.toc` below 1000px.
+
 ## Theme
 
 - One controller: the first script in `_layouts/default.html` picks the saved choice (localStorage `theme`),

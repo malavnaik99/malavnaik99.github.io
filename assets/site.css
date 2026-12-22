@@ -381,7 +381,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0; }
 .tldr { background: var(--soft); border-left: 2px solid var(--accent); border-radius: 0; padding: .9rem 1.15rem; margin: 1.5rem 0; }
 .tldr p:last-child { margin-bottom: 0; }
 .toc { border: 1px solid var(--line); border-radius: 0; padding: .9rem 1.15rem; margin: 1.5rem 0; font-size: .95rem; background: var(--card); }
-.toc ol { margin: .3rem 0 0; padding: 0; list-style: none; } /* no list numbers: some posts number their own headings */
+.toc ol { margin: 0; padding: 0; list-style: none; } /* no list numbers: some posts number their own headings */
 .share { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 2rem 0; }
 .author { display: flex; gap: 1rem; align-items: flex-start; border: 1px solid var(--line); background: var(--card); border-radius: 0; padding: 1.1rem 1.2rem; margin: 2rem 0; }
 .author img { width: 64px; height: 64px; object-fit: cover; border-radius: 50%; flex: none; }
@@ -2056,4 +2056,26 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, summary:focus-visible
   .st-main h2 { margin-top: var(--space-7); }
   .st-system, .st-incident { margin-inline: calc(-1 * var(--pad)); padding-inline: var(--pad); } .st-system .hm-flow { margin-left: 7px; }
   .st-decisions section { grid-template-columns: minmax(0, 1fr); } .st-events li { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+
+/* ==== Articles (_layouts/post.html) and the Writing page, Phase 3, Dec 2026. Reuses .st-body and .st-toc from the case studies. ==== */
+.ps-hero { display: grid; grid-template: "title photo" auto "meta photo" 1fr / minmax(0, 1fr) 208px; gap: var(--space-5) var(--space-8); align-items: start; padding-bottom: var(--space-7); border-bottom: 1px solid var(--text); }
+.ps-nophoto { grid-template: "title" auto "meta" auto / minmax(0, 1fr); }
+.ps-title { grid-area: title; } .ps-title h1 { max-width: 22ch; margin: 0 0 18px; } .ps-title .lead { max-width: 44rem; margin: 0; } .ps-title .eyebrow { margin: 0 0 14px; }
+.ps-hero .meta { grid-area: meta; margin: 0; line-height: 1.7; }
+.ps-photo { grid-area: photo; } .ps-photo img { display: block; width: 100%; height: auto; }
+.ps .st-body { padding-top: var(--space-7); } .ps .ps-plain { grid-template-columns: minmax(0, 1fr); }
+.ps-main { max-width: none; margin: 0; } .ps-main > *, .post-body > * { max-width: var(--read); } .ps-main > .post-body, .post-body > :is(.fig, pre, table) { max-width: none; }
+.ps-main > .tldr { margin-top: 0; } .post-body > :first-child { margin-top: 0; } .ps-main h2 { font-size: clamp(1.7rem, 2.4vw, 2rem); scroll-margin-top: calc(var(--header-h) + 20px); }
+.ps-main .fig { left: 0; width: 100%; max-width: 960px; transform: none; }
+.ps-main .toc { display: none; } .toc summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: center; font-weight: 600; } .toc summary::before { content: "+"; width: 1.2em; color: var(--accent); } .toc[open] summary::before { content: "\2212"; }
+.ps-project { margin: var(--space-7) 0; padding: var(--space-5) 0; border-block: 1px solid var(--text); } .ps-project p { margin: 0; } .ps-project h2 { margin: 6px 0 8px; } .ps-project h2 a { color: inherit; text-decoration: none; } .ps-project h2 a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+.ps-project .wk-links { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 10px; }
+.ps-start { margin: var(--space-7) 0; padding-top: var(--space-5); border-top: 1px solid var(--text); } .ps-start h2 { margin: 0 0 var(--space-5); }
+.ps-start ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5) var(--space-7); list-style: none; margin: 0; padding: 0; } .ps-start h3 { margin: 0 0 10px; } .ps-start h3 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .14em; } .ps-start p { margin: 0; color: var(--sub); }
+.ps-year { margin: var(--space-6) 0 12px; }
+@media (max-width: 1000px) { .ps-main .toc { display: block; } .ps-main > .toc { padding-block: 2px; } .toc[open] { padding-bottom: .9rem; } }
+@media (max-width: 760px) {
+  .ps-hero { grid-template: "title title" auto "photo meta" auto / 96px minmax(0, 1fr); gap: var(--space-5) var(--space-4); padding-bottom: var(--space-5); } .ps-nophoto { grid-template: "title" auto "meta" auto / minmax(0, 1fr); }
+  .ps .st-body { padding-top: var(--space-5); } .ps-start ol { grid-template-columns: minmax(0, 1fr); } .ps-start { margin: var(--space-6) 0; }
 }

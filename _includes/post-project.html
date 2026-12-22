@@ -1,0 +1,10 @@
+{%- comment -%} The project an article relates to (_data/writing.yml), shown after its text. Nothing shows when there is no real link. {%- endcomment -%}
+{%- assign link = site.data.writing.projects[page.slug] -%}
+{%- if link %}{% assign p = site.projects | where: "slug", link.project | first %}
+<aside class="ps-project" aria-labelledby="ps-project">
+  <p class="eyebrow">Related project</p>
+  <h2 id="ps-project"><a href="{{ p.url | relative_url }}">{{ p.title }}</a></h2>
+  <p>{{ link.line }}</p>
+  <p class="wk-links"><a href="{{ p.url | relative_url }}">Read the case study<span class="sr-only">: {{ p.title }}</span></a> <a href="{{ p.try_url | relative_url }}">{{ p.try_label | default: "Try it" }}<span class="sr-only">: {{ p.title }}</span></a></p>
+</aside>
+{%- endif %}

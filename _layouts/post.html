@@ -7,25 +7,43 @@ layout: default
 {% assign updated = site.data.lastmod[page.path] | default: page.last_modified_at | default: page.date %}
 {% assign published_day = page.date | date: "%Y-%m-%d" %}{% assign updated_day = updated | date: "%Y-%m-%d" %}
 {% assign idn = site.data.identity %}
-<article>
-  <header>
-    {% if series %}<p class="eyebrow"><a href="{{ '/blog/series/' | append: series.id | append: '/' | relative_url }}">{{ series.name }}</a></p>{% endif %}
-    <h1>{{ page.title }}</h1>
-    {% if page.description %}<p class="lead">{{ page.description }}</p>{% endif %}
-    <p class="meta">By <a href="{{ '/about/' | relative_url }}" rel="author">{{ idn.name | default: "Malav Naik" }}</a> · {{ idn.job_title | default: "Data & GenAI Engineer" }}, {{ idn.location.city | default: "Dublin" }}<br>
-      Published <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%-d %B %Y" }}</time>
-      {%- if updated_day > published_day %} · Last updated <time datetime="{{ updated | date_to_xmlschema }}">{{ updated | date: "%-d %B %Y" }}</time>{% endif %}
-      · {{ minutes }} min read</p>
+{%- comment -%}
+  The post's own photo: the picture its text starts with moves beside the author line, whole and small, so the words come first.
+  It shows as its small WebP copy (scripts/make_webp.py, run by the deploy); the .jpg stays the share picture.
+  A title card (/images/og/) only repeats the title, so it is a share picture only.
+{%- endcomment -%}
+{%- assign body = content | strip | replace: '.jpg" alt="', '.webp" alt="' | replace: '.jpeg" alt="', '.webp" alt="' -%}
+{%- assign photo = nil %}{% assign start = body | slice: 0, 7 -%}
+{%- if start == '<p><img' %}{% assign first_p = body | split: '</p>' | first | remove_first: '<p>' %}{% assign tags_in = first_p | split: '>' -%}
+  {%- if tags_in.size == 1 %}{% assign photo = first_p %}{% capture whole %}<p>{{ first_p }}</p>{% endcapture %}{% assign body = body | remove_first: whole %}{% endif -%}
+{%- endif -%}
+{%- if photo contains '/images/og/' %}{% assign photo = nil %}{% endif -%}
+{%- assign h2s = body | split: '<h2 id="' -%}
+{%- capture contents %}{% if h2s.size > 3 %}<ol>
+  {%- for part in h2s offset: 1 %}{% assign id = part | split: '"' | first %}
+  <li><a href="#{{ id }}">{{ part | split: '</h2>' | first | remove_first: id | remove_first: '">' | strip_html }}</a></li>{% endfor %}
+</ol>{% endif %}{% endcapture -%}
+<article class="ps">
+  <header class="ps-hero{% unless photo %} ps-nophoto{% endunless %}">
+    <div class="ps-title">
+      {% if series %}<p class="eyebrow"><a href="{{ '/blog/series/' | append: series.id | append: '/' | relative_url }}">{{ series.name }}</a></p>{% endif %}
+      <h1>{{ page.title }}</h1>
+      {% if page.description %}<p class="lead">{{ page.description }}</p>{% endif %}
+    </div>
+    {% if photo %}<div class="ps-photo">{{ photo | replace: '<img ', '<img decoding="async" ' }}</div>{% endif %}
+    <p class="meta">By <a href="{{ '/about/' | relative_url }}" rel="author">{{ idn.name | default: "Malav Naik" }}</a><br>{{ idn.job_title | default: "Data & GenAI Engineer" }}, {{ idn.location.city | default: "Dublin" }}<br>
+      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%-d %B %Y" }}</time> · {{ minutes }} min read
+      {%- if updated_day > published_day %}<br>Last updated <time datetime="{{ updated | date_to_xmlschema }}">{{ updated | date: "%-d %B %Y" }}</time>{% endif %}</p>
   </header>
+  <div class="st-body{% if contents == '' %} ps-plain{% endif %}">
+  {% if contents != '' %}<nav class="st-toc" aria-label="Contents">{{ contents }}</nav>{% endif %}
+  <div class="prose ps-main">
   {% if page.tldr %}<aside class="tldr" aria-label="Summary"><p class="eyebrow">TL;DR</p>{{ page.tldr | markdownify }}</aside>{% endif %}
-  {% assign h2s = content | split: '<h2 id="' %}{% if h2s.size > 4 %}
-  <nav class="toc" aria-label="Contents"><p class="eyebrow">Contents</p><ol>
-    {% for part in h2s offset: 1 %}{% assign id = part | split: '"' | first %}<li><a href="#{{ id }}">{{ part | split: '</h2>' | first | remove_first: id | remove_first: '">' | strip_html }}</a></li>
-    {% endfor %}</ol></nav>{% endif %}
+  {% if contents != '' %}<details class="toc"><summary>Contents</summary>{{ contents }}</details>{% endif %}
   <div class="post-body">
-    {%- comment -%} Photos show as their small WebP copies (scripts/make_webp.py, run by the deploy); the .jpg stays the share picture. {%- endcomment %}
-    {{ content | replace: '.jpg" alt="', '.webp" alt="' | replace: '.jpeg" alt="', '.webp" alt="' | replace: '<img ', '<img loading="lazy" decoding="async" ' | replace_first: 'loading="lazy"', 'fetchpriority="high"' }}
+    {{ body | replace: '<img ', '<img loading="lazy" decoding="async" ' }}
   </div>
+  {% include post-project.html %}
   {% include faq.html %}
   {% include sources.html %}
   {% if page.tags.size > 0 %}
@@ -38,14 +56,15 @@ layout: default
     <span data-copy-link></span>
   </p>
   {% include author-box.html %}
-</article>
-{% comment %} Same series first, then the newest other posts; the loop below takes 3. {% endcomment %}
-{% assign same = site.posts | where: "series", page.series | where_exp: "p", "p.url != page.url" %}
-{% assign rest = site.posts | where_exp: "p", "p.series != page.series" %}
-{% assign related = same | concat: rest %}
-{% if related.size > 0 %}
+{%- comment -%} Related: the posts that share most tags with this one (2 points a tag, 1 for the same series), newest first when level. {%- endcomment -%}
+{%- capture scored %}{% for p in site.posts %}{% unless p.url == page.url %}{% assign i = forloop.index0 %}{% assign score = 0 %}{% for t in p.tags %}{% if page.tags contains t %}{% assign score = score | plus: 2 %}{% endif %}{% endfor %}{% if p.series == page.series %}{% assign score = score | plus: 1 %}{% endif %}{{ score | times: 10000 | plus: 1009999 | minus: i }}|{{ i }};{% endunless %}{% endfor %}{% endcapture -%}
+{%- assign ranked = scored | split: ';' | sort | reverse -%}
+{%- if ranked.size > 0 %}
 <section aria-labelledby="related">
-  <h2 id="related">Related posts</h2>
-  <ul class="plain">{% for p in related limit: 3 %}<li><a href="{{ p.url | relative_url }}">{{ p.title }}</a><br><span class="meta">{{ p.date | date: "%-d %b %Y" }}</span></li>{% endfor %}</ul>
+  <h2 id="related">Related articles</h2>
+  <ul class="plain">{% for r in ranked limit: 3 %}{% assign i = r | split: '|' | last | plus: 0 %}{% assign p = site.posts[i] %}<li><a href="{{ p.url | relative_url }}">{{ p.title }}</a><br><span class="meta">{{ p.date | date: "%-d %b %Y" }}</span></li>{% endfor %}</ul>
 </section>
-{% endif %}
+{%- endif %}
+  </div>
+  </div>
+</article>

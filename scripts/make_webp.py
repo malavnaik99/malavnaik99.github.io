@@ -1,5 +1,5 @@
 """Makes a small WebP copy of every JPEG photo used inside a blog post (_posts/*.md), next to the original:
-images/x.jpg -> images/x.webp, at most 800 px wide (the post column is 680 px wide).
+images/x.jpg -> images/x.webp, at most 480 px wide (posts show it about 200 px wide, sharp screens need double).
 
 _layouts/post.html shows the .webp in the page; the original .jpg stays as the post's share picture (front matter
 `image:`), because some apps don't show WebP previews. The deploy runs this before building, so a new post's photo
@@ -13,7 +13,7 @@ import pathlib, re, sys
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-MAX_W, QUALITIES = 800, (72, 64, 56)  # posts are 680 px wide; the first quality whose copy is smaller wins
+MAX_W, QUALITIES = 480, (72, 64, 56)  # the first quality whose copy is smaller wins
 
 
 def photos():

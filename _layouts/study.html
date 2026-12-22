@@ -26,11 +26,14 @@ layout: default
     <nav class="st-toc" aria-label="On this page"><ol>
       {%- for part in h2s offset: 1 %}{% assign id = part | split: '"' | first %}
       <li><a href="#{{ id }}">{{ part | split: '</h2>' | first | remove_first: id | remove_first: '">' | strip_html }}</a></li>{% endfor %}
+      {%- for a in site.posts %}{% if site.data.writing.projects[a.slug].project == page.slug %}<li><a href="#articles">Related articles</a></li>{% break %}{% endif %}{% endfor %}
       {%- if page.faq %}<li><a href="#faq">Questions</a></li>{% endif %}{% if page.sources %}<li><a href="#sources">Sources</a></li>{% endif %}
     </ol></nav>
     <div class="st-main prose">
       {{ content }}
       {% include testimonials.html project=page.slug %}
+      {%- capture notes %}{% for a in site.posts %}{% if site.data.writing.projects[a.slug].project == page.slug %}{% unless a.bikes_month %}<li><a href="{{ a.url | relative_url }}">{{ a.title }}</a></li>;{% endunless %}{% endif %}{% endfor %}{% endcapture %}{% assign notes = notes | split: ';' %}
+      {% if notes.size > 0 %}<section aria-labelledby="articles"><h2 id="articles">Related articles</h2><ul>{% for n in notes limit: 4 %}{{ n }}{% endfor %}</ul></section>{% endif %}
       {% include faq.html %}
       {% include sources.html %}
     </div>

@@ -82,4 +82,6 @@ Each run publishes the tables as Parquet, a run log and a small `dashboard.json`
 
 ## What's next
 
-The pipeline is the easy part. The question needs weeks of data across different weather before any answer is honest. Once that has built up, I'll publish the analysis and write up what the data says.
+The pipeline is the easy part. The question needed weeks of data across different weather before any answer was honest.
+
+**Update, December 2026:** November gave the first answer. In rainy hours, estimated pickups were 14.1% lower than in dry hours, matched by hour of day and by weekday or weekend. The share of docks holding a bike barely changed, so counting free bikes, my original question, was the wrong measure. The [case study](https://malavnaik.com/projects/dublin-bikes-pipeline/) has the full table and how pickups are estimated.

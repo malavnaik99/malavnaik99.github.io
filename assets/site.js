@@ -166,6 +166,7 @@
       $$("[data-series]").forEach(function (card) {
         card.hidden = btn.dataset.filter !== "all" && card.dataset.series !== btn.dataset.filter;
       });
+      $$("[data-year]").forEach(function (y) { y.hidden = !$("[data-series]:not([hidden])", y); });
     });
   });
 

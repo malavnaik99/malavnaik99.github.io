@@ -36,7 +36,7 @@ defaults:
     values:
       image: { path: /images/og-banner.png, width: 1200, height: 627, alt: "Malav Naik | Data & GenAI Engineer | Dublin, Ireland" }
   - scope: { path: "", type: posts }
-    values: { layout: post }
+    values: { layout: post, wide: true }
   - scope: { path: "", type: projects }
     values: { layout: project }
   - scope: { path: "", type: cost_rental }

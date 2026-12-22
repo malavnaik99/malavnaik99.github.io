@@ -8,7 +8,7 @@
 const { chromium, devices } = require("playwright");
 
 const BASE = (process.argv[2] || "http://localhost:4000").replace(/\/$/, "");
-const PAGES = ["/", "/work/", "/labs/", "/writing/", "/ireland-guides/", "/about/", "/resume/", "/blog/azure-sql-migration-25-percent/",
+const PAGES = ["/", "/work/", "/labs/", "/writing/", "/ireland-guides/", "/about/", "/resume/", "/blog/azure-sql-migration-25-percent/", "/blog/dublin-bikes-data-pipeline/",
   "/projects/india-eu-trade/", "/projects/dublin-bikes-pipeline/", "/projects/moderation-classifier/", "/projects/ask-the-dsa/", "/projects/skillbot/", "/projects/irish-rents/", "/projects/gmail-auto-reply/", "/projects/bounce-chef/", "/india-eu-trade/", "/cost-rental/", "/free-parking/", "/labs/rsa/", "/rent/", "/permits-2025/", "/now/", "/projects/blog-automation-bot/", "/rent-tax-credit/"];
 const WIDTHS = [375, 768, 1280, 1680];
 const BG = { light: "rgb(241, 238, 231)", dark: "rgb(18, 20, 24)" };
