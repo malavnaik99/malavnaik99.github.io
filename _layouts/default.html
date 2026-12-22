@@ -48,6 +48,8 @@
   <noscript><style>[role="tabpanel"][hidden]{display:block}</style></noscript>
 </head>
 <body{% if page.body_class %} class="{{ page.body_class }}"{% endif %}>
+  {%- comment -%} email_off: Cloudflare otherwise swaps every address for "[email protected]" until a script runs, so tools that don't run scripts never see it. {%- endcomment %}
+  <!--email_off-->
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="container">
@@ -85,9 +87,10 @@
   </main>
   <footer class="site-footer">
     <div class="container">
-      <p class="label">Contact</p>
+      {%- comment -%} The home page ends with its own contact section, right above the footer. {%- endcomment %}
+      {% unless page.url == "/" %}<p class="label">Contact</p>
       <a class="email" href="mailto:{{ site.data.identity.email }}">{{ site.data.identity.email }}</a>
-      <p class="footer-id">{{ site.data.identity.job_title }} · {{ site.data.identity.location.city }}, {{ site.data.identity.location.country }}</p>
+      <p class="footer-id">{{ site.data.identity.job_title }} · {{ site.data.identity.location.city }}, {{ site.data.identity.location.country }}</p>{% endunless %}
       {%- comment -%} "Site" reuses the header's list (nav, above), so the two menus can't drift apart. Profiles appear once, here. {%- endcomment %}
       <div class="footer-cols">
         <nav aria-label="Footer"><p class="label">Site</p><ul>{% for item in nav %}{% assign p = item | split: "|" %}<li><a href="{{ p[0] | relative_url }}">{{ p[1] }}</a></li>{% endfor %}<li><a href="{{ '/resume/' | relative_url }}">Résumé</a></li></ul></nav>
@@ -102,5 +105,6 @@
   </footer>
   <script src="{{ '/assets/site.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
   {% if site.goatcounter != "" %}<script data-goatcounter="https://{{ site.goatcounter }}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>{% endif %}
+  <!--/email_off-->
 </body>
 </html>

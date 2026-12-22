@@ -5,7 +5,7 @@
 //   no script errors, readable text in the header and footer, and the current page is marked in the menu.
 // Then: the choice is remembered across pages and reloads, the system setting is followed until the visitor chooses,
 // the phone menu opens, says "Close", and closes with Escape, and the home page's threshold field and receipts work. Prints PASS/FAIL lines; exit 1 on any failure.
-const { chromium } = require("playwright");
+const { chromium, devices } = require("playwright");
 
 const BASE = (process.argv[2] || "http://localhost:4000").replace(/\/$/, "");
 const PAGES = ["/", "/work/", "/labs/", "/writing/", "/ireland-guides/", "/about/", "/resume/", "/blog/azure-sql-migration-25-percent/",
@@ -122,7 +122,41 @@ const contrast = (a, b) => {
       const [url, id] = h.split("#"), res = await fetch(url), html = await res.text();
       check(res.ok && (!id || html.includes(`id="${id}"`)), `home page link works: ${h}`);
     }
+    // The map's files wait until the visitor is near it; the footer leaves contact details to the section above it, here only.
+    const early = []; const p3 = await c.newPage(); p3.on("request", (r) => { if (/hero-map|sky|outlines|api\.github/.test(r.url())) early.push(r.url()); });
+    await p3.goto(BASE + "/"); await p3.waitForTimeout(3500);
+    check(early.length === 0, `bike map files wait until the visitor is near the map (${early.length} loaded early)`);
+    await p3.$eval("[data-sky-root]", (e) => e.scrollIntoView()); await p3.waitForTimeout(3000);
+    check(early.some((u) => /hero-map/.test(u)), "bike map files load once the visitor is near");
+    check(await p3.locator(".site-footer a[href^='mailto:']").count() === 0 && await p3.locator("#contact a[href^='mailto:']").count() === 1, "home page: one contact block, none in the footer");
+    await p3.goto(BASE + "/about/"); check(await p3.locator(".site-footer a[href^='mailto:']").count() === 1, "other pages keep the email in the footer");
+    const raw = await (await fetch(BASE + "/contact/")).text();
+    check(raw.includes("mailto:malav@malavnaik.com") && !raw.includes("email-protection"), "the email is readable in the page source (not scrambled by Cloudflare)");
     await c.close();
+    // Small phones: the name shows and the main button stays on one line.
+    for (const width of [320, 360, 375]) {
+      const s = await browser.newContext({ viewport: { width, height: 740 } }), ps = await s.newPage(); await ps.goto(BASE + "/");
+      const r = await ps.evaluate(() => { const n = document.querySelector(".brand-name").getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(document.querySelector(".hm-actions .btn"));
+        return [n.width, new Set([...g.getClientRects()].map((x) => Math.round(x.top))).size, document.querySelector(".site-header").getBoundingClientRect().height]; });
+      check(r[0] > 40 && r[1] === 1 && r[2] < 80, `${width}px: name visible, main button on one line, header on one row (${r.map(Math.round)})`);
+      await s.close();
+    }
+    // Touch: scrolling past the field leaves the line alone; a sideways drag and a tap move it.
+    const t = await browser.newContext({ ...devices["Pixel 7"] }), pt = await t.newPage(), cd = await t.newCDPSession(pt);
+    await pt.goto(BASE + "/"); await pt.waitForFunction(() => document.querySelector(".hm-ctl input").hasAttribute("aria-valuetext"));
+    const line = () => pt.textContent(".hm-ctl output");
+    const swipe = async (fx, fy, tx, ty) => {
+      await pt.$eval(".hm-field", (e) => e.scrollIntoView({ block: "center" })); await pt.waitForTimeout(200);
+      const q = await (await pt.$(".hm-field")).boundingBox(), at = (x, y) => [{ x: q.x + q.width * x, y: q.y + q.height * y }];
+      await cd.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: at(fx, fy) });
+      for (let i = 1; i <= 8 && (fx !== tx || fy !== ty); i++) { await cd.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: at(fx + (tx - fx) * i / 8, fy + (ty - fy) * i / 8) }); await pt.waitForTimeout(16); }
+      await cd.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await pt.waitForTimeout(300);
+      return line();
+    };
+    const t0 = await line(), t1 = await swipe(0.4, 0.9, 0.42, 0.1), t2 = await swipe(0.92, 0.5, 0.75, 0.52), t3 = await swipe(0.97, 0.5, 0.97, 0.5);
+    check(t1 === t0, `touch: scrolling past the squares doesn't move the line (${t0} -> ${t1})`);
+    check(t2 !== t0 && t3 !== t2, `touch: a sideways drag and a tap move the line (${t0} -> ${t2} -> ${t3})`);
+    await t.close();
     const off = await browser.newContext({ javaScriptEnabled: false }), p2 = await off.newPage();
     await p2.goto(BASE + "/");
     check(await p2.isVisible(".hm-field") && !(await p2.isVisible(".hm-ctl")) && +(await p2.textContent(".hm-read dd")) === caught, "without JavaScript: the field is a picture, with no dead slider");
