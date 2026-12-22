@@ -1,6 +1,6 @@
-// Draws the charts and maps on the home page and the India–EU trade guide from the site's own data files, so every dot,
-// bar and border is real. The deploy runs it before the site is built (node scripts/make_art.mjs), so a chart always
-// matches the data it was built from. Output: assets/art/*.svg (shown as pictures on the pages; "-m" files are the phone versions).
+// Draws the India–EU trade guide's charts and maps, and works out the numbers behind the home page's charts, from the
+// site's own data files, so every dot, bar and border is real. The deploy runs it before the site is built (node scripts/make_art.mjs), so a chart always
+// matches the data it was built from. Output: assets/art/*.svg (shown as pictures; "-m" files are the phone versions) and _data/home.json.
 //
 // The two corridor maps need map libraries (borders from Natural Earth via world-atlas). Borders don't change, so the
 // deploy skips them and keeps the committed files. To redraw them: npm i d3-geo@3 topojson-client@3 world-atlas@2 in a
@@ -34,112 +34,39 @@ const svg = (name, w, h, label, body) => {
 };
 const txt = (x, y, s, o = {}) => `<text x="${r1(x)}" y="${r1(y)}" font-family="${o.mono ? MONO : SANS}" font-size="${o.size || 11}" fill="${o.fill || C.text2}"${o.anchor ? ` text-anchor="${o.anchor}"` : ''}${o.weight ? ` font-weight="${o.weight}"` : ''}${o.ls ? ` letter-spacing="${o.ls}"` : ''}>${esc(s)}</text>`;
 
-// ---- Shared: the Dublinbikes snapshot (_data/sky.json) -------------------------------------------------
-const sky = J('_data/sky.json');
-const HOUR = sky.hours.length - 1;                    // the snapshot's last hour
-const st = sky.stations.map((s, i) => ({ name: s[0], lat: s[1], lon: s[2], cap: s[3], bikes: sky.bikes[i][HOUR] }));
-const snapLabel = sky.generated_utc.slice(0, 10);
-
-// 1. The Engineering Signal (home hero): real station positions resolve into an ordered model.
-//    Desktop reads left to right; the phone version reads top to bottom, drawn for its own width.
-function signal(mobile) {
-  const W = mobile ? 360 : 640, H = mobile ? 560 : 440, lon = st.map((s) => s.lon), lat = st.map((s) => s.lat);
-  const [x0, x1, y0, y1] = [Math.min(...lon), Math.max(...lon), Math.min(...lat), Math.max(...lat)];
-  const kx = (mobile ? 280 : 230) / (x1 - x0), ky = kx * 1.66;           // 1/cos(53.3°) keeps Dublin's shape
-  const P = st.map((s) => ({ ...s, x: (mobile ? 40 : 40) + (s.lon - x0) * kx, y: (mobile ? 64 : 110) + (y1 - s.lat) * ky }));
-  const sorted = [...P].sort((a, b) => b.bikes - a.bikes);
-  const cols = mobile ? 15 : 10, cell = mobile ? 18.6 : 18, gx = mobile ? 40 : 410, gy = mobile ? 352 : 110;
-  sorted.forEach((s, i) => { s.gx = gx + (i % cols) * cell; s.gy = gy + Math.floor(i / cols) * cell; });
-  const maxB = Math.max(...st.map((s) => s.bikes));
-  const pick = sorted.find((s) => s.name === 'Clarendon Row') || sorted[5];
-  const gate = mobile ? 300 : 352;
-  let b = `<rect width="${W}" height="${H}" fill="${C.ivory}"/>`;
-  for (let x = 0; x <= W; x += 32) b += `<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="${C.ink}" stroke-opacity=".05"/>`;
-  for (let y = 0; y <= H; y += 32) b += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="${C.ink}" stroke-opacity=".05"/>`;
-  if (mobile) {
-    b += `<line x1="24" y1="${gate}" x2="${W - 24}" y2="${gate}" stroke="${C.ink}" stroke-width="1.5"/>`;
-    for (let x = 30; x < W - 24; x += 12) b += `<line x1="${x}" y1="${gate - 6}" x2="${x}" y2="${gate + 6}" stroke="${C.ink}" stroke-opacity=".35"/>`;
-  } else {
-    b += `<line x1="${gate}" y1="80" x2="${gate}" y2="${H - 70}" stroke="${C.ink}" stroke-width="1.5"/>`;
-    for (let y = 88; y < H - 70; y += 12) b += `<line x1="${gate - 6}" y1="${y}" x2="${gate + 6}" y2="${y}" stroke="${C.ink}" stroke-opacity=".35"/>`;
-  }
-  for (const s of P) {
-    const c = s === pick ? C.cobalt : C.ink, op = s === pick ? 1 : 0.13, sw = s === pick ? 1.6 : 0.6;
-    const d = mobile
-      ? `M${r1(s.x)} ${r1(s.y)} C ${r1(s.x)} ${gate - 40}, ${r1(s.gx + 6)} ${gate - 40}, ${r1(s.gx + 6)} ${gate} L ${r1(s.gx + 6)} ${r1(s.gy)}`
-      : `M${r1(s.x)} ${r1(s.y)} C 300 ${r1(s.y)}, 300 ${r1(s.gy + 6)}, ${gate} ${r1(s.gy + 6)} L ${r1(s.gx)} ${r1(s.gy + 6)}`;
-    b += `<path d="${d}" fill="none" stroke="${c}" stroke-opacity="${op}" stroke-width="${sw}"/>`;
-  }
-  for (const s of P) b += `<circle cx="${r1(s.x)}" cy="${r1(s.y)}" r="${r1(1.6 + 3.2 * s.bikes / maxB)}" fill="${s === pick ? C.cobalt : C.stone}" ${s.bikes ? '' : `fill-opacity="0" stroke="${C.grey}"`}/>`;
-  for (const s of sorted) b += `<rect x="${r1(s.gx)}" y="${r1(s.gy)}" width="12" height="12" fill="${s === pick ? C.cobalt : C.ink}" fill-opacity="${s === pick ? 1 : r1(0.08 + 0.8 * s.bikes / maxB)}"/>`;
-  const rows = Math.ceil(sorted.length / cols), note = `■ ${pick.name} · ${pick.bikes} bikes`;
-  if (mobile) {
-    b += txt(24, 30, 'RAW · 113 STATION READINGS', { mono: 1, size: 11, ls: '.08em', fill: C.ink });
-    b += `<rect x="20" y="${gate + 16}" width="230" height="20" fill="${C.ivory}"/>` + txt(24, gate + 30, 'VALIDATED · MODELLED, RANKED', { mono: 1, size: 11, ls: '.08em', fill: C.ink });
-    b += txt(gx, gy + rows * cell + 22, note, { mono: 1, size: 11, fill: C.cobalt });
-  } else {
-    b += txt(40, 60, 'RAW · 113 STATION READINGS', { mono: 1, size: 13, ls: '.08em', fill: C.ink });
-    b += txt(40, 76, 'positions as collected, Dublin', { mono: 1, size: 12 });
-    b += txt(366, 60, 'VALIDATED · MODELLED', { mono: 1, size: 13, ls: '.08em', fill: C.ink });
-    b += txt(410, 76, 'one row per station, ranked', { mono: 1, size: 12 });
-    b += txt(gx, gy + rows * cell + 22, note, { mono: 1, size: 12, fill: C.cobalt });
-    b += txt(40, H - 28, `Data: Dublinbikes snapshot, ${snapLabel}. Each dot is a real station.`, { mono: 1, size: 12 });
-  }
-  return svg(mobile ? 'signal-m' : 'signal', W, H, 'Dublinbikes station readings, placed at their real positions, pass through a validation line and become an ordered grid, one cell per station.', b);
-}
-signal(false); signal(true);
-
-// 3. Moderation classifier: precision and recall against the flagging threshold (assets/data/moderation-sweep.json).
+// ---- Home page (index.md, _includes/home/) -------------------------------------------------------------
+// Those charts are plain HTML and SVG in the page, coloured by the theme, so nothing is drawn as a picture here: this
+// writes _data/home.json, the numbers and shapes they show, counted from the published test results.
+const GROUPS = J('_data/moderation_groups.json'), SWEEP = J('assets/data/moderation-sweep.json');
 {
-  const m = J('assets/data/moderation-sweep.json'), W = 720, H = 400, L = 60, R = 690, Tp = 60, B = 330;
-  const X = (t) => L + (R - L) * t, Y = (v) => B - (B - Tp) * v;
-  const line = (k, col, dash) => `<polyline points="${m.sweep.map((p) => r1(X(p.t)) + ',' + r1(Y(p[k]))).join(' ')}" fill="none" stroke="${col}" stroke-width="2"${dash ? ' stroke-dasharray="5 4"' : ''}/>`;
-  let b = `<rect width="${W}" height="${H}" fill="${C.ivory}"/>`;
-  for (let v = 0; v <= 1.001; v += 0.25) b += `<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${C.ink}" stroke-opacity=".08"/>` + txt(L - 10, Y(v) + 4, Math.round(v * 100) + '%', { mono: 1, size: 10, anchor: 'end' });
-  for (const t of [0, 0.25, 0.5, 0.75, 1]) b += txt(X(t), B + 20, t.toFixed(2), { mono: 1, size: 10, anchor: 'middle' });
-  b += txt((L + R) / 2, B + 44, 'flag threshold (model score)', { mono: 1, size: 10, anchor: 'middle' });
-  b += line('recall', C.ink) + line('precision', C.cobalt) + line('flagged', C.grey, 1);
-  const c = m.check, tx = X(c.review_threshold);
-  b += `<line x1="${r1(tx)}" x2="${r1(tx)}" y1="${Tp - 10}" y2="${B}" stroke="${C.cobalt}" stroke-dasharray="2 3"/>`;
-  b += txt(tx + 8, Tp - 2, `review threshold ${c.review_threshold.toFixed(2)}: precision ${(c.review_precision * 100).toFixed(1)}%, recall ${(c.review_recall * 100).toFixed(1)}%`, { mono: 1, size: 10, fill: C.cobalt });
-  b += txt(L, 28, `EVALUATION · ${c.test_rows.toLocaleString('en-IE')} HELD-OUT COMMENTS · ROC-AUC ${c.roc_auc.toFixed(3)}`, { mono: 1, size: 11, fill: C.ink, ls: '.06em' });
-  const lg = [['recall', C.ink], ['precision', C.cobalt], ['share flagged', C.grey]];
-  lg.forEach(([n, col], i) => { b += `<line x1="${470 + i * 80}" x2="${486 + i * 80}" y1="24" y2="24" stroke="${col}" stroke-width="2"/>` + txt(490 + i * 80, 28, n, { size: 10 }); });
-  svg('moderation', W, H, 'Line chart: as the flag threshold rises, recall falls and precision rises; the chosen review threshold is marked.', b);
-}
-
-// 4. Ask the DSA: 93 articles, the three a real test question returned (assets/data/dsa-examples.json).
-{
-  const d = J('assets/data/dsa-examples.json'), ex = d.examples[0], W = 720, H = 360;
-  const hits = (ex.vector || ex.keyword).map((a) => a.article), cols = 31;
-  let b = `<rect width="${W}" height="${H}" fill="${C.ivory}"/>`;
-  b += txt(40, 40, 'QUESTION', { mono: 1, size: 10, ls: '.08em' }) + txt(40, 62, '“' + ex.q + '”', { size: 15, fill: C.ink });
-  b += txt(40, 104, 'REGULATION (EU) 2022/2065 · 93 ARTICLES', { mono: 1, size: 10, ls: '.08em' });
-  for (let a = 1; a <= 93; a++) {
-    const i = a - 1, x = 40 + (i % cols) * 20.6, y = 116 + Math.floor(i / cols) * 38, on = hits.includes(a), rank = hits.indexOf(a) + 1;
-    b += `<rect x="${r1(x)}" y="${y}" width="16" height="28" fill="${on ? C.cobalt : C.ink}" fill-opacity="${on ? 1 : 0.07}"/>`;
-    if (on) b += txt(x + 8, y + 18, rank, { mono: 1, size: 10, fill: '#fff', anchor: 'middle' });
-  }
-  b += txt(40, 254, 'SEMANTIC SEARCH · TOP 3', { mono: 1, size: 10, ls: '.08em' });
-  hits.slice(0, 3).forEach((a, i) => { const r = (ex.vector || ex.keyword)[i]; b += txt(40, 278 + i * 20, `${i + 1}  Art. ${a} · ${r.title}`, { size: 12, fill: i ? C.text2 : C.ink }); });
-  b += txt(40, H - 14, `Tested on 25 questions: right article in the top 3 for ${d.hits_top3.vector} (vector) vs ${d.hits_top3.keyword} (keyword).`, { mono: 1, size: 10 });
-  svg('dsa', W, H, 'The 93 articles of the Digital Services Act as a strip; the three returned for a sample question are highlighted.', b);
-}
-
-// 5. Rent: share of take-home pay by county (_data/rent_summary.json).
-{
-  const r = J('_data/rent_summary.json'), cs = [...r.counties].sort((a, b) => b.share_pct - a.share_pct), W = 720, H = 520;
-  let b = `<rect width="${W}" height="${H}" fill="${C.ivory}"/>`;
-  b += txt(40, 34, `NEW RENT AS A SHARE OF TYPICAL TAKE-HOME PAY · ${r.latest_label.toUpperCase()}`, { mono: 1, size: 10, fill: C.ink, ls: '.06em' });
-  const bw = 520 / 80;
-  cs.forEach((c, i) => {
-    const y = 52 + i * 17, hl = c.id === 'dublin';
-    b += txt(150, y + 10, c.name, { size: 11, anchor: 'end', fill: hl ? C.ink : C.text2, weight: hl ? 600 : 400 });
-    b += `<rect x="160" y="${y}" width="${r1(c.share_pct * bw)}" height="11" fill="${hl ? C.cobalt : C.ink}" fill-opacity="${hl ? 1 : 0.55}"/>`;
-    b += txt(166 + c.share_pct * bw, y + 10, c.share_pct + '%', { mono: 1, size: 10 });
-  });
-  b += txt(40, H - 14, `Source: RTB rent register via CSO (data updated ${r.data_updated}); take-home from ${r.earnings_year} earnings.`, { mono: 1, size: 10 });
-  svg('rent', W, H, 'Bar chart of new rent as a share of typical take-home pay in each of 26 counties; Dublin is highest.', b);
+  // The threshold field: 1,000 squares = the test set per 1,000 comments, highest score first (25 to a column, from the right).
+  // steps: [threshold, comments flagged, of those toxic]. Within one step the results say how many are toxic but not which
+  // squares, so those are spread by a fixed shuffle: the same picture at every deploy.
+  const steps = SWEEP.sweep.map((s) => [s.t, Math.round(1000 * s.flagged), Math.round(1000 * s.flagged * s.precision)]);
+  const total = Math.round(1000 * SWEEP.sweep[0].flagged * SWEEP.sweep[0].precision / SWEEP.sweep[0].recall), toxic = [];
+  // Rounding to whole squares can lose two toxic ones where only one square left the flagged side (it happens once): keep it possible.
+  steps.reduce((p, s) => { s[2] = Math.max(s[2], p[2] - (p[1] - s[1])); return s; });
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const spread = (from, to, n) => {
+    const ix = []; for (let i = from; i < to; i++) ix.push([rnd(), i]);
+    toxic.push(...ix.sort((a, b) => a[0] - b[0]).slice(0, n).map((x) => x[1]));
+  };
+  let flagged = 1000, caught = total;
+  for (const [, f, c] of steps) { spread(f, flagged, caught - c); flagged = f; caught = c; }
+  spread(0, flagged, caught);
+  toxic.sort((a, b) => a - b);
+  const i = steps.findIndex((s) => s[0] === 0.22);
+  const d = J('assets/data/dsa-examples.json'), ex = d.examples.find((e) => e.expected.includes(25)), N = d.examples.length;
+  const hit = (e, k) => e[k].some((a) => e.expected.includes(a.article));
+  const home = {
+    _note: 'Written by scripts/make_art.mjs at each deploy from assets/data/; do not edit.',
+    auc: Math.round(SWEEP.check.roc_auc * 1000) / 1000, test_rows: SWEEP.check.test_rows.toLocaleString('en-IE'),
+    field: { start: i, t: steps[i][0], total, caught: steps[i][2], missed: total - steps[i][2], wrong: steps[i][1] - steps[i][2],
+      steps: steps.map((s) => s.join(' ')).join(','), toxic: toxic.join(' ') },
+    dsa: { n: N, q: ex.q, articles: ex.vector.map((a) => a.article), title: ex.vector[0].title,
+      ...Object.fromEntries(['vector', 'keyword'].map((k) => { const r = d.examples.map((e) => (hit(e, k) ? 1 : 0)), n = r.reduce((a, b) => a + b); return [k, { hits: n, pct: Math.round(100 * n / N), rows: r }]; })) },
+  };
+  fs.writeFileSync('_data/home.json', JSON.stringify(home) + '\n');
 }
 
 // ---- India–EU trade ---------------------------------------------------------------------------------
@@ -202,21 +129,6 @@ if (d3) {
 
 
 // ---- Phone versions: drawn at 360 px wide so every label stays at least 11 px on a phone ----------------
-{ // moderation
-  const m = J('assets/data/moderation-sweep.json'), W = 360, H = 330, L = 44, R = 344, Tp = 70, B = 270;
-  const X = (t) => L + (R - L) * t, Y = (v) => B - (B - Tp) * v, c = m.check;
-  const line = (k, col, dash) => `<polyline points="${m.sweep.map((p) => r1(X(p.t)) + ',' + r1(Y(p[k]))).join(' ')}" fill="none" stroke="${col}" stroke-width="2"${dash ? ' stroke-dasharray="5 4"' : ''}/>`;
-  let b = `<rect width="${W}" height="${H}" fill="${C.ivory}"/>`;
-  for (const v of [0, 0.5, 1]) b += `<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${C.ink}" stroke-opacity=".08"/>` + txt(L - 6, Y(v) + 4, Math.round(v * 100) + '%', { mono: 1, size: 11, anchor: 'end' });
-  for (const t of [0, 0.5, 1]) b += txt(X(t), B + 18, t.toFixed(1), { mono: 1, size: 11, anchor: 'middle' });
-  b += line('recall', C.ink) + line('precision', C.cobalt) + line('flagged', C.grey, 1);
-  const tx = X(c.review_threshold);
-  b += `<line x1="${r1(tx)}" x2="${r1(tx)}" y1="${Tp}" y2="${B}" stroke="${C.cobalt}" stroke-dasharray="2 3"/>`;
-  b += txt(16, 22, `${c.test_rows.toLocaleString('en-IE')} HELD-OUT COMMENTS`, { mono: 1, size: 11, fill: C.ink });
-  b += txt(16, 42, `threshold ${c.review_threshold.toFixed(2)} → precision ${(c.review_precision * 100).toFixed(1)}%, recall ${(c.review_recall * 100).toFixed(1)}%`, { mono: 1, size: 11, fill: C.cobalt });
-  [['recall', C.ink], ['precision', C.cobalt], ['flagged', C.grey]].forEach(([n, col], i) => { b += `<line x1="${16 + i * 110}" x2="${32 + i * 110}" y1="${H - 22}" y2="${H - 22}" stroke="${col}" stroke-width="2"/>` + txt(38 + i * 110, H - 18, n, { size: 12 }); });
-  svg('moderation-m', W, H, 'Line chart: as the flag threshold rises, recall falls and precision rises; the chosen review threshold is marked.', b);
-}
 { // tariffs: one block per product group, label above its line
   const cards = TR('sectors').cards, rows = [];
   for (const c of cards) for (const q of c.rates) if (q.today_pct != null) rows.push({ dir: c.direction, name: c.rates.length > 1 ? q.label : c.title, ...q });
@@ -252,42 +164,21 @@ if (d3) { // corridor
   svg('corridor-m', W, H, 'Map: the 27 EU countries in blue and India in amber, joined by a dotted line from Brussels to New Delhi.', b);
 }
 
-{ // rent, drawn at 360 px for narrow columns and phones
-  const r = J('_data/rent_summary.json'), cs = [...r.counties].sort((a, b) => b.share_pct - a.share_pct), W = 360, H = 60 + cs.length * 18 + 50;
-  let b = `<rect width="${W}" height="${H}" fill="${C.ivory}"/>`;
-  b += txt(0, 18, 'RENT ÷ TAKE-HOME PAY', { mono: 1, size: 11, fill: C.ink, ls: '.06em' }) + txt(0, 36, r.latest_label + ', new tenancies', { mono: 1, size: 11 });
-  const bw = 210 / 75;
-  cs.forEach((c, i) => {
-    const y = 52 + i * 18, hl = c.id === 'dublin';
-    b += txt(96, y + 11, c.name, { size: 12, anchor: 'end', fill: hl ? C.ink : C.text2, weight: hl ? 600 : 400 });
-    b += `<rect x="104" y="${y + 2}" width="${r1(c.share_pct * bw)}" height="11" fill="${hl ? C.cobalt : C.ink}" fill-opacity="${hl ? 1 : 0.55}"/>`;
-    b += txt(110 + c.share_pct * bw, y + 12, c.share_pct + '%', { mono: 1, size: 11 });
-  });
-  b += txt(0, H - 26, 'Source: RTB rents via CSO, updated', { mono: 1, size: 11 }) + txt(0, H - 10, `${r.data_updated}; take-home: ${r.earnings_year} pay.`, { mono: 1, size: 11 });
-  svg('rent-m', W, H, 'Bar chart of new rent as a share of typical take-home pay in each of 26 counties; Dublin is highest at ' + cs[0].share_pct + '%.', b);
-}
-
-{ // DSA search, phone: the 93 articles in 12 columns, then the top 3
-  const d = J('assets/data/dsa-examples.json'), ex = d.examples[0], res = ex.vector || ex.keyword, hits = res.map((a) => a.article);
-  const W = 360, cols = 12, cw = 27.3, top = 56;
-  let b = `<rect width="${W}" height="100%" fill="${C.ivory}"/>` + txt(0, 18, 'DSA · 93 ARTICLES', { mono: 1, size: 11, fill: C.ink, ls: '.06em' }) + txt(0, 36, 'top 3 for a real test question', { mono: 1, size: 11 });
-  for (let a = 1; a <= 93; a++) {
-    const i = a - 1, x = (i % cols) * cw, y = top + Math.floor(i / cols) * 22, on = hits.includes(a);
-    b += `<rect x="${r1(x)}" y="${y}" width="${r1(cw - 4)}" height="18" fill="${on ? C.cobalt : C.ink}" fill-opacity="${on ? 1 : 0.07}"/>`;
-    if (on) b += txt(x + (cw - 4) / 2, y + 13, hits.indexOf(a) + 1, { mono: 1, size: 11, fill: '#fff', anchor: 'middle' });
-  }
-  const H = top + Math.ceil(93 / cols) * 22 + 8;
-  svg('dsa-m', W, H, 'The 93 articles of the Digital Services Act; the three returned for a sample question, articles ' + hits.slice(0, 3).join(', ') + ', are highlighted.', b.replace('height="100%"', `height="${H}"`));
-}
-
 if (process.argv.includes('--test')) {
-  const want = ['signal', 'signal-m', 'moderation', 'moderation-m', 'dsa', 'dsa-m', 'rent', 'rent-m', 'tariffs', 'tariffs-m'];
-  for (const n of want) {
+  for (const n of ['tariffs', 'tariffs-m']) {
     const t = fs.readFileSync(OUT + n + '.svg', 'utf8');
     if (!fs.existsSync(OUT + n + '-dark.svg')) throw new Error(n + '-dark.svg is missing');
     if (!written.includes(n) || !t.startsWith('<svg') || !/aria-label="[^"]{20,}"/.test(t) || /NaN|undefined/.test(t)) throw new Error(n + '.svg is missing, empty or broken');
   }
   for (const n of ['corridor', 'corridor-m']) if (!fs.existsSync(OUT + n + '.svg')) throw new Error(n + '.svg is missing: redraw it (see the top of this file)');
+  // Home page: the counts add up, and the typed table of groups still matches the published sweep.
+  const h = J('_data/home.json'), f = h.field, steps = f.steps.split(',').map((s) => s.split(' ').map(Number)), tox = f.toxic.split(' ').map(Number);
+  const must = (ok, what) => { if (!ok) throw new Error('Home page numbers: ' + what); };
+  must(tox.length === f.total && new Set(tox).size === f.total && f.start >= 0, 'the field needs one square per toxic comment');
+  for (const [t, n, c] of steps) must(tox.filter((r) => r < n).length === c, `at ${t} the field shows a different count from the test results`);
+  must(h.dsa.vector.hits === J('assets/data/dsa-examples.json').hits_top3.vector && h.dsa.keyword.hits === J('assets/data/dsa-examples.json').hits_top3.keyword, 'the EU law search hits changed');
+  must(h.dsa.articles[0] === 25, 'the EU law example no longer returns Article 25 first; index.md quotes it');
+  const at = SWEEP.sweep[f.start];
+  for (const g of [{ model: GROUPS.all.model, rate: at.fpr_all, name: 'all' }, ...GROUPS.groups.map((x) => ({ ...x, rate: at.fpr[x.key] }))]) must(Math.abs(g.model - g.rate * 100) < 0.2, `${g.name} in _data/moderation_groups.json doesn't match the sweep`);
 }
-console.log('Artwork drawn from the data files: ' + written.length + ' charts' + (d3 ? ', maps included' : ' (maps kept as committed)') + '.');
-
+console.log('Artwork drawn from the data files: ' + written.length + ' charts, home page numbers' + (d3 ? ', maps included' : ' (maps kept as committed)') + '.');

@@ -1,11 +1,11 @@
-// Hero sky: every Dublinbikes station as a light at its real position (brighter = more bikes free, amber ring = empty).
+// The home page's bike map: every Dublinbikes station as a light at its real position (brighter = more bikes free, amber ring = empty).
 // The map itself (projection, river, canals, coast, park, labels, explore mode) is assets/islands/hero-map.js; this file
 // adds the stations, the 48-hour replay and the tooltips. Loaded by site.js only after the page has painted.
 // Data: /assets/data/sky.json (saved snapshot) or, when switched on in _data/sky_live.json, the pipeline's
 // "latest" file if it is under two hours old. The text summary under the map is the same information in words.
 // The same file holds the street map on the Dublin bikes project page (islands.stationmap), which shares the data loader.
 (function () {
-  var MAX_AGE = 2 * 3600 * 1000, STEP_MS = 220, REPLAY_AFTER_MS = 6000;
+  var MAX_AGE = 2 * 3600 * 1000, STEP_MS = 220;
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], DAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   function valid(d) {
     return d && d.hours && d.stations && d.bikes && d.hours.length && d.bikes.length === d.stations.length;
@@ -40,7 +40,6 @@
   window.islands.sky = function (bar, map) {
     var hero = bar.closest("[data-sky-root]"), canvas = hero.querySelector("[data-sky-map]"), tip = hero.querySelector(".sky-tip");
     var texts = hero.querySelectorAll("[data-sky-text]"), range = bar.querySelector("[data-sky-hour]"), play = bar.querySelector("[data-sky-play]"), time = bar.querySelector("[data-sky-time]");
-    var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     var d, label = "saved snapshot", hour = 0, timer = null, pts = [], dpr = 1;
     var playLabel = play.textContent;
 
@@ -50,10 +49,7 @@
       if (label === "live") bar.classList.add("is-live");
       map.status(label, when(d.hours, d.hours.length - 1));
       range.max = d.hours.length - 1; range.disabled = false;
-      show(d.hours.length - 1); // the newest hour first
-      // Then the last 48 hours play once, after the page has settled (keeps page-load speed scores intact); not if the
-      // visitor has already used Play or the slider, and never by itself under reduced motion.
-      if (!still) setTimeout(function () { if (!touched) toggle(); }, REPLAY_AFTER_MS);
+      show(d.hours.length - 1); // the newest hour; the 48-hour replay starts only when the visitor presses Play
     }).catch(function () { map.status(null); }); // the map keeps its outlines and the summary text stays as it was built
 
     function css(v) { return getComputedStyle(canvas).getPropertyValue(v).trim(); } // the map section's own colours
@@ -90,9 +86,8 @@
       play.textContent = "Pause";
       timer = setInterval(function () { if (hour >= d.hours.length - 1) return stop(); show(hour + 1); }, STEP_MS);
     }
-    var touched = false;
-    play.addEventListener("click", function () { touched = true; toggle(); });
-    range.addEventListener("input", function () { touched = true; stop(); show(+range.value); });
+    play.addEventListener("click", toggle);
+    range.addEventListener("input", function () { stop(); show(+range.value); });
 
     // Pointing at a station (or tapping it) shows its name and "X of Y bikes".
     function point(e) {

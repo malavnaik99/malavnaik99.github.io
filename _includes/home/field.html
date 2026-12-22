@@ -1,0 +1,36 @@
+{%- comment -%}
+  Hero: 1,000 squares, one per comment, sorted by the model's score; the line is the flagging threshold. Numbers and which
+  squares are toxic: _data/home.json (scripts/make_art.mjs, from assets/data/moderation-sweep.json). The squares are drawn
+  here at build time, so the picture is there without JavaScript; assets/islands/field.js redraws it as the line moves.
+{%- endcomment -%}
+{%- assign f = site.data.home.field -%}
+{%- assign step = f.steps | split: "," -%}{%- assign step = step[f.start] | split: " " -%}{%- assign flagged = step[1] | plus: 0 -%}
+{%- assign toxic = "," | append: f.toxic | replace: " ", "," | append: "," -%}
+<div class="hm-inst" data-island="field" data-steps="{{ f.steps }}" data-toxic="{{ f.toxic }}">
+  <p class="hm-inst-q" id="field-q">1,000 comments, lined up by how toxic my model thinks they are. Where would you draw the line?</p>
+  <svg class="hm-field" viewBox="0 0 800 500" role="img" aria-label="A field of 1,000 squares, one per comment, sorted by model score. A line separates the {{ flagged }} flagged comments on the right from the rest: {{ f.caught }} are toxic and {{ f.wrong }} are harmless. {{ f.missed }} toxic comments are left of the line.">
+    <defs><pattern id="hm-cell" width="20" height="20" patternUnits="userSpaceOnUse"><rect class="ok" x="3" y="3" width="14" height="14"/></pattern></defs>
+    <rect width="800" height="500" fill="url(#hm-cell)"/>
+    {%- capture hit %}{% endcapture -%}{%- capture miss %}{% endcapture -%}{%- capture wrong %}{% endcapture -%}
+    {%- for r in (0..999) -%}
+      {%- capture key %},{{ r }},{% endcapture -%}{%- if toxic contains key -%}{%- assign t = true -%}{%- else -%}{%- assign t = false -%}{%- endif -%}
+      {%- if t or r < flagged -%}
+        {%- assign y = r | modulo: 25 | times: 20 -%}{%- assign x = r | divided_by: 25 -%}{%- assign x = 39 | minus: x | times: 20 -%}
+        {%- if r >= flagged -%}{%- capture miss %}{{ miss }}M{{ x | plus: 4 }} {{ y | plus: 4 }}h12v12h-12z{% endcapture -%}
+        {%- else -%}{%- capture sq %}M{{ x | plus: 3 }} {{ y | plus: 3 }}h14v14h-14z{% endcapture -%}
+          {%- if t -%}{%- assign hit = hit | append: sq -%}{%- else -%}{%- assign wrong = wrong | append: sq -%}{%- endif -%}
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- assign cx = flagged | divided_by: 25 -%}{%- assign cx = 39 | minus: cx | times: 20 -%}{%- assign cy = flagged | modulo: 25 | times: 20 %}
+    <path class="wrong" d="{{ wrong }}"/><path class="hit" d="{{ hit }}"/><path class="miss" d="{{ miss }}"/><path class="cut" d="M{{ cx }} 0V{{ cy }}H{{ cx | plus: 20 }}V500"/>
+  </svg>
+  <p class="hm-axis"><span>Low score</span><span>High score</span></p>
+  <div class="hm-ctl"><input type="range" min="0" max="{{ f.steps | split: "," | size | minus: 1 }}" value="{{ f.start }}" aria-label="Flag a comment when its score is at least"><output>{{ step[0] }}</output></div>
+  <dl class="hm-read">
+    <div class="hit"><dt>of {{ f.total }} toxic comments caught</dt><dd>{{ f.caught }}</dd></div>
+    <div class="miss"><dt>toxic comments missed</dt><dd>{{ f.missed }}</dd></div>
+    <div class="wrong"><dt>harmless ones flagged by mistake</dt><dd>{{ f.wrong }}</dd></div>
+  </dl>
+  <p class="hm-note">Drawn from rates measured on {{ site.data.home.test_rows }} comments the model never saw, shown per 1,000. I chose {{ f.t }} for human review.</p>
+</div>

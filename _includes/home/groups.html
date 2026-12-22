@@ -1,0 +1,12 @@
+{%- comment -%} Harmless comments wrongly flagged, by group: baseline against the model. Data: _data/moderation_groups.json. The scale runs from 0% to 50%, so a position is the figure times two. {%- endcomment -%}
+{%- assign g = site.data.moderation_groups -%}
+<figure class="hm-groups">
+  <h4 id="groups-title">Harmless comments flagged by mistake, by group mentioned</h4>
+  <p class="hm-key" aria-hidden="true"><span><i class="base"></i>Simple baseline</span><span><i class="mine"></i>My model</span><span><i class="avg"></i>My model's average, {{ g.all.model }}%</span></p>
+  <ul aria-labelledby="groups-title">
+    {%- for r in g.groups %}
+    <li><span>{{ r.name }}</span><span class="track" aria-hidden="true"><i class="avg" style="left:{{ g.all.model | times: 2 }}%"></i><i class="gap" style="left:{{ r.model | times: 2 }}%;width:{{ r.baseline | minus: r.model | times: 2 | round: 1 }}%"></i><i class="base" style="left:{{ r.baseline | times: 2 }}%"></i><i class="mine" style="left:{{ r.model | times: 2 }}%"></i></span><b><span class="sr-only">my model </span>{{ r.model }}%<span class="sr-only">, simple baseline {{ r.baseline }}%</span></b></li>
+    {%- endfor %}
+  </ul>
+  <figcaption class="hm-note">Identity-labelled comments in the held-out Civil Comments test set. Scale runs from 0% to 50%.</figcaption>
+</figure>

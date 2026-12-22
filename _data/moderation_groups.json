@@ -1,0 +1,18 @@
+{
+ "_note": "Home page chart: harmless comments wrongly flagged, in %, by group mentioned. Copied from the Results and Fairness tables in _projects/moderation-classifier.md (Kaggle notebook, final run v10). scripts/make_art.mjs --test checks the model's figures against assets/data/moderation-sweep.json at each deploy.",
+ "baseline_auc": 0.941,
+ "all": { "baseline": 12.8, "model": 9.6 },
+ "groups": [
+  { "name": "Black", "key": "black", "baseline": 49.6, "model": 35.6 },
+  { "name": "White", "key": "white", "baseline": 44.3, "model": 31.0 },
+  { "name": "Gay or lesbian", "key": "homosexual_gay_or_lesbian", "baseline": 38.6, "model": 29.9 },
+  { "name": "Muslim", "key": "muslim", "baseline": 37.2, "model": 25.8 },
+  { "name": "Transgender", "key": "transgender", "baseline": 31.6, "model": 24.5 },
+  { "name": "Mental illness", "key": "psychiatric_or_mental_illness", "baseline": 29.6, "model": 24.0 },
+  { "name": "Jewish", "key": "jewish", "baseline": 23.8, "model": 16.0 },
+  { "name": "Male", "key": "male", "baseline": 20.9, "model": 14.6 },
+  { "name": "Female", "key": "female", "baseline": 19.7, "model": 14.0 },
+  { "name": "Asian", "key": "asian", "baseline": 14.2, "model": 8.8 },
+  { "name": "Christian", "key": "christian", "baseline": 12.4, "model": 8.2 }
+ ]
+}

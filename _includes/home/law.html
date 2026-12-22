@@ -1,0 +1,3 @@
+{%- comment -%} The 93 articles of the EU Digital Services Act, with the three that meaning-based search returned for the question above (_data/home.json). {%- endcomment -%}
+{%- assign a = site.data.home.dsa.articles -%}
+<div class="hm-strip" role="img" aria-label="The 93 articles of the Digital Services Act. Article {{ a[0] }} is highlighted as the top result, articles {{ a[1] }} and {{ a[2] }} as the second and third.">{% for n in (1..93) %}<i{% if n == a[0] %} class="on"{% elsif n == a[1] or n == a[2] %} class="alt"{% endif %}>{% if n == a[0] %}{{ n }}{% endif %}</i>{% endfor %}</div>

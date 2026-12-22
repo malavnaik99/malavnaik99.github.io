@@ -4,7 +4,7 @@
 //   the theme is set before the page body exists (no flash of the wrong theme), nothing sticks out sideways,
 //   no script errors, readable text in the header and footer, and the current page is marked in the menu.
 // Then: the choice is remembered across pages and reloads, the system setting is followed until the visitor chooses,
-// and the phone menu opens, says "Close", and closes with Escape. Prints PASS/FAIL lines; exit 1 on any failure.
+// the phone menu opens, says "Close", and closes with Escape, and the home page's threshold field and receipts work. Prints PASS/FAIL lines; exit 1 on any failure.
 const { chromium } = require("playwright");
 
 const BASE = (process.argv[2] || "http://localhost:4000").replace(/\/$/, "");
@@ -97,6 +97,36 @@ const contrast = (a, b) => {
     const note = await pg.$eval("[data-sky-nolive]", (e) => (e.hidden ? "" : e.textContent));
     check(/^Not live right now: showing the saved snapshot from \w{3} \d+ \w{3}, \d\d:\d\d\.$/.test(note), `bike map without the live feed says what it shows: "${note}"`);
     await c.close();
+  }
+
+  // Home page: the threshold field works by keyboard and by dragging, reads as a picture without JavaScript, and every
+  // link on the page that points inside the site exists (with its #part).
+  {
+    const c = await browser.newContext({ viewport: { width: 1280, height: 900 } }), pg = await c.newPage();
+    await pg.goto(BASE + "/"); await pg.waitForFunction(() => window.islands && window.islands.field && document.querySelector(".hm-ctl input").hasAttribute("aria-valuetext"));
+    const read = () => pg.$$eval(".hm-read dd", (d) => d.map((x) => +x.textContent));
+    const [caught, missed, wrong] = await read(), total = caught + missed;
+    await pg.focus(".hm-ctl input"); await pg.keyboard.press("End");
+    const end = await read();
+    check(end[0] < caught && end[2] < wrong && end[0] + end[1] === total, `threshold field: End key moves the line (${end})`);
+    check((await pg.getAttribute(".hm-ctl input", "aria-valuetext")).includes(`${end[0]} of ${total} toxic comments caught`), "threshold field: the slider says its results to screen readers");
+    const b = await (await pg.$(".hm-field")).boundingBox();
+    await pg.mouse.move(b.x + b.width * 0.95, b.y + 50); await pg.mouse.down(); await pg.mouse.move(b.x + b.width * 0.75, b.y + 60, { steps: 4 }); await pg.mouse.up();
+    const drag = await read(), squares = await pg.$$eval(".hm-field .hit, .hm-field .wrong, .hm-field .miss", (p) => p.map((x) => (x.getAttribute("d").match(/M/g) || []).length));
+    check(drag[0] > caught && drag[2] > wrong, `threshold field: dragging moves the line (${drag})`);
+    check(squares[0] === drag[2] && squares[1] === drag[0] && squares[2] === drag[1], `threshold field: squares drawn match the numbers (${squares} / ${drag})`);
+    await pg.focus(".hm-proof summary"); await pg.keyboard.press("Enter");
+    check(await pg.isVisible(".hm-proof .receipt-card"), "How it was measured opens with the keyboard");
+    const links = await pg.$$eval("main a[href]", (a) => [...new Set(a.map((x) => x.href))].filter((h) => h.startsWith(location.origin)));
+    for (const h of links) {
+      const [url, id] = h.split("#"), res = await fetch(url), html = await res.text();
+      check(res.ok && (!id || html.includes(`id="${id}"`)), `home page link works: ${h}`);
+    }
+    await c.close();
+    const off = await browser.newContext({ javaScriptEnabled: false }), p2 = await off.newPage();
+    await p2.goto(BASE + "/");
+    check(await p2.isVisible(".hm-field") && !(await p2.isVisible(".hm-ctl")) && +(await p2.textContent(".hm-read dd")) === caught, "without JavaScript: the field is a picture, with no dead slider");
+    await off.close();
   }
 
   // Remembered choice, system setting, no reload, phone menu.

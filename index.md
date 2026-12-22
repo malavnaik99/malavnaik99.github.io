@@ -7,170 +7,190 @@ body_class: hm-page   # home page design: fonts and colours scoped to .hm-page i
 description: "Malav Naik, Data & GenAI Engineer in Dublin, Ireland: tested data pipelines with dbt and DuckDB, GenAI and AI automation, and writing on data engineering and trust & safety."
 ---
 {%- comment -%}
-  Home page, editorial design (Dec 2026, docs/redesign/DESIGN-BRIEF.md). Order: hero → measured results → selected work
-  (one large showcase, two mirrored rows, a compact list) → how I build → experience → writing and Labs. The dark footer
-  is the contact section. Charts are drawn from the data files by scripts/make_art.mjs at each deploy (assets/art/).
+  Home page (Phase 2, Dec 2026; why each section is where it is: docs/redesign/HOME-PAGE.md). Order: hero with the threshold
+  field → measured results → three main projects → three more → career → method → Labs → writing → public tools → contact.
+  The bigger graphics are in _includes/home/; their numbers come from data files, so nothing here is typed twice.
   Keep: `<b>N</b> <span class="k">automatic data tests` (read by scripts/site_health.py), the ids #work #live-map
   #journey #toolkit (linked from elsewhere), and data-sky-root around the bike map (assets/islands/hero-map.js, sky.js).
 {%- endcomment -%}
-{%- assign id = site.data.identity -%}{%- assign lab = site.data.automation -%}{%- assign tests = site.data.pipeline.tests_total -%}
-{%- assign n_sources = site.data.india_eu_trade.sources.sources | size -%}
+{%- assign id = site.data.identity -%}{%- assign home = site.data.home -%}{%- assign groups = site.data.moderation_groups -%}{%- assign tests = site.data.pipeline.tests_total -%}
+{%- assign linkedin = id.profiles | where: "name", "LinkedIn" | first -%}
+{%- assign mod = site.projects | where: "url", "/projects/moderation-classifier/" | first -%}
+{%- assign bikes = site.projects | where: "url", "/projects/dublin-bikes-pipeline/" | first -%}
+{%- assign dsa = site.projects | where: "url", "/projects/ask-the-dsa/" | first -%}
 
 <section class="hm-hero" aria-labelledby="hero-title">
-  <div class="hm-hero-copy">
-    <p class="hm-k">{{ id.job_title | escape }} · {{ id.location.city }}, {{ id.location.country }}</p>
-    <h1 id="hero-title">I turn raw data into systems that <em>prove</em> they work.</h1>
-    <p class="hm-lede">About 10 years in data, from SSIS pipelines and an Azure SQL migration at S&amp;P Global Market Intelligence to dbt, DuckDB and LLM tools today. Every project below shows its code and how it was measured.</p>
-    <p class="hm-actions"><a class="btn btn-accent" href="#work">See selected work</a> <a class="btn" href="{{ '/resume/' | relative_url }}">Résumé</a> <a class="hm-mail" href="mailto:{{ id.email }}">{{ id.email }}</a></p>
-    <p class="hm-open">{{ id.open_to | escape }}</p>
+  <div>
+    <p class="hm-id"><b>{{ id.job_title | escape }}</b> in {{ id.location.city }}, {{ id.location.country }}</p>
+    <h1 id="hero-title">I build data pipelines and GenAI systems, and prove they work.</h1>
+    <p class="hm-lede">About 10 years in data, from ETL at S&amp;P Global Market Intelligence to dbt, DuckDB and LLM tools today. The three main projects link to their code and show how they were measured.</p>
+    <p class="hm-actions"><a class="btn btn-accent" href="#work">See selected work</a> <a class="btn" href="{{ '/resume/' | relative_url }}">Résumé</a></p>
+    <p class="hm-open">{{ id.open_to | escape }} <a href="mailto:{{ id.email }}">{{ id.email }}</a></p>
   </div>
-  <figure class="hm-fig hm-hero-fig">
-    {% include art.html name="signal" w=640 h=440 m=true lazy=false alt="Dublinbikes station readings, placed at their real positions, pass through a validation line and become an ordered table, one cell per station." %}
-    <figcaption>Fig. 1 · The Engineering Signal. {{ site.data.sky.stations | size }} real Dublinbikes stations, scattered as collected, checked, then modelled into one ranked table.</figcaption>
-  </figure>
+  {% include home/field.html %}
 </section>
 
-{%- comment -%} Four standing facts. Opening one shows its receipt (dataset, file, test) from the Receipts table in docs/METRIC_SOURCES.md. {%- endcomment %}
-<ul class="hm-ledger proof" aria-label="Measured results">
-  <li><details class="receipt"><summary><b>0.957</b> <span class="k">ROC-AUC, content moderation model</span><span class="hm-how">How it was measured</span></summary>{% include receipt.html key="rocauc" url="/projects/moderation-classifier/" %}</details></li>
-  <li><details class="receipt"><summary><b>84%</b> <span class="k">top-3 hit rate, Ask the EU Digital Services Act</span><span class="hm-how">How it was measured</span></summary>{% include receipt.html key="dsa" url="/projects/ask-the-dsa/" %}</details></li>
-  <li><details class="receipt"><summary><b>{{ tests }}</b> <span class="k">automatic data tests on every pipeline run</span><span class="hm-how">How it was measured</span></summary>{% include receipt.html key="tests" url="/projects/dublin-bikes-pipeline/" %}</details></li>
-  <li><details class="receipt"><summary><b class="hm-status" data-pipeline><span class="dot" aria-hidden="true"></span><span class="status">runs every 15 min</span></b> <span class="k">Dublin bikes data pipeline</span><span class="hm-how">How it is checked</span></summary>{% include receipt.html key="pipeline" url="/projects/dublin-bikes-pipeline/" %}</details></li>
-</ul>
+<section class="hm-sec hm-ruled hm-results" aria-label="Measured results">
+  {% include home/proof.html %}
+</section>
 
-<section id="work" class="hm-work-head" aria-labelledby="work-title">
+<section id="work" class="hm-sec hm-ruled hm-work" aria-labelledby="work-title">
   <h2 id="work-title">Selected work</h2>
-  <p class="hm-k">Each project with its evidence</p>
+  <article class="hm-mod" aria-labelledby="p1">
+    <div class="hm-copy">
+      <h3 id="p1">A strong score that hid an uneven model</h3>
+      <p>My content moderation classifier ranks comments well ({{ home.auc }}). Then I checked who it gets wrong. Harmless comments that mention some groups are flagged almost four times as often as average.</p>
+      <dl class="hm-facts">
+        <div><dt>Problem</dt><dd>One accuracy number can't say where to draw the line, or whether a model is fair.</dd></div>
+        <div><dt>Built</dt><dd>DistilBERT trained on public comments (1.8 million in all), with two flagging policies and a false-flag check for each group.</dd></div>
+        <div><dt>Result</dt><dd>Harmless comments wrongly flagged fell from {{ groups.all.baseline }}% to {{ groups.all.model }}%. The gap between groups shrank but did not close.</dd></div>
+        <div><dt>Stack</dt><dd>Python, PyTorch, DistilBERT, scikit-learn, ONNX, transformers.js</dd></div>
+      </dl>
+      <p class="hm-links"><a href="{{ mod.url | relative_url }}">Read the case study</a> <a href="{{ '/labs/' | relative_url }}#lab-moderation">Try it in Labs</a> <a href="{{ mod.code_url }}">Code</a></p>
+    </div>
+    {% include home/groups.html %}
+  </article>
 </section>
 
-<article class="hm-feature" aria-labelledby="p1">
-  <div class="hm-feature-copy">
-    <p class="hm-k">01 · Data engineering · <span data-pipeline><span class="dot" aria-hidden="true"></span><span class="status">runs every 15 min</span></span></p>
-    <h3 id="p1"><a href="{{ '/projects/dublin-bikes-pipeline/' | relative_url }}">Dublin bikes + weather data pipeline</a></h3>
-    <dl class="hm-facts">
-      <dt>Problem</dt><dd>The Dublinbikes feed only shows right now; questions about weather and time of day need history that can be trusted.</dd>
-      <dt>Solution</dt><dd>Collects every station every 15 minutes, models it with dbt on DuckDB into a tested star schema, and publishes it as Parquet on Hugging Face.</dd>
-      <dt>Stack</dt><dd class="hm-mono">Python · GitHub Actions · dbt · DuckDB · Parquet · GBFS · Met Éireann</dd>
-      <dt>Evidence</dt><dd>{{ tests }} automatic data tests on every run · €0 a month</dd>
-    </dl>
-    <p class="hm-actions"><a class="btn btn-accent" href="{{ '/projects/dublin-bikes-pipeline/' | relative_url }}#sql">Run SQL in your browser</a> <a class="btn" href="{{ '/projects/dublin-bikes-pipeline/' | relative_url }}">Case study</a></p>
-  </div>
-  <figure class="hm-map" data-sky-root>
+<article class="hm-ink hm-bikes" data-sky-root aria-labelledby="p2">
+  <div class="hm-stage">
     <div class="sky" aria-hidden="true"><canvas class="sky-map" data-sky-map></canvas><p class="sky-tip" hidden></p>
       {%- comment -%} Map labels: placed by assets/islands/hero-map.js; words here so Google Translate translates them. {%- endcomment %}
       <span class="sky-place" data-place="liffey" hidden>Liffey</span><span class="sky-place" data-place="phoenix_park" hidden>Phoenix Park</span><span class="sky-place" data-place="docklands" hidden>Docklands</span><span class="sky-place" data-place="dublin_bay" hidden>Dublin Bay</span><span class="sky-place" data-place="grand_canal" hidden>Grand Canal</span></div>
-    {% include sky-bar.html %}
-  </figure>
+    <div class="hm-copy">
+      <p class="hm-status" data-pipeline><span class="dot" aria-hidden="true"></span><span class="status">runs every 15 min</span></p>
+      <h3 id="p2">Dublin's bikes, every 15 minutes, for €0 a month</h3>
+      <p>The city's feed only shows the present. This pipeline keeps the history, tests it, and publishes it as open data anyone can query.</p>
+      <p class="hm-stack">Python, GitHub Actions, dbt, DuckDB, Parquet, Hugging Face</p>
+      <p class="hm-actions"><a class="btn btn-accent" href="{{ bikes.url | relative_url }}#sql">Query it with SQL</a> <a class="btn" href="{{ bikes.url | relative_url }}">Case study</a> <a class="hm-plain" href="{{ bikes.code_url }}">Code</a></p>
+    </div>
+  </div>
+  {% include sky-bar.html %}
+  <ol class="hm-flow">
+    <li><b>Two live feeds</b>Dublinbikes stations and Met Éireann weather</li>
+    <li><b>Raw snapshots</b>Saved as Parquet, never overwritten</li>
+    <li><b>{{ tests }} tests</b>Keys, links, freshness, volume</li>
+    <li><b>Star schema</b>Modelled with dbt in DuckDB</li>
+    <li><b>Open data</b>Published on Hugging Face</li>
+  </ol>
 </article>
 
-<div class="hm-wrap">
-  <article class="hm-split" aria-labelledby="p2">
-    <figure class="hm-fig hm-split-fig">
-      {% include art.html name="moderation" w=720 h=400 m=true alt="Line chart: as the flag threshold rises, recall falls and precision rises; at the chosen review threshold of 0.22, precision is 54.3% and recall 79.7%." %}
-      <figcaption>Fig. 2 · Evaluation, not a prediction: how precision and recall trade off as the flag line moves. From the published test results.</figcaption>
-    </figure>
-    <div class="hm-split-copy">
-      <p class="hm-k">02 · Trust &amp; safety ML</p>
-      <h3 id="p2"><a href="{{ '/projects/moderation-classifier/' | relative_url }}">Content moderation classifier + fairness check</a></h3>
-      <p>A single accuracy number can't say where to draw the line, how much lands on human reviewers, or whether a model is fair. This DistilBERT model, trained on 1.8 million public comments, comes with review thresholds and false-flag rates by identity group.</p>
-      <p class="hm-mono">Python · PyTorch · DistilBERT · ONNX · transformers.js</p>
-      <p class="hm-more"><a href="{{ '/labs/' | relative_url }}#lab-moderation">Move the threshold yourself in Labs →</a> <a href="{{ '/projects/moderation-classifier/' | relative_url }}">Case study</a></p>
-    </div>
-  </article>
-
-  <article class="hm-split hm-split-flip" aria-labelledby="p3">
-    <div class="hm-split-copy">
-      <p class="hm-k">03 · Search &amp; retrieval</p>
-      <h3 id="p3"><a href="{{ '/projects/ask-the-dsa/' | relative_url }}">Ask the EU Digital Services Act</a></h3>
-      <p>People ask in everyday words; the law uses its own terms across 93 articles. Type a question and get the articles that answer it, quoted and linked. It only quotes the law and never writes answers of its own.</p>
-      <p class="hm-mono">Python · BM25 · sentence-transformers · transformers.js</p>
-      <p class="hm-more"><a href="{{ '/labs/' | relative_url }}#lab-dsa">Ask it a question in Labs →</a> <a href="{{ '/projects/ask-the-dsa/' | relative_url }}">Case study</a></p>
-    </div>
-    <figure class="hm-fig hm-split-fig">
-      {% include art.html name="dsa" w=720 h=360 m=true alt="The 93 articles of the Digital Services Act; for a test question about very large online platforms, semantic search returned articles 33, 19 and 92, in that order." %}
-      <figcaption>Fig. 3 · A real test question and the three articles semantic search returned. Tested on 25 questions: the right article was in the top 3 for 21.</figcaption>
-    </figure>
-  </article>
-
-  <section class="hm-list-wrap" aria-labelledby="more-title">
-    <div>
-      <h3 id="more-title" class="hm-k">More projects</h3>
-      <ol class="hm-list">
-        <li><span class="hm-n">04</span><div><a href="{{ '/projects/skillbot/' | relative_url }}">SkillBot: from job title to the skills it needs</a><p>My MSc project, rebuilt and tested on 1,167 real job ads.</p></div><span class="hm-m">48% skill match</span></li>
-        <li><span class="hm-n">05</span><div><a href="{{ '/projects/blog-automation-bot/' | relative_url }}">Automation Lab: publishing with a human check</a><p>Nothing goes public under my name until I approve it on my phone.</p></div><span class="hm-m">{{ lab.posts_published }} posts published</span></li>
-        <li><span class="hm-n">06</span><div><a href="{{ '/rent/' | relative_url }}">Irish Rent Reality Check</a><p>Official rents since 2008, cleaned, checked and refreshed every week.</p></div><span class="hm-m">437 places</span></li>
-        <li><span class="hm-n">07</span><div><a href="{{ '/india-eu-trade/' | relative_url }}">India–EU Trade Deal guide + Lead Finder</a><p>Official duty figures by sector, and a 3-tap finder for partners.</p></div><span class="hm-m">{{ n_sources }} sources</span></li>
-      </ol>
-      <p class="hm-more"><a href="{{ '/work/' | relative_url }}">All projects, apps and games →</a></p>
-    </div>
-    <figure class="hm-fig hm-rent-fig">
-      {% include art.html name="rent-m" w=360 h=578 alt="Bar chart of new rent as a share of typical take-home pay in each of 26 counties; Dublin is highest." %}
-      <figcaption>Fig. 4 · From project 06. Source and date are part of the chart.</figcaption>
-    </figure>
-  </section>
-</div>
-
-<section class="hm-method" aria-labelledby="method-title">
-  <div class="hm-wrap">
-    <p class="hm-k">How I build</p>
-    <h2 id="method-title">Six steps, the same every time.</h2>
-    <ol>
-      <li><span class="hm-k">01 →</span><h3>Data</h3><p>Collect it raw and append-only. Dublinbikes and Met Éireann, every 15 minutes.</p></li>
-      <li><span class="hm-k">02 →</span><h3>Validation</h3><p>Test before trusting: {{ tests }} dbt checks run on every load.</p></li>
-      <li><span class="hm-k">03 →</span><h3>Transformation</h3><p>Model it for questions: a star schema in DuckDB, published as Parquet.</p></li>
-      <li><span class="hm-k">04 →</span><h3>Intelligence</h3><p>Add models only where they're measured: DistilBERT, semantic search.</p></li>
-      <li><span class="hm-k">05 →</span><h3>Automation</h3><p>Run it on a schedule, with a human approval step where it matters.</p></li>
-      <li><span class="hm-k">06 ↺</span><h3>Monitoring</h3><p>When something breaks, a GitHub Issue says what and how to fix it.</p></li>
-    </ol>
+<article class="hm-sec hm-paper hm-law" aria-labelledby="p3">
+  <div class="hm-law-head">
+    <p class="hm-quote">“{{ home.dsa.q | escape }}”</p>
+    <div><h3 id="p3">Ask the EU Digital Services Act</h3><p>People ask in everyday words. The law answers in its own, across 93 articles.</p></div>
   </div>
+  {% include home/law.html %}
+  <div class="hm-law-body">
+    <div>
+      <p class="hm-answer">Article {{ home.dsa.articles[0] }}, {{ home.dsa.title | escape }}</p>
+      <p>“Providers of online platforms shall not design, organise or operate their online interfaces in a way that deceives or manipulates the recipients of their service…”</p>
+      <p class="hm-note">Meaning-based search put this article first. Keyword search missed it. The tool only quotes the law; it never writes its own answers.</p>
+      <p class="hm-links"><a href="{{ dsa.url | relative_url }}">Read the case study</a> <a href="{{ '/labs/' | relative_url }}#lab-dsa">Compare both in Labs</a> <a href="{{ dsa.code_url }}">Code</a></p>
+    </div>
+    <div class="hm-compare">
+      {%- assign rows = "vector|Meaning-based search,keyword|Keyword search" | split: "," %}
+      {%- for row in rows %}{% assign r = row | split: "|" %}{% assign k = r[0] %}{% assign s = home.dsa[k] %}
+      <div class="{{ k }}"><span>{{ r[1] }}</span><b>{{ s.hits }} of {{ home.dsa.n }}</b><span class="hm-squares" aria-hidden="true">{% for x in s.rows %}<i{% if x == 1 %} class="y"{% endif %}></i>{% endfor %}</span></div>
+      {%- endfor %}
+      <p class="hm-note">Each square is one test question, in the same order on both rows. Filled means the right article was in the top three. In the strip above, the two stronger grey blocks are the second and third results.</p>
+      <p class="hm-stack">Python, BM25, sentence-transformers, transformers.js</p>
+    </div>
+  </div>
+</article>
+
+<section class="hm-sec hm-more" aria-labelledby="more-title">
+  <div><h2 id="more-title" class="hm-h3">Three more worth a look</h2><p class="hm-links"><a href="{{ '/work/' | relative_url }}">See all {{ site.projects | size }} projects</a></p></div>
+  <ul class="hm-list">
+    <li><div><h3><a href="{{ '/projects/skillbot/' | relative_url }}">SkillBot</a></h3><p>Type a job title, get the skills real ads ask for. My MSc project, rebuilt to run free in the browser.</p></div><p class="hm-figure"><b>48%</b> of suggestions in the real ad, tested on 1,167 ads</p></li>
+    <li><div><h3><a href="{{ '/projects/blog-automation-bot/' | relative_url }}">Automation Lab</a></h3><p>A bot that publishes my writing to my blog, DEV and LinkedIn every Monday, and only what I have fact-checked and approved.</p></div><p class="hm-figure"><b>{{ site.data.automation.posts_published }}</b> posts published, each approved first</p></li>
+    <li><div><h3><a href="{{ '/projects/irish-rents/' | relative_url }}">Irish rents, 2008 to 2025</a></h3><p>The official rent table, cleaned into one open dataset. The site checks for new figures every week.</p></div><p class="hm-figure"><b>201,912</b> rents for 437 places</p></li>
+  </ul>
 </section>
 
-<section class="hm-about hm-wrap" id="journey" aria-labelledby="journey-title">
-  <figure class="hm-portrait">
-    <img src="{{ '/images/malav-naik-portrait.jpg' | relative_url }}" alt="Malav Naik in a navy suit outside the Convention Centre Dublin" width="480" height="480" loading="lazy" decoding="async">
-    <figcaption>Dublin, Ireland</figcaption>
-  </figure>
+<section id="journey" class="hm-sec hm-ruled hm-journey" aria-labelledby="journey-title">
+  <img src="{{ '/images/malav-naik-portrait.jpg' | relative_url }}" alt="Malav Naik in a navy suit outside the Convention Centre Dublin" width="480" height="480" loading="lazy" decoding="async">
   <div>
-    <p class="hm-k">From Surat to Dublin</p>
-    <h2 id="journey-title">Ten years, two countries, one thread: data.</h2>
-    <p class="hm-lede">I like problems where the data is messy and the answer has to be checkable. Today I work on platform integrity escalations; in my own time I build the tested, public projects above.</p>
-    <dl class="hm-cv">
+    <h2 id="journey-title">Ten years, two countries, one thread: data</h2>
+    <ol>
+      <li class="own"><p class="when">Now <span class="kind">Independent projects</span></p><div><h3>Data and GenAI systems, in my own time</h3><p>The projects above, built outside my job, with public code and published results.</p></div></li>
       {%- assign steps = site.data.journey | reverse -%}
       {%- for s in steps %}
-      <div><dt>{{ s.when }}</dt><dd><b>{{ s.title }}</b>, {{ s.where | split: "," | first }}{% if s.text %}<span>{{ s.text }}</span>{% endif %}</dd></div>
+      <li class="{{ s.type }}"><p class="when">{{ s.when }} <span class="kind">{% if s.type == "study" %}Education{% else %}Employment{% endif %}</span></p><div><h3>{{ s.title | escape }}, {{ s.where | split: "," | first | escape }}</h3><p>{{ s.text }}</p></div></li>
       {%- endfor %}
-    </dl>
-    <dl class="hm-tools" id="toolkit" aria-label="Tools I've used in real projects">
-      {%- for area in site.data.toolkit %}
-      <div><dt>{{ area.name }}</dt><dd>{{ area.tools | join: " · " }}</dd></div>
-      {%- endfor %}
-    </dl>
+    </ol>
+    <p class="hm-links" id="toolkit"><a href="{{ '/resume/' | relative_url }}">Full résumé</a> <a href="{{ '/about/' | relative_url }}">More about me</a> <a href="{{ '/resume/' | relative_url }}#cv-skills">Every tool I've used</a></p>
   </div>
 </section>
 
-<section class="hm-writing" aria-labelledby="writing-title">
-  <div class="hm-wrap hm-writing-grid">
-    <div>
-      <p class="hm-k">Writing</p>
-      <h2 id="writing-title">Notes from the build.</h2>
-      {%- assign lead = site.posts | first %}
-      <a class="hm-lead" href="{{ lead.url | relative_url }}"><span class="hm-k">{{ lead.date | date: "%-d %b %Y" }}</span><span class="hm-lead-t">{{ lead.title }}</span></a>
-      <ul class="hm-posts">
-        {%- for post in site.posts offset: 1 limit: 4 %}
-        <li><a href="{{ post.url | relative_url }}"><span class="hm-k">{{ post.date | date: "%-d %b %Y" }}</span><span>{{ post.title }}</span></a></li>
-        {%- endfor %}
-      </ul>
-      <p class="hm-more"><a href="{{ '/writing/' | relative_url }}">All writing →</a></p>
-    </div>
-    <aside class="hm-labs" aria-labelledby="labs-title">
-      <p class="hm-k">Labs · runs in your browser</p>
-      <h2 id="labs-title">Experiments</h2>
-      <ul>
-        <li><a href="{{ '/labs/' | relative_url }}#lab-moderation">Content moderation: where to draw the line</a></li>
-        <li><a href="{{ '/labs/' | relative_url }}#lab-dsa">Keyword vs vector search on the DSA</a></li>
-        <li><a href="{{ '/labs/' | relative_url }}#lab-sql">Query the bikes pipeline's tables with SQL</a></li>
-      </ul>
-      <p>Living in Ireland or planning a move? Free <a href="{{ '/ireland-guides/' | relative_url }}">Ireland Guides</a>: rents in every county, Dublin Bikes statistics and immigration stamps. Trading between India and Europe? The <a href="{{ '/india-eu-trade/' | relative_url }}">India–EU Trade Deal guide and Lead Finder</a>.</p>
-    </aside>
+<section class="hm-sec hm-paper hm-method" aria-labelledby="method-title">
+  <h2 id="method-title">Every step has a check to pass</h2>
+  <p class="hm-lede">Calling an AI API is the easy part. This is the routine around it, the six steps I work through.</p>
+  <ol>
+    <li><h3>Data</h3><p>Every reading is saved raw and never overwritten, so the history can always be rebuilt.</p></li>
+    <li><h3>Validation</h3><p>{{ tests }} tests run each time the tables are rebuilt: keys, links between them, freshness and volume.</p></li>
+    <li><h3>Transformation</h3><p>Raw snapshots become a star schema. Running it twice gives the same answer.</p></li>
+    <li><h3>Intelligence</h3><p>A model goes in only if it beats the simple version: {{ home.dsa.vector.pct }}% against {{ home.dsa.keyword.pct }}% for keyword search.</p></li>
+    <li><h3>Automation</h3><p>It runs on a schedule, and nothing is published under my name until I have approved it.</p></li>
+    <li><h3>Monitoring</h3><p>When something breaks, a GitHub Issue says what broke and how to fix it. Then back to step one.</p></li>
+  </ol>
+</section>
+
+<section class="hm-ink hm-labs" aria-labelledby="labs-title">
+  <img src="{{ '/images/labs/break-rsa-lanka.webp' | relative_url }}" alt="A ten-headed Ravana framed by a fiery arch rises behind a golden temple city at sunset, from the BREAK RSA game" width="1200" height="630" loading="lazy" decoding="async">
+  <div class="hm-copy">
+    <h2 id="labs-title">Break real encryption in your browser</h2>
+    <p>BREAK RSA is a game about prime numbers, from a four-digit lock up to the real 617-digit RSA-2048. Every number is worked out on your device.</p>
+    <p class="hm-actions"><a class="btn btn-accent" href="{{ '/labs/rsa/' | relative_url }}">Play BREAK RSA</a> <a class="hm-plain" href="{{ '/labs/' | relative_url }}">All of Labs</a></p>
+    <ul>
+      <li><a href="{{ '/labs/' | relative_url }}#lab-moderation">Move the moderation threshold<span>See what each group's false flags do as the line moves</span></a></li>
+      <li><a href="{{ '/labs/' | relative_url }}#lab-dsa">Keyword against meaning-based search<span>The same {{ home.dsa.n }} questions, side by side</span></a></li>
+      <li><a href="{{ '/labs/' | relative_url }}#lab-sql">Query Dublin's bikes with SQL<span>A real DuckDB database, no sign-up</span></a></li>
+    </ul>
+  </div>
+</section>
+
+{%- comment -%} The newest post from each of three series, so this never needs choosing by hand. {%- endcomment %}
+<section class="hm-sec hm-writing" aria-labelledby="writing-title">
+  <div class="hm-head"><h2 id="writing-title">Notes from the build</h2><p class="hm-links"><a href="{{ '/writing/' | relative_url }}">All writing</a></p></div>
+  <div class="hm-articles">
+    {%- assign wanted = "genai,data-engineering,trust-safety" | split: "," %}
+    {%- for key in wanted %}{% assign post = site.posts | where: "series", key | first %}{% assign series = site.data.series | where: "id", key | first %}{% assign minutes = post.content | number_of_words | divided_by: 200 | at_least: 1 %}
+    <article><p class="hm-note">{{ series.name | escape }}, <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%-d %b %Y" }}</time>, {{ post.minutes | default: minutes }} min read</p><h3><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h3><p>{{ post.description | escape }}</p></article>
+    {%- endfor %}
+  </div>
+</section>
+
+{%- assign rent = site.data.rent_summary -%}{%- assign counties = rent.counties | sort: "share_pct" | reverse -%}{%- assign top = counties[0].share_pct %}
+<section class="hm-sec hm-tools" aria-labelledby="tools-title">
+  <h2 id="tools-title">Two tools for everyday questions</h2>
+  <div>
+    <article class="hm-guides">
+      <h3>Ireland Guides</h3>
+      <p>Rents in every county, Cost Rental homes open now, free parking and Dublin Bikes, from official and open data.</p>
+      <div class="hm-bars">
+        <h4 id="bars-title">Average new rent as a share of typical take-home pay</h4>
+        <ul aria-labelledby="bars-title">{% for c in counties limit: 5 %}<li><span>{{ c.name }}</span><i style="width:{{ c.share_pct | times: 100 | divided_by: top }}%"></i><b>{{ c.share_pct }}%</b></li>{% endfor %}</ul>
+        <p class="hm-note">RTB rents via the CSO, {{ rent.latest_label }}. Five highest counties.</p>
+      </div>
+      <p class="hm-links"><a href="{{ '/ireland-guides/' | relative_url }}">Open Ireland Guides</a></p>
+    </article>
+    <article class="hm-trade">
+      <img src="{{ '/assets/art/corridor.svg' | relative_url }}" alt="" width="960" height="560" loading="lazy" decoding="async">
+      <div>
+        <h3>India–EU Trade Deal guide</h3>
+        <p>What changes for each sector, and a three-question Lead Finder that points to official places to find partners.</p>
+        <p class="hm-links"><a href="{{ '/india-eu-trade/' | relative_url }}">Open the guide</a> <a href="{{ '/india-eu-trade/' | relative_url }}#finder">Try the Lead Finder</a></p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="contact" class="hm-sec hm-contact" aria-labelledby="contact-title">
+  <h2 id="contact-title">Need someone who checks that it works?</h2>
+  <div>
+    <p>{{ id.open_to | escape }}</p>
+    <a class="hm-mail" href="mailto:{{ id.email }}">{{ id.email }}</a>
+    <p class="hm-actions"><a class="btn" href="{{ linkedin.url }}" rel="me">LinkedIn</a> <a class="btn" href="{{ '/resume/' | relative_url }}">Résumé</a></p>
   </div>
 </section>

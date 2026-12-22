@@ -1,5 +1,5 @@
 {%- comment -%}
-Under the hero map: the same information as the map, in words (built from the saved snapshot, _data/sky.json),
+Under the home page's bike map: the same information as the map, in words (built from the saved snapshot, _data/sky.json),
 plus Play / Pause and an hour slider that assets/islands/sky.js switches on once its data has loaded,
 and the "Explore the live map" button and its full-screen street-map dialog (assets/islands/hero-map.js).
 {%- endcomment -%}
@@ -11,7 +11,7 @@ and the "Explore the live map" button and its full-screen street-map dialog (ass
 <div class="sky-bar" data-sky data-src="{{ '/assets/data/sky.json' | relative_url }}" data-outlines="{{ '/assets/data/dublin-outlines.json' | relative_url }}"{% if site.data.sky_live.url != "" %} data-live="{{ site.data.sky_live.url }}"{% endif %}>
   <div class="sky-words">
     <p class="sky-sum"><span class="dot" aria-hidden="true"></span><span data-sky-text>Dublinbikes, {{ sky.hours[h] | date: "%a %-d %b, %H:%M" }} (saved snapshot): {{ total_txt }} bikes at {{ n }} stations, {{ n_empty }} empty.</span> <button class="btn small sky-explore-btn no-js-hide" type="button" data-explore-open aria-haspopup="dialog">Explore the live map</button></p>
-    <p class="sky-key">Behind this page: each light is a bike station at its real position in Dublin. Brighter means more bikes free; an amber ring means empty. The faint lines are the River Liffey, the Grand and Royal Canals, the Dublin Bay coast and Phoenix Park. Map lines: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
+    <p class="sky-key">Each light is a bike station at its real position in Dublin. Brighter means more bikes free; an amber ring means empty. The faint lines are the River Liffey, the Grand and Royal Canals, the Dublin Bay coast and Phoenix Park. Map lines: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
   </div>
   <div class="sky-ctl no-js-hide">
     <button class="btn small" type="button" data-sky-play>Play the last 48 hours</button>

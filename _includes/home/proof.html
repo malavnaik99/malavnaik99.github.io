@@ -1,0 +1,21 @@
+{%- comment -%}
+  Three measured results, each with its comparison. "How it was measured" opens the receipt (Receipts table in
+  docs/METRIC_SOURCES.md). Keep `<b>N</b> <span class="k">automatic data tests`: scripts/site_health.py reads it.
+{%- endcomment -%}
+{%- assign h = site.data.home -%}{%- assign base = site.data.moderation_groups.baseline_auc -%}{%- assign tests = site.data.pipeline.tests_total -%}
+{%- assign x_model = h.auc | minus: 0.5 | times: 888 | plus: 8 | round -%}{%- assign x_base = base | minus: 0.5 | times: 888 | plus: 8 | round -%}
+<ul class="hm-proof">
+  <li><b>{{ h.auc }}</b> <span class="k">ROC-AUC, content moderation model</span>
+    <svg viewBox="0 0 460 40" role="img" aria-label="On a scale from 0.5, guessing, to 1.0, perfect, the simple baseline scores {{ base }} and my model {{ h.auc }}."><path class="line" d="M8 20H452"/><circle class="base" cx="{{ x_base }}" cy="20" r="7"/><circle class="mine" cx="{{ x_model }}" cy="20" r="8.5"/></svg>
+    <p class="hm-axis" aria-hidden="true"><span>0.5 guessing</span><span>{{ base }} baseline</span><span>1.0 perfect</span></p>
+    <p>Shown one toxic and one harmless comment, it gives the toxic one the higher score {{ h.auc | times: 100 | round: 1 }}% of the time.</p>
+    <details class="receipt"><summary>How it was measured</summary>{% include receipt.html key="rocauc" url="/projects/moderation-classifier/" %}</details></li>
+  <li><b>{{ h.dsa.vector.pct }}%</b> <span class="k">top-3 hit rate, EU Digital Services Act search</span>
+    <span class="hm-squares" role="img" aria-label="{{ h.dsa.n }} test questions, {{ h.dsa.vector.hits }} answered in the top three.">{% for i in (1..h.dsa.n) %}<i{% if i <= h.dsa.vector.hits %} class="y"{% endif %}></i>{% endfor %}</span>
+    <p>For {{ h.dsa.vector.hits }} of {{ h.dsa.n }} test questions, the right article of the law was in the first three results. Keyword search managed {{ h.dsa.keyword.hits }}.</p>
+    <details class="receipt"><summary>How it was measured</summary>{% include receipt.html key="dsa" url="/projects/ask-the-dsa/" %}</details></li>
+  <li><b>{{ tests }}</b> <span class="k">automatic data tests on every pipeline run</span>
+    <span class="hm-blocks" role="img" aria-label="{{ tests }} test blocks.">{% for i in (1..tests) %}<i></i>{% endfor %}</span>
+    <p>Unique keys, nothing missing, fresh data, expected volume.</p>
+    <details class="receipt"><summary>How it was measured</summary>{% include receipt.html key="tests" url="/projects/dublin-bikes-pipeline/" %}</details></li>
+</ul>

@@ -1,5 +1,5 @@
 """Copies the "Receipts" table in docs/METRIC_SOURCES.md into _data/receipts.json, which the home page shows
-when a visitor opens one of the four numbers in the proof strip (where each number came from: dataset, file, test).
+when a visitor opens "How it was measured" (where each number came from: dataset, file, test).
 
     python3 scripts/make_receipts.py             # write _data/receipts.json
     python3 scripts/make_receipts.py --check     # fail if it differs from METRIC_SOURCES.md (run by the deploy)
@@ -9,7 +9,7 @@ import json, pathlib, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DOC, OUT = ROOT / "docs/METRIC_SOURCES.md", ROOT / "_data/receipts.json"
-KEYS = ("pipeline", "tests", "rocauc", "dsa")  # the four proof-strip numbers, in page order
+KEYS = ("rocauc", "dsa", "tests")  # the three measured results, in page order
 COLS = ("key", "shown", "dataset", "file", "test")
 
 
