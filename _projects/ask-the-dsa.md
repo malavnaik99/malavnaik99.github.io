@@ -18,10 +18,7 @@ stats:
   - { value: "84%", label: "of test questions with the right article in the top 3" }
   - { value: "482", label: "chunks of the official text searched" }
   - { value: "25", label: "hand-written test questions" }
-chart: "dsa"
 try_url: "/labs/#sandbox-dsa"
-featured: true
-sandbox: dsa
 code_url: https://github.com/malavnaik99/eu-dsa-search
 demo_url: https://huggingface.co/spaces/Malavnaik/ask-the-dsa
 tech: [Python, BeautifulSoup, sentence-transformers, BM25, transformers.js, Kaggle, Hugging Face, GitHub Actions]
@@ -37,6 +34,7 @@ faq:
     a: "The compressed model in the browser finds the right article in the top 3 for 72% of the test questions, which is why it always shows three results with links. It struggles when several articles share the same words: asked for the \"maximum fine\", it finds the articles on penalties before Article 74, Fines."
   - q: "Can I try it or see the code?"
     a: "Yes. Try the [Labs sandbox](/labs/#sandbox-dsa) or the [demo on Hugging Face](https://huggingface.co/spaces/Malavnaik/ask-the-dsa). The code and evaluation are [on GitHub](https://github.com/malavnaik99/eu-dsa-search), and the split-up law is an [open dataset](https://huggingface.co/datasets/Malavnaik/eu-dsa-articles)."
+visual: law   # makes it a flagship on /work/, with this picture (_includes/project-card.html)
 # Case study layout (_layouts/study.html; every field is explained in docs/redesign/CASE-STUDY.md).
 layout: study
 wide: true

@@ -17,9 +17,7 @@ tagline: "From a job title to <em>the skills it needs</em>."
 stats:
   - { value: "48%", label: "of suggested skills are in the real job ad" }
   - { value: "1,167", label: "real job ads in the leave-one-out test" }
-chart: "skillbot"
 try_url: "https://huggingface.co/spaces/Malavnaik/skillbot-skills-explorer"
-featured: true
 code_url: https://github.com/malavnaik99/SkillBot-AI-Driven-Personalized-Learning-Platform
 demo_url: https://huggingface.co/spaces/Malavnaik/skillbot-skills-explorer
 tech: [Python, LLMs, Knowledge graphs, Prompt engineering, sentence-transformers, transformers.js, Hugging Face, GitHub Actions]
@@ -37,9 +35,43 @@ faq:
     a: "It covers only five job areas (IT, finance, sales, HR and business development), so a title like \"nurse\" will struggle. The skill lists were extracted by software, not people, and 48% is slightly optimistic because the settings were chosen with the same test."
   - q: "Can I see the code?"
     a: "The [GitHub repository](https://github.com/malavnaik99/SkillBot-AI-Driven-Personalized-Learning-Platform) holds the thesis, the data exploration, an early prototype and the skills explorer (in `skills-explorer/`). The code of the full MSc system isn't public."
+# Case study layout, short version (_layouts/study.html; every field is explained in docs/redesign/CASE-STUDY.md).
+layout: study
+wide: true
+kind: GenAI research
+lede: "My MSc project, rebuilt small enough to run free in a browser: type a job title and see the skills real ads ask for."
+buttons:
+  - { label: "Try it", url: "#try-it" }
+  - { label: "Code on GitHub", url: "https://github.com/malavnaik99/SkillBot-AI-Driven-Personalized-Learning-Platform" }
+  - { label: "MSc thesis", url: "https://norma.ncirl.ie/9439/" }
+facts:
+  - { k: Role, v: "Designed and built by Malav Naik" }   # confirmed by Malav, 22 Dec 2026
+  - { k: Built, v: "MSc 2025, browser version October 2026" }
+  - { k: Stack, v: "Python, GPT-3.5, Neo4j (thesis); sentence-transformers, transformers.js (browser)" }
+  - { k: Data, v: "1,167 public job ads, five job areas (CC BY-SA 4.0)" }
+results:
+  - { value: "48%", label: "of the browser version's suggested skills are in the real job ad" }
+  - { value: "31%", label: "before I cleaned the data. The model was not what held it back" }
+  - { value: "1,167", label: "job ads, each hidden once and guessed from its title" }
+system:
+  - { name: Keep, text: "Only the job title, its area and its skills from each ad", when: "1,167 ads" }
+  - { name: Clean, text: "Merge skills spelled differently, such as SQL and sql", when: "5,774 to 4,984 skills" }
+  - { name: Match, text: "Find the 25 ads whose titles mean something similar", when: "in the browser" }
+  - { name: Suggest, text: "Count their skills, add those typical of the job area, show ten", when: "no server" }
+decisions:   # checked against skills-explorer/ in the project's repository on 22 Dec 2026
+  - what: "Rebuild it small, not host the original"
+    why: "The MSc system needs paid AI services and servers. This version runs in the visitor's browser for nothing."
+    cost: "It only suggests skills. The chat, the courses and the knowledge graph are not in it."
+  - what: "Leave out the job descriptions"
+    why: "They are text scraped from job ads, and the demo doesn't need them."
+    cost: "It has to guess from the title alone, which says little."
+  - what: "Merge skills by spelling only"
+    why: "Treating capital and small letters as one skill is safe and easy to check."
+    cost: "\"Excel\" and \"MS Excel\" still count as two different skills."
+
 ---
-## The problem
-People who want to change or grow their career keep asking the same question: **"what do I need to learn for this job?"** Course catalogues and job ads live in separate places, so the answer is usually guesswork.
+## What do I need to learn for this job?
+People who want to change or grow their career keep asking the same question. Course catalogues and job ads live in separate places, so the answer is usually guesswork.
 
 ## The MSc project
 For my MSc in Data Analytics at the National College of Ireland, I designed and evaluated **SkillBot**, a chatbot that recommends skills and learning paths. As described in [my thesis](https://norma.ncirl.ie/9439/), it combined:
@@ -52,29 +84,26 @@ For my MSc in Data Analytics at the National College of Ireland, I designed and 
 
 *The code of that full system isn't public. The [GitHub repository](https://github.com/malavnaik99/SkillBot-AI-Driven-Personalized-Learning-Platform) holds the thesis, the data exploration and an early prototype notebook, so the numbers above can only be checked in the thesis itself.*
 
-## The free rebuild: a skills explorer
-The full system needed paid APIs and servers to run. So I rebuilt its core idea, **job title → skills**, as a small tool that runs in your browser for free, on public data, and tested it properly.
+## The browser version
+{% include study/system.html %}
 
-<svg viewBox="0 0 640 140" role="img" aria-labelledby="sb-title" style="width:100%;height:auto;max-width:640px" font-family="sans-serif" font-size="14">
-  <title id="sb-title">Flow: you type a job title; a small embedding model in the browser finds the 25 most similar real job ads; their skills plus the skills typical of their job area are counted; the top 10 skills are shown</title>
-  <g fill="none" stroke="currentColor" stroke-width="1.5">
-    <rect x="10" y="40" width="140" height="60" rx="8"/><rect x="175" y="40" width="140" height="60" rx="8"/><rect x="340" y="40" width="140" height="60" rx="8"/><rect x="505" y="40" width="125" height="60" rx="8"/>
-    <path d="M150 70h21M315 70h21M480 70h21"/>
-  </g>
-  <g fill="currentColor" text-anchor="middle">
-    <text x="80" y="66">You type a</text><text x="80" y="84">job title</text>
-    <text x="245" y="66">25 most similar</text><text x="245" y="84">real job ads</text>
-    <text x="410" y="66">Count their skills</text><text x="410" y="84">+ their job area's</text>
-    <text x="567" y="66">Top 10</text><text x="567" y="84">skills</text>
-  </g>
-</svg>
+## Decisions and trade-offs
+{% include study/decisions.html %}
 
-1. **Data:** 1,167 real job ads in five areas (IT, finance, sales, HR and business development), each with a list of skills. I kept only the job title, area and skills.
-2. **Clean:** the skill lists were written by software and spelled inconsistently ("SQL", "sql"), so I merged the variants (5,774 → 4,984 distinct skills).
-3. **Match by meaning:** a small open model (`all-MiniLM-L6-v2`) turns job titles into vectors, so "data wrangler" can still find data analyst ads.
-4. **Suggest:** count the skills of the 25 most similar ads, plus the skills typical of their main job area, and show the top 10.
+## What the results say
+I hid each of the 1,167 ads in turn and asked the tool to suggest 10 skills from the ad's **title alone**, using only the other ads:
 
-## Demo
+| Method | Suggested skills that were in the real ad |
+|---|---|
+| First version (before merging spellings) | 31% |
+| Most common skills of the ad's area* | 47% |
+| **Skills explorer** (similar ads + their area) | **48%** |
+
+*This one cheats a little: it is told the job's area, which a title alone doesn't give you.
+
+**Cleaning beat modelling.** Merging spelling variants took it from 31% to 48%. Matching similar ads added one point over simply listing the area's most common skills.
+
+## Try it
 Type a job title and see the skills most often asked for. Nothing you type is sent anywhere.
 
 <p class="actions"><button class="btn" type="button" id="load-demo">Load the demo (downloads about 25 MB, once)</button> <a href="https://huggingface.co/spaces/Malavnaik/skillbot-skills-explorer">Open it on Hugging Face</a></p>
@@ -85,22 +114,6 @@ document.getElementById('load-demo').onclick = function () {
   document.getElementById('demo-box').innerHTML = '<iframe src="https://malavnaik-skillbot-skills-explorer.static.hf.space" title="SkillBot skills explorer demo" width="100%" height="760" style="border:1px solid var(--line);border-radius:8px" loading="lazy"></iframe>';
 };
 </script>
-
-## Results
-To test it honestly, I hid each of the 1,167 ads in turn and asked the tool to suggest 10 skills from the ad's **title alone**, using only the other ads:
-
-| Method | Suggested skills that were in the real ad |
-|---|---|
-| First version (before merging spellings) | 31% |
-| Most common skills of the ad's area* | 47% |
-| **Skills explorer** (similar ads + their area) | **48%** |
-
-*This one cheats a little: it is told the job's area, which a title alone doesn't give you.
-
-- About **5 of the 10 suggestions** are in the real ad, and the tool finds about **28%** of each ad's listed skills.
-- The biggest gain came from cleaning the data, not from the model: merging spelling variants took it from 31% to 48%.
-- I chose the final settings with this same test, so 48% is slightly optimistic.
-- **Limits:** only five job areas (try "nurse" and it will struggle), and the skill lists were extracted by software, not people.
 
 ## Why two numbers, 87% and 48%? {#two-numbers}
 They measure different things, so they can't be compared:
@@ -114,10 +127,14 @@ They measure different things, so they can't be compared:
 
 I lead with 48% because it belongs to the version you can use and check yourself.
 
-## Data and credits
-[job-skill-set](https://huggingface.co/datasets/batuhanmtl/job-skill-set) by Batuhan Mutlu, built from [LinkedIn Job Postings](https://www.kaggle.com/datasets/arshkon/linkedin-job-postings) by Arsh Koneru, both under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+## Limits
+- **Five job areas only:** IT, finance, sales, HR and business development. Try "nurse" and it will struggle.
+- **It finds about 28%** of the skills each ad lists.
+- **48% is slightly optimistic,** because I chose the final settings with the same test.
+- **The skill lists were extracted by software,** not people.
 
-## Links
-- [MSc thesis (NCI repository)](https://norma.ncirl.ie/9439/)
+## Evidence
+- [MSc thesis in the college's library](https://norma.ncirl.ie/9439/)
 - [Skills explorer on Hugging Face](https://huggingface.co/spaces/Malavnaik/skillbot-skills-explorer)
-- [Code on GitHub](https://github.com/malavnaik99/SkillBot-AI-Driven-Personalized-Learning-Platform) (the explorer is in `skills-explorer/`)
+- [Code on GitHub](https://github.com/malavnaik99/SkillBot-AI-Driven-Personalized-Learning-Platform) (the browser version is in `skills-explorer/`)
+- Data: [job-skill-set](https://huggingface.co/datasets/batuhanmtl/job-skill-set) by Batuhan Mutlu, built from [LinkedIn Job Postings](https://www.kaggle.com/datasets/arshkon/linkedin-job-postings) by Arsh Koneru, both under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

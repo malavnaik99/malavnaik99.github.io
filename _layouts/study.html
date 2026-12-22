@@ -15,12 +15,12 @@ layout: default
     </div>
     <dl class="hm-facts">{% for f in page.facts %}<div><dt>{{ f.k }}</dt><dd>{{ f.v }}</dd></div>{% endfor %}</dl>
   </header>
-  <ul class="st-results" aria-label="Measured results">
+  {% if page.results %}<ul class="st-results" aria-label="Measured results">
     {%- for r in page.results %}
     {%- assign n = site.data.pipeline[r.pipeline] %}
-    <li><b>{% if r.pipeline %}{% include num.html n=n %}{% if r.of %} of {{ site.data.pipeline[r.of] }}{% endif %}{% else %}{{ r.value }}{% endif %}</b><span>{{ r.label }}{% if r.as_of %} {{ site.data.pipeline.run_at | date: "%-d %B %Y" }}{% endif %}</span></li>
+    <li><b>{% if r.pipeline %}{% include num.html n=n %}{% if r.of %} of {{ site.data.pipeline[r.of] }}{% endif %}{% elsif r.lab %}{{ site.data.automation[r.lab] }}{% else %}{{ r.value }}{% endif %}</b><span>{{ r.label }}{% if r.as_of %} {{ site.data.pipeline.run_at | date: "%-d %B %Y" }}{% endif %}</span></li>
     {%- endfor %}
-  </ul>
+  </ul>{% endif %}
   <div class="st-body">
     {%- assign h2s = content | split: '<h2 id="' %}
     <nav class="st-toc" aria-label="On this page"><ol>

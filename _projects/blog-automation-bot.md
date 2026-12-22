@@ -18,11 +18,8 @@ tagline: "Nothing goes public <em>until I approve it</em>."
 stats:
   - { lab: posts_published, label: "posts published, each approved first" }   # _data/automation.json
   - { lab: posts_queued, label: "approved posts in the queue" }
-chart: "automation"
 try_url: "/projects/blog-automation-bot/#sandbox-automation"
 try_label: "Watch the flow"
-featured: true
-sandbox: automation
 code_url: https://github.com/malavnaik99/telegram-approval-bots
 tech: [Python, GitHub Actions, Telegram Bot API, DEV (Forem) API, LinkedIn Posts API, Jekyll]
 # Questions, shown at the end of the page and as FAQPage schema (_includes/faq.html). Only facts already on this page.
@@ -37,57 +34,67 @@ faq:
     a: "Nothing. It runs entirely on GitHub's free tier, with no server to keep switched on."
   - q: "Can I see the code?"
     a: "Yes. The original, tap-to-approve version of this bot and the Gmail approval bot are in [telegram-approval-bots](https://github.com/malavnaik99/telegram-approval-bots) on GitHub."
+# Case study layout, short version (_layouts/study.html; every field is explained in docs/redesign/CASE-STUDY.md).
+layout: study
+wide: true
+kind: Automation
+lede: "It publishes my writing to four places every Monday, and only what I have fact-checked and approved."
+buttons:
+  - { label: "Watch the flow", url: "#watch-the-flow" }
+  - { label: "Code on GitHub", url: "https://github.com/malavnaik99/telegram-approval-bots" }
+facts:
+  - { k: Role, v: "Designed, built and run by Malav Naik" }   # confirmed by Malav, 22 Dec 2026
+  - { k: Running, v: "Since October 2026" }
+  - { k: Stack, v: "Python, GitHub Actions, Telegram, DEV and LinkedIn APIs, Jekyll" }
+  - { k: Cost, v: "€0, on GitHub's free tier" }
+results:   # lab: numbers the bot writes itself after every post (_data/automation.json)
+  - { lab: posts_published, label: "posts published, each approved first" }
+  - { lab: posts_queued, label: "approved posts waiting in the queue" }
+  - { value: "30 sec", label: "of my time per post, for the one site without a way in for robots" }
+system:
+  - { name: Approve, text: "I fact-check a post and mark it ready. An open question keeps it out", when: "any time" }
+  - { name: Pick, text: "The next two approved posts in the queue", when: "Mondays from 9:00" }
+  - { name: Publish, text: "My site first, then wait until the page really loads", when: "GitHub Pages" }
+  - { name: Share, text: "DEV gets the article, LinkedIn a short post. Both link back", when: "official APIs" }
+  - { name: Record, text: "Save each result at once, so a repeat run never posts twice", when: "after every site" }
+decisions:   # from the page's own history and the public version of the bot (telegram-approval-bots), 22 Dec 2026
+  - what: "Approve early, not at the last minute"
+    why: "At first it asked me to tap a button on Monday morning. On 27 October 2026 I moved the check to when a post is written, when there is time to read the sources."
+    cost: "Nothing asks me again on Monday, so a mistake I approved will go out."
+  - what: "My own site first, then wait"
+    why: "The other posts link to it, so they must never point to a missing page."
+    cost: "If my site is down, nothing goes out anywhere."
+  - what: "Official ways in only"
+    why: "Steering a browser by robot would break the sites' rules and put my accounts at risk."
+    cost: "Medium has no official way in, so I import those posts by hand."
+
 ---
-## The problem
-I wanted to publish two posts a week on my own site and cross-post them to DEV, LinkedIn and Medium. Doing that by hand means copying text, uploading photos and fixing links four times per post. But fully automatic posting is risky: nothing should go public under my name without me seeing it first.
+## Four copies of every post
+I wanted to publish two posts a week on my own site and share them on DEV, LinkedIn and Medium. By hand that means copying text, uploading photos and fixing links four times per post. But fully automatic posting is risky: nothing should go public under my name without me seeing it first.
 
-## What I built
-A bot that does all the publishing work, but **only for posts I've approved**. Every Monday from 9:00 it publishes the next two posts in the queue to this blog, then to DEV and LinkedIn, and sends me the 30-second Medium import steps. A post only joins the queue once I've fact-checked it and marked it `ready`.
+## The system
+{% include study/system.html %}
 
-At first it waited for a tap: every Monday it sent previews to Telegram, and nothing went out until I tapped ✅. On 27 October 2026 I moved that check earlier, to when a post is marked ready, where there's time to check sources. Monday posts now go out by themselves, and Telegram reports what happened.
+## Decisions and trade-offs
+{% include study/decisions.html %}
 
-## How it works
+## How it is tested
+Automated tests run before every bot run. They cover which posts are picked, how a post is converted for the site, the never-twice rule, the repeated-photo check, LinkedIn's text rules and the login reminders. If one site fails, the bot tells me in plain words and carries on with the others.
 
-<svg viewBox="0 0 640 400" role="img" aria-labelledby="bb-title" style="width:100%;height:auto;max-width:640px" font-family="sans-serif" font-size="14">
-  <title id="bb-title">Flow: approved post files are picked up every Monday; GitHub Actions publishes them to the blog, then DEV and LinkedIn, and sends Medium steps</title>
-  <g fill="none" stroke="currentColor" stroke-width="1.5">
-    <rect x="200" y="10" width="240" height="44" rx="8"/><rect x="200" y="90" width="240" height="44" rx="8"/>
-    <rect x="200" y="170" width="240" height="44" rx="8"/><rect x="200" y="250" width="240" height="44" rx="8"/>
-    <rect x="10" y="340" width="140" height="44" rx="8"/><rect x="170" y="340" width="140" height="44" rx="8"/>
-    <rect x="330" y="340" width="140" height="44" rx="8"/><rect x="490" y="340" width="140" height="44" rx="8"/>
-    <path d="M320 54v32M320 134v32M320 214v32M320 294v20M80 314h480M80 314v22M240 314v22M400 314v22M560 314v22"/>
-  </g>
-  <g fill="currentColor" text-anchor="middle">
-    <text x="320" y="37">Approved posts (Markdown)</text>
-    <text x="320" y="117">Monday 09:00: next two posts</text>
-    <text x="320" y="197">GitHub Actions (hourly)</text>
-    <text x="320" y="277">Blog live? (waits for HTTP 200)</text>
-    <text x="80" y="367">My blog</text><text x="240" y="367">DEV</text>
-    <text x="400" y="367">LinkedIn</text><text x="560" y="367">Medium steps</text>
-  </g>
-</svg>
+## Watch the flow
+{% include sandbox-automation.html %}
 
-1. **Posts are plain Markdown files** with front matter (title, tags, photo, where to post, status). Only posts I've marked `ready` – and with no open fact-check note – are published.
-2. **A GitHub Actions workflow runs every hour.** On Mondays from 9:00 it publishes the week's two posts. It also reads Telegram button taps (only from my own chat; anyone else's taps are ignored).
-3. **It publishes to my blog first** by committing the post to this GitHub Pages site, then **waits until the page actually loads** before posting anywhere else, so the links never point to a missing page.
-4. **DEV** gets the full article with my blog as the canonical (original) source. **LinkedIn** gets a short post with the photo, an intro and the link, through LinkedIn's official Posts API.
-5. **Never twice:** after each platform succeeds, the bot writes the URL into the post file and commits it straight away. A re-run skips whatever is already done, and a failure on one platform is reported to me in plain words while the others carry on.
-6. **LinkedIn logins expire every ~60 days.** The bot reminds me a week before; I log in through a small page on this site and send the code to the bot, which stores the new token securely as a GitHub secret.
-
-## Demo
 <img src="{{ '/images/projects/blog-bot-demo.gif' | relative_url }}" alt="Animated illustration of the Telegram chat: a post preview, the Post button being tapped, then confirmations for the blog, DEV and LinkedIn, the Medium steps and a status table" width="360" height="640" loading="lazy">
 
 *An illustration of the original tap-to-approve flow, recreated with example content.*
 
-## Results
 {% include automation-lab.html %}
-
-- In use since October 2026: posts going out to [this blog]({{ '/writing/' | relative_url }}), [DEV](https://dev.to/malavnaik_0381711024683d4), LinkedIn and Medium.
-- Publishing takes none of my time apart from the 30-second Medium import, instead of copying, pasting and re-uploading each post on four sites.
-- Runs entirely on GitHub's free tier – no server, nothing to keep switched on.
-- Automated tests cover post selection, the blog transformation, the never-twice rule, the repeated-photo check, LinkedIn text escaping and login reminders; they run before every bot run.
 
 ## What I learned
 - **Human approval is a feature, not a limitation.** It works best before a post is queued, when there's time to check facts; the bot does almost all of the rest.
 - **Record progress immediately.** Writing each platform's result before moving on is what makes re-runs safe.
 - **Use official APIs.** LinkedIn and DEV both offer them; browser automation would break their terms and risk the account.
+
+## Limits
+- **LinkedIn logins expire** about every 60 days. The bot reminds me a week before, and I log in again by hand.
+- **The public code is the first version,** which waits for a tap on Telegram. The one running today is in a private repository, because it holds my drafts.

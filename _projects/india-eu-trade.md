@@ -39,7 +39,6 @@ wide: true
 body_class: tr-page   # India–EU trade design (fonts and colours scoped to .tr-page in assets/site.css)
 case_study: trade/case-study.html
 lighthouse: { date: 2026-12-18, performance: 98, accessibility: 100, best_practices: 96, seo: 100 }   # Lighthouse 12.8, mobile, live site, the guide /india-eu-trade/ after the second redesign (lowest of 2 runs); see india-eu-trade/README.md
-featured: true
 code_url: https://github.com/malavnaik99/malavnaik99.github.io/tree/main/india-eu-trade
 schema_app: { name: "India–EU Lead Finder", url: /india-eu-trade/ }   # the app this code builds (SoftwareSourceCode targetProduct)
 tech: [JavaScript, Inline SVG, Jekyll, Python, GitHub Actions]

@@ -25,7 +25,6 @@ screenshots:
 try_url: "https://play.google.com/store/apps/details?id=com.cadentiq.app&referrer=utm_source%3Dmalavnaik%26utm_medium%3Dwork%26utm_campaign%3Dcadentiq"
 try_label: "Get it on Google Play"
 demo_url: "https://cadentiq.si/?utm_source=malavnaik&utm_medium=project&utm_campaign=cadentiq"
-featured: true
 tech: [Android, Health Connect]
 # Questions, shown at the end of the page and as FAQPage schema (_includes/faq.html). Only facts already on this page.
 faq:

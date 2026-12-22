@@ -11,8 +11,9 @@ layout: default
   <p class="actions">{% if page.demo_url %}<a class="btn btn-primary" href="{{ page.demo_url | relative_url }}">See it live</a>{% endif %}
      {% if page.code_url %}<a class="btn" href="{{ page.code_url }}">Code on GitHub</a>{% endif %}
      {% if page.video_url %}<a class="btn" href="{{ page.video_url }}" target="_blank" rel="noopener">Watch on YouTube<span class="sr-only"> (opens in a new tab)</span></a>{% endif %}</p>
-  {% if page.sandbox %}<h2 class="sr-only">Try it yourself</h2>{% include sandbox-{{ page.sandbox }}.html %}{% endif %}
   {{ content }}
+  {% if page.screenshots %}<h2>Screenshots</h2>
+  <ul class="pshots" tabindex="0" aria-label="Screenshots (scroll sideways)">{% for shot in page.screenshots %}<li><img src="{{ shot.src | relative_url }}" alt="{{ shot.alt | escape }}" width="{{ shot.width }}" height="{{ shot.height }}" loading="lazy" decoding="async"></li>{% endfor %}</ul>{% endif %}
   {% include testimonials.html project=page.slug %}
   {% include faq.html %}
   {% include sources.html %}

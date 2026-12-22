@@ -1,0 +1,10 @@
+{%- comment -%} Every Dublinbikes station at its real position, drawn at build time from the saved snapshot (_data/sky.json, refreshed at every
+  publish). Bigger = more bikes at the last hour that has a reading; a ring = empty. The live map is on the case study. {%- endcomment -%}
+{%- assign k = site.data.sky -%}{%- assign rings = 0 %}
+<svg class="wk-stations" viewBox="0 0 640 420" role="img" aria-label="Map of the {{ k.stations | size }} Dublinbikes stations at their real positions, larger where more bikes are parked">
+{%- for s in k.stations %}{% assign n = nil %}{% for v in k.bikes[forloop.index0] reversed %}{% if v != nil %}{% assign n = v %}{% break %}{% endif %}{% endfor %}
+{%- assign x = s[2] | plus: 6.3125 | times: 7000 | round: 1 %}{% assign y = 53.3705 | minus: s[1] | times: 10000 | round: 1 %}
+{%- if n == 0 %}{% assign rings = rings | plus: 1 %}<circle class="none" cx="{{ x }}" cy="{{ y }}" r="4.5"/>{% elsif n %}<circle cx="{{ x }}" cy="{{ y }}" r="{{ n | times: 0.22 | plus: 2.5 | round: 1 }}"/>{% endif %}
+{%- endfor %}
+</svg>
+<p class="hm-note">Every station at its real position, {{ k.hours | last | date: "%-d %B %Y, %H:%M" }}. Bigger means more bikes. A ring means empty: {{ rings }} of {{ k.stations | size }}.</p>

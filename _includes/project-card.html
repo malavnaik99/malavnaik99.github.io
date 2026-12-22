@@ -1,69 +1,35 @@
 {%- comment -%}
-One project card on /work/. Every word and number comes from the project's _projects/*.md front matter
-(icon, category, meta, status, tagline, oneline, stats, try_url, code_url, video_url, chart, sandbox, screenshots), so editing that file updates the card.
-Params: project; compact=true for the small "Also built" version.
-The card's id is the project's slug, so /work/#<slug> opens the page at this card (assets/work.js adds a short highlight).
-Right panel: tabs for "Results" (the chart, shown first), "Try it" (the Labs sandbox, which only loads once its tab is opened)
-and "Screens" (only if the project lists screenshots). Without JavaScript every panel is simply shown, one under the other.
+One project on /work/, in one of three sizes. Every word and number comes from the project's _projects/*.md front matter, so
+editing that file updates the page. Params: project; size = main (flagship, with its own visual), row (supporting) or app (tile).
+The id is the project's slug, so /work/#<slug> opens the page at this project (assets/work.js adds a short highlight).
 {%- endcomment -%}
-{%- assign p = include.project -%}
-{%- assign slug = p.url | split: "/" | last -%}
-{%- capture try_href -%}{% if p.sandbox %}#{{ slug }}-try{% else %}{{ p.try_url | relative_url }}{% endif %}{%- endcapture -%}
-{%- capture actions -%}
-  {%- if p.try_url or p.sandbox %}<a class="btn btn-accent small" href="{{ try_href }}"{% if p.sandbox %} data-try{% endif %}>{{ p.try_label | default: "Try it" }}<span class="sr-only">: {{ p.title }}</span></a> {% endif -%}
-  <a class="btn small" href="{{ p.url | relative_url }}">Case study<span class="sr-only">: {{ p.title }}</span></a>
-  {%- if p.code_url %} <a class="btn small" href="{{ p.code_url }}">Code<span class="sr-only">: {{ p.title }} on GitHub</span></a>{% endif %}
-  {%- if p.video_url %} <a class="btn small" href="{{ p.video_url }}" target="_blank" rel="noopener">Watch video<span class="sr-only">: {{ p.title }} on YouTube (opens in a new tab)</span></a>{% endif %}
-  <button class="btn small no-js-hide" type="button" data-copy-card aria-live="polite">Copy link<span class="sr-only"> to {{ p.title }}</span></button>
-{%- endcapture -%}
-{%- if include.compact %}
-<article class="card pmini" id="{{ slug }}" data-type="{{ p.category }}" tabindex="-1" aria-labelledby="{{ slug }}-t">
-  <p class="pcard-meta">{% if p.icon %}<img class="pcard-icon" src="{{ p.icon | relative_url }}" alt="" width="40" height="40">{% endif %}{{ p.meta }}</p>
-  <h3 id="{{ slug }}-t" class="pcard-title"><a href="{{ p.url | relative_url }}">{{ p.title }}</a></h3>
-  <p class="pcard-sum">{{ p.oneline | default: p.summary }}</p>
-  {%- assign s = p.stats.first %}{% if s %}
-  <p class="pmini-stat"><b>{{ s.value | default: site.data.pipeline[s.pipeline] | default: site.data.automation[s.lab] }}</b> <span>{{ s.label }}</span></p>
-  {%- endif %}
-  <p class="pcard-actions">{{ actions }}</p>
+{%- assign p = include.project -%}{%- assign slug = p.url | split: "/" | last -%}{%- assign s = p.stats.first -%}
+{%- assign num = s.value | default: site.data.pipeline[s.pipeline] | default: site.data.automation[s.lab] -%}
+{%- capture copy -%}<button class="wk-copy no-js-hide" type="button" data-copy-card aria-live="polite">Copy link<span class="sr-only"> to {{ p.title }}</span></button>{%- endcapture -%}
+{%- case include.size %}
+{%- when "main" %}
+<article class="wk-main wk-{{ slug }}{% if p.visual == "stations" %} hm-ink{% endif %}" id="{{ slug }}" data-type="{{ p.category }}" tabindex="-1" aria-labelledby="{{ slug }}-t">
+  <div class="wk-text">
+    <p class="wk-kind">{{ p.kind }}</p>
+    <h3 id="{{ slug }}-t"><a href="{{ p.url | relative_url }}">{{ p.title }}</a></h3>
+    <p class="wk-line">{{ p.lede }}</p>
+    <p class="hm-figure"><b>{{ num }}</b> {{ s.label }}</p>
+    <p class="hm-actions"><a class="btn btn-accent" href="{{ p.url | relative_url }}">Read the case study<span class="sr-only">: {{ p.title }}</span></a> <a class="btn" href="{{ p.try_url | relative_url }}">Try it<span class="sr-only">: {{ p.title }}</span></a></p>
+    <p class="wk-links"><a href="{{ p.code_url }}">Code<span class="sr-only">: {{ p.title }} on GitHub</span></a> {{ copy }}</p>
+  </div>
+  <div class="wk-visual">{% case p.visual %}{% when "groups" %}{% include home/groups.html %}{% when "stations" %}{% include home/stations.html %}{% when "law" %}<p class="wk-ask">“{{ site.data.home.dsa.q | escape }}”</p>{% include home/law.html %}<p class="hm-note">Each block is one of the law's 93 articles. The search picked Article {{ site.data.home.dsa.articles[0] }} first, and it is the right one.</p>{% endcase %}</div>
 </article>
+{%- when "row" %}
+<li id="{{ slug }}" data-type="{{ p.category }}" tabindex="-1" aria-labelledby="{{ slug }}-t">
+  <div><h3 id="{{ slug }}-t"><a href="{{ p.url | relative_url }}">{{ p.title }}</a></h3><p>{{ p.oneline }}</p>
+  <p class="wk-links"><a href="{{ p.url | relative_url }}">Case study<span class="sr-only">: {{ p.title }}</span></a> {% if p.try_url %}<a href="{{ p.try_url | relative_url }}">{{ p.try_label | default: "Try it" }}<span class="sr-only">: {{ p.title }}</span></a> {% endif %}{% if p.code_url %}<a href="{{ p.code_url }}">Code<span class="sr-only">: {{ p.title }} on GitHub</span></a> {% endif %}{{ copy }}</p></div>
+  <p class="hm-figure"><b>{{ num }}</b> {{ s.label }}</p>
+</li>
 {%- else %}
-{%- capture panes -%}{% if p.chart %}results,{% endif %}{% if p.sandbox %}try,{% endif %}{% if p.screenshots.size > 0 %}screens,{% endif %}{%- endcapture -%}
-{%- assign panes = panes | split: "," -%}
-<article class="card pcard" id="{{ slug }}" data-type="{{ p.category }}" tabindex="-1" aria-labelledby="{{ slug }}-t">
-  <div class="pcard-main">
-    <p class="pcard-meta">{% if p.icon %}<img class="pcard-icon" src="{{ p.icon | relative_url }}" alt="" width="40" height="40">{% endif %}{{ p.meta }}{% if p.status %} <span class="tag">{{ p.status }}</span>{% endif %}</p>
-    <h2 id="{{ slug }}-t" class="pcard-title"><a href="{{ p.url | relative_url }}">{{ p.title }}</a></h2>
-    {% if p.tagline %}<p class="pcard-tag">{{ p.tagline }}</p>{% endif %}
-    <p class="pcard-sum">{{ p.oneline | default: p.summary }}</p>
-    {%- if p.stats %}
-    <ul class="pcard-stats" aria-label="Key numbers">
-      {%- for s in p.stats %}
-      <li><b>{{ s.value | default: site.data.pipeline[s.pipeline] | default: site.data.automation[s.lab] }}</b><span>{{ s.label }}</span></li>
-      {%- endfor %}
-    </ul>
-    {%- endif %}
-    <p class="pcard-actions">{{ actions }}</p>
-  </div>
-  {%- if panes.size > 0 %}
-  <div class="pcard-panel">
-    {%- if panes.size > 1 %}
-    <div class="ptabs no-js-hide" role="tablist" aria-label="{{ p.title }}: results and demo">
-      {%- for pane in panes %}
-      <button type="button" role="tab" id="{{ slug }}-{{ pane }}-tab" aria-controls="{{ slug }}-{{ pane }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"{% unless forloop.first %} tabindex="-1"{% endunless %}>{% case pane %}{% when "results" %}Results{% when "try" %}Try it{% else %}Screens{% endcase %}</button>
-      {%- endfor %}
-    </div>
-    {%- endif %}
-    {%- for pane in panes %}
-    <div id="{{ slug }}-{{ pane }}"{% if panes.size > 1 %} role="tabpanel" aria-labelledby="{{ slug }}-{{ pane }}-tab" tabindex="0"{% unless forloop.first %} hidden{% endunless %}{% endif %}>
-      {%- case pane %}
-      {%- when "results" %}{% include charts/{{ p.chart }}.html %}
-      {%- when "try" %}{% include sandbox-{{ p.sandbox }}.html %}
-      {%- else %}
-      <ul class="pshots" tabindex="0" aria-label="Screenshots (scroll sideways)">{% for shot in p.screenshots %}<li><img src="{{ shot.src | relative_url }}" alt="{{ shot.alt | escape }}" width="{{ shot.width }}" height="{{ shot.height }}" loading="lazy" decoding="async"></li>{% endfor %}</ul>
-      {%- endcase %}
-    </div>
-    {%- endfor %}
-  </div>
-  {%- endif %}
-</article>
-{%- endif %}
+<li id="{{ slug }}" data-type="{{ p.category }}" tabindex="-1" aria-labelledby="{{ slug }}-t">
+  <img src="{{ p.icon | relative_url }}" alt="" width="56" height="56" loading="lazy">
+  <h3 id="{{ slug }}-t"><a href="{{ p.url | relative_url }}">{{ p.title | split: ":" | first }}</a></h3>
+  <p>{{ p.oneline }}</p>
+  <p class="wk-links"><a href="{{ p.try_url }}">Google Play<span class="sr-only">: {{ p.title | split: ":" | first }}</span></a> {% if p.video_url %}<a href="{{ p.video_url }}" target="_blank" rel="noopener">Video<span class="sr-only">: {{ p.title | split: ":" | first }} on YouTube (opens in a new tab)</span></a> {% endif %}{{ copy }}</p>
+</li>
+{%- endcase %}

@@ -19,10 +19,7 @@ stats:
   - { pipeline: tests_total, label: "automatic data tests on every run" }   # read from the pipeline's run log at each deploy (_data/pipeline.json)
   - { value: "15 min", label: "between snapshots of every station" }
   - { value: "€0", label: "to run, on free tiers only" }
-chart: "bikes"
 try_url: "/labs/#sql"
-featured: true
-sandbox: sql
 code_url: https://github.com/malavnaik99/dublin-data-pipeline
 tech: [Python, GitHub Actions, dbt, DuckDB, Parquet, Hugging Face Datasets, GBFS, Met Éireann]
 # Dataset JSON-LD (see _includes/schema.html); points at the modelled tables on Hugging Face.
@@ -62,6 +59,7 @@ sources:
   - name: "My recorded snapshots on Hugging Face"
     url: https://huggingface.co/datasets/Malavnaik/dublin-bikes-weather-raw
     note: "every 15-minute snapshot the pipeline has saved, CC BY 4.0"
+visual: stations   # makes it a flagship on /work/, with this picture (_includes/project-card.html)
 # Case study layout (_layouts/study.html; every field is explained in docs/redesign/CASE-STUDY.md).
 layout: study
 wide: true

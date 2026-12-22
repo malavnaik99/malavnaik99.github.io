@@ -1,5 +1,5 @@
 // Work page (/work/) only: type filters (kept in the address as ?type=), links to one card (/work/#<slug>) with a short highlight,
-// "Copy link", "Surprise me", J / K to move between projects, and the count-up numbers strip.
+// "Copy link", "Surprise me", and J / K to move between projects.
 // Plain JavaScript, no libraries. Everything on the page is already in the HTML, so the page works without this file.
 (function () {
   var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
@@ -31,36 +31,33 @@
     filters.forEach(function (f) { f.addEventListener("click", function () { setFilter(f.dataset.typeFilter, true); }); });
     setFilter(new URLSearchParams(location.search).get("type") || "all", false);
 
-    // Go to a card (or to a tab panel inside one, e.g. #<slug>-try): show it even if filtered out, open its tab, highlight it.
+    // The demos used to be on this page: links to them (#<slug>-try, #sandbox-…, #sql, with any settings) go to where they are now.
+    var MOVED = { "moderation-classifier-try": "/labs/#sandbox-moderation", "sandbox-moderation": "/labs/#sandbox-moderation",
+      "ask-the-dsa-try": "/labs/#sandbox-dsa", "sandbox-dsa": "/labs/#sandbox-dsa", "dublin-bikes-pipeline-try": "/labs/#sql", "sql": "/labs/#sql",
+      "blog-automation-bot-try": "/projects/blog-automation-bot/#sandbox-automation", "sandbox-automation": "/projects/blog-automation-bot/#sandbox-automation" };
+
+    // Go to one project: show it even if filtered out, and highlight it.
     function go(id, smooth) {
-      var el = id && document.getElementById(id), card = el && el.closest("[data-type]");
-      if (!card) return;
+      if (MOVED[id]) { var to = MOVED[id].split("#"); location.replace(to[0] + location.search + "#" + to[1]); return; }
+      var card = id && document.getElementById(id.replace(/-(results|screens)$/, ""));
+      if (!card || !card.dataset.type) return;
       if (card.hidden) setFilter("all", true);
-      var panel = el.closest("[role=tabpanel]"), tab = panel && document.querySelector('[role=tab][aria-controls="' + panel.id + '"]');
-      if (tab) tab.click(); // site.js's tab code shows the panel; a sandbox inside then loads (it waits until it's visible)
-      el.scrollIntoView({ behavior: smooth && !still ? "smooth" : "auto", block: "start" });
+      card.scrollIntoView({ behavior: smooth && !still ? "smooth" : "auto", block: "start" });
       card.focus({ preventScroll: true });
       card.classList.add("flash");
       setTimeout(function () { card.classList.remove("flash"); }, 1600);
     }
-    function goAndSave(id) { history.replaceState(history.state, "", "#" + id); go(id, true); }
     if (location.hash) go(decodeURIComponent(location.hash.slice(1)), false);
     window.addEventListener("hashchange", function () { go(decodeURIComponent(location.hash.slice(1)), true); });
 
-    // "Try it" on a card with a sandbox opens its Try it tab instead of jumping to Labs; the icon box's links (data-go) jump to
-    // their card. Done here, not by the browser, so a second click on the same link still scrolls and highlights.
-    $$("[data-try], [data-go]").forEach(function (a) {
-      a.addEventListener("click", function (e) { e.preventDefault(); goAndSave(a.getAttribute("href").slice(1)); });
-    });
-
-    // "Surprise me": a random project from those shown, with its demo open when it has one in the card.
+    // "Surprise me": a random project from those shown.
     var last;
-    var surprise = document.querySelector("[data-surprise]");
-    if (surprise) surprise.addEventListener("click", function () {
+    document.querySelector("[data-surprise]").addEventListener("click", function () {
       var pool = visible().filter(function (c) { return c !== last || visible().length === 1; });
       if (!pool.length) return;
       last = pool[Math.floor(Math.random() * pool.length)];
-      goAndSave(document.getElementById(last.id + "-try") ? last.id + "-try" : last.id);
+      history.replaceState(history.state, "", "#" + last.id);
+      go(last.id, true);
     });
 
     // "Copy link": the card's own address, without filters or sandbox settings.
@@ -88,25 +85,6 @@
       next.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
       next.focus({ preventScroll: true });
     });
-
-    // Numbers strip: count up from 0 the first time it's on screen. Skipped when the visitor has turned animations off.
-    if (still || !window.IntersectionObserver) return;
-    var watch = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        watch.unobserve(en.target);
-        var el = en.target, end = +el.dataset.count, t0;
-        if (!(end > 0)) return;
-        (function step(now) {
-          t0 = t0 || now;
-          var p = Math.min((now - t0) / 1200, 1);
-          el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))).toLocaleString("en-IE");
-          if (p < 1) requestAnimationFrame(step);
-        })(performance.now());
-      });
-    });
-    $$("[data-count]").forEach(function (n) { watch.observe(n); });
   }
-  // Wait until site.js has set up the tabs (it does so one turn after all deferred scripts have run).
-  document.addEventListener("DOMContentLoaded", function () { setTimeout(init, 0); });
+  document.addEventListener("DOMContentLoaded", init);
 })();

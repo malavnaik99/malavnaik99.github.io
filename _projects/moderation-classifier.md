@@ -18,10 +18,7 @@ stats:
   - { value: "0.957", label: "ROC-AUC on 180,488 held-out comments" }
   - { value: "36.6%", label: "of toxic comments auto-actioned at ≥ 90% precision" }
   - { value: "9.6%", label: "of harmless comments wrongly flagged, down from 12.8% with the baseline" }
-chart: "moderation"
 try_url: "/labs/#sandbox-moderation"
-featured: true
-sandbox: moderation
 code_url: https://github.com/malavnaik99/moderation-classifier
 demo_url: https://huggingface.co/spaces/Malavnaik/moderation-classifier-demo
 tech: [Python, scikit-learn, PyTorch, DistilBERT, Kaggle, Hugging Face, ONNX, transformers.js]
@@ -37,6 +34,7 @@ faq:
     a: "It is fairer than the baseline for every identity group measured, but not fair enough: harmless comments that mention some groups are still flagged up to 3.7 times as often as average. The next step is more harmless training examples for those groups, with each group's false-positive rate tracked separately."
   - q: "Can I try it or see the code?"
     a: "Yes. The [Labs sandbox](/labs/#sandbox-moderation) shows the real results at every threshold, the [demo on Hugging Face](https://huggingface.co/spaces/Malavnaik/moderation-classifier-demo) runs the model in your browser, and the code is [on GitHub](https://github.com/malavnaik99/moderation-classifier)."
+visual: groups   # makes it a flagship on /work/, with this picture (_includes/project-card.html)
 # Case study layout (_layouts/study.html; every field is explained in docs/redesign/CASE-STUDY.md).
 layout: study
 wide: true

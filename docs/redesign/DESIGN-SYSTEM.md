@@ -83,6 +83,11 @@ resets the colour variables inside it, so buttons and links work there unchanged
 
 `layout: study`, classes prefixed `st-`, reusing `.hm-facts`, `.hm-flow` and `.hm-ink`. See `CASE-STUDY.md`.
 
+## Work page (Phase 3)
+
+Classes prefixed `wk-`: `.wk-main` (flagship: text and picture, one of them on the ink band), `.wk-rows` (supporting
+projects, on `.hm-list`), `.wk-apps` (app tiles).
+
 ## Theme
 
 - One controller: the first script in `_layouts/default.html` picks the saved choice (localStorage `theme`),
