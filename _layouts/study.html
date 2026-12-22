@@ -1,0 +1,38 @@
+---
+layout: default
+---
+{%- comment -%}
+  A full engineering case study (Phase 3, Dec 2026): opening facts, measured results, then the project file's own Markdown
+  with a contents list built from its h2 headings. How to use it, and which front matter it reads: docs/redesign/CASE-STUDY.md.
+{%- endcomment -%}
+<article class="st">
+  <header class="st-hero">
+    <div>
+      <p class="eyebrow"><a href="{{ '/work/' | relative_url }}">Work</a>{% if page.kind %} / {{ page.kind }}{% endif %}</p>
+      <h1>{{ page.title }}</h1>
+      <p class="hm-lede">{{ page.lede | default: page.summary }}</p>
+      <p class="hm-actions">{% for b in page.buttons %}{% assign first = b.url | slice: 0 %}<a class="btn{% if forloop.first %} btn-accent{% endif %}" href="{% if first == "#" %}{{ b.url }}{% else %}{{ b.url | relative_url }}{% endif %}">{{ b.label }}</a> {% endfor %}</p>
+    </div>
+    <dl class="hm-facts">{% for f in page.facts %}<div><dt>{{ f.k }}</dt><dd>{{ f.v }}</dd></div>{% endfor %}</dl>
+  </header>
+  <ul class="st-results" aria-label="Measured results">
+    {%- for r in page.results %}
+    {%- assign n = site.data.pipeline[r.pipeline] %}
+    <li><b>{% if r.pipeline %}{% include num.html n=n %}{% if r.of %} of {{ site.data.pipeline[r.of] }}{% endif %}{% else %}{{ r.value }}{% endif %}</b><span>{{ r.label }}{% if r.as_of %} {{ site.data.pipeline.run_at | date: "%-d %B %Y" }}{% endif %}</span></li>
+    {%- endfor %}
+  </ul>
+  <div class="st-body">
+    {%- assign h2s = content | split: '<h2 id="' %}
+    <nav class="st-toc" aria-label="On this page"><ol>
+      {%- for part in h2s offset: 1 %}{% assign id = part | split: '"' | first %}
+      <li><a href="#{{ id }}">{{ part | split: '</h2>' | first | remove_first: id | remove_first: '">' | strip_html }}</a></li>{% endfor %}
+      {%- if page.faq %}<li><a href="#faq">Questions</a></li>{% endif %}{% if page.sources %}<li><a href="#sources">Sources</a></li>{% endif %}
+    </ol></nav>
+    <div class="st-main prose">
+      {{ content }}
+      {% include testimonials.html project=page.slug %}
+      {% include faq.html %}
+      {% include sources.html %}
+    </div>
+  </div>
+</article>

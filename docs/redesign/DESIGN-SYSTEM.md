@@ -79,6 +79,10 @@ Screen widths (CSS can't hold these in variables, so use these numbers): **480**
 Its own components, all prefixed `hm-` (listed in `HOME-PAGE.md`). `.hm-ink` turns any section into the ink band and
 resets the colour variables inside it, so buttons and links work there unchanged.
 
+## Case studies (Phase 3)
+
+`layout: study`, classes prefixed `st-`, reusing `.hm-facts`, `.hm-flow` and `.hm-ink`. See `CASE-STUDY.md`.
+
 ## Theme
 
 - One controller: the first script in `_layouts/default.html` picks the saved choice (localStorage `theme`),

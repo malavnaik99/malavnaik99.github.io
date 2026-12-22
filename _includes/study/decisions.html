@@ -1,0 +1,4 @@
+{%- comment -%} What was chosen, why, and what it cost: page.decisions (what, why, cost). Only true, checked entries. {%- endcomment -%}
+<div class="st-decisions">
+{% for d in page.decisions %}<section><h3>{{ d.what }}</h3><p><b>Why</b> {{ d.why }}</p><p><b>Cost</b> {{ d.cost }}</p></section>
+{% endfor %}</div>

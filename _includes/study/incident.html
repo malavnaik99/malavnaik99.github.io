@@ -1,0 +1,7 @@
+{%- comment -%} A real incident, drawn from counts: page.incident (unit, expected, days: label + n, and events: when + what). {%- endcomment -%}
+{%- assign i = page.incident -%}
+<figure class="st-incident">
+<ol class="st-bars" aria-label="{{ i.unit }}">{% for d in i.days %}<li><span>{{ d.label }}</span><span class="st-bar" aria-hidden="true"><i style="width:{{ d.n | times: 100 | divided_by: i.expected | at_most: 100 }}%"{% if d.n < i.expected %} class="low"{% endif %}></i></span><b>{{ d.n }}</b></li>{% endfor %}</ol>
+<figcaption>{{ i.caption }}</figcaption>
+</figure>
+<ol class="st-events">{% for e in i.events %}<li><b>{{ e.when }}</b> {{ e.what }}</li>{% endfor %}</ol>

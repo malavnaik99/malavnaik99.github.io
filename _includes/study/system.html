@@ -1,0 +1,5 @@
+{%- comment -%} The system as readable text: page.system (steps: name, text, when) and page.system_note. A row on desktop, a list on phones. {%- endcomment -%}
+<div class="st-system hm-ink">
+<ol class="hm-flow">{% for s in page.system %}<li><b>{{ s.name }}</b>{{ s.text }}<span class="st-when">{{ s.when }}</span></li>{% endfor %}</ol>
+{% if page.system_note %}<p>{{ page.system_note }}</p>{% endif %}
+</div>

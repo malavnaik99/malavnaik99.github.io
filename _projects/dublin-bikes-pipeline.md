@@ -62,44 +62,102 @@ sources:
   - name: "My recorded snapshots on Hugging Face"
     url: https://huggingface.co/datasets/Malavnaik/dublin-bikes-weather-raw
     note: "every 15-minute snapshot the pipeline has saved, CC BY 4.0"
+# Case study layout (_layouts/study.html; every field is explained in docs/redesign/CASE-STUDY.md).
+layout: study
+wide: true
+kind: Data pipeline
+lede: "The city's feed only shows the present. This pipeline keeps the history, tests it every hour and publishes it as open data, for €0."
+buttons:
+  - { label: "Query the data", url: "#query-the-data" }
+  - { label: "Code on GitHub", url: "https://github.com/malavnaik99/dublin-data-pipeline" }
+  - { label: "dbt docs", url: "https://huggingface.co/spaces/Malavnaik/dublin-bikes-dbt-docs" }
+facts:
+  - { k: Role, v: "Designed, built and run by Malav Naik" }   # confirmed by Malav, 22 Dec 2026
+  - { k: Running, v: "Since 16 October 2026" }
+  - { k: Stack, v: "Python, dbt, DuckDB, Parquet, GitHub Actions, Hugging Face" }
+  - { k: Data, v: "Dublinbikes and Met Éireann, open data (CC BY 4.0)" }
+results:   # pipeline: read from the run log at each deploy (_data/pipeline.json)
+  - { pipeline: station_hours, label: "station-hours modelled, 16 October to", as_of: true }
+  - { pipeline: tests_passed, of: tests_total, label: "data tests passed on the run of", as_of: true }
+  - { value: "15 min", label: "between snapshots of every station" }
+  - { value: "€0", label: "a month, on free tiers only" }
+system:
+  - { name: Collect, text: "Every station's bikes and free docks, plus the Dublin Airport weather", when: "every 15 minutes" }
+  - { name: Keep, text: "Raw Parquet files, split by date, only ever added", when: "Hugging Face" }
+  - { name: Model, text: "Clean, summarise by hour, then build a star schema", when: "dbt + DuckDB, hourly" }
+  - { name: Test, text: "Keys, links between tables, freshness and volume", when: "on every hourly run" }
+  - { name: Publish, text: "Open tables, a run log and the live dashboard", when: "CC BY 4.0" }
+system_note: "Outside the pipeline, a separate hourly check on this site opens a GitHub Issue if the data is more than 2 hours old. It says what broke and how to fix it."
+decisions:   # checked against the code of dublin-data-pipeline on 22 Dec 2026
+  - what: "A database file, not a server"
+    why: "DuckDB runs inside the job and its file is stored between runs, so there is nothing to host or pay for."
+    cost: "Every run downloads the full raw history and the last database file, so runs will slow down as the history grows."
+  - what: "Recompute three hours, not everything"
+    why: "Each run replaces only the last three hours. Running it twice gives the same table, which makes reruns safe."
+    cost: "Data that arrives more than three hours late is missed until a full rebuild."
+  - what: "An outside timer"
+    why: "GitHub's own 15-minute schedule didn't fire once in its first hour. A free cron-job.org job starts the collector instead."
+    cost: "One more service that can stop without saying so. In December it did."
+  - what: "Volume is a warning, not a blocker"
+    why: "After an outage the last 24 hours stay short for up to a day. Blocking on that froze the hourly tables."
+    cost: "A slow loss of data needs someone to read the warning. A full stop is still caught within 2 hours."
+incident:
+  unit: "Snapshots saved per day, 14 to 21 December 2026"
+  expected: 96
+  days:   # counted from fct_station_hour.snapshots (one station, UTC days) on 22 Dec 2026
+    - { label: "14 Dec", n: 97 }
+    - { label: "15 Dec", n: 97 }
+    - { label: "16 Dec", n: 91 }
+    - { label: "17 Dec", n: 3 }
+    - { label: "18 Dec", n: 6 }
+    - { label: "19 Dec", n: 5 }
+    - { label: "20 Dec", n: 6 }
+    - { label: "21 Dec", n: 62 }
+  caption: "Snapshots saved per day. A full day is about 96. Around 400 are missing from 16 to 21 December, and they can't be recovered, because the feed keeps no history."
+  events:   # times in UTC: commits d6774d2 and aa517a8 in dublin-data-pipeline, issues 84, 98 and 101 in this repo
+    - { when: "2 Nov", what: "The feed failed three runs in a row. The collector paused itself, as designed, and its timer was switched off. I added retries for short outages." }
+    - { when: "16 Dec, 22:15", what: "The feed went down for about 25 minutes, longer than the retries. After three failed runs the collector paused itself again." }
+    - { when: "17 Dec, 00:14", what: "The hourly check on this site opened an issue. Visitors saw the last saved snapshot, labelled as saved." }
+    - { when: "17 Dec, 15:17", what: "First fix: when the feed is down, skip that snapshot instead of failing the run." }
+    - { when: "18 Dec, 20:24", what: "Second fix: the collector can no longer pause itself. The outside timer had also stopped, most likely because its calls kept failing." }
+    - { when: "21 Dec, 09:31", what: "With the timer back on, snapshots were running every 15 minutes and the last issue closed." }
 ---
-## The problem
-Public city data is published live and then gone: the Dublinbikes feed only shows *right now*. To answer a question like **"how do weather and time of day change how many bikes are free?"** you need history, collected reliably and modelled so it can be trusted.
+{%- assign nov = site.data.bikes["2026-11"].rain -%}
+## The feed only shows now
+Dublinbikes publishes how many bikes are at each station at this moment, and nothing else. To ask **how weather and time of day change how many bikes are free**, you need a history that was collected reliably and can be trusted. Nobody can go back and collect it later.
 
-**See what it shows:** [Dublin Bikes statistics](/dublin-bikes/), a page that updates every month with the busiest stations, peak hours and the rain effect.
+## The system
+Raw snapshots are never overwritten, so every table can be rebuilt from the start.
 
-## What I built
-An end-to-end pipeline that runs on free tiers only:
+{% include study/system.html %}
 
-- a **collector** that saves a snapshot of all Dublinbikes stations every 15 minutes, plus the hourly Dublin weather, without ever overwriting old data;
-- **dbt + DuckDB models** that turn raw snapshots into a small star schema, with automatic data checks;
-- a **live dashboard** (below) that reads the newest results straight from the published data.
+The star schema is small on purpose: `fct_station_hour` holds one row per station per hour, `dim_station` describes the stations, and `dim_hour` holds local time, weekday and that hour's weather. The [dbt docs and lineage graph](https://huggingface.co/spaces/Malavnaik/dublin-bikes-dbt-docs) show every model.
 
-## How it works
+## Decisions and trade-offs
+{% include study/decisions.html %}
 
-<svg viewBox="0 0 640 300" role="img" aria-labelledby="dp-title" style="width:100%;height:auto;max-width:640px" font-family="sans-serif" font-size="16">
-  <title id="dp-title">Flow: Dublinbikes and Met Éireann feeds are collected every 15 minutes into raw Parquet files on Hugging Face; an hourly dbt run on DuckDB builds staging, hourly and star-schema tables with tests; the results feed the dashboard, and a GitHub Issue opens if the data goes stale</title>
-  <g fill="none" stroke="currentColor" stroke-width="1.5">
-    <rect x="10" y="10" width="290" height="50" rx="8"/><rect x="340" y="10" width="290" height="50" rx="8"/>
-    <rect x="120" y="95" width="400" height="50" rx="8"/>
-    <rect x="120" y="180" width="400" height="50" rx="8"/>
-    <rect x="10" y="255" width="290" height="40" rx="8"/><rect x="340" y="255" width="290" height="40" rx="8"/>
-    <path d="M155 60v18h330V60M320 78v13M320 145v31M320 230v10h-165v11M320 240h165v11"/>
-  </g>
-  <g fill="currentColor" text-anchor="middle">
-    <text x="155" y="41">Dublinbikes feed (GBFS)</text><text x="485" y="41">Met Éireann weather</text>
-    <text x="320" y="126">Every 15 min: raw Parquet, never overwritten</text>
-    <text x="320" y="211">Hourly: dbt + DuckDB models and data checks</text>
-    <text x="155" y="281">Live dashboard</text><text x="485" y="281">GitHub Issue if data is late</text>
-  </g>
-</svg>
+## How it is tested
+{{ site.data.pipeline.tests_total }} automatic data tests run every time the tables are rebuilt:
 
-1. **Collect:** a Python job on GitHub Actions, started every 15 minutes, saves each station's bikes and free docks, and once an hour the Dublin Airport weather, as date-partitioned Parquet files in a public [Hugging Face dataset](https://huggingface.co/datasets/Malavnaik/dublin-bikes-weather-raw).
-2. **Model:** every hour dbt builds, in DuckDB: *staging* views (types, time zones, de-duplication) → an *hourly* summary per station → a **star schema**: `fct_station_hour` with `dim_station` and `dim_hour` (local time, weekday and that hour's weather). The fact table is **incremental and idempotent**: each run recomputes only the last few hours, and rerunning gives the same result. See the [dbt docs and lineage graph](https://huggingface.co/spaces/Malavnaik/dublin-bikes-dbt-docs).
-3. **Check:** {{ site.data.pipeline.tests_total }} automatic data tests run every time: keys unique and never empty, every fact linked to its dimensions, counts never negative, **freshness** (newest data under 2 hours old) and **volume** (at least 75% of the expected snapshots in the last day). If the data goes over 2 hours old, an hourly check on this site opens a GitHub Issue that says what broke and how to fix it.
-4. **Publish:** the tables, a run log and the dashboard summary go to a second [Hugging Face dataset](https://huggingface.co/datasets/Malavnaik/dublin-bikes-weather-marts). Cost: €0.
+- **Keys** are unique and never empty, and every fact links to its station and hour.
+- **Counts** are never negative.
+- **Placeholders** stay out. One "station" in the feed never has a bike, and left in, it tops every "most often empty" list.
+- **Freshness:** the newest snapshot is under 2 hours old. If it fails, the run turns red.
+- **Volume:** at least 75% of the expected snapshots arrived in the last 24 hours. If it fails, the run shows a warning.
 
-## Live dashboard
+## What the data says
+**Rain cuts trips, but you can't see it by counting bikes.** I compared the {{ nov.wet_hours }} rainy hours of November 2026 with its {{ nov.dry_hours }} dry hours, matched by hour of day and by weekday or weekend:
+
+| Measure | Dry hours | Rainy hours | Change |
+|---|---|---|---|
+| Estimated pickups (dry hours = 100) | 100 | {{ 100 | plus: nov.pct_change_vs_dry_same_hour }} | **{{ nov.pct_change_vs_dry_same_hour | abs }}% fewer** |
+| Docks holding a bike | 37.1% | 37.2% | almost none |
+
+The question I started with asked about bikes *free*, and that turned out to be the wrong measure. Most bikes are parked at any moment, so fewer trips barely move the total. Pickups are estimated from drops between snapshots, so they show what availability hides.
+
+The [Dublin Bikes statistics](/dublin-bikes/) page updates every month with the busiest stations, peak hours and the rain effect.
+
+### Live dashboard
 <div id="dash" aria-live="polite"><p class="muted">Loading the latest data…</p></div>
 
 <script>
@@ -124,13 +182,13 @@ An end-to-end pipeline that runs on free tiers only:
         <g stroke="currentColor" opacity=".25"><line x1="60" y1="190" x2="600" y2="190"/><line x1="60" y1="30" x2="600" y2="30"/></g>
         <text x="54" y="34" text-anchor="end" fill="currentColor">${max.toFixed(0)}%</text><text x="54" y="194" text-anchor="end" fill="currentColor">0%</text>
         <g fill="currentColor">${ticks}</g>
-        <polyline points="${pts(false)}" fill="none" stroke="var(--link)" stroke-width="2.5"/>
+        <polyline points="${pts(false)}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
         <polyline points="${pts(true)}" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/>
       </svg>
       <p class="muted">Solid line: weekdays. Dashed line: weekends. Average share of each hour that a station had no bikes.</p>
-      ${rain.raining && rain.dry ? `<p><strong>Rain so far:</strong> on average ${rain.raining.pct_bikes_available}% of dock capacity held bikes in hours with rain (${rain.raining.n_hours} hours), against ${rain.dry.pct_bikes_available}% in dry hours (${rain.dry.n_hours} hours). Early data, not a conclusion yet.</p>` : ''}
-      <p><strong>Stations most often empty</strong></p>
-      <table><thead><tr><th>Station</th><th>Share of time empty</th></tr></thead><tbody>${rows}</tbody></table>`;
+      ${rain.raining && rain.dry ? `<p><strong>Rain, all hours so far:</strong> on average ${rain.raining.pct_bikes_available}% of dock capacity held bikes in hours with rain (${rain.raining.n_hours} hours), against ${rain.dry.pct_bikes_available}% in dry hours (${rain.dry.n_hours} hours). A simple average, not matched by hour of day.</p>` : ''}
+      <details><summary>Stations most often empty</summary>
+      <table><thead><tr><th>Station</th><th>Share of time empty</th></tr></thead><tbody>${rows}</tbody></table></details>`;
   } catch (e) {
     box.innerHTML = '<p class="muted">The live data couldn\'t load right now. It is published at <a href="https://huggingface.co/datasets/Malavnaik/dublin-bikes-weather-marts">Hugging Face</a>.</p>';
   }
@@ -145,11 +203,24 @@ Every Dublinbikes station on a street map, at the newest hour of data. Bigger, m
 </div>
 <p class="small muted">Map data and map images © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. The map images load from OpenStreetMap's servers only when you reach this map. Map library: <a href="https://leafletjs.com">Leaflet</a>.</p>
 
-## What's next
-The question needs weeks of data, across different weather, before any answer is honest. Once enough has built up, I'll publish an analysis notebook and write up what the data says.
+## Query the data
+{% include sandbox-sql.html %}
 
-## Data and credits
-- [Read the story: A Tested Dublin Bikes Data Pipeline, for €0]({{ '/blog/dublin-bikes-data-pipeline/' | relative_url }})
-- Bikes: Dublinbikes GBFS feed, Dublin City Council / JCDecaux, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-- Weather: Source: Met Éireann, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-- [Raw snapshots](https://huggingface.co/datasets/Malavnaik/dublin-bikes-weather-raw) · [Modelled tables](https://huggingface.co/datasets/Malavnaik/dublin-bikes-weather-marts) · [dbt docs](https://huggingface.co/spaces/Malavnaik/dublin-bikes-dbt-docs) · [Code on GitHub](https://github.com/malavnaik99/dublin-data-pipeline)
+## What broke, and what changed
+A 25-minute outage at the source became five days of thin data, because of a safety switch I had built myself.
+
+{% include study/incident.html %}
+
+**The lesson:** in November I fixed the symptom, by adding retries. The real fault was a collector that could stop for good and wait for someone to notice. Now a failed run is only a failed run, and the alarm sits outside the system it watches.
+
+## Limits and next steps
+- **One season.** The data starts on 16 October 2026, so it can't say anything about spring or summer yet.
+- **One weather station.** Rain is measured at Dublin Airport, not at each bike station.
+- **Pickups are estimates.** They include bikes moved by the scheme's own vans.
+- **One broken station could pass.** Freshness is checked for the whole feed. A check for each station is next.
+- **Many small files.** The collector saves about 100 a day. They need merging into daily files before a year is out.
+
+## Evidence
+- [Code on GitHub](https://github.com/malavnaik99/dublin-data-pipeline), including the dbt models, the tests and both fixes
+- [Raw snapshots](https://huggingface.co/datasets/Malavnaik/dublin-bikes-weather-raw) and [modelled tables](https://huggingface.co/datasets/Malavnaik/dublin-bikes-weather-marts) on Hugging Face
+- [How I built it: A Tested Dublin Bikes Data Pipeline, for €0]({{ '/blog/dublin-bikes-data-pipeline/' | relative_url }})
