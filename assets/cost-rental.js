@@ -112,10 +112,13 @@ function icsFor(e) {
 
 // A scheme's status in the visitor's browser, so a deadline flips on time between site rebuilds. The same rules as
 // status() in scripts/cost_rental.py; opens/closes are exact moments (ms) that the build worked out in Irish time.
-function schemeStatus(opens, closes, fixed, now) {
-  if (fixed) return fixed;                              // postponed, withdrawn, or closed by hand
-  if (opens && now < opens) return "opening soon";
-  return !closes || now <= closes ? "open" : "closed";  // no closing date published: open until the page says so
+// until: the closing time or, when the official page gives none, a week after the last check.
+var STATUS = { accepting_applications: "Accepting applications", opening_soon: "Opening soon", closed: "Closed", fully_allocated: "Fully allocated",
+  verification_required: "Verification required", temporarily_unavailable: "Temporarily unavailable" };
+function schemeStatus(opens, closes, fixed, now, until) {
+  if (fixed) return fixed === "verification_required" && closes && now > closes ? "closed" : fixed;
+  if (opens && now < opens) return "opening_soon";
+  return now <= until ? "accepting_applications" : closes ? "closed" : "verification_required";
 }
 
 function timeLeft(ms) {  // "2 days, 3 hours" · "3 hours, 5 minutes" · "25 minutes"
@@ -204,11 +207,14 @@ if (typeof module !== "undefined" && process.argv.indexOf("--test") > -1) {
   assert.ok(ics.split("\r\n").every(function (l) { return Buffer.byteLength(l) <= 75; }));
   assert.ok(/^BEGIN:VCALENDAR\r\n[\s\S]*END:VCALENDAR\r\n$/.test(ics) && (ics.match(/BEGIN:VALARM/g) || []).length === 2);
   // scheme status and countdown
-  assert.strictEqual(schemeStatus(0, t0, "", t0), "open");                // "until 5pm" includes 5pm itself
-  assert.strictEqual(schemeStatus(0, t0, "", t0 + 1), "closed");
-  assert.strictEqual(schemeStatus(t0 - 48 * H, t0, "", t0 - 49 * H), "opening soon");
-  assert.strictEqual(schemeStatus(0, 0, "", t0), "open");                 // no closing date published
-  assert.strictEqual(schemeStatus(0, t0, "postponed", t0 - H), "postponed");
+  assert.strictEqual(schemeStatus(0, t0, "", t0, t0), "accepting_applications");                // "until 5pm" includes 5pm itself
+  assert.strictEqual(schemeStatus(0, t0, "", t0 + 1, t0), "closed");
+  assert.strictEqual(schemeStatus(t0 - 48 * H, t0, "", t0 - 49 * H, t0), "opening_soon");
+  assert.strictEqual(schemeStatus(0, 0, "", t0, t0 + H), "accepting_applications");  // no closing date, checked this week
+  assert.strictEqual(schemeStatus(0, 0, "", t0 + 2 * H, t0 + H), "verification_required");  // …and not checked since: never "accepting"
+  assert.strictEqual(schemeStatus(0, t0, "temporarily_unavailable", t0 - H, t0), "temporarily_unavailable");
+  assert.strictEqual(schemeStatus(0, t0, "verification_required", t0 - H, t0), "verification_required");
+  assert.strictEqual(schemeStatus(0, t0, "verification_required", t0 + H, t0), "closed");
   assert.strictEqual(timeLeft(2 * 24 * H + 3 * H), "2 days, 3 hours");
   assert.strictEqual(timeLeft(24 * H), "1 day");
   assert.strictEqual(timeLeft(3 * H + 5 * 60000), "3 hours, 5 minutes");
@@ -533,11 +539,11 @@ if (typeof module !== "undefined" && process.argv.indexOf("--test") > -1) {
   var lists = {}, board = document.querySelector("[data-board]"), filters = document.querySelector("[data-filters]");
   var nextBox = document.querySelector("[data-next]"), drawn = false, saved = kept(KEY), me = saved && saved.result;
   document.querySelectorAll("[data-list]").forEach(function (ul) { lists[ul.dataset.list] = ul; });
-  document.querySelectorAll("[data-empty]").forEach(function (p) { p.dataset.none = p.textContent; });
   function filter(animate) {
     var c = filters ? filters.elements.county.value : "", z = filters ? filters.elements.size.value : "";
     var q = filters && filters.elements.qualify && filters.elements.qualify.checked && me;
     function apply() {
+      var seen = {};
       Object.keys(lists).forEach(function (k) {
         var shown = 0, rows = lists[k].querySelectorAll("[data-scheme]");
         rows.forEach(function (li) {
@@ -545,9 +551,15 @@ if (typeof module !== "undefined" && process.argv.indexOf("--test") > -1) {
           if (!li.hidden) shown++;
         });
         var empty = document.querySelector('[data-empty="' + k + '"]'), n = document.querySelector('[data-count="' + k + '"]');
-        if (empty) { empty.hidden = shown > 0; empty.textContent = rows.length ? "None match what you picked." : empty.dataset.none; }
-        if (n) n.textContent = shown;
+        if (empty) { empty.hidden = shown > 0; empty.textContent = shown ? "" : rows.length ? "None match what you picked." : empty.dataset.none; }
+        if (n) n.textContent = shown < rows.length ? shown + " of " + rows.length : shown;
+        var total = document.querySelector('[data-total="' + k + '"]');
+        if (total) total.textContent = rows.length;
+        if (k === "check") lists[k].parentNode.hidden = !rows.length;
+        seen[k] = shown;
       });
+      var said = document.querySelector("[data-said]");  // read out after a filter is used, never on load or on the minute tick
+      if (said && animate) said.textContent = seen.open + " accepting applications, " + seen.soon + " opening soon, " + seen.check + " need checking, " + seen.closed + " closed.";
     }
     if (animate && !reduce && document.startViewTransition) document.startViewTransition(apply); else apply();
   }
@@ -598,7 +610,7 @@ if (typeof module !== "undefined" && process.argv.indexOf("--test") > -1) {
     }
     board.querySelectorAll("[data-ticks]").forEach(function (el) { el.innerHTML = ticks; });
     board.querySelectorAll("[data-scheme]").forEach(function (el, i) {
-      var c = +el.dataset.closes, b = barSpan(+el.dataset.opens, c, now, end), bar = el.querySelector(".crx-bar");
+      var c = +el.dataset.closes, b = /^(accepting|opening)/.test(el.dataset.state) ? barSpan(+el.dataset.opens, c, now, end) : null, bar = el.querySelector(".crx-bar");
       el.dataset.urgency = !b ? "" : b.endless ? "none" : urgency(c - now);
       if (b) { bar.style.left = b.left + "%"; bar.style.width = b.width + "%"; }
       if (!drawn) el.style.setProperty("--i", i);
@@ -658,14 +670,21 @@ if (typeof module !== "undefined" && process.argv.indexOf("--test") > -1) {
   function tick() {
     var now = Date.now();
     document.querySelectorAll("[data-scheme]").forEach(function (el) {
-      var opens = +el.dataset.opens, closes = +el.dataset.closes, st = schemeStatus(opens, closes, el.dataset.fixed, now);
+      var opens = +el.dataset.opens, closes = +el.dataset.closes, st = schemeStatus(opens, closes, el.dataset.fixed, now, +el.dataset.until);
       var badge = el.querySelector("[data-badge]"), left = el.querySelector("[data-left]"), verb = el.querySelector("[data-verb]");
-      if (badge) { badge.textContent = st.charAt(0).toUpperCase() + st.slice(1); badge.className = "cr-badge cr-" + st.replace(" ", "-"); }
-      if (left) left.textContent = st === "open" && closes ? "Closes in " + timeLeft(closes - now)
-        : st === "opening soon" ? "Opens in " + timeLeft(opens - now) : "";
-      if (verb) verb.textContent = st === "closed" ? "Closed" : "Closes";
-      var home = lists[st === "opening soon" ? "soon" : st];  // on /cost-rental/: move the row to its new list
-      if (home && el.parentNode !== home) home.insertBefore(el, st === "closed" ? home.firstChild : null);
+      var over = st === "closed" || st === "fully_allocated", was = el.dataset.state;
+      el.dataset.state = st;
+      if (badge) { badge.textContent = STATUS[st]; badge.className = "cr-badge cr-" + st; }
+      if (left) left.textContent = st === "accepting_applications" && closes ? "Closes in " + timeLeft(closes - now)
+        : st === "opening_soon" ? "Opens in " + timeLeft(opens - now) : "";
+      if (verb) verb.textContent = over ? "Closed" : "Closes";
+      if (st !== was && st !== "accepting_applications") {  // it stopped accepting since the site was built: no more "Apply"
+        var box = board ? el : document, link = box.querySelector("[data-official]"), why = box.querySelector("[data-why]");
+        if (link) { link.href = el.dataset.source; link.className = board ? "" : "btn"; link.querySelector("[data-official-text]").textContent = "See the official page"; }
+        if (why && st === "verification_required") why.hidden = false;
+      }
+      var home = lists[{ accepting_applications: "open", opening_soon: "soon", verification_required: "check", temporarily_unavailable: "check" }[st] || "closed"];  // on /cost-rental/: move the row to its new list
+      if (home && el.parentNode !== home) home.insertBefore(el, over ? home.firstChild : null);
     });
     if (board) draw(now);
     if (nextBox) nextUp(now);

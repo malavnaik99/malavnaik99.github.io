@@ -65,4 +65,4 @@ sources:
   - id: corkcoco
     name: "Cork County Council"
     url: https://www.corkcoco.ie/en/resident/housing/cost-rental-schemes
-    check: auto
+    check: manual   # answered 403 to automated visits from 15 to 22 Dec 2026

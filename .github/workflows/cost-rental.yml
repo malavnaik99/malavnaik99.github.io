@@ -7,6 +7,9 @@
 #   Off switch: auto_publish in _data/cost_rental.yml.
 # - any other official page changed → an issue "Cost Rental watch: <landlord> page changed" with the changed lines.
 #   You ask Claude to add or update the scheme by hand.
+# - the own page of a scheme you added by hand (no `auto: true`) changed → the same kind of issue, named after the scheme.
+# - nobody has confirmed a scheme with no closing date for 7 days → the site shows "Verification required", and one issue
+#   "Cost Rental watch: some schemes need checking by a person" lists it (it closes itself).
 # - a page can't be read for 2 days → one issue, which closes itself when every page reads again.
 # - a scheme opened or closed since the last run → starts "Deploy site to Pages", so the list, the scheme pages and
 #   the RSS feed show the new status (visitors with JavaScript already see it update on time).

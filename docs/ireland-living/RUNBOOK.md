@@ -18,8 +18,9 @@ Plain-English guide to the two Ireland Living products. Quick fixes are in `MAIN
      Otherwise nothing is published and one issue **"Cost Rental watch: some schemes couldn't be published automatically"**
      lists the scheme and the reason (it closes itself once nothing is left to report).
    - **Kept up to date:** on every run, each open `auto: true` scheme is read again. A new closing date, rent, number of
-     homes, landlord or link is copied over, with a line under "Changes" on its page. "Applications Closed" on the listing,
-     or the page taken down, marks it closed.
+     homes, landlord or link is copied over, with a line under "Changes" on its page. "Applications Closed" on the listing
+     marks it closed. A page taken down marks it `verification_required`, because gone isn't proof of closed. If nothing
+     changed, only its "Last checked" day moves on, once a day.
    - **Already on the site:** a scheme is skipped if its listing page is any file's `source_url` or `apply_url`, if an
      open scheme has the same name, or if its "Apply Now" link is a file's `source_url`. Hand-made files (no `auto: true`)
      are never changed by the robot.
@@ -54,12 +55,31 @@ Facts only, no copied text. Required: `title`, `description`, `name`, `place`, `
   else: €59,000).
 - `council`: optional, shown next to the place. For a Dublin scheme, one of the four Dublin councils exactly.
 - `rent_place`: a place id from `data/rent/rents.json` for the private-rent comparison (the check lists them if it's wrong).
-- `status`: only `postponed`, `withdrawn` or `closed` (closed early). Otherwise the status comes from the dates.
+- `status`: leave it out and the status comes from the evidence. Set it only to `closed` (closed early, or withdrawn),
+  `fully_allocated` (the landlord says every home is taken), `temporarily_unavailable` (the landlord paused it) or
+  `verification_required`. "Accepting" can never be typed in.
+- `status_note`: optional, one sentence saying why, shown on the site.
 - `history`: a list of `{date, change}` for changes after listing (a new closing date, a rent correction).
-- `verified`: the day it was checked against the official page (for a robot's file: the day its facts last changed).
+- `verified`: the day it was last checked against the official page. After checking a scheme with no closing date, move this on.
   `added`: the day it was first listed.
 - **A re-let** (the same development advertised again later): give it a new file or a new `added` date, so the alert goes
   out again.
+
+### The six statuses
+| Status | When |
+|---|---|
+| `accepting_applications` | The official page said so when checked, and its closing date is ahead or, if it gives none, the last check is under 7 days old (`REVIEW_DAYS`) |
+| `opening_soon` | `opens` is ahead |
+| `closed` | `closes` has passed, or `status: closed` |
+| `fully_allocated` | `status:` only, when the landlord says so |
+| `verification_required` | No closing date and not checked for 7 days, or taken off the official listing |
+| `temporarily_unavailable` | `status:` only, when the landlord pauses it |
+
+`status()` in `scripts/cost_rental.py` and `schemeStatus()` in `assets/cost-rental.js` hold the same rules: change both. Every
+number on the pages comes from that one result, and the deploy stops if a built page disagrees (`check-pages`). Until 22 Dec 2026
+a scheme with no closing date counted as open for ever, and Waterfall Heights showed as open for 4 days after it closed.
+
+**A scheme you added by hand** has its own official page read three times a day too: a change opens "(scheme) page changed".
 
 ### Alerts
 - Sent for: a scheme newly listed (within 3 days of `added`), a scheme that has just opened (if it was listed before it

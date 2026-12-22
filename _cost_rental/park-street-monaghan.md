@@ -2,7 +2,7 @@
 # Checked against the official listing on 7 Dec 2026 (fetched from GitHub's servers).
 title: "35/36 Park Street, Monaghan: Cost Rental 1 and 2-beds"
 seo_title: "Park Street, Monaghan: Cost Rental"
-description: "Cost Rental apartments at 35/36 Park Street, Monaghan Town, let by Monaghan County Council: 1-beds from €673 and 2-beds from €934 a month, for vacancies in 2027. Applications close 9am on Friday 11 December 2026."
+description: "Cost Rental apartments at 35/36 Park Street, Monaghan Town, let by Monaghan County Council: 1-beds from €673 and 2-beds from €934 a month, for vacancies in 2027. Closing date: 9am on Friday 11 December 2026."
 name: "35/36 Park Street"
 place: "Monaghan Town, Co. Monaghan"
 county: Monaghan

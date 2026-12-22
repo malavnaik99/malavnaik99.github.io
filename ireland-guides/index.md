@@ -16,7 +16,7 @@ groups:
       - url: /cost-rental/
         fig: cost
         name: "Cost Rental homes open now"
-        text: "Every Cost Rental (Starter Homes for Renters) scheme taking applications, with rents, closing dates and the official link to apply, checked against the official listing or the landlord's own page."
+        text: "Cost Rental (Starter Homes for Renters) schemes taking applications, with rents, closing dates and the official link to apply, checked against the official listing or the landlord's own page."
         links:
           - { url: /cost-rental/eligibility/, label: "Cost Rental eligibility checker" }
           - { url: /cost-rental/how-to-apply/, label: "How to apply for Cost Rental" }
@@ -59,7 +59,7 @@ groups:
 {%- assign K = site.data.cost_rental_build %}{% assign N = site.data.rent_national %}{% assign R = site.data.rent_summary %}{% assign C = site.data.ireland_rates.rent_tax_credit %}{% assign W = site.data.ireland_rates.minimum_wage %}{% assign P = site.data.parking_summary -%}
 {%- assign B = site.data.bikes | sort | last %}{% assign B = B[1] %}{% assign dub = R.counties | where: "id", "dublin" | first -%}
 {%- assign wage_day = W.source.checked %}{% if R.data_updated_iso > wage_day %}{% assign wage_day = R.data_updated_iso %}{% endif -%}
-{%- capture f_cost %}{% if K %}{{ K.order.open | size }}|{% if K.order.open.size == 1 %}scheme{% else %}schemes{% endif %} taking applications|{{ K.built }}{% endif %}{% endcapture -%}
+{%- capture f_cost %}{% if K %}{{ K.lists.open | size }}|{% if K.lists.open.size == 1 %}scheme{% else %}schemes{% endif %} accepting applications|{{ K.built }}{% endif %}{% endcapture -%}
 {%- capture f_rent %}{{ N.rent_eur }}|average new rent a month, {{ N.label }}|{{ N.updated }}{% endcapture -%}
 {%- capture f_credit %}€{% include num.html n=C.max_single %}|most one person can claim for {{ C.year }}|{{ C.source_amount.checked }}{% endcapture -%}
 {%- capture f_wage %}{{ dub.rent | divided_by: W.hourly | round }} hours|a month pay the average new rent in Dublin, before tax|{{ wage_day }}{% endcapture -%}
@@ -76,7 +76,7 @@ groups:
     {%- case g.fig %}{% when "cost" %}{% assign f = f_cost %}{% when "rent" %}{% assign f = f_rent %}{% when "credit" %}{% assign f = f_credit %}{% when "wage" %}{% assign f = f_wage %}{% when "parking" %}{% assign f = f_parking %}{% when "bikes" %}{% assign f = f_bikes %}{% else %}{% assign f = "" %}{% endcase %}{% assign f = f | split: "|" %}
     <li><div><h3><a href="{{ g.url | relative_url }}">{{ g.name }}</a></h3><p>{{ g.text }}</p>
       {%- if g.links %}<p class="wk-links">{% for l in g.links %}<a href="{{ l.url | relative_url }}">{{ l.label }}</a> {% endfor %}</p>{% endif %}</div>
-      {%- if f.size == 3 %}<p class="hm-figure"><b{% if g.fig == "cost" %} data-closes="{% for x in K.order.open %}{{ K.schemes[x].closes_ms }} {% endfor %}"{% endif %}>{{ f[0] }}</b> <span>{{ f[1] }}</span><span class="ig-date">Updated <time datetime="{{ f[2] | date: "%Y-%m-%d" }}">{{ f[2] | date: "%-d %b %Y" }}</time></span></p>{% endif %}</li>
+      {%- if f.size == 3 %}<p class="hm-figure"><b{% if g.fig == "cost" %} data-closes="{% for x in K.lists.open %}{{ K.schemes[x].until_ms }} {% endfor %}"{% endif %}>{{ f[0] }}</b> <span>{{ f[1] }}</span><span class="ig-date">Updated <time datetime="{{ f[2] | date: "%Y-%m-%d" }}">{{ f[2] | date: "%-d %b %Y" }}</time></span></p>{% endif %}</li>
     {%- endif %}{% endfor %}
   </ul>
 </section>
@@ -93,11 +93,11 @@ groups:
   <p>These checks run by themselves. When one fails, it opens a public issue that says what broke. I'm Malav Naik, a Data &amp; GenAI Engineer in Dublin: see <a href="{{ '/work/' | relative_url }}">how I build these</a>, or <a href="{{ '/contact/' | relative_url }}">tell me about an error</a>.</p>
 </section>
 <script>
-// A scheme can close between two site rebuilds: count the ones still open now (0 = no closing date given), as /cost-rental/ does.
+// A scheme can close between two site rebuilds: count the ones still accepting now, as /cost-rental/ does.
 (function () {
   var b = document.querySelector("[data-closes]"); if (!b) return;
-  var n = b.dataset.closes.trim().split(/\s+/).filter(function (t) { return t === "0" || +t > Date.now(); }).length;
+  var n = b.dataset.closes.trim().split(/\s+/).filter(function (t) { return +t > Date.now(); }).length;
   if (!b.dataset.closes.trim()) n = 0;
-  b.textContent = n; b.nextElementSibling.textContent = (n === 1 ? "scheme" : "schemes") + " taking applications";
+  b.textContent = n; b.nextElementSibling.textContent = (n === 1 ? "scheme" : "schemes") + " accepting applications";
 })();
 </script>

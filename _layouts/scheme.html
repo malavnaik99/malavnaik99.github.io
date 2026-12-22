@@ -12,10 +12,11 @@ comparison come from _data/cost_rental_build.json, written by `python3 scripts/c
 <p class="eyebrow"><a href="{{ '/ireland-guides/' | relative_url }}">Ireland Guides</a> / <a href="{{ '/cost-rental/' | relative_url }}">Cost Rental</a> / {{ page.name }}</p>
 <h1>{{ page.name }}: Cost Rental homes in {{ page.place }}</h1>
 {%- unless B %}<p><strong>Build data missing:</strong> run <code>python3 scripts/cost_rental.py export</code> before building.</p>{% endunless %}
-<p class="cr-top" data-scheme data-opens="{{ B.opens_ms }}" data-closes="{{ B.closes_ms }}" data-fixed="{{ page.status }}"><span class="cr-badge cr-{{ B.status | replace: ' ', '-' }}" data-badge>{{ B.status | capitalize }}</span> <span data-left></span></p>
-<p class="lead">{{ page.provider }} is letting {% if page.homes %}{{ page.homes }} {% endif %}Cost Rental home{% if page.homes != 1 %}s{% endif %} here ({{ B.sizes }}), from €{{ B.from }} a month. {% if B.closes_label != "" %}Applications close {{ B.closes_label }}.{% else %}No closing date was published when this was checked.{% endif %}</p>
+<p class="cr-top" data-scheme data-opens="{{ B.opens_ms }}" data-closes="{{ B.closes_ms }}" data-until="{{ B.until_ms }}" data-source="{{ page.source_url }}" data-fixed="{{ page.status }}"><span class="cr-badge cr-{{ B.status }}" data-badge>{{ B.status_label }}</span> <span data-left></span></p>
+<p class="lead">{% if page.homes %}{{ page.homes }} {% endif %}Cost Rental home{% if page.homes != 1 %}s{% endif %} let by {{ page.provider }} ({{ B.sizes }}), from €{{ B.from }} a month. {% if B.closes_label != "" %}Closing date for applications: {{ B.closes_label }}.{% else %}The landlord gives no closing date.{% endif %}</p>
+<p data-why{% unless B.status == "verification_required" or page.status_note %} hidden{% endunless %}><strong>Check first:</strong> {% include cr-why.html d=page %}</p>
 
-<p class="actions">{% if B.status == "closed" or B.status == "withdrawn" %}<a class="btn" href="{{ page.source_url }}">See the official page</a>{% else %}<a class="btn btn-accent" href="{{ page.apply_url }}">Apply on the official page</a>{% if page.source_url != page.apply_url %} <a class="btn" href="{{ page.source_url }}">Official listing</a>{% endif %}{% endif %}
+<p class="actions">{% if B.status != "accepting_applications" %}<a class="btn" href="{{ page.source_url }}">See the official page</a>{% else %}<a class="btn btn-accent" data-official href="{{ page.apply_url }}"><span data-official-text>Apply on the official page</span></a>{% if page.source_url != page.apply_url %} <a class="btn" href="{{ page.source_url }}">Official listing</a>{% endif %}{% endif %}
   <a class="btn" href="{{ '/cost-rental/eligibility/' | relative_url }}">Check if you qualify</a></p>
 
 <table class="cr-facts">
@@ -23,8 +24,10 @@ comparison come from _data/cost_rental_build.json, written by `python3 scripts/c
   <tr><th scope="row">Where</th><td>{{ page.place }}{% if page.council %} ({{ page.council }} area){% endif %}</td></tr>
   {%- if page.homes %}<tr><th scope="row">Homes</th><td>{{ page.homes }}</td></tr>{% endif %}
   {%- if B.opens_label != "" %}<tr><th scope="row">Applications open</th><td>{{ B.opens_label }}</td></tr>{% endif %}
-  <tr><th scope="row">Applications close</th><td>{% if B.closes_label != "" %}{{ B.closes_label }} (Irish time){% else %}Not published yet: check the official page{% endif %}</td></tr>
+  <tr><th scope="row">Status</th><td>{{ B.status_label }} <span class="small muted">(on {{ site.data.cost_rental_build.built | date: "%-d %B %Y" }})</span></td></tr>
+  <tr><th scope="row">Closing date</th><td>{% if B.closes_label != "" %}{{ B.closes_label }} (Irish time){% else %}Not given by the landlord{% endif %}</td></tr>
   <tr><th scope="row">Income limit</th><td>€{% include num.html n=B.cap %} net household income a year ({% if B.dublin %}a home in a Dublin council area{% else %}a home outside the four Dublin council areas{% endif %})</td></tr>
+  <tr><th scope="row">Last checked</th><td><time datetime="{{ page.verified | date: '%Y-%m-%d' }}">{{ page.verified | date: "%-d %B %Y" }}</time>, on the <a href="{{ page.source_url }}">official page</a></td></tr>
   {%- if page.allocation_plan %}<tr><th scope="row">Allocation plan</th><td>{{ page.allocation_plan }}</td></tr>{% endif %}
 </table>
 
@@ -55,17 +58,17 @@ comparison come from _data/cost_rental_build.json, written by `python3 scripts/c
 <ul>{% for h in page.history %}<li>{{ h.date | date: "%-d %B %Y" }}: {{ h.change }}</li>{% endfor %}</ul>
 {%- endif %}
 
-<div class="card" style="border-left:4px solid var(--dg-warn)" role="note"><p style="margin:0">{% if page.auto %}Facts taken automatically from the <a href="{{ page.source_url }}">official listing</a>, which a robot reads again three times a day; they last changed on{% else %}Facts checked against the <a href="{{ page.source_url }}">official page</a> on{% endif %} <time datetime="{{ page.verified | date: '%Y-%m-%d' }}">{{ page.verified | date: "%-d %B %Y" }}</time>. This is an independent guide, not the landlord: the official page always comes first, and only the landlord decides who qualifies.</p></div>
+<div class="card" style="border-left:4px solid var(--dg-warn)" role="note"><p style="margin:0">{% if page.auto %}Facts taken automatically from the <a href="{{ page.source_url }}">official listing</a>, which a robot reads again three times a day while the scheme is open. Last checked on{% else %}Facts checked against the <a href="{{ page.source_url }}">official page</a> on{% endif %} <time datetime="{{ page.verified | date: '%Y-%m-%d' }}">{{ page.verified | date: "%-d %B %Y" }}</time>. This is an independent guide, not the landlord: the official page always comes first, and only the landlord decides who qualifies.</p></div>
 
 {% include cr-alerts.html %}
 
-{%- comment -%} Open and opening-soon schemes first, then postponed and recently closed ones (labelled), so every scheme page is linked from the others, not only from /cost-rental/. {%- endcomment %}
-{%- assign B = site.data.cost_rental_build.order %}
-{%- assign others = B.open | concat: B["opening soon"] | concat: B.postponed | concat: B.closed | where_exp: "s", "s != page.slug" %}
+{%- comment -%} Open and opening-soon schemes first, then the others (labelled), so every scheme page is linked from the others, not only from /cost-rental/. {%- endcomment %}
+{%- assign L = site.data.cost_rental_build.lists %}
+{%- assign others = L.open | concat: L.soon | concat: L.check | concat: L.closed | where_exp: "s", "s != page.slug" %}
 {%- if others.size > 0 %}
 <h2 id="more">Other Cost Rental schemes</h2>
-<ul>{% for slug in others limit: 8 %}{% assign o = site.cost_rental | where: "slug", slug | first %}{% assign st = "" %}{% unless B.open contains slug %}{% for g in B %}{% if g[1] contains slug %}{% assign st = g[0] %}{% endif %}{% endfor %}{% endunless %}<li><a href="{{ o.url | relative_url }}">{{ o.name }}, {{ o.place }}</a>{% if st != "" %} ({{ st }}){% endif %}</li>{% endfor %}</ul>
-<p><a href="{{ '/cost-rental/' | relative_url }}">Every scheme, opening soon and recently closed</a></p>
+<ul>{% for slug in others limit: 8 %}{% assign o = site.cost_rental | where: "slug", slug | first %}{% assign st = site.data.cost_rental_build.schemes[slug] %}<li><a href="{{ o.url | relative_url }}">{{ o.name }}, {{ o.place }}</a> ({{ st.status_label | downcase }})</li>{% endfor %}</ul>
+<p><a href="{{ '/cost-rental/' | relative_url }}">All schemes, with their status</a></p>
 {%- endif %}
 </article>
 <script src="{{ '/assets/cost-rental.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>

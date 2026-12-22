@@ -82,9 +82,9 @@ def site_pages():
 
 
 def scheme_closed_long_ago(front, now):
-    """True for a Cost Rental scheme file closed (or withdrawn) over 7 days ago: landlords often take its pages down, and
+    """True for a Cost Rental scheme file closed (or fully allocated) over 7 days ago: landlords often take its pages down, and
     that's expected, so its page is left out of the broken-link check. `front` is the file's text."""
-    if re.search(r"^status:\s*(closed|withdrawn)\s*$", front, re.M):
+    if re.search(r"^status:\s*(closed|fully_allocated)\s*$", front, re.M):
         return True
     m = re.search(r'^closes:\s*["\']?(\d{4}-\d\d-\d\d)', front, re.M)
     return bool(m) and datetime.date.fromisoformat(m.group(1)) < now.date() - datetime.timedelta(days=7)
@@ -352,7 +352,7 @@ def main(only=None):
 def self_test():
     d = datetime.datetime(2026, 12, 20, tzinfo=datetime.timezone.utc)
     assert scheme_closed_long_ago('closes: "2026-12-09T12:00:00+00:00"', d) and not scheme_closed_long_ago('closes: "2026-12-15"', d)
-    assert scheme_closed_long_ago("status: withdrawn\ncloses: 2027-01-09", d) and not scheme_closed_long_ago("name: x", d)
+    assert scheme_closed_long_ago("status: fully_allocated\ncloses: 2027-01-09", d) and not scheme_closed_long_ago("name: x", d)
     assert scheme_closed_long_ago("closes: '2026-12-09T12:00:00+00:00'", d)   # as the robot writes it
     assert page_title("<html><title>A &amp; B</title></html>") == "A & B"
     full = "Malav Naik | Data & GenAI Engineer | Dublin, Ireland"

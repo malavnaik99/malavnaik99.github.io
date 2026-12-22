@@ -21,7 +21,7 @@ scheme; its link never changes, so feed readers don't show a scheme twice when i
 <link>{{ d.url | absolute_url }}</link>
 <guid isPermaLink="true">{{ d.url | absolute_url }}</guid>
 <pubDate>{{ d.added | date_to_rfc822 }}</pubDate>
-<description>{{ d.provider | xml_escape }}{% if d.homes %}, {{ d.homes }} home{% if d.homes != 1 %}s{% endif %}{% endif %}. {% if B.opens_label != "" %}Applications open {{ B.opens_label }}. {% endif %}{% if B.closes_label != "" %}Applications close {{ B.closes_label }} (Irish time).{% else %}No closing date published yet.{% endif %} Income limit €{% include num.html n=B.cap %} net a year. Apply only on the official page: {{ d.apply_url | xml_escape }}</description>
+<description>Status on {{ site.data.cost_rental_build.built | date: "%-d %B %Y" }}: {{ B.status_label }}. {{ d.provider | xml_escape }}{% if d.homes %}, {{ d.homes }} home{% if d.homes != 1 %}s{% endif %}{% endif %}. {% if B.opens_label != "" %}Applications open {{ B.opens_label }}. {% endif %}{% if B.closes_label != "" %}Closing date: {{ B.closes_label }} (Irish time).{% else %}The landlord gives no closing date.{% endif %} Income limit €{% include num.html n=B.cap %} net a year. Apply only on the official page: {{ d.apply_url | xml_escape }}</description>
 </item>
 {%- endfor %}
 </channel>

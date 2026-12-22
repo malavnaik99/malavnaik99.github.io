@@ -1,7 +1,7 @@
 ---
 # Checked against the official listing on 7 Dec 2026, and its closing date on 8 Dec 2026 (fetched from GitHub's servers).
 title: "Swiftbanks, Saggart: Cost Rental 1-bed"
-description: "One Cost Rental one-bed apartment at Swiftbanks, Mill Road, Saggart, Co. Dublin, let by Tuath Housing at €1,375 a month. Applications close 2pm on Monday 14 December 2026."
+description: "One Cost Rental one-bed apartment at Swiftbanks, Mill Road, Saggart, Co. Dublin, let by Tuath Housing at €1,375 a month. Closing date: 2pm on Monday 14 December 2026."
 name: "Swiftbanks"
 place: "Mill Road, Saggart, Co. Dublin"
 county: Dublin

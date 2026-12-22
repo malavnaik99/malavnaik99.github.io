@@ -1,7 +1,7 @@
 ---
 # Checked against the LDA's official page on 15 Dec 2026. LDA rents are "from" prices.
 title: "Barnwell Point, Hansfield: Cost Rental homes"
-description: "Cost Rental 2-bed apartments at Barnwell Point, Hansfield, Dublin 15, let by the Land Development Agency from €1,400 a month. Registrations close 12 noon on Wednesday 16 December 2026."
+description: "Cost Rental 2-bed apartments at Barnwell Point, Hansfield, Dublin 15, let by the Land Development Agency from €1,400 a month. Closing date: 12 noon on Wednesday 16 December 2026."
 name: "Barnwell Point"
 place: "Hansfield, Dublin 15"
 county: Dublin

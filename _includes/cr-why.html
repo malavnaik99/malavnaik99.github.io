@@ -1,0 +1,2 @@
+{%- comment -%} Why a Cost Rental scheme has its status, in one sentence: the scheme's own status_note, else (needs checking) the general reason. Shown by cr-card.html and scheme.html; assets/cost-rental.js unhides it when a scheme runs past its check date. {%- endcomment -%}
+{%- if include.d.status_note %}{{ include.d.status_note }}{% else %}Nobody has confirmed since {{ include.d.verified | date: "%-d %B %Y" }} that this scheme is still taking applications. Ask the landlord before you rely on it.{% endif -%}

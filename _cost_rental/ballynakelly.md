@@ -2,7 +2,7 @@
 # Published automatically from the official listing by scripts/cost_rental.py, which keeps it up to
 # date. To correct it by hand, also delete the `auto: true` line, or the robot will change it back.
 title: 'Ballynakelly, Newcastle: Cost Rental homes'
-description: 1 Cost Rental home at Ballynakelly, Newcastle, Co. Dublin, let by Tuath Housing, from €1,421.42 a month. Applications close Friday 18 December 2026 at 14:00.
+description: '1 Cost Rental home at Ballynakelly, Newcastle, Co. Dublin, let by Tuath Housing, from €1,421.42 a month. Closing date: Friday 18 December 2026 at 14:00.'
 name: Ballynakelly
 place: Newcastle, Co. Dublin
 county: Dublin

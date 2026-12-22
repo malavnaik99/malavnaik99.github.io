@@ -2,7 +2,7 @@
 # Checked against both official pages on 7 Dec 2026 (fetched from GitHub's servers).
 title: "Oscar Traynor Woods Phase Two: Cost Rental, Coolock"
 seo_title: "Oscar Traynor Woods Phase 2: Cost Rental"
-description: "10 Cost Rental one-bed apartments at Oscar Traynor Woods, Coolock, Dublin 17, let by Clúid Housing at €1,245 a month. Applications close 5pm on Wednesday 9 December 2026."
+description: "10 Cost Rental one-bed apartments at Oscar Traynor Woods, Coolock, Dublin 17, let by Clúid Housing at €1,245 a month. Closing date: 5pm on Wednesday 9 December 2026."
 name: "Oscar Traynor Woods, Phase Two"
 place: "Coolock Lane, Coolock, Dublin 17"
 county: Dublin

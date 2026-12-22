@@ -2,7 +2,7 @@
 # Checked against Respond's page on 22 Dec 2026: closing date 18/12/2026 @ 12pm, and listed there under "Closed Listings".
 title: "Waterfall Heights, Bishopstown: Cost Rental, Cork"
 seo_title: "Waterfall Heights, Cork: Cost Rental"
-description: "79 Cost Rental homes at Waterfall Heights, Bishopstown, Cork, let by Respond: one-beds from €1,313.50, two-beds from €1,537.50 and three-beds at €1,739 a month. Applications closed 12 noon on Friday 18 December 2026."
+description: "79 Cost Rental homes at Waterfall Heights, Bishopstown, Cork, let by Respond: one-beds from €1,313.50, two-beds from €1,537.50 and three-beds at €1,739 a month. Closing date: 12 noon on Friday 18 December 2026."
 name: "Waterfall Heights"
 place: "Bishopstown, Cork"
 county: Cork

@@ -852,9 +852,9 @@ html.br-noscroll, html.br-noscroll body { overflow: hidden; }
 
 /* Cost Rental: the shared status badge (/cost-rental/, each scheme page) */
 .cr-badge { display: inline-block; font: 700 .78rem/1.7 var(--font); border-radius: 0; padding: 0 .65rem; border: 1px solid var(--dg-n); color: var(--dg-n); background: var(--dg-n-bg); }
-.cr-open { border-color: var(--dg-ok); color: var(--dg-ok); background: var(--dg-ok-bg); }
-.cr-opening-soon { border-color: var(--dg-warn); color: var(--dg-warn); background: var(--dg-warn-bg); }
-.cr-postponed, .cr-withdrawn { border-color: var(--dg-bad); color: var(--dg-bad); background: var(--dg-bad-bg); }
+.cr-accepting_applications { border-color: var(--dg-ok); color: var(--dg-ok); background: var(--dg-ok-bg); }
+.cr-opening_soon, .cr-verification_required { border-color: var(--dg-warn); color: var(--dg-warn); background: var(--dg-warn-bg); }
+.cr-temporarily_unavailable { border-color: var(--dg-bad); color: var(--dg-bad); background: var(--dg-bad-bg); }
 .cr-top { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; margin: 0 0 .5rem; }
 .cr-facts th { width: 12rem; color: var(--muted); font-weight: 500; }
 .cr-alerts { margin: 1.25rem 0; }
@@ -952,6 +952,15 @@ html:not(.js) .crx-axis { display: none; }
 .crx-row[data-urgency="none"] .crx-bar { background: linear-gradient(to right, var(--crx-calm) 30%, transparent); box-shadow: none; }
 .crx-row:not([data-urgency]) .crx-track, .crx-row[data-urgency=""] .crx-track, html:not(.js) .crx-track { display: none; }
 .crx-when { margin: .45rem 0 0; color: var(--muted); font-size: .85rem; line-height: 1.45; }
+.crx-reason { margin: .45rem 0 0; color: var(--sub); font-size: .88rem; line-height: 1.5; }
+.crx-group > .crx-reason { max-width: 44rem; margin: -.3rem 0 .9rem; }
+.crx-proof { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .9rem; margin: .5rem 0 0; color: var(--muted); font-size: .85rem; line-height: 1.45; }
+.crx-proof a { position: relative; z-index: 1; } .crx-proof a:not(.btn) { padding: .3rem 0; }  /* above the link that covers the whole row */
+.crx-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 1px; margin: 0 0 2.25rem; border: 1px solid var(--line); background: var(--line); }
+@media (max-width: 640px) { .crx-totals { grid-template-columns: 1fr 1fr; } .crx-totals div:first-child { grid-column: 1 / -1; } }
+.crx-totals div { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding: .85rem 1rem; background: var(--card); }
+.crx-totals dt { color: var(--sub); font-size: .85rem; line-height: 1.4; }
+.crx-totals dd { margin: 0; font: 700 1.6rem/1.2 var(--font); font-variant-numeric: tabular-nums; }
 .crx-board .cr-alerts { margin: 2rem 0 0; padding: 1rem 1.2rem; border-radius: 0; background: var(--glass); border: 1px solid var(--line); }
 @media (prefers-reduced-motion: no-preference) {
   .crx-board.is-drawn .crx-bar { animation: crx-sweep .9s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * 70ms + 120ms); transform-origin: left; }

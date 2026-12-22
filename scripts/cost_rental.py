@@ -4,6 +4,7 @@
     python3 scripts/cost_rental.py check           every scheme in _cost_rental/ is complete and sensible (every deploy)
     python3 scripts/cost_rental.py export          _data/cost_rental_build.json for the pages: status, Irish dates, rent
                                                    comparison (every deploy, after check; not committed)
+    python3 scripts/cost_rental.py check-pages DIR the built pages in DIR agree with the scheme files (every deploy, after Jekyll)
     python3 scripts/cost_rental.py watch           3 times a day: publish new and changed schemes from the national
                                                    listing; did any other official page change? (one issue per page)
     python3 scripts/cost_rental.py notify          after each check: free alerts for schemes on the live site
@@ -59,8 +60,12 @@ SIZES = ("studio", "1-bed", "2-bed", "3-bed", "4-bed")
 REQUIRED = ("title", "description", "name", "place", "county", "provider", "rents", "apply_url", "source_url", "verified",
             "added")
 OPTIONAL = ("opens", "closes", "homes", "rent_place", "allocation_plan", "note", "status", "history", "rents_from",
-            "council", "auto", "seo_title")
-STATUSES = ("postponed", "withdrawn", "closed")  # set by hand only when the dates can't say (e.g. no closing date)
+            "council", "auto", "seo_title", "status_note")
+LABELS = {"accepting_applications": "Accepting applications", "opening_soon": "Opening soon", "closed": "Closed",
+          "fully_allocated": "Fully allocated", "verification_required": "Verification required",
+          "temporarily_unavailable": "Temporarily unavailable"}  # every status a scheme can have, as the pages show it
+STATUSES = ("closed", "fully_allocated", "temporarily_unavailable", "verification_required")  # the ones a file may set: never "accepting"
+REVIEW_DAYS = 7  # with no closing date published, a scheme counts as accepting for only this long after its last check
 TITLE_MAX = 60 - len(" | Malav Naik")  # the site adds " | Malav Naik"; Google cuts titles off after about 60 characters
 RESERVED = {"eligibility", "how-to-apply", "feed", "index"}  # page names already used under /cost-rental/
 WHEN = re.compile(r"^\d{4}-\d\d-\d\d(T\d\d:\d\d(:\d\d)?[+-]\d\d:\d\d)?$")  # a date, or a date and Irish time with offset
@@ -108,13 +113,22 @@ def when(value, end_of_day=False):
     return dt.datetime.combine(d, dt.time(23, 59, 59) if end_of_day else dt.time(0, 0), IRL)
 
 
+def review_at(s):
+    """The moment the site stops trusting "accepting applications": the closing time or, when the official page gives none,
+    REVIEW_DAYS after the day the scheme was last checked."""
+    return when(s["closes"], end_of_day=True) if s.get("closes") else when(s["verified"]) + dt.timedelta(days=REVIEW_DAYS)
+
+
 def status(s, now):
-    """'opening soon', 'open' or 'closed' (or the scheme's own 'postponed'/'withdrawn')."""
+    """One of LABELS, worked out from the file's evidence, so "accepting" can't outlive it. `status:` in the file wins, except
+    that "verification_required" becomes "closed" once a published closing date has passed. schemeStatus() in
+    assets/cost-rental.js has the same rules."""
+    ended = bool(s.get("closes")) and now > review_at(s)
     if s.get("status"):
-        return s["status"]
+        return "closed" if ended and s["status"] == "verification_required" else s["status"]
     if s.get("opens") and now < when(s["opens"]):
-        return "opening soon"
-    return "open" if not s.get("closes") or now <= when(s["closes"], end_of_day=True) else "closed"
+        return "opening_soon"
+    return "closed" if ended else "accepting_applications" if now <= review_at(s) else "verification_required"
 
 
 def problems_in(slug, s, today=None):
@@ -166,17 +180,33 @@ def problems_in(slug, s, today=None):
     if s.get("rent_place") and s["rent_place"] not in rent_places():
         out.append(f"'rent_place' '{s['rent_place']}' isn't a place id in data/rent/rents.json (e.g. clondalkin-dublin-22)")
     if s.get("status") not in (None,) + STATUSES:
-        out.append(f"'status' can only be {', '.join(STATUSES)} (open and closed normally come from the dates)")
+        out.append(f"'status' can only be {', '.join(STATUSES)} (accepting and closed normally come from the dates)")
     if s.get("homes") is not None and (not isinstance(s["homes"], int) or s["homes"] < 1):
         out.append("'homes' must be the number of homes, a whole number")
     return out
 
 
+def duplicates(schemes, now):
+    """{slug: problem} for schemes listed twice at once: the same official page in two files that aren't closed."""
+    seen, out = {}, {}
+    for slug, s in schemes.items():
+        if status(s, now) in ("closed", "fully_allocated"):
+            continue  # an old round and its re-let may share a page
+        first = seen.setdefault(s["source_url"], slug)
+        if first != slug:
+            out[slug] = f"same 'source_url' as {first}.md, which is also current: one scheme is listed twice"
+    return out
+
+
 def check():
-    bad = 0
-    for path in sorted(SCHEMES.glob("*.md")):
+    bad, good = 0, {}
+    for path in sorted(SCHEMES.glob("*.md")):  # the file name is the scheme's id, so two can't share one
         try:
-            probs = problems_in(path.stem, front_matter(path))
+            s = front_matter(path)
+            probs = problems_in(path.stem, s)
+            if not probs:
+                good[path.stem] = s
+                probs = [v for k, v in duplicates(good, dt.datetime.now(dt.timezone.utc)).items() if k == path.stem]
         except Exception as e:  # unreadable YAML counts as a problem, never a silent pass
             probs = [f"can't be read: {e}"]
         for p in probs:
@@ -234,7 +264,7 @@ def euro(n):
 
 def page_data(schemes, rules, now):
     cap = {True: rules["cap_dublin"], False: rules["cap_elsewhere"]}
-    out, order = {}, {"open": [], "opening soon": [], "closed": [], "postponed": [], "withdrawn": []}
+    out, order = {}, {k: [] for k in LABELS}
     for slug, s in schemes.items():
         dublin = s["county"] == "Dublin"  # County Dublin is exactly the four Dublin council areas of the €66,000 limit
         rows = []
@@ -255,7 +285,7 @@ def page_data(schemes, rules, now):
         st = status(s, now)
         order[st].append(slug)
         out[slug] = {
-            "status": st, "dublin": dublin, "cap": cap[dublin], "rows": rows, "from": euro(min(s["rents"].values())),
+            "status": st, "status_label": LABELS[st], "until_ms": int(review_at(s).timestamp() * 1000), "dublin": dublin, "cap": cap[dublin], "rows": rows, "from": euro(min(s["rents"].values())),
             "sizes": ", ".join(r["label"] for r in rows),
             "opens_label": label(s["opens"]) if s.get("opens") else "",
             "closes_label": label(s["closes"], True) if s.get("closes") else "",
@@ -264,10 +294,13 @@ def page_data(schemes, rules, now):
             "market_place": rent_places().get(s.get("rent_place"), {}).get("name", "") if periods else "",
             "market_period": " and ".join(sorted(periods)),
         }
-    order["open"].sort(key=lambda x: out[x]["closes_ms"] or 9e15)   # closing soonest first; no date given: last
-    order["opening soon"].sort(key=lambda x: out[x]["opens_ms"])
+    order["accepting_applications"].sort(key=lambda x: out[x]["closes_ms"] or 9e15)   # closing soonest first; no date given: last
+    order["opening_soon"].sort(key=lambda x: out[x]["opens_ms"])
     order["closed"].sort(key=lambda x: -out[x]["closes_ms"])        # most recently closed first
-    return {"built": now.isoformat(), "schemes": out, "order": order,
+    lists = {"open": order["accepting_applications"], "soon": order["opening_soon"],  # the four lists on /cost-rental/
+             "check": order["verification_required"] + order["temporarily_unavailable"],
+             "closed": sorted(order["closed"] + order["fully_allocated"], key=lambda x: -out[x]["closes_ms"])}
+    return {"built": now.isoformat(), "schemes": out, "order": order, "lists": lists, "total": len(out),
             "counties": sorted({s["county"] for s in schemes.values()})}
 
 
@@ -276,6 +309,44 @@ def export():
     data = page_data(load_schemes(), rules, dt.datetime.now(dt.timezone.utc))
     BUILD.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"Wrote {BUILD.relative_to(ROOT)}: " + ", ".join(f"{len(v)} {k}" for k, v in data["order"].items() if v))
+
+
+def page_problems(html, data):
+    """Does the built /cost-rental/ page agree with the data? Counts, cards, messages and links, in plain English."""
+    out, total = [], 0
+    said = {k: int(n) for k, n in re.findall(r'data-total="(\w+)">(\d+)<', html)}
+    for key, slugs in data["lists"].items():
+        cards = re.findall(r'data-slug="([^"]+)"', html.split(f'data-list="{key}"', 1)[-1].split("data-list=", 1)[0])
+        total += len(cards)
+        if cards != slugs:
+            out.append(f"list '{key}': the page shows {cards}, but the scheme files say {slugs}")
+        if said.get(key) != len(slugs):
+            out.append(f"total '{key}': the page says {said.get(key)}, but there are {len(slugs)} schemes")
+        empty = re.search(rf'data-empty="{key}"[^>]*>([^<]*)<', html)
+        if empty and bool(empty.group(1).strip()) == bool(slugs):
+            out.append(f"list '{key}' has {len(slugs)} schemes, but its \"none\" message is {'there too' if slugs else 'missing'}")
+    if said.get("all") != total:
+        out.append(f"total 'all': the page says {said.get('all')}, but it lists {total} schemes")
+    for slug in data["schemes"]:
+        card = html.split(f'data-slug="{slug}"', 1)[-1].split("data-slug=", 1)[0]
+        if not re.search(r'data-official href="https://[^/"]+\.ie[/"]', card):
+            out.append(f"{slug}: its card has no link to the official .ie page")
+        if data["schemes"][slug]["status_label"] not in card or "Last checked" not in card:
+            out.append(f"{slug}: its card doesn't show its status and the day it was last checked")
+    return out
+
+
+def check_pages(site):
+    data = json.loads(BUILD.read_text(encoding="utf-8"))
+    probs = page_problems((site / "cost-rental/index.html").read_text(encoding="utf-8"), data)
+    guides = (site / "ireland-guides/index.html").read_text(encoding="utf-8")
+    n = re.search(r'data-closes="[^"]*">(\d+)<', guides)
+    if not n or int(n.group(1)) != len(data["lists"]["open"]):
+        probs.append(f"/ireland-guides/ says {n and n.group(1)} schemes, but {len(data['lists']['open'])} are accepting applications")
+    for p in probs:
+        print(f"::error::Cost Rental page: {p}")
+    print(f"Cost Rental pages: {data['total']} schemes, {len(probs)} contradictions.")
+    return 1 if probs else 0
 
 
 # ---------- watching the official pages ----------
@@ -334,6 +405,22 @@ def report(title, body, live, existing):
         gh("POST", "/issues", {"title": title, "body": body})
 
 
+BOT_CHECK = re.compile(r"(?i)one moment, please|verify(ing)? (that )?you are (a )?human|request is being verified")
+
+
+def is_bot_check(text):
+    """True for a "One moment, please..." page: the site didn't answer the robot, so nothing on the page has changed."""
+    return len(text) < 600 and bool(BOT_CHECK.search(text))
+
+
+def pages_to_watch(settings, schemes, now):
+    """The official pages in _data/cost_rental.yml, plus the own page of every hand-added scheme that isn't closed: the
+    robot never edits those files, so a new closing date there has to reach a person."""
+    own = [{"id": f"scheme-{slug}", "name": s["name"], "url": s["source_url"], "check": "auto"} for slug, s in schemes.items()
+           if not s.get("auto") and status(s, now) not in ("closed", "fully_allocated")]
+    return settings["sources"] + own
+
+
 def watch():
     live = bool(os.environ.get("GITHUB_TOKEN")) and os.environ.get("GITHUB_REF_NAME") == "main"
     CACHE.mkdir(parents=True, exist_ok=True)
@@ -344,7 +431,7 @@ def watch():
     settings = yaml.safe_load(SETTINGS.read_text(encoding="utf-8"))
     auto = settings.get("auto_publish") is True
     unreadable, written, not_published = [], [], []
-    for src in settings["sources"]:
+    for src in pages_to_watch(settings, load_schemes(), now):
         if src.get("check") != "auto" or src["id"].startswith("_"):
             continue
         sid, url, st = src["id"], src["url"], state.setdefault(src["id"], {})
@@ -353,6 +440,8 @@ def watch():
                               "Set its `check:` to `manual` in `_data/cost_rental.yml`.")
             continue
         status_, final, body = fetch(url)
+        if status_ == "ok" and is_bot_check(main_text(body)):
+            status_, body = "error", "a robot check instead of the page"
         if status_ != "ok":
             st.setdefault("fail_since", now.isoformat())
             days = (now - dt.datetime.fromisoformat(st["fail_since"])).days
@@ -387,8 +476,8 @@ def watch():
         st.update(hash=new_hash, ok_at=now.isoformat())
         snap.write_text(text, encoding="utf-8")
     if written and live:
-        commit(written, f"Cost Rental: {len(written)} scheme{'s' if len(written) > 1 else ''} published or updated "
-               "from the official listing")
+        commit(written, f"Cost Rental: {len(written)} scheme{'s' if len(written) > 1 else ''} published, updated or "
+               "checked again on the official listing")
     since = dt.datetime.fromisoformat(state.get("_rebuild_checked", now.isoformat()))
     rebuild = rebuild_due(load_schemes(), since, now) or bool(written)
     state["_rebuild_checked"] = now.isoformat()
@@ -397,6 +486,15 @@ def watch():
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
             fh.write(f"rebuild={'yes' if rebuild else 'no'}\n")
+
+    to_check = [f"{s['name']}, {s['place']}: {s['source_url']} (last checked {s['verified']})" for s in load_schemes().values()
+                if status(s, now) == "verification_required"]
+    standing("Cost Rental watch: some schemes need checking by a person", to_check,
+             "**What happened:** nobody has confirmed that these schemes are still taking applications:\n"
+             + "\n".join(f"- {u}" for u in to_check) +
+             "\n\n**The site is safe:** they're shown as \"Verification required\", not as open.\n\n**What to do:** open each link, "
+             "then tell Claude what it says: *\"(scheme) closes on (date)\"*, *\"is closed\"* or *\"is still open, no date\"*. "
+             f"This issue closes itself once every scheme is confirmed or closed.\n\nRun log: {RUN_URL}", live, existing)
 
     standing("Cost Rental watch: some official pages can't be read", unreadable,
              "**What broke:** the watcher couldn't read these official pages, so a new scheme on them "
@@ -431,7 +529,8 @@ def rebuild_due(schemes, since, now):
     """True if a scheme opened or closed since the last check: the site is then rebuilt once, so pages without
     JavaScript and the feed show the new status (pages with JavaScript update by themselves)."""
     return any(since < when(s[k], end) <= now for s in schemes.values()
-               for k, end in (("opens", False), ("closes", True)) if s.get(k))
+               for k, end in (("opens", False), ("closes", True)) if s.get(k)) or any(
+        since < review_at(s) <= now for s in schemes.values() if not s.get("closes") and not s.get("status"))
 
 
 def fetch_print(urls):
@@ -577,7 +676,7 @@ def scheme_from(html, url, today):
     s = {"title": short_title(name, town),
          "description": (f"{homes or 'New'} Cost Rental home{'' if homes == 1 else 's'} at {name}, {place}, let by "
                          f"{provider}, from €{euro(min(rents.values()))} a month."
-                         + (f" Applications close {label(closes)}." if closes else "")),
+                         + (f" Closing date: {label(closes)}." if closes else "")),
          "name": name, "place": place, "county": county.group(1), "provider": provider}
     s.update({"homes": homes} if homes else {})
     s["rents"] = {k: rents[k] for k in SIZES if k in rents}
@@ -640,7 +739,7 @@ def publish(first_page, now, live):
     on_list = {u: o for _, o, u in cards}
     known = {s.get(k) for s in schemes.values() for k in ("source_url", "apply_url")}
     sources = {s["source_url"] for s in schemes.values()}  # not apply links: one landlord page can serve many schemes
-    open_names = {norm(s["name"]) for s in schemes.values() if status(s, now) in ("open", "opening soon")}
+    open_names = {norm(s["name"]) for s in schemes.values() if status(s, now) in ("accepting_applications", "opening_soon")}
 
     def save(slug, s, why):
         text = scheme_text(s)
@@ -662,7 +761,7 @@ def publish(first_page, now, live):
             slug = slug_for(s["name"], set(schemes))
             if problems_in(slug, s, today):
                 raise ValueError("; ".join(problems_in(slug, s, today)))
-            if status(s, now) != "open":
+            if status(s, now) != "accepting_applications":
                 continue  # its closing time has passed already
         except ValueError as e:
             problems.append(f"{name} ({url}): {e}")
@@ -670,15 +769,19 @@ def publish(first_page, now, live):
         schemes[slug] = s
         save(slug, s, "New scheme")
     for slug, old in schemes.items():  # keep the robot's own files in step with their official page
-        if not old.get("auto") or SCHEMES / f"{slug}.md" in written or status(old, now) != "open":
+        if not old.get("auto") or SCHEMES / f"{slug}.md" in written or status(old, now) not in (
+                "accepting_applications", "verification_required"):
             continue
         url, change = old["source_url"], None
         if on_list.get(url) is False:
             new, change = {**old, "status": "closed"}, "The official listing now says applications are closed"
         else:
             st, _, body = fetch(url)
-            if st == "broken":
-                new, change = {**old, "status": "closed"}, "Taken off the official listing"
+            if st == "broken":  # gone isn't proof of closed: say it needs checking (an issue asks a person to look)
+                if old.get("status") != "verification_required":
+                    new, change = ({**old, "status": "verification_required",
+                                    "status_note": "Its page was taken off the official listing, so ask the landlord whether applications are still open."},
+                                   "Taken off the official listing")
             elif st != "ok":
                 continue  # can't tell today: try again next run
             else:
@@ -689,11 +792,17 @@ def publish(first_page, now, live):
                     continue
                 # the page's facts, in the usual field order; everything else (name, added, history, anything
                 # added by hand such as rent_place) stays as it was
-                new = {**fresh, **{k: v for k, v in old.items() if k not in TRACKED and k not in ("title", "description")}}
+                new = {**fresh, **{k: v for k, v in old.items()
+                                   if k not in TRACKED and k not in ("title", "description", "status", "status_note")}}
                 what = sorted({TRACKED[k] for k in TRACKED if old.get(k) != new.get(k)})
                 if what:
                     change = "Updated from the official listing: " + ", ".join(what) + (
                         f" (now closing {label(new['closes'])})" if "closing date" in what and new.get("closes") else "")
+                elif old.get("status"):
+                    change = "Back on the official listing"
+                elif old["verified"] != today:  # read again, nothing changed: move "last checked" on, once a day
+                    save(slug, {**old, "verified": today}, "Checked again")
+                    continue
         if change:
             new = {**new, "verified": today, "history": (old.get("history") or []) + [{"date": today, "change": change}]}
             if problems_in(slug, new, today):
@@ -720,7 +829,7 @@ def commit(paths, why):
 # Events, each sent at most once (the key is scheme|event|added date, so a scheme listed again later, with a new
 # `added` date, gets new alerts):
 #   listed   a scheme open or opening soon was added in the last 3 days
-#   opened   applications opened in the last day (only if it was announced while still "opening soon")
+#   opened   applications opened in the last day (only if it was announced while still opening soon)
 #   closing  applications close in 1 to 48 hours (only if it was announced more than a day before)
 # Before sending, an event is saved as "pending" in docs/ireland-living/alerts-log.json and pushed; after sending it
 # becomes "sent". A "pending" or "failed" one left by a run that stopped halfway is never resent automatically:
@@ -737,11 +846,11 @@ def due_events(schemes, data, log, now):
         st, added = data["schemes"][slug]["status"], s["added"]
         key = lambda ev: f"{slug}|{ev}|{added}"  # noqa: E731
         if key("listed") not in done:
-            if st in ("open", "opening soon") and now - dt.datetime.combine(added, dt.time(0), IRL) < 3 * DAY:
+            if st in ("accepting_applications", "opening_soon") and now - dt.datetime.combine(added, dt.time(0), IRL) < 3 * DAY:
                 out.append((slug, "listed", key("listed")))
             continue
         announced = sent_at.get(key("listed"))
-        if not announced or st != "open":
+        if not announced or st != "accepting_applications":
             continue
         if s.get("opens") and key("opened") not in done and announced < when(s["opens"]) <= now < when(s["opens"]) + DAY:
             out.append((slug, "opened", key("opened")))
@@ -753,9 +862,9 @@ def due_events(schemes, data, log, now):
 
 def message(event, s, b, url):
     """The alert text: only checked facts, and always the official route to apply."""
-    head = {"listed": "New Cost Rental homes" if b["status"] == "open" else "Cost Rental homes opening soon",
+    head = {"listed": "New Cost Rental homes" if b["status"] == "accepting_applications" else "Cost Rental homes opening soon",
             "opened": "Applications now open", "closing": "Closing soon"}[event]
-    when_line = (f"Applications open {b['opens_label']}\n" if b["status"] == "opening soon" and b["opens_label"] else "") + \
+    when_line = (f"Applications open {b['opens_label']}\n" if b["status"] == "opening_soon" and b["opens_label"] else "") + \
         (f"Applications close {b['closes_label']} (Irish time)" if b["closes_label"] else "No closing date published yet")
     homes = f" ({s['homes']} home{'s' if s['homes'] != 1 else ''})" if s.get("homes") else ""
     where = "a Dublin council area" if b["dublin"] else "outside Dublin"
@@ -865,7 +974,7 @@ def notify_test(chat):
     now = dt.datetime.now(dt.timezone.utc)
     schemes = load_schemes()
     data = page_data(schemes, json.loads(RULES.read_text(encoding="utf-8"))["cost_rental"], now)
-    slug = (data["order"]["open"] + data["order"]["opening soon"] + list(schemes))[0]
+    slug = (data["lists"]["open"] + data["lists"]["soon"] + list(schemes))[0]
     text = "TEST (please ignore)\n\n" + message("listed", schemes[slug], data["schemes"][slug], f"{SITE}/cost-rental/{slug}/")
     print(f"Message {telegram(chat, text)} posted to {chat}:\n{text}")
 
@@ -889,17 +998,20 @@ def self_test():
     assert bad(closes="2026-12-09T12:00:00+01:00")                                  # December is GMT, not summer time
     assert not bad(closes="2027-06-09T12:00:00+01:00", opens="2027-06-01")          # June is summer time
     assert bad(opens="2026-12-10")                                                   # opens after it closes
-    assert bad(verified=dt.date(2026, 12, 8)) and bad(name="<script>") and bad(status="open") and bad(colour="red")
+    assert bad(verified=dt.date(2026, 12, 8)) and bad(name="<script>") and bad(status="accepting_applications") and bad(colour="red")
     assert problems_in("eligibility", good, today) and problems_in("The Crossings", good, today)
     # status from the dates; a date-only close means the end of that day in Ireland
     utc = dt.timezone.utc
-    assert status(good, dt.datetime(2026, 11, 24, 23, 0, tzinfo=utc)) == "opening soon"
-    assert status(good, dt.datetime(2026, 12, 9, 11, 59, tzinfo=utc)) == "open"
+    assert status(good, dt.datetime(2026, 11, 24, 23, 0, tzinfo=utc)) == "opening_soon"
+    assert status(good, dt.datetime(2026, 12, 9, 11, 59, tzinfo=utc)) == "accepting_applications"
     assert status(good, dt.datetime(2026, 12, 9, 12, 1, tzinfo=utc)) == "closed"
     day_only = {**good, "closes": "2027-06-09"}
-    assert status(day_only, dt.datetime(2027, 6, 9, 22, 30, tzinfo=utc)) == "open"     # 23:30 Irish summer time
+    assert status(day_only, dt.datetime(2027, 6, 9, 22, 30, tzinfo=utc)) == "accepting_applications"     # 23:30 Irish summer time
     assert status(day_only, dt.datetime(2027, 6, 9, 23, 1, tzinfo=utc)) == "closed"    # past midnight in Ireland
-    assert status({**good, "status": "postponed"}, dt.datetime(2026, 12, 1, tzinfo=utc)) == "postponed"
+    assert status({**good, "status": "temporarily_unavailable"}, dt.datetime(2026, 12, 1, tzinfo=utc)) == "temporarily_unavailable"
+    unsure = {**good, "status": "verification_required"}
+    assert status(unsure, dt.datetime(2026, 12, 9, 11, tzinfo=utc)) == "verification_required"
+    assert status(unsure, dt.datetime(2026, 12, 9, 13, tzinfo=utc)) == "closed"         # its published closing date has passed
     # rebuild once, at the first check after a scheme opens or closes
     s, t = {"x": good}, lambda d, h: dt.datetime(2026, 12, d, h, 11, tzinfo=utc)
     assert rebuild_due(s, t(9, 6), t(9, 12))                    # closed at 12:00, between these two checks
@@ -915,7 +1027,7 @@ def self_test():
     d = page_data({"x": {**good, "rent_place": "lucan-dublin", "rents": {"studio": 1024, "1-bed": 1395, "2-bed": 1600}}},
                   rules, dt.datetime(2026, 12, 8, tzinfo=utc))
     x = d["schemes"]["x"]
-    assert x["status"] == "open" and x["cap"] == 66000 and d["order"]["open"] == ["x"]
+    assert x["status"] == "accepting_applications" and x["cap"] == 66000 and d["lists"]["open"] == ["x"]
     assert [r["min_net"] for r in x["rows"]] == [35109, 47829, 54858]           # LDA's band for €1,395: from €47,829
     assert x["from"] == "1,024" and x["rows"][1]["rent"] == "1,395" and not x["rows"][2]["over_cap"]
     y = page_data({"y": {**good, "council": "Cork City Council", "county": "Cork", "rents": {"3-bed": 1739}}}, rules,
@@ -929,12 +1041,18 @@ def self_test():
     assert label("2027-06-09T17:00:00+01:00") == "Wednesday 9 June 2027 at 17:00"
     assert problems_in("x", {**good, "rent_place": "lucan-dublin"}, today) == [] and bad(rent_place="lucan")
     assert bad(added=dt.date(2026, 12, 8)) and bad(added=None) and bad(status="open")
-    # cents, and no closing date published yet (open until the page says otherwise, listed last)
+    # cents, and no closing date published yet (accepting for REVIEW_DAYS after the last check, listed last)
     assert not bad(rents={"2-bed": 1346.59}) and bad(rents={"2-bed": 1346.591}) and bad(rents={"2-bed": True})
     no_close = {k: v for k, v in good.items() if k != "closes"}
-    assert problems_in("x", no_close, today) == [] and status(no_close, dt.datetime(2030, 1, 1, tzinfo=utc)) == "open"
+    assert problems_in("x", no_close, today) == [] and status(no_close, dt.datetime(2026, 12, 13, 12, tzinfo=utc)) == "accepting_applications"
+    assert status(no_close, dt.datetime(2026, 12, 14, 0, 1, tzinfo=utc)) == "verification_required"  # Waterfall Heights, Dec 2026
+    assert rebuild_due({"x": no_close}, t(13, 18), t(14, 6)) and not rebuild_due({"x": no_close}, t(14, 6), t(14, 12))
+    assert duplicates({"a": good, "b": good}, t(8, 6)) and not duplicates({"a": good, "b": good}, t(10, 6))
+    src = {"sources": [{"id": "lda"}]}
+    assert [p["id"] for p in pages_to_watch(src, {"x": no_close, "r": {**good, "auto": True}}, t(8, 6))] == ["lda", "scheme-x"]
+    assert is_bot_check("One moment, please...\nPlease wait while your request is being verified...") and not is_bot_check("Cost Rental homes")
     d = page_data({"a": {**no_close, "rents": {"2-bed": 1346.59}}, "b": good}, rules, dt.datetime(2026, 12, 8, tzinfo=utc))
-    assert d["order"]["open"] == ["b", "a"] and d["schemes"]["a"]["closes_label"] == ""
+    assert d["lists"]["open"] == ["b", "a"] and d["total"] == 2 and d["schemes"]["a"]["closes_label"] == ""
     assert d["schemes"]["a"]["rows"][0]["rent"] == "1,346.59" and d["schemes"]["a"]["rows"][0]["min_net"] == 46169
     # alerts: each event once, only recent, never resent after a pending/failed record
     sch = {"x": good}
@@ -1013,7 +1131,7 @@ def self_test_publish():
     assert all(len(short_title("A Very Long Development Name Indeed, Phase " + "Two " * k, "Somewhere Far")) <= TITLE_MAX
                for k in range(12))
     assert s == {"title": "Elm Court, Lucan: Cost Rental homes", "description": "3 Cost Rental homes at Elm Court, Lucan, "
-                 "Co. Dublin, let by Elm Housing, from €1,200 a month. Applications close Wednesday 9 June 2027 at 12:00.",
+                 "Co. Dublin, let by Elm Housing, from €1,200 a month. Closing date: Wednesday 9 June 2027 at 12:00.",
                  "name": "Elm Court", "place": "Lucan, Co. Dublin", "county": "Dublin", "provider": "Elm Housing",
                  "homes": 3, "rents": {"1-bed": 1200, "2-bed": 1450.5}, "closes": "2027-06-09T12:00:00+01:00",
                  "apply_url": "https://www.elmhousing.ie/apply/", "source_url": elm, "auto": True, "verified": day,
@@ -1038,7 +1156,7 @@ def self_test_publish():
     assert slug_for("Elm Court", {"elm-court"}) == "elm-court-2" and slug_for("Feed", set()) == "feed-2"
     # a whole run, with the official pages served from memory
     g, now = globals(), dt.datetime(2027, 6, 1, 10, tzinfo=dt.timezone.utc)
-    saved, web, files = (g["fetch"], g["load_schemes"]), {}, {}
+    saved, web, files, real_text = (g["fetch"], g["load_schemes"]), {}, {}, g["scheme_text"]
     g["fetch"] = lambda u: ("ok", u, web[u]) if u in web else ("broken", u, "HTTP 404")
     g["load_schemes"] = lambda: dict(files)
     try:
@@ -1054,9 +1172,19 @@ def self_test_publish():
         files["elm-court"] = s
         web[elm] = page()
         assert publish(two, now, False) == ([], [])                               # nothing changed: nothing written
+        kept = {}
+        g["scheme_text"] = lambda f: kept.clear() or kept.update(f) or real_text(f)
+        files["elm-court"] = {**s, "verified": day - dt.timedelta(days=1)}
+        assert publish(two, now, False)[0] and kept["verified"] == day and "history" not in kept  # "last checked" moves on
+        files["elm-court"] = s
         assert publish(two.replace("Applications Open", "Applications Closed"), now, False)[0]  # closed early
         del web[elm]
-        assert publish(two.replace(card("Elm Court, Lucan", "Applications Open", "/rent/elm/"), ""), now, False)[0]
+        gone = two.replace(card("Elm Court, Lucan", "Applications Open", "/rent/elm/"), "")
+        assert publish(gone, now, False)[0] and kept["status"] == "verification_required"  # gone isn't proof of closed
+        files["elm-court"] = dict(kept)
+        assert publish(gone, now, False) == ([], [])                              # said once, not on every run
+        web[elm] = page()
+        assert publish(two, now, False)[0] and "status" not in kept and "status_note" not in kept  # back on the listing
         files["elm-court"] = {k: v for k, v in s.items() if k != "auto"}           # a hand-made file: never touched
         assert publish(two.replace("Applications Open", "Applications Closed"), now, False) == ([], [])
         files.clear()
@@ -1067,6 +1195,7 @@ def self_test_publish():
         assert publish(two, now, False)[1][0].startswith("Elm Court, Lucan (https://newstarterhomes.ie/rent/elm/): 'Starting")
     finally:
         g["fetch"], g["load_schemes"] = saved
+        g["scheme_text"] = real_text
 
 
 if __name__ == "__main__":
@@ -1077,6 +1206,8 @@ if __name__ == "__main__":
         sys.exit(check())
     elif cmd == "export":
         export()
+    elif cmd == "check-pages":
+        sys.exit(check_pages(Path(sys.argv[2])))
     elif cmd == "notify":
         sys.exit(notify())
     elif cmd == "notify-test":

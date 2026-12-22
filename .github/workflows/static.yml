@@ -75,6 +75,8 @@ jobs:
       - name: Draw the charts and maps on the home page and trade guide from the data files (assets/art/)
         run: node scripts/make_art.mjs --test
       - uses: actions/jekyll-build-pages@v1
+      - name: Check the built Cost Rental pages agree with the scheme files (counts, cards, messages, official links)
+        run: python3 scripts/cost_rental.py check-pages _site
       - name: Check every image has alt text
         run: |
           missing=$(grep -rlP '<img(?![^>]*\balt=)[^>]*>' _site || true)
