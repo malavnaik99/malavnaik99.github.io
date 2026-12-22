@@ -236,8 +236,9 @@ def overpass(query):
             body = get(server, urllib.parse.urlencode({"data": query}).encode(), timeout=400)
             try:
                 answer = whole(json.loads(body))
-            except ValueError:  # an error page instead of data: show its start, so the log says what the server said
-                raise RuntimeError("not data: " + re.sub(r"<[^>]+>|\s+", " ", body[:600].decode("utf-8", "replace")).strip()[:160])
+            except ValueError:  # an error page instead of data: show its error, so the log says what the server said
+                page = re.sub(r"<[^>]+>|\s+", " ", body[:4000].decode("utf-8", "replace"))
+                raise RuntimeError("not data: " + re.sub(r"^.*?(?=Error)", "", page).strip()[:200])
             print(f"Overpass: {server} answered with {len(answer.get('elements', []))} items", flush=True)
             return answer
         except Exception as e:  # busy, down or a partial answer: wait and try the next server
@@ -261,19 +262,27 @@ def geojson_url(pkg):
 
 # ---------- building ----------
 
+TOWNS = ("city", "town", "suburb", "village")
+
+
+def split(els):
+    """One Overpass answer sorted into car parks, towns for the search box, and viewpoints and beaches."""
+    tag = lambda e, k: e.get("tags", {}).get(k)  # noqa: E731
+    return ([e for e in els if tag(e, "amenity") == "parking"],
+            [e for e in els if e["type"] == "node" and tag(e, "place") in TOWNS and tag(e, "name")],
+            [e for e in els if tag(e, "tourism") == "viewpoint" or tag(e, "natural") == "beach"])
+
+
 def build_osm():
+    # One request, not one per kind: the server often refuses a second request right after a big one.
     q = ('[out:json][timeout:360];area["ISO3166-1"="IE"][admin_level=2]->.a;'
-         'nwr["amenity"="parking"](area.a);out center tags;')
-    els = overpass(q)["elements"]
-    spots = [s for s in (spot(e) for e in els) if s]
-    towns = overpass('[out:json][timeout:120];area["ISO3166-1"="IE"][admin_level=2]->.a;'
-                     'node["place"~"^(city|town|suburb|village)$"](area.a);out;')["elements"]
-    places = sorted({(clean_name(t["tags"].get("name")), round(t["lat"], 4), round(t["lon"], 4), t["tags"]["place"])
-                     for t in towns if t.get("tags", {}).get("name")})
-    views = overpass('[out:json][timeout:180];area["ISO3166-1"="IE"][admin_level=2]->.a;'
-                     '(nwr["tourism"="viewpoint"](area.a);nwr["natural"="beach"](area.a););out center tags;')["elements"]
+         f'(nwr["amenity"="parking"](area.a);node["place"~"^({"|".join(TOWNS)})$"](area.a);'
+         'nwr["tourism"="viewpoint"](area.a);nwr["natural"="beach"](area.a););out center tags;')
+    parking, towns, views = split(overpass(q)["elements"])
+    spots = [s for s in (spot(e) for e in parking) if s]
+    places = sorted({(clean_name(t["tags"]["name"]), round(t["lat"], 4), round(t["lon"], 4), t["tags"]["place"]) for t in towns})
     views = [v for v in (scenic(e) for e in views) if v]
-    return len(els), spots, [list(p) for p in places if p[0]], views
+    return len(parking), spots, [list(p) for p in places if p[0]], views
 
 
 def build_official():
@@ -416,6 +425,11 @@ def self_test():
     assert check(35000, ok[:3000], [["Cork", 51.9, -8.47, "city"]] * 300, [], sets, 5000, views)   # fell by 40%
     assert check(500, ok, [], [{"y": 0, "x": 0, "c": "accessible"}], [{"id": "a", "count": 0}], None, views)
     assert check(35000, ok, [["Cork", 51.9, -8.47, "city"]] * 300, [], sets, 5000, views[:10])     # views missing
+    # one answer sorted into its three kinds; an item can be more than one
+    node = lambda i, **t: {"type": "node", "id": i, "tags": t}  # noqa: E731
+    els = [node(1, amenity="parking"), node(2, place="town", name="Cobh"), node(3, place="town"), node(4, natural="beach"),
+           {"type": "way", "id": 5, "tags": {"place": "village", "name": "Area"}}, node(6, amenity="parking", tourism="viewpoint"), {"type": "node", "id": 7}]
+    assert [[e["id"] for e in part] for part in split(els)] == [[1, 6], [2], [4, 6]]
     # which way a viewpoint looks: only what OpenStreetMap records, never guessed
     assert view_dirs("W") == [[225, 315]] and view_dirs("270") == [[225, 315]] and view_dirs("n") == [[315, 45]]
     assert view_dirs("200-340") == [[200, 340]] and view_dirs("SW-NW") == [[225, 315]] and view_dirs("300-60") == [[300, 60]]
