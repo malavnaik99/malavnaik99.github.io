@@ -4,14 +4,15 @@ title: "Employment Permits 2025 Dashboard, Ireland"
 description: "Explore employment permits issued to companies in Ireland in 2025 by sector, employer and month. Built by Malav Naik, Data & GenAI Engineer in Dublin."
 wide: true
 ---
-{%- comment -%} Figures come from permits-issued-to-companies-2025.xlsx (the official dataset, in this repo). Chart.js is a pinned copy in assets/vendor. {%- endcomment -%}
+{%- comment -%} Months and employers: permits-issued-to-companies-2025.xlsx (in this repo). Sectors: permits-by-sector-2025.xlsx on enterprise.gov.ie; never guess a sector from a company name. Chart.js is a pinned copy in assets/vendor. {%- endcomment -%}
 <p class="eyebrow"><a href="{{ '/work/' | relative_url }}">Work</a> / <a href="{{ '/projects/permits-2025/' | relative_url }}">Case study</a></p>
 <h1>Employment permits issued to companies in Ireland, 2025</h1>
-<p class="lead" style="max-width:46rem">Which sectors and employers sponsor work permits, and when hiring peaks. Built from the official <em>Permits Issued to Companies – 2025</em> dataset (<a href="{{ '/permits-issued-to-companies-2025.xlsx' | relative_url }}">download the spreadsheet</a>).</p>
+<p class="lead" style="max-width:46rem">Which sectors and employers sponsor work permits, and when hiring peaks. Built from two files the <a href="https://enterprise.gov.ie/en/publications/employment-permit-statistics-2025.html">Department of Enterprise publishes</a>: permits by company (<a href="{{ '/permits-issued-to-companies-2025.xlsx' | relative_url }}">spreadsheet</a>) and <a href="https://enterprise.gov.ie/en/publications/publication-files/permits-by-sector-2025.xlsx">permits by sector</a>.</p>
+<p class="small muted" style="max-width:46rem"><b>Corrected 22 December 2026:</b> the sectors here used to be guessed from company names and showed technology at 52.8%. They now come from the official sector file, where information and communication is 11.7%.</p>
 
 <ul class="permit-kpis" aria-label="Key figures">
   <li class="card"><span class="k">Total permits</span><span class="num">31,044</span><span class="small muted">January to December 2025</span></li>
-  <li class="card"><span class="k">Top sector</span><span class="num">Technology</span><span class="small muted">52.8% of all permits</span></li>
+  <li class="card"><span class="k">Top sector</span><span class="num">Health</span><span class="small muted">Health and social work, 25.6% of all permits</span></li>
   <li class="card"><span class="k">Peak month</span><span class="num">January</span><span class="small muted">3,798 permits</span></li>
   <li class="card"><span class="k">Top employer</span><span class="num">Google Ireland</span><span class="small muted">368 permits</span></li>
 </ul>
@@ -23,20 +24,20 @@ wide: true
   </section>
   <section class="card" aria-labelledby="sector-title">
     <h2 id="sector-title">Permits by sector</h2>
-    <div class="chart-box"><canvas id="sectorChart" role="img" aria-label="Pie chart of permits by sector: Technology 16,389, Healthcare 6,906, Hospitality 1,765, Engineering and logistics 443, Professional services 353, Other 5,188."></canvas></div>
+    <div class="chart-box" style="height:360px"><canvas id="sectorChart" role="img" aria-label="Bar chart of permits by sector: Health &amp; social work 7,948, IT &amp; communication 3,630, Hotels &amp; food 3,499, Manufacturing 3,105, Other services 2,087, Construction 2,031, Farming &amp; fishing 1,915, Professional &amp; scientific 1,455, Finance &amp; insurance 1,424, Transport &amp; storage 1,363, All other sectors 2,587."></canvas></div>
   </section>
 </div>
 
 <section class="card permit-table" aria-labelledby="employers-title">
   <div class="permit-table-head">
     <div>
-      <h2 id="employers-title">25 large sponsoring employers</h2>
-      <p class="small muted">A selection of the employers with the most permits in 2025. The full list of every company is in the spreadsheet above.</p>
+      <h2 id="employers-title">The 25 employers with the most permits</h2>
+      <p class="small muted">Each legal company is counted on its own, so a group such as Amazon appears more than once. All 8,330 companies are in the spreadsheet above.</p>
     </div>
-    <label class="permit-filter"><span class="small muted">Filter by company or sector</span><input type="search" id="dbSearch" autocomplete="off"></label>
+    <label class="permit-filter"><span class="small muted">Filter by company</span><input type="search" id="dbSearch" autocomplete="off"></label>
   </div>
   <table tabindex="0" aria-labelledby="employers-title">
-    <thead><tr><th scope="col">Company</th><th scope="col">Sector</th><th scope="col">Compared with the top employer</th><th scope="col" class="r">Permits</th></tr></thead>
+    <thead><tr><th scope="col">Company</th><th scope="col">Compared with the top employer</th><th scope="col" class="r">Permits</th></tr></thead>
     <tbody id="dataTable"></tbody>
   </table>
   <p class="small muted" id="tableStatus" role="status"></p>
@@ -49,33 +50,33 @@ document.addEventListener("DOMContentLoaded", function () {
   var data = {
     monthly: [3798, 2994, 3191, 1668, 1820, 1684, 2180, 2661, 2627, 3092, 2889, 2440],
     months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-    sectors: { "Technology": 16389, "Healthcare": 6906, "Hospitality": 1765, "Eng & Logistics": 443, "Professional": 353, "Other": 5188 },
+    sectors: {"Health & social work": 7948, "IT & communication": 3630, "Hotels & food": 3499, "Manufacturing": 3105, "Other services": 2087, "Construction": 2031, "Farming & fishing": 1915, "Professional & scientific": 1455, "Finance & insurance": 1424, "Transport & storage": 1363, "All other sectors": 2587},
     companies: [
-      { name: "Google Ireland Limited", sector: "Technology", total: 368 },
-      { name: "Ernst & Young (EY)", sector: "Professional", total: 278 },
-      { name: "University Limerick Hospitals", sector: "Healthcare", total: 251 },
-      { name: "Amazon Development Centre", sector: "Technology", total: 245 },
-      { name: "Redwood Extended Care Facility", sector: "Healthcare", total: 237 },
-      { name: "Accenture Limited", sector: "Technology", total: 195 },
-      { name: "Tata Consultancy Services", sector: "Technology", total: 153 },
-      { name: "Cork University Hospital", sector: "Healthcare", total: 146 },
-      { name: "WuXi Biologics Ireland", sector: "Technology", total: 130 },
-      { name: "Mowlam Healthcare Services", sector: "Healthcare", total: 129 },
-      { name: "Amazon Web Services EMEA", sector: "Technology", total: 125 },
-      { name: "Resilience Healthcare", sector: "Healthcare", total: 117 },
-      { name: "Dawn Meats Ireland", sector: "Other", total: 111 },
-      { name: "Monaghan Mushrooms", sector: "Other", total: 111 },
-      { name: "Cognizant Technology", sector: "Technology", total: 103 },
-      { name: "Deloitte Ireland", sector: "Technology", total: 99 },
-      { name: "University Hospital Kerry", sector: "Healthcare", total: 97 },
-      { name: "Meta Platforms Ireland", sector: "Technology", total: 83 },
-      { name: "SFDC (Salesforce) Ireland", sector: "Technology", total: 83 },
-      { name: "Children's Health Ireland", sector: "Healthcare", total: 82 },
-      { name: "Intel Ireland Limited", sector: "Technology", total: 74 },
-      { name: "InisCare Limited", sector: "Healthcare", total: 73 },
-      { name: "Tusla - Child & Family", sector: "Other", total: 64 },
-      { name: "Analog Devices", sector: "Technology", total: 77 },
-      { name: "Galway University Hospital", sector: "Healthcare", total: 72 }
+      { name: "Google Ireland Limited", total: 368 },
+      { name: "Ernst & Young", total: 278 },
+      { name: "University Limerick Hospitals Group", total: 251 },
+      { name: "Amazon Development Centre Ireland Limited", total: 245 },
+      { name: "Redwood Extended Care Facility UC", total: 237 },
+      { name: "Accenture Limited", total: 195 },
+      { name: "Tata Consultancy Services Limited", total: 153 },
+      { name: "Cork University Hospital", total: 146 },
+      { name: "WuXi Biologics Ireland Limited", total: 130 },
+      { name: "Mowlam Healthcare Services Unlimited Company", total: 129 },
+      { name: "Costern Unlimited Company", total: 128 },
+      { name: "Software Labs Campus Unlimited Company", total: 127 },
+      { name: "Amazon Web Services EMEA SARL", total: 125 },
+      { name: "Bernard Kavanagh and Sons Limited", total: 123 },
+      { name: "Resilience Healthcare Limited", total: 117 },
+      { name: "Dawn Meats Ireland UC", total: 111 },
+      { name: "Monaghan Mushrooms Ireland UC", total: 111 },
+      { name: "Amazon Data Services Ireland Limited", total: 107 },
+      { name: "Cognizant Technology Solutions Ireland Limited", total: 103 },
+      { name: "QT Technologies Ireland Limited", total: 100 },
+      { name: "Deloitte Ireland LLP", total: 99 },
+      { name: "University Hospital Kerry", total: 97 },
+      { name: "Wild Atlantic Pictures Limited", total: 95 },
+      { name: "Walsh Mushrooms Golden Unlimited Company", total: 93 },
+      { name: "University Hospital Waterford", total: 91 }
     ].sort(function (a, b) { return b.total - a.total; })
   };
   var top = data.companies[0].total;
@@ -86,15 +87,14 @@ document.addEventListener("DOMContentLoaded", function () {
     var f = filter.trim().toLowerCase(), shown = 0;
     body.innerHTML = "";
     data.companies.forEach(function (c) {
-      if (f && c.name.toLowerCase().indexOf(f) < 0 && c.sector.toLowerCase().indexOf(f) < 0) return;
+      if (f && c.name.toLowerCase().indexOf(f) < 0) return;
       shown++;
       var tr = document.createElement("tr"), pct = Math.round(c.total / top * 100);
-      tr.innerHTML = '<td class="co"></td><td><span class="badge"></span></td><td><span class="share"><span class="bar"><i></i></span><span class="mono small"></span></span></td><td class="r mono"></td>';
+      tr.innerHTML = '<td class="co"></td><td><span class="share"><span class="bar"><i></i></span><span class="mono small"></span></span></td><td class="r mono"></td>';
       tr.children[0].textContent = c.name;
-      tr.children[1].firstChild.textContent = c.sector;
       tr.querySelector("i").style.width = pct + "%";
       tr.querySelector(".share .mono").textContent = pct + "%";
-      tr.children[3].textContent = c.total;
+      tr.children[2].textContent = c.total;
       body.appendChild(tr);
     });
     status.textContent = f ? shown + " of " + data.companies.length + " employers match." : "";
@@ -124,19 +124,17 @@ document.addEventListener("DOMContentLoaded", function () {
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true }, x: { grid: { display: false } } } }
     });
     var sector = new Chart(document.getElementById("sectorChart"), {
-      type: "pie",
-      data: { labels: Object.keys(data.sectors), datasets: [{ data: Object.values(data.sectors), borderWidth: 2 }] },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { boxWidth: 10, padding: 15 } } } }
+      type: "bar",
+      data: { labels: Object.keys(data.sectors), datasets: [{ label: "Permits", data: Object.values(data.sectors) }] },
+      options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true }, y: { grid: { display: false } } } }
     });
     function paint() {
       Chart.defaults.color = css("--muted");
       Chart.defaults.borderColor = css("--line");
       Chart.defaults.font.family = css("--font");
       velocity.data.datasets[0].backgroundColor = css("--accent");
-      sector.data.datasets[0].backgroundColor = ["--accent", "--dg-ok", "--dg-warn", "--dg-user", "--dg-bad", "--dg-n"].map(css);
-      sector.data.datasets[0].borderColor = css("--card");
-      ["x", "y"].forEach(function (a) { velocity.options.scales[a].ticks.color = css("--muted"); velocity.options.scales[a].grid.color = css("--line"); });
-      sector.options.plugins.legend.labels.color = css("--muted");
+      sector.data.datasets[0].backgroundColor = css("--accent");
+      [velocity, sector].forEach(function (c) { ["x", "y"].forEach(function (a) { c.options.scales[a].ticks.color = css("--muted"); c.options.scales[a].grid.color = css("--line"); }); });
       velocity.update(); sector.update();
     }
     paint();
