@@ -249,8 +249,8 @@ projects:
 # Numbers about Malav's jobs, on the résumé, About and the home page. No public evidence exists, so they rest on his word.
 career:
   years: { value: "10 years", unit: "in data, about", kind: career, definition: "October 2015 to August 2024 in two jobs, and since March 2026 in the current one.", source: "`_data/journey.yml`", checked: 2026-12-22 }
-  azure_cost: { value: "25%", unit: "lower infrastructure costs, about", kind: career, definition: "Effect of moving on-premise SQL Server databases to Azure SQL at S&P Global Market Intelligence.", source: Malav's résumé, checked: 2026-12-22, needs_owner: true }
-  accenture: { value: "15+", unit: categories, kind: career, definition: "Case categories, concurrent cases (30+), business functions (6) and operations centres (3) in the current job.", source: Malav's résumé, checked: 2026-12-22, also: ["30+", "6", "3"], needs_owner: true }
+  azure_cost: { value: "25%", unit: "lower infrastructure costs, about", kind: career, definition: "Effect of moving on-premise SQL Server databases to Azure SQL at S&P Global Market Intelligence.", source: "Confirmed by Malav on 22 December 2026, and fine to publish", checked: 2026-12-22 }
+  accenture: { value: "15+", unit: categories, kind: career, definition: "Case categories, concurrent cases (30+), business functions (6) and operations centres (3) in the current job.", source: "Confirmed by Malav on 22 December 2026, and fine to publish", checked: 2026-12-22, also: ["30+", "6", "3"] }
 
 # Wording that has been wrong before. `say` is what to write instead.
 never:
