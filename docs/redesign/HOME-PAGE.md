@@ -7,14 +7,17 @@ The page proves its own headline: every number on it is measured, and links to h
 |---|---|---|---|
 | 1 | Hero | Who he is in five seconds; the threshold field lets visitors try the trade-off themselves | Everyone |
 | 2 | Three results | 0.957, 84%, 15 tests, each with a comparison and "How it was measured" | Recruiters, managers |
-| 3 | Selected work | Three projects, three different layouts: the uneven model, the live pipeline, the law search | Managers, peers |
+| 3 | Selected work | Three projects with three different visuals, but the same facts (Problem, Built, Result, Stack) and the same links (case study, Labs, code) | Managers, peers |
 | 4 | Three more | SkillBot, Automation Lab, Irish rents, and the link to all projects | Peers |
-| 5 | Career | Jobs, study and own projects, told apart by the square beside each label | Recruiters |
-| 6 | Method | Six steps, each a check | Managers |
-| 7 | Labs | BREAK RSA and the three sandboxes, as links (nothing heavy loads here) | Peers |
+| 5 | Method | Six steps, each a check | Managers |
+| 6 | Career | Three jobs and the MSc, newest first; own projects in a separate strip below | Recruiters |
+| 7 | Labs | BREAK RSA; the project demos are linked from each project (nothing heavy loads here) | Peers |
 | 8 | Writing | Newest post from each of three series | Peers |
-| 9 | Public tools | Ireland Guides and India–EU Trade, each in its own look | Users |
-| 10 | Contact | One question, email, LinkedIn, résumé | Recruiters |
+| 9 | Independent products | Ireland Guides and India–EU Trade in one compact row | Users |
+| 10 | Contact | One question, email, LinkedIn, résumé. The only contact block on this page | Recruiters |
+
+Phase 2.1 (22 Dec 2026) put the method before the career, gave the three projects the same labels, moved own projects
+out of the career list, merged the two products and made the footer compact.
 
 ## Rules
 
@@ -25,5 +28,7 @@ The page proves its own headline: every number on it is measured, and links to h
   results give counts per step, not single comments. The note under it says it is drawn from rates.
 - Own projects are labelled as built outside the job. The employer's client is never named.
 - Colours and type come from `DESIGN-SYSTEM.md`. Square corners, no shadows, no motion that starts by itself.
-- Labs demos, the game and the street map load on their own pages or on a click, never with this page.
-- On this page only, the footer's email is normal size, because the contact band sits right above it.
+- Labs demos, the game and the street map load on their own pages or on a click, never with this page. The bike map loads
+  when a visitor gets near it.
+- On touch screens, scrolling past the squares must never move the line; only a tap or a sideways drag does.
+- On this page only, the footer has no contact block, because the contact band sits right above it.

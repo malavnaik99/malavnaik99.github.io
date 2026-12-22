@@ -245,10 +245,15 @@
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openSearch(); }
   });
 
-  // Hero map: hero-map.js (outlines, labels, explore mode) then sky.js (the stations, data about 25 KB). It is a faint
-  // background, so it starts 2.5 s after the page has loaded (keeps page-load speed scores intact), or at once if the
-  // visitor presses "Explore the live map" or the "Live map" link first, or arrives at malavnaik.com/#live-map: the
-  // street map then opens as soon as it is ready.
+  // Runs fn once, when el is within about a screen of the visitor (or at once in a browser that can't tell).
+  function near(el, fn) {
+    if (!window.IntersectionObserver) return fn();
+    new IntersectionObserver(function (entries, o) { if (entries.some(function (e) { return e.isIntersecting; })) { o.disconnect(); fn(); } }, { rootMargin: "800px 0px" }).observe(el);
+  }
+
+  // Home page bike map: hero-map.js (outlines, labels, explore mode) then sky.js (the stations, data about 25 KB). It
+  // loads when the visitor gets near it, or at once for "Explore the live map" and malavnaik.com/#live-map: the street
+  // map then opens as soon as it is ready.
   var skyBar = $("[data-sky]");
   if (skyBar && window.fetch) {
     var started = false, openNow = null;
@@ -266,8 +271,7 @@
       el.addEventListener("click", function (e) { if (!started) { e.preventDefault(); openNow = el; go(); } });
     });
     if (location.hash === "#live-map") { openNow = $("[data-explore-open]", skyBar); go(); }
-    var later = function () { setTimeout(function () { if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2000 }); else go(); }, 2500); };
-    if (document.readyState === "complete") later(); else window.addEventListener("load", later);
+    near(skyBar.closest("[data-sky-root]"), go);
   }
 
   // Receipt cards (proof strip): one open at a time; Esc closes it and puts focus back on its number; a click elsewhere closes it.
@@ -290,7 +294,7 @@
   // Live pipeline readout: the latest successful run of the public Dublin bikes collector on GitHub Actions.
   // Without an answer within 4 seconds, the page keeps saying "runs every 15 min" and claims nothing live.
   var live = $$("[data-pipeline]");
-  if (live.length && window.fetch && window.AbortController) {
+  if (live.length && window.fetch && window.AbortController) near(live[0], function () {
     var ctl = new AbortController();
     setTimeout(function () { ctl.abort(); }, 4000);
     fetch("https://api.github.com/repos/malavnaik99/dublin-data-pipeline/actions/workflows/ingest.yml/runs?per_page=1&status=success", { signal: ctl.signal })
@@ -306,6 +310,6 @@
         });
       })
       .catch(function () {});
-  }
+  });
   }
 })();
