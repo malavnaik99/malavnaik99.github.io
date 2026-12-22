@@ -1,7 +1,13 @@
+{%- comment -%} labs=true (labs/index.md): no visible title, and the source note comes after the demo. {%- endcomment -%}
+{%- capture note -%}<p class="small muted">A read-only DuckDB database runs in your browser over a small sample of the published tables: {% if site.data.sql_sample %}every station from {{ site.data.sql_sample.from_utc | date: "%-d %b" }} to {{ site.data.sql_sample.to_utc | date: "%-d %b %Y" }}, {{ site.data.sql_sample.rows.fct_station_hour }} station-hours{% else %}the last 14 days{% endif %}. Your first query downloads DuckDB (about 10 MB, once) from jsDelivr. Full tables: <a href="https://huggingface.co/datasets/Malavnaik/dublin-bikes-weather-marts">Hugging Face dataset</a>.</p>{%- endcapture -%}
 <div class="sandbox-card" id="sql">
+  {%- if include.labs %}
+  <h3 class="sr-only">Query the pipeline's tables in your browser</h3>
+  {%- else %}
   <p class="label">Sandbox · SQL console</p>
   <h3>Query the pipeline's tables in your browser</h3>
-  <p class="small muted">A read-only DuckDB database runs in your browser over a small sample of the published tables: {% if site.data.sql_sample %}every station from {{ site.data.sql_sample.from_utc | date: "%-d %b" }} to {{ site.data.sql_sample.to_utc | date: "%-d %b %Y" }}, {{ site.data.sql_sample.rows.fct_station_hour }} station-hours{% else %}the last 14 days{% endif %}. Your first query downloads DuckDB (about 10 MB, once) from jsDelivr. Full tables: <a href="https://huggingface.co/datasets/Malavnaik/dublin-bikes-weather-marts">Hugging Face dataset</a>.</p>
+  {{ note }}
+  {%- endif %}
   <details class="schema"><summary>Tables and columns</summary>
     <ul class="small">
       <li><code>fct_station_hour</code>: station_id, hour_utc, snapshots, avg_bikes, min_bikes, max_bikes, avg_free_docks, share_empty, share_full, share_renting</li>
@@ -33,4 +39,7 @@ group by all</code></pre>
   <div class="island" data-island="sql" data-src="{{ '/assets/data/dublin-bikes/' | relative_url }}">
     <button class="btn btn-accent" type="button" data-island-load>Open the SQL console</button>
   </div>
+  {%- if include.labs %}
+  {{ note }}
+  {%- endif %}
 </div>

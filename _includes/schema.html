@@ -73,7 +73,17 @@
       "@type": "ItemList",
       "name": "Projects by Malav Naik",
       "itemListElement": [{% for p in listed %}{ "@type": "ListItem", "position": {{ forloop.index }}, "name": {{ p.title | jsonify }}, "url": {{ p.url | absolute_url | jsonify }} }{% unless forloop.last %}, {% endunless %}{% endfor %}]
-    }{% endif %}{% if page.collection == "projects" %},
+    }{% endif %}{% if page.url == "/labs/" %},
+    {%- assign demos = "Moderation threshold demo#lab-moderation|Keyword vs vector search demo#lab-dsa|Dublin bikes SQL console#lab-sql" | split: "|" %}{% for d in demos %}{% assign n = d | split: "#" %}
+    {
+      "@type": "WebApplication",
+      "name": {{ n[0] | jsonify }},
+      "url": {{ page_url | append: "#" | append: n[1] | jsonify }},
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Any (runs in the browser)",
+      "isAccessibleForFree": true,
+      "author": { "@id": {{ person_id | jsonify }} }
+    }{% unless forloop.last %},{% endunless %}{% endfor %}{% endif %}{% if page.collection == "projects" %},
     {
       "@type": {% if page.code_url %}"SoftwareSourceCode"{% else %}"CreativeWork"{% endif %},
       "name": {{ page.title | jsonify }},

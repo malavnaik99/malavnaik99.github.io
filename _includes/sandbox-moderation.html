@@ -1,8 +1,17 @@
+{%- comment -%} labs=true (labs/index.md): no visible title, and the source note comes after the demo. {%- endcomment -%}
+{%- capture note -%}<p class="small muted">Real results, not a simulation: the published DistilBERT model's scores for 180,488 held-out test comments (8.0% toxic), saved for every threshold from 0.02 to 0.98. Nothing runs a model in your browser. The steps are rounded, so at 0.22 a rate can differ by 0.1 from the case study, which uses the exact review threshold, 0.2192. Source: <a href="https://www.kaggle.com/code/malavnaik/moderation-classifier-civil-comments">Kaggle notebook</a> and the threshold sweep that re-scored the same test set.</p>{%- endcapture -%}
 <div class="sandbox-card" id="sandbox-moderation">
+  {%- if include.labs %}
+  <h3 class="sr-only">Move the line: what happens when you flag more, or less?</h3>
+  {%- else %}
   <p class="label">Sandbox · threshold</p>
   <h3>Move the line: what happens when you flag more, or less?</h3>
-  <p class="small muted">Real results, not a simulation: the published DistilBERT model's scores for 180,488 held-out test comments (8.0% toxic), saved for every threshold from 0.02 to 0.98. Nothing runs a model in your browser. The steps are rounded, so at 0.22 a rate can differ by 0.1 from the case study, which uses the exact review threshold, 0.2192. Source: <a href="https://www.kaggle.com/code/malavnaik/moderation-classifier-civil-comments">Kaggle notebook</a> and the threshold sweep that re-scored the same test set.</p>
+  {{ note }}
+  {%- endif %}
   <div class="island" data-island="moderation" data-src="{{ '/assets/data/moderation-sweep.json' | relative_url }}">
     <button class="btn btn-accent" type="button" data-island-load>Open the sandbox</button>
   </div>
+  {%- if include.labs %}
+  {{ note }}
+  {%- endif %}
 </div>

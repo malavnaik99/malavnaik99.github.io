@@ -302,22 +302,6 @@ html:has(.sky-explore[open]) { overflow: hidden; }
 }
 .pshots { list-style: none; display: flex; gap: .75rem; overflow-x: auto; margin: 0; padding: 0 0 .5rem; }
 .pshots img { display: block; width: auto; height: 320px; max-width: none; border: 1px solid var(--line); border-radius: 0; }
-.row-chart { margin: 0; }
-.row-chart svg { display: block; width: 100%; height: auto; max-height: 132px; overflow: visible; }
-.row-chart figcaption { margin-top: .35rem; font-size: .78rem; color: var(--muted); }
-.ch-axis { stroke: var(--line); stroke-width: 1; }
-.ch-a { stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.ch-m { stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.ch-af { fill: var(--accent); } .ch-mf { fill: var(--muted); }
-.ch-track { fill: var(--line); }
-.ch-box { fill: none; stroke: var(--line); stroke-width: 1.5; }
-.ch-dot { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
-.ch-t { fill: var(--sub); font: 400 11px var(--font-mono); } .ch-tm { fill: var(--muted); }
-.mini-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
-.mini-bars li { display: grid; grid-template-columns: 4.5rem 1fr 2rem; gap: .6rem; align-items: center; font: 400 .8rem var(--font-mono); color: var(--sub); }
-.mini-bars .bar { height: 8px; border-radius: 0; background: var(--line); overflow: hidden; }
-.mini-bars i { display: block; height: 100%; border-radius: 0; background: var(--accent); }
-.mini-bars .v { text-align: right; }
 /* Toolkit: same tabs, plus a decorative constellation of the open tab's tools. */
 .tablist { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px; border-radius: 0; background: var(--glass); border: 1px solid var(--line); }
 .tablist [role="tab"] { min-height: 48px; text-align: left; padding: .5rem .9rem; border-radius: 0; border: 1px solid transparent; background: transparent; color: var(--sub); font: 600 .95rem var(--font); cursor: pointer; }
@@ -587,22 +571,14 @@ ul.plain { list-style: none; padding: 0; } ul.plain li { margin: 0 0 1rem; }
 .leaflet-container { font: 400 .8rem var(--font); }
 
 /* Labs page (/labs/) and the "Copy link to this view" button every full sandbox gets. */
-/* Labs: featured game card (labs/index.md) */
-.lab-feature { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); margin: 1.75rem 0 .5rem; border: 1px solid var(--line); border-radius: 0; overflow: hidden; background: #070c12; color: #E9ECF5; text-decoration: none; transition: transform .2s, box-shadow .2s; }
-.lab-feature:hover { transform: translateY(-3px); }
-.lab-feature:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.lab-feature img { width: 100%; height: 100%; object-fit: cover; display: block; aspect-ratio: 1200 / 630; }
-.lab-feature-body { display: flex; flex-direction: column; justify-content: center; gap: .7rem; padding: clamp(1.2rem, 3vw, 2.2rem); background: linear-gradient(160deg, rgba(14,34,48,.9), rgba(5,10,15,.96)); }
-.lab-feature .label { color: #F2C276; }
-.lab-feature-title { font: 800 clamp(1.8rem, 4vw, 2.6rem)/1 var(--font-head); letter-spacing: .02em; background: linear-gradient(90deg, #FFFFFF 40%, #F2C276); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.lab-feature-text { color: #C9D3DC; font-size: .98rem; line-height: 1.55; }
-.lab-feature .btn { align-self: flex-start; }
-@media (max-width: 760px) { .lab-feature { grid-template-columns: 1fr; } }
-@media (prefers-reduced-motion: reduce) { .lab-feature, .lab-feature:hover { transition: none; transform: none; } }
 .labs-index { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
-.lab { padding-top: clamp(40px, 6vw, 72px); }
-.lab > h2 { margin-bottom: .3rem; }
-.lab > .muted { margin: 0; }
+.lb { margin-top: var(--space-8); padding-top: var(--space-6); border-top: 1px solid var(--text); scroll-margin-top: var(--header-h); } /* one demo: question, what to try, what to see */
+.lb h2 { max-width: 22ch; margin: 0; } .lb .sandbox-card { margin: var(--space-6) 0 0; } .lb .sandbox-card > .small:last-child { margin: 1.25rem 0 0; }
+.lb-guide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-7); max-width: 60rem; margin: var(--space-5) 0 0; }
+.lb-guide dt { margin-bottom: 4px; font-size: .9rem; color: var(--muted); } .lb-guide dd { margin: 0; }
+.lb-more { margin: var(--space-4) 0 0; } .lb-more a { display: inline-flex; align-items: center; min-height: var(--tap); } .lb-built { max-width: 44rem; margin: var(--space-4) 0 0; }
+.lb-game { margin-top: var(--space-8); } .hm-labs.lb-game .hm-copy { align-self: center; padding: clamp(28px, 4vw, 56px); }
+@media (max-width: 640px) { .lb-guide { grid-template-columns: minmax(0, 1fr); } .lb-game { margin-inline: calc(-1 * var(--pad)); } }
 .share { margin: 1rem 0 0; }
 /* Launch badge (footer). The band is always dark, so it is always the dark badge. */
 .launch-badge img { display: block; }

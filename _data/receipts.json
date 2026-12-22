@@ -9,7 +9,7 @@
   "shown": "84%",
   "dataset": "25 test questions about the EU Digital Services Act, over the official text from [EUR-Lex](https://eur-lex.europa.eu/eli/reg/2022/2065/oj/eng)",
   "file": "The evaluation in [malavnaik99/eu-dsa-search](https://github.com/malavnaik99/eu-dsa-search); its saved results are `assets/data/dsa-examples.json`",
-  "test": "Vector search put the right article in the top 3 for 21 of 25 questions (84%); this site recounts it from the saved results every time the charts are drawn (`scripts/make_charts.py`)"
+  "test": "Vector search put the right article in the top 3 for 21 of 25 questions (84%); this site recounts it from the saved results before every publish (`scripts/make_receipts.py`)"
  },
  "tests": {
   "shown": "Number of data tests (from the pipeline's run log)",

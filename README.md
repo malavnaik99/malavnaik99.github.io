@@ -23,7 +23,7 @@ The site has:
 | Threshold field | The home page's 1,000 squares: move or drag the line and see what my moderation model catches, misses and gets wrong, from its published test results ([`assets/islands/field.js`](assets/islands/field.js), numbers worked out at each deploy by [`scripts/make_art.mjs`](scripts/make_art.mjs)) |
 | Receipts | "How it was measured" under each of the home page's three results opens a card with its dataset, file and test, written from [`docs/METRIC_SOURCES.md`](docs/METRIC_SOURCES.md) ([`scripts/make_receipts.py`](scripts/make_receipts.py); the deploy fails if they drift apart) |
 | Station map | The Dublin bikes project page shows every station on an OpenStreetMap street map (Leaflet, pinned copy in `assets/vendor/`), loaded only when a visitor reaches it, with the full list as a table |
-| Project rows | /work/: each project with its headline number and a small static SVG chart drawn from its own data ([`scripts/make_charts.py`](scripts/make_charts.py)) |
+| Work page | /work/: three flagships with a picture drawn from their own data, then supporting projects and apps ([`_includes/project-card.html`](_includes/project-card.html)) |
 | Search | Ctrl+K or the header's Search button, over a build-time index ([`search.json`](search.json)) |
 | SEO | `jekyll-seo-tag` (Open Graph and Twitter cards; `<title>` is written in `_layouts/default.html`), `sitemap.xml` (hand-written, dates from `scripts/lastmod.py`), `jekyll-feed` (RSS) |
 | Structured data | schema.org JSON-LD for Person, WebSite, BlogPosting and BreadcrumbList ([`_includes/schema.html`](_includes/schema.html)) |

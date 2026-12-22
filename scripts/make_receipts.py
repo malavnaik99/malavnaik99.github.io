@@ -2,7 +2,7 @@
 when a visitor opens "How it was measured" (where each number came from: dataset, file, test).
 
     python3 scripts/make_receipts.py             # write _data/receipts.json
-    python3 scripts/make_receipts.py --check     # fail if it differs from METRIC_SOURCES.md (run by the deploy)
+    python3 scripts/make_receipts.py --check     # fail if it differs from METRIC_SOURCES.md and recount the 84% (run by the deploy)
     python3 scripts/make_receipts.py --self-test # test the table reader
 """
 import json, pathlib, sys
@@ -29,6 +29,14 @@ def read(md):
     return {k: out[k] for k in KEYS}
 
 
+def recount():
+    """Count the DSA search results again from the saved file: the 84% (and the 17 vs 21 shown on the site) must be what it says."""
+    ex = json.loads((ROOT / "assets/data/dsa-examples.json").read_text())["examples"]
+    hits = {m: sum(any(a["article"] in e["expected"] for a in e[m]) for e in ex) for m in ("keyword", "vector")}
+    if (len(ex), hits) != (25, {"keyword": 17, "vector": 21}):
+        sys.exit(f"The saved DSA results give {hits} of {len(ex)}, not the published 17 and 21 of 25 (docs/METRIC_SOURCES.md).")
+
+
 def self_test():
     md = "x\n## Receipts (t)\n\n| Key | Shown | Dataset | File | Test |\n|---|---|---|---|---|\n" + "".join(
         f"| {k} | n | d [a](u) | `f` | t |\n" for k in KEYS) + "\n## Next\n| a | b |\n"
@@ -46,6 +54,7 @@ if __name__ == "__main__":
     if "--self-test" in sys.argv:
         self_test(); sys.exit()
     new = json.dumps(read(DOC.read_text()), indent=1, ensure_ascii=False) + "\n"
+    recount()
     if "--check" in sys.argv:
         if not OUT.exists() or OUT.read_text() != new:
             sys.exit("The receipt cards (_data/receipts.json) don't match docs/METRIC_SOURCES.md. Run: python3 scripts/make_receipts.py")

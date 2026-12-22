@@ -5,6 +5,7 @@
     box.innerHTML = '<p class="small muted">Loading saved results…</p>';
     fetch(box.dataset.src).then(function (r) { return r.json(); }).then(function (d) {
       box.innerHTML = '<label class="pick"><span class="small muted">Pick a test question</span><select></select></label>' +
+        '<p class="small muted presets">Two to compare: <button type="button" class="btn small" data-go="9">deceptive designs</button> <button type="button" class="btn small" data-go="1">maximum fine</button></p>' +
         '<p class="small expected"></p><p class="sr-only" role="status"></p><div class="compare"><section><h4>Keyword (BM25)</h4><ol data-m="keyword"></ol></section>' +
         '<section><h4>Vector (all-MiniLM-L6-v2)</h4><ol data-m="vector"></ol></section></div>';
       var sel = box.querySelector("select");
@@ -38,6 +39,7 @@
         box.querySelector("[role=status]").textContent = box.querySelector(".expected").textContent + " " + said.join(", ") + ".";
         if (st) st.set("q", +sel.value + 1);
       });
+      Array.prototype.forEach.call(box.querySelectorAll("[data-go]"), function (b) { b.addEventListener("click", function () { sel.value = b.dataset.go; sel.dispatchEvent(new Event("change")); }); });
       sel.value = first; show(first);
       if (st) box.appendChild(st.link(card));
     }).catch(function () { box.innerHTML = '<p class="small muted">The saved results could not be loaded. Please try again later.</p>'; });

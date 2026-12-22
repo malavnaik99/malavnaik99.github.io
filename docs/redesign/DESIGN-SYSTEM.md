@@ -88,6 +88,11 @@ resets the colour variables inside it, so buttons and links work there unchanged
 Classes prefixed `wk-`: `.wk-main` (flagship: text and picture, one of them on the ink band), `.wk-rows` (supporting
 projects, on `.hm-list`), `.wk-apps` (app tiles).
 
+## Labs (Phase 3)
+
+Classes prefixed `lb-`: `.lb` (one demo: question, `.lb-guide` with what to try and what to see, the demo box, the case-study
+link) and `.lb-game` (the BREAK RSA band, on `.hm-labs`).
+
 ## Theme
 
 - One controller: the first script in `_layouts/default.html` picks the saved choice (localStorage `theme`),

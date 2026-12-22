@@ -4,7 +4,7 @@
     python3 scripts/sql_sample.py 2026-12-15     # the 14 full days ending on this day (Dublin time)
 
 Writes assets/data/dublin-bikes/*.parquet and _data/sql_sample.json. Stops without changing anything if an hour is missing,
-so pick a stretch without an outage. Afterwards run scripts/make_charts.py (the Work page's bikes chart uses the same files).
+so pick a stretch without an outage. Afterwards check that the "What you should see" line for SQL in labs/index.md is still true.
 """
 import datetime, json, pathlib, shutil, sys, tempfile, urllib.request
 
