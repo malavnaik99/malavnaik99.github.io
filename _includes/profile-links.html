@@ -1,2 +1,3 @@
-{%- comment -%} One <li> per official profile in identity/identity.json (footer, Contact, About). rel="me" says each is Malav's own. {%- endcomment -%}
-{% for p in site.data.identity.profiles %}<li><a href="{{ p.url }}" {% if p.name == "YouTube" %}target="_blank" rel="me noopener" aria-label="Malav Naik on YouTube"{% else %}rel="me"{% endif %}>{{ p.name }}</a></li>{% endfor %}
+{%- comment -%} One <li> per official profile in identity/identity.json (footer, Contact, About). rel="me" says each is Malav's own.
+  Optional: only="LinkedIn,GitHub" shows just those. {%- endcomment -%}
+{% assign only = include.only | split: "," %}{% for p in site.data.identity.profiles %}{% if include.only == nil or only contains p.name %}<li><a href="{{ p.url }}" {% if p.name == "YouTube" %}target="_blank" rel="me noopener" aria-label="Malav Naik on YouTube"{% else %}rel="me"{% endif %}>{{ p.name }}</a></li>{% endif %}{% endfor %}

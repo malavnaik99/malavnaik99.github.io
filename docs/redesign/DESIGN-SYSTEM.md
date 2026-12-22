@@ -99,6 +99,11 @@ Classes prefixed `ps-`: `.ps-hero` (title, then the post's own photo and the aut
 (related project) and `.ps-start` (Start here, on /writing/). The contents list is `.st-toc` at the side on wide screens and
 the folded `.toc` below 1000px.
 
+## About (Phase 3)
+
+Classes prefixed `ab-`: `.ab-hero`, `.ab-build` (what I can build, on `.hm-list`), `.ab-path` (career, newest first),
+`.ab-rules` (how I work), `.ab-open` (the ink band) and `.ab-two` (education and profiles).
+
 ## Theme
 
 - One controller: the first script in `_layouts/default.html` picks the saved choice (localStorage `theme`),

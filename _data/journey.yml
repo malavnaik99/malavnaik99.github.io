@@ -1,11 +1,13 @@
 # Journey cards (home and About) and the résumé's Experience/Education read this one list, so they can't drift apart.
 # Real job titles only (docs/METRIC_SOURCES.md). start/end/org_line are used by the résumé only:
+# `story` is the longer text on the About page (Markdown).
 # month dates come from Malav's CV details (the site shows years), and the client is never named.
 - type: job
   when: "2015 – 2019"
   title: Data Analyst
   where: Bright Info Solutions, Ahmedabad
   text: Pulled data with SQL, cleaned it in Excel and Python, and built weekly reports.
+  story: "I pulled data with SQL, cleaned it in Excel and Python, and turned it into weekly reports, dashboards and automated scorecards. I agreed the KPIs with the business users who read them."
   start: { label: Oct 2015, iso: 2015-10 }
   end: { label: Jan 2019, iso: 2019-01 }
   org_line: Bright Info Solutions, Ahmedabad, India
@@ -18,6 +20,7 @@
   title: Data Analyst & ETL Developer
   where: S&P Global Market Intelligence
   text: SSIS pipelines over multi-million-record financial datasets, and an Azure SQL migration that cut infrastructure costs by about 25%.
+  story: "I built SSIS pipelines over multi-million-record financial datasets, designed data models for analytics, and built Power BI dashboards for non-technical users. I also helped move on-premise SQL Server databases to Azure SQL Managed Instance, which [cut infrastructure costs by about 25%](/blog/azure-sql-migration-25-percent/)."
   start: { label: Feb 2019, iso: 2019-02 }
   end: { label: Aug 2024, iso: 2024-08 }
   org_line: S&P Global Market Intelligence, India
@@ -32,6 +35,7 @@
   title: MSc Data Analytics
   where: National College of Ireland, Dublin
   text: Thesis on knowledge graphs and prompt engineering for personalised learning.
+  story: "I moved to Dublin to study machine learning, deep learning and generative AI. For my thesis I fine-tuned GPT-3.5 and combined it with a knowledge graph to recommend skills and learning paths. That project is [SkillBot](/projects/skillbot/), and I later built a small version that runs free in your browser."
   start: { label: Sept 2024, iso: 2024-09 }
   end: { label: Sept 2025, iso: 2025-09 }
   org_line: National College of Ireland, Dublin, Ireland
@@ -40,6 +44,7 @@
   title: Escalation Operations Analyst
   where: Accenture, Dublin
   text: Platform integrity work for a global technology client, analysing complex escalations with AI-assisted tools.
+  story: "I work with a global technology client on platform integrity, analysing complex escalations with AI-assisted tools, including LLM-driven case analysis and automated classification. It shows me what happens after a model has made its call, and where a person still has to decide. Outside that job, I design, build and run the projects on this site."
   start: { label: Mar 2026, iso: 2026-03 }
   org_line: Accenture – for a global technology client (Technology & Platform Operations, platform integrity), Dublin, Ireland
   bullets:

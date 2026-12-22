@@ -1,4 +1,7 @@
-<!-- Real job titles only (docs/METRIC_SOURCES.md). -->
-<ol class="journey">
-{% for j in site.data.journey %}  <li class="card"><p class="when">{{ j.when }}</p><h3>{{ j.title | escape }}</h3><p class="where">{{ j.where | escape }}</p><p>{{ j.text | escape }}</p></li>
-{% endfor %}</ol>
+{%- comment -%} The career on the About page, newest first, from _data/journey.yml. Real job titles only (docs/METRIC_SOURCES.md). {%- endcomment -%}
+<ol class="ab-path">
+{%- assign steps = site.data.journey | reverse %}
+{%- for j in steps %}
+  <li><p class="when">{{ j.when }}</p><div><h3>{{ j.title | escape }}</h3><p class="where">{{ j.where | escape }}</p>{{ j.story | markdownify }}</div></li>
+{%- endfor %}
+</ol>
