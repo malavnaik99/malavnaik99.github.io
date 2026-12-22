@@ -16,9 +16,9 @@ category: pipelines
 meta: "Open data · pandas · Kaggle"
 tagline: "Official Irish rents since 2008, in <em>one tidy table</em>."
 stats:
-  - { value: "201,912", label: "rents, 2008–2025" }
-  - { value: "437", label: "places: counties, towns and areas" }
-  - { value: "674,352", label: "rows in the raw official table" }
+  - { claim: rents, label: "rents, 2008–2025" }
+  - { claim: places, label: "places: counties, towns and areas" }
+  - { claim: raw, label: "rows in the raw official table" }
 try_url: "/rent/"
 try_label: "Try the rent tool"
 code_url: https://github.com/malavnaik99/irish-rents-dataset
@@ -57,9 +57,9 @@ facts:
   - { k: Stack, v: "Python, pandas, Kaggle, Hugging Face Datasets, GitHub Actions" }
   - { k: Data, v: "CSO table RIH02, Residential Tenancies Board (CC BY 4.0)" }
 results:
-  - { value: "201,912", label: "rents in one tidy table, 2008 to 2025" }
-  - { value: "437", label: "places: 26 counties, 36 towns and districts, 375 smaller areas" }
-  - { value: "17 of 26", label: "counties where new rents at least doubled in ten years" }
+  - { claim: rents, label: "rents in one tidy table, 2008 to 2025" }
+  - { claim: places, label: "places: 26 counties, 36 towns and districts, 375 smaller areas" }
+  - { claim: doubled, label: "counties where new rents at least doubled in ten years" }
 system:
   - { name: Download, text: "The official rent table, straight from the statistics office", when: "674,352 rows" }
   - { name: Trim, text: "Keep the readable labels, drop codes and columns that never change", when: "pandas" }

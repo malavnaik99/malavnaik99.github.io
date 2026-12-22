@@ -1,32 +1,32 @@
 ---
 title: "Dublin bikes + weather data pipeline"
-summary: "Collects every Dublinbikes station every 15 minutes, models it with dbt and DuckDB into a tested star schema, and feeds a live dashboard – for €0."
+summary: "Saves every Dublinbikes station every 15 minutes. Every hour, dbt and DuckDB model and test the data and refresh a live dashboard – for €0."
 problem: "The Dublinbikes feed only shows right now; questions about weather and time of day need history that can be trusted."
 approach: "A collector every 15 minutes, then an hourly dbt + DuckDB run into an incremental star schema with automatic data tests, and a GitHub Issue if the data goes stale."
-result: "Every station, every 15 minutes, modelled and tested into a live dashboard and public dataset, for €0."
+result: "Every station saved every 15 minutes, then modelled and tested every hour into a live dashboard and a public dataset, for €0."
 resume: "Saves every station every 15 minutes. Every hour, dbt and DuckDB rebuild a star schema and run automatic data tests, and a GitHub Issue opens if the data goes stale. Runs for €0. Python, dbt, DuckDB, Parquet, GitHub Actions."   # shown on /resume/ and in its PDF
 description: "A data pipeline by Malav Naik, Data & GenAI Engineer: a Python collector, a tested dbt and DuckDB star schema, and a live Dublinbikes dashboard."
 order: 2
 # Project row (home page and /work/)
-oneline: "Collects every Dublinbikes station every 15 minutes and models it with dbt and DuckDB into a tested star schema, for €0."
+oneline: "Saves every Dublinbikes station every 15 minutes; dbt and DuckDB model and test the data every hour, for €0."
 icon: /images/icons/dublin-bikes-pipeline.svg   # 64×64, same style as the others in images/icons/
 # Share preview (LinkedIn, X, messaging apps), made by scripts/make_og_images.py
-image: { path: /images/og/dublin-bikes-pipeline.png, width: 1200, height: 630, alt: "Dublin bikes + weather data pipeline: Every Dublinbikes station, every 15 minutes, tested. By Malav Naik, malavnaik.com" }
+image: { path: /images/og/dublin-bikes-pipeline.png, width: 1200, height: 630, alt: "Dublin bikes + weather data pipeline: Every Dublinbikes station, saved every 15 minutes and tested every hour. By Malav Naik, malavnaik.com" }
 category: pipelines
 meta: "Data pipeline · dbt · DuckDB"
 status: Live
-tagline: "Every Dublinbikes station, <em>every 15 minutes</em>, tested."
+tagline: "Every Dublinbikes station, saved <em>every 15 minutes</em> and tested every hour."
 stats:
-  - { pipeline: tests_total, label: "automatic data tests on every run" }   # read from the pipeline's run log at each deploy (_data/pipeline.json)
-  - { value: "15 min", label: "between snapshots of every station" }
-  - { value: "€0", label: "to run, on free tiers only" }
+  - { claim: tests, label: "automatic data tests, every hour" }   # read from the pipeline's run log at each deploy (_data/pipeline.json)
+  - { claim: interval, label: "between snapshots of every station" }
+  - { claim: cost, label: "to run, on free tiers only" }
 try_url: "/labs/#sql"
 code_url: https://github.com/malavnaik99/dublin-data-pipeline
 tech: [Python, GitHub Actions, dbt, DuckDB, Parquet, Hugging Face Datasets, GBFS, Met Éireann]
 # Dataset JSON-LD (see _includes/schema.html); points at the modelled tables on Hugging Face.
 dataset:
   name: "Dublin bikes and weather: hourly star schema"
-  description: "Every Dublinbikes station's bikes and free docks, collected every 15 minutes and joined with Met Éireann Dublin Airport weather, modelled with dbt and DuckDB into a tested star schema (fct_station_hour, dim_station, dim_hour) and published as Parquet."
+  description: "Every Dublinbikes station's bikes and free docks, collected every 15 minutes and joined with Met Éireann Dublin Airport weather, modelled every hour with dbt and DuckDB into a tested star schema (fct_station_hour, dim_station, dim_hour) and published as Parquet."
   url: https://huggingface.co/datasets/Malavnaik/dublin-bikes-weather-marts
   license: https://creativecommons.org/licenses/by/4.0/  # the dataset card's license (cc-by-4.0, set in transform.py of dublin-data-pipeline)
   place: "Dublin, Ireland"
@@ -41,7 +41,7 @@ faq:
   - q: "How often is the data collected?"
     a: "Every Dublinbikes station is recorded every 15 minutes, and the Dublin Airport weather once an hour. Every hour dbt updates the modelled tables."
   - q: "How do you know the data is correct?"
-    a: "Automatic data tests run every time: keys unique and never empty, every fact linked to its dimensions, counts never negative, freshness (newest data under 2 hours old) and volume (at least 75% of the expected snapshots in the last day). If the data goes over 2 hours old, an hourly check on this site opens a GitHub Issue that says what broke and how to fix it."
+    a: "Automatic data tests run every hour, each time the tables are rebuilt: keys unique and never empty, every fact linked to its dimensions, counts never negative, freshness (newest data under 2 hours old) and volume (at least 75% of the expected snapshots in the last day). If the data goes over 2 hours old, an hourly check on this site opens a GitHub Issue that says what broke and how to fix it."
   - q: "How much does the pipeline cost to run?"
     a: "€0. It runs on free tiers only: GitHub Actions for the jobs and Hugging Face for the data and dbt docs."
   - q: "Where can I see what the data shows?"
@@ -72,14 +72,16 @@ buttons:
   - { label: "dbt docs", url: "https://huggingface.co/spaces/Malavnaik/dublin-bikes-dbt-docs" }
 facts:
   - { k: Role, v: "Designed, built and run by Malav Naik" }   # confirmed by Malav, 22 Dec 2026
-  - { k: Running, v: "Since 16 October 2026" }
+  - { k: Collected, record: collection }   # these three lines come from _data/claims.yml
+  - { k: "Modelled, tested", record: transformation }
+  - { k: Covers, record: coverage }
   - { k: Stack, v: "Python, dbt, DuckDB, Parquet, GitHub Actions, Hugging Face" }
   - { k: Data, v: "Dublinbikes and Met Éireann, open data (CC BY 4.0)" }
-results:   # pipeline: read from the run log at each deploy (_data/pipeline.json)
-  - { pipeline: station_hours, label: "station-hours modelled, 16 October to", as_of: true }
-  - { pipeline: tests_passed, of: tests_total, label: "data tests passed on the run of", as_of: true }
-  - { value: "15 min", label: "between snapshots of every station" }
-  - { value: "€0", label: "a month, on free tiers only" }
+results:   # claim: a number in _data/claims.yml
+  - { claim: station_hours, label: "station-hours modelled, 16 October to", as_of: true }
+  - { claim: tests_passed, of: tests, label: "data tests passed on the run of", as_of: true }
+  - { claim: interval, label: "between snapshots of every station" }
+  - { claim: cost, label: "a month, on free tiers only" }
 system:
   - { name: Collect, text: "Every station's bikes and free docks, plus the Dublin Airport weather", when: "every 15 minutes" }
   - { name: Keep, text: "Raw Parquet files, split by date, only ever added", when: "Hugging Face" }
@@ -155,6 +157,15 @@ The star schema is small on purpose: `fct_station_hour` holds one row per statio
 The question I started with asked about bikes *free*, and that turned out to be the wrong measure. Most bikes are parked at any moment, so fewer trips barely move the total. Pickups are estimated from drops between snapshots, so they show what availability hides.
 
 The [Dublin Bikes statistics](/dublin-bikes/) page updates every month with the busiest stations, peak hours and the rain effect.
+
+### Live, saved or sample?
+
+| What you see | Data | How fresh |
+|---|---|---|
+| Live dashboard, below | The whole history, from 16 October 2026 | Live: updated after each hourly run |
+| Station map, below, and the map on the home page | The last 48 hours, as hourly averages | Live if under 2 hours old; otherwise the last saved snapshot, and it says so |
+| Map on the Work page | One hour | Saved when this site was last published |
+| SQL console, below and in Labs | {{ site.data.sql_sample.from_utc | date: "%-d" }} to {{ site.data.sql_sample.to_utc | date: "%-d %B %Y" }} | A fixed sample of past data |
 
 ### Live dashboard
 <div id="dash" aria-live="polite"><p class="muted">Loading the latest data…</p></div>

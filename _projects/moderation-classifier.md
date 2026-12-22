@@ -2,8 +2,8 @@
 title: "Content moderation classifier + fairness check"
 summary: "A toxicity classifier fine-tuned on 300,000 public comments and tested on 180,488 more, with review-queue thresholds, a prevalence estimate and a fairness check by identity group – plus a demo that runs in your browser."
 problem: "A single accuracy number can't say where to draw the line, how much lands on human reviewers, or whether a model is fair."
-approach: "Trained a TF-IDF baseline and fine-tuned DistilBERT on public comments (Civil Comments, 1.8 million in all), set two threshold policies, simulated a review queue and checked false-positive rates by identity group."
-result: "ROC-AUC 0.957; 36.6% of toxic comments auto-actioned at ≥ 90% precision; harmless comments wrongly flagged cut from 12.8% to 9.6%."
+approach: "Trained a TF-IDF baseline and fine-tuned DistilBERT on 300,000 public comments (from Civil Comments, which has 1.8 million), set two threshold policies, simulated a review queue and checked false-positive rates by identity group."
+result: "ROC-AUC 0.957; 36.6% of toxic comments auto-actioned at ≥ 90% precision; harmless comments wrongly flagged cut from 12.8% to 9.6%, among comments checked for identity."
 resume: "Fine-tuned DistilBERT on 300,000 public comments and tested it on 180,488 others: ROC-AUC 0.957, against 0.941 for a simple baseline. Checked false flags for 11 identity groups, which showed a gap the headline score hides. Python, PyTorch, scikit-learn, Hugging Face."   # shown on /resume/ and in its PDF
 description: "A DistilBERT content moderation classifier by Data & GenAI Engineer Malav Naik on Civil Comments, with threshold policies, a review queue and fairness checks."
 order: 1
@@ -16,9 +16,9 @@ category: genai
 meta: "Machine learning · DistilBERT · scikit-learn"
 tagline: "A toxicity classifier with a <em>fairness check</em> by identity group."
 stats:
-  - { value: "0.957", label: "ROC-AUC on 180,488 held-out comments" }
-  - { value: "36.6%", label: "of toxic comments auto-actioned at ≥ 90% precision" }
-  - { value: "9.6%", label: "of harmless comments wrongly flagged, down from 12.8% with the baseline" }
+  - { claim: rocauc, label: "ROC-AUC on 180,488 held-out comments" }
+  - { claim: auto_action, label: "of toxic comments auto-actioned at ≥ 90% precision" }
+  - { claim: false_flags, label: "of harmless comments wrongly flagged, among those checked for identity. Baseline: 12.8%" }
 try_url: "/labs/#sandbox-moderation"
 code_url: https://github.com/malavnaik99/moderation-classifier
 demo_url: https://huggingface.co/spaces/Malavnaik/moderation-classifier-demo
@@ -30,7 +30,7 @@ faq:
   - q: "What tools does it use?"
     a: "Python, scikit-learn for a simple TF-IDF and logistic regression baseline, and DistilBERT fine-tuned with PyTorch on Kaggle's free GPU. The model is published on Hugging Face, and a compressed ONNX copy runs in the browser with transformers.js."
   - q: "How well does it work?"
-    a: "On 180,488 held-out test comments it scores a ROC-AUC of 0.957 and auto-actions 36.6% of toxic comments at 90% precision or better. It wrongly flags 9.6% of harmless comments that mention an identity group, down from 12.8% with the baseline."
+    a: "On 180,488 held-out test comments it scores a ROC-AUC of 0.957 and auto-actions 36.6% of toxic comments at 90% precision or better. Among comments that raters checked for identity, it wrongly flags 9.6% of the harmless ones, down from 12.8% with the baseline."
   - q: "Is the model fair?"
     a: "It is fairer than the baseline for every identity group measured, but not fair enough: harmless comments that mention some groups are still flagged up to 3.7 times as often as average. The next step is more harmless training examples for those groups, with each group's false-positive rate tracked separately."
   - q: "Can I try it or see the code?"
@@ -51,10 +51,10 @@ facts:
   - { k: Stack, v: "Python, PyTorch, DistilBERT, scikit-learn, ONNX, transformers.js" }
   - { k: Data, v: "Civil Comments, 1.8 million news-site comments (CC0)" }
 results:
-  - { value: "0.957", label: "ROC-AUC on 180,488 unseen comments. The simple baseline scored 0.941" }
-  - { value: "36.6%", label: "of toxic comments caught automatically at 90% precision. Baseline: 30.9%" }
-  - { value: "9.6%", label: "of harmless comments that mention a group wrongly flagged. Baseline: 12.8%" }
-  - { value: "3.7×", label: "the average false-flag rate for the worst-affected group. This is the problem still open" }
+  - { claim: rocauc, label: "ROC-AUC on 180,488 unseen comments. The simple baseline scored 0.941" }
+  - { claim: auto_action, label: "of toxic comments caught automatically at 90% precision. Baseline: 30.9%" }
+  - { claim: false_flags, label: "of harmless comments wrongly flagged, among those checked for identity. Baseline: 12.8%" }
+  - { claim: worst_group, label: "the average false-flag rate for the worst-affected group. This is the problem still open" }
 system:
   - { name: Split, text: "80% to train, 10% to set thresholds, 10% to test, with a fixed random seed", when: "1.8 million comments" }
   - { name: Train, text: "A simple word-count baseline, and DistilBERT, which reads words in context", when: "free Kaggle GPU" }
@@ -88,6 +88,16 @@ Two models learn from the same public data and are measured the way a trust and 
 ## Decisions and trade-offs
 {% include study/decisions.html %}
 
+## Which data was used for what
+
+| Data | Comments | Used for |
+|---|---|---|
+| Whole dataset | 1.8 million | Nothing was trained on all of it |
+| Training, simple baseline | 1.4 million | Learning (80% of the dataset) |
+| Training, DistilBERT | **300,000** | Fine-tuning (a random part of those 1.4 million) |
+| Validation | about 180,000 | Choosing the two thresholds |
+| Test | **180,488** | Every result on this page |
+
 ## How it is tested
 - **Unseen comments.** Every result comes from 180,488 comments that neither model saw in training. The thresholds were chosen on a separate set.
 - **Repeated.** A second notebook scored the same test comments again with the published model and got the same ROC-AUC, 0.957.
@@ -102,7 +112,7 @@ On the test comments, of which 8.0% are toxic:
 | How well it ranks comments (ROC-AUC, 1 = perfect) | 0.941 | **0.957** |
 | Toxic comments auto-actioned at ≥ 90% precision | 30.9% | **36.6%** |
 | Comments sent to human review (to catch ~80% of toxic ones) | 10.7% | **8.5%** |
-| Harmless comments wrongly flagged (identity-annotated set) | 12.8% | **9.6%** |
+| Harmless comments wrongly flagged (all comments checked for identity) | 12.8% | **9.6%** |
 
 **Counting flags is a bad way to measure harm.** At the review threshold the model flags 11.7% of comments, but only 8.0% are toxic. A random sample of 1,000 comments estimates 7.4% (95% interval 5.9 to 9.2%), which contains the true figure.
 

@@ -15,7 +15,7 @@ category: automation
 meta: "Automation · Claude API · Gmail"
 tagline: "Claude drafts, <em>I decide</em>."
 stats:
-  - { value: "1 tap", label: "to approve a reply; the AI never sends by itself" }
+  - { claim: taps, label: "to approve a reply; the AI never sends by itself" }
 code_url: https://github.com/malavnaik99/telegram-approval-bots
 tech: [Python, Claude API, Gmail API, Telegram Bot API, Prompt engineering]
 # Questions, shown at the end of the page and as FAQPage schema (_includes/faq.html). Only facts already on this page.

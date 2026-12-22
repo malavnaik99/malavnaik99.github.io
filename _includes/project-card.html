@@ -4,7 +4,7 @@ editing that file updates the page. Params: project; size = main (flagship, with
 The id is the project's slug, so /work/#<slug> opens the page at this project (assets/work.js adds a short highlight).
 {%- endcomment -%}
 {%- assign p = include.project -%}{%- assign slug = p.url | split: "/" | last -%}{%- assign s = p.stats.first -%}
-{%- assign num = s.value | default: site.data.pipeline[s.pipeline] | default: site.data.automation[s.lab] -%}
+{%- capture num %}{% include fig.html slug=slug key=s.claim %}{% endcapture -%}
 {%- capture copy -%}<button class="wk-copy no-js-hide" type="button" data-copy-card aria-live="polite">Copy link<span class="sr-only"> to {{ p.title }}</span></button>{%- endcapture -%}
 {%- case include.size %}
 {%- when "main" %}

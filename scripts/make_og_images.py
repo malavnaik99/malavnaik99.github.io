@@ -190,8 +190,9 @@ def main():
     assert words == [[("a", "x")], [("b", "y"), (",", "x")], [("c", "x")]], words
     for p in projects:
         fm, slug = front_matter(p), p.stem
-        # Only a fixed number: numbers that update themselves (pipeline:, lab:) would make the picture go out of date.
-        stat = next((s for s in fm.get("stats") or [] if "value" in s), None)
+        # Only a fixed number: numbers that update themselves (`from:` in _data/claims.yml) would make the picture go out of date.
+        claims = yaml.safe_load((ROOT / "_data/claims.yml").read_text())["projects"][slug]["metrics"]
+        stat = next(({"value": claims[s["claim"]]["value"], "label": s["label"]} for s in fm.get("stats") or [] if claims[s["claim"]].get("value")), None)
         made.append((f"/projects/{slug}/",) + card(slug, fm["title"], fm.get("tagline") or fm["oneline"], stat, [slug], identity))
     for name, pg in PAGES.items():
         icons = [p.stem for p in projects] if pg["icons"] == "all" else pg["icons"]

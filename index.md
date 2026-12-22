@@ -43,7 +43,7 @@ description: "Malav Naik, Data & GenAI Engineer in Dublin, Ireland: tested data 
       <dl class="hm-facts">
         <div><dt>Problem</dt><dd>One accuracy number can't say where to draw the line, or whether a model is fair.</dd></div>
         <div><dt>Built</dt><dd>DistilBERT fine-tuned on 300,000 public comments, with two flagging policies and a false-flag check for each group.</dd></div>
-        <div><dt>Result</dt><dd>Harmless comments wrongly flagged fell from {{ groups.all.baseline }}% to {{ groups.all.model }}%. The gap between groups shrank but did not close.</dd></div>
+        <div><dt>Result</dt><dd>Among comments checked for identity, harmless ones wrongly flagged fell from {{ groups.all.baseline }}% to {{ groups.all.model }}%. The gap between groups shrank but did not close.</dd></div>
         <div><dt>Stack</dt><dd>Python, PyTorch, DistilBERT, scikit-learn, ONNX, transformers.js</dd></div>
       </dl>
       <p class="hm-links"><a href="{{ mod.url | relative_url }}">Read the case study</a> <a href="{{ '/labs/' | relative_url }}#lab-moderation">Try it in Labs</a> <a href="{{ mod.code_url }}">Code</a></p>
@@ -62,7 +62,7 @@ description: "Malav Naik, Data & GenAI Engineer in Dublin, Ireland: tested data 
       <dl class="hm-facts">
         <div><dt>Problem</dt><dd>The city's feed only shows the present, so there is no history to learn from.</dd></div>
         <div><dt>Built</dt><dd>A collector that saves every station every 15 minutes, and an hourly dbt run that models and tests the data.</dd></div>
-        <div><dt>Result</dt><dd>Open data anyone can query, with {{ tests }} tests on every run, on free tiers only.</dd></div>
+        <div><dt>Result</dt><dd>Open data anyone can query, with {{ tests }} tests every hour, on free tiers only.</dd></div>
         <div><dt>Stack</dt><dd>Python, GitHub Actions, dbt, DuckDB, Parquet, Hugging Face</dd></div>
       </dl>
       <p class="hm-links"><a href="{{ bikes.url | relative_url }}">Read the case study</a> <a href="{{ '/labs/' | relative_url }}#lab-sql">Query it in Labs</a> <a href="{{ bikes.code_url }}">Code</a></p>
@@ -109,7 +109,7 @@ description: "Malav Naik, Data & GenAI Engineer in Dublin, Ireland: tested data 
   <div><h2 id="more-title" class="hm-h3">Three more worth a look</h2><p class="hm-links"><a href="{{ '/work/' | relative_url }}">See all {{ site.projects | size }} projects</a></p></div>
   <ul class="hm-list">
     <li><div><h3><a href="{{ '/projects/skillbot/' | relative_url }}">SkillBot</a></h3><p>Type a job title, get the skills real ads ask for. My MSc project, rebuilt to run free in the browser.</p></div><p class="hm-figure"><b>48%</b> of suggestions in the real ad, tested on 1,167 ads</p></li>
-    <li><div><h3><a href="{{ '/projects/blog-automation-bot/' | relative_url }}">Automation Lab</a></h3><p>A bot that publishes my writing to my blog, DEV and LinkedIn every Monday, and only what I have fact-checked and approved.</p></div><p class="hm-figure"><b>{{ site.data.automation.posts_published }}</b> posts published, each approved first</p></li>
+    <li><div><h3><a href="{{ '/projects/blog-automation-bot/' | relative_url }}">Automation Lab</a></h3><p>A bot that publishes my writing to my blog, DEV and LinkedIn every Monday, and only what I have fact-checked and approved.</p></div><p class="hm-figure"><b>{{ site.data.automation.posts_published }}</b> articles published by the bot, each approved first</p></li>
     <li><div><h3><a href="{{ '/projects/irish-rents/' | relative_url }}">Irish rents, 2008 to 2025</a></h3><p>The official rent table, cleaned into one open dataset. The site checks for new figures every week.</p></div><p class="hm-figure"><b>201,912</b> rents for 437 places</p></li>
   </ul>
 </section>

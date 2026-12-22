@@ -17,9 +17,9 @@ status: Live
 tagline: "Bounce, aim, cook: <em>every level is a dish</em>."
 oneline: "Aim a pan, fire a stream of balls and knock the right ingredients into the pot before the food reaches the counter."
 stats:
-  - { value: "100", label: "levels, each one a dish" }
-  - { value: "10", label: "kitchens" }
-  - { value: "0", label: "lives to wait for" }
+  - { claim: levels, label: "levels, each one a dish" }
+  - { claim: kitchens, label: "kitchens" }
+  - { claim: lives, label: "lives to wait for" }
 screenshots:
   - { src: /images/projects/bounce-chef/bounce-chef-1.webp, width: 169, height: 298, alt: "Bounce Chef: balls smash rows of ingredient blocks with a 'Boom!' and 'Tasty!'. Caption: Smash the ingredients!" }
   - { src: /images/projects/bounce-chef/bounce-chef-2.webp, width: 169, height: 298, alt: "Bounce Chef: a 'Tomato Salad cooked!' screen with three stars. Caption: Cook 100 tasty dishes." }

@@ -18,9 +18,9 @@ category: tools
 meta: "Guide · Lead Finder · Official sources"
 tagline: "The India–EU trade deal, <em>in plain English</em>."
 stats:
-  - { value: "27", label: "official and well-known sources, each with steps" }
-  - { value: "11", label: "sectors in the Lead Finder" }
-  - { value: "336", label: "picker combinations tested" }
+  - { claim: sources, label: "official and well-known sources, each with steps" }
+  - { claim: sectors, label: "sectors in the Lead Finder" }
+  - { claim: choices, label: "picker combinations tested" }
 screenshots:
   - { src: /images/projects/india-eu-trade/india-eu-trade-1.webp, caption: "On a phone: the guide's opening screen.", width: 212, height: 374, alt: "India–EU Trade Deal guide on a phone: the heading India–EU Trade Deal: a new era of trade opportunities, a short summary saying the deal is signed but not in force yet, and the buttons Explore trade opportunities and Find buyers and suppliers." }
   - { src: /images/projects/india-eu-trade/india-eu-trade-2.webp, caption: "What changes for each sector: the duty today, the duty after, and when, with a link to the official source.", width: 212, height: 374, alt: "A sector card marked Negotiated, not in force, with duty bars: India's duty on EU machinery up to 44% to 0%, aircraft up to 11% to 0%, iron and steel up to 22% to 0%, for almost all products, each marked Phased." }

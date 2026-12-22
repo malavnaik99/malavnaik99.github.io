@@ -1,0 +1,18 @@
+{%- comment -%} "What the numbers mean" at the end of a case study: every number of the project in _data/claims.yml, with its meaning, period, method, source and check date. {%- endcomment -%}
+{%- assign P = site.data.claims.projects[page.slug] -%}
+{%- if P.metrics.size > 0 %}
+<section aria-labelledby="numbers">
+  <h2 id="numbers">What the numbers mean</h2>
+  {%- if P.collection %}
+  <p>Collecting and modelling run on separate schedules. <strong>Collected:</strong> {{ P.collection | downcase }}. <strong>Modelled and tested:</strong> {{ P.transformation | downcase }}. <strong>Covers:</strong> {{ P.coverage }}.</p>
+  {%- endif %}
+  <details class="st-numbers"><summary>{{ P.metrics.size }} number{% if P.metrics.size != 1 %}s{% endif %}, with where each comes from and how to check it</summary>
+  <ul>
+    {%- for pair in P.metrics %}{% assign mk = pair[0] %}{% assign m = pair[1] %}{% assign ev = m.evidence | default: P.evidence %}{% assign src = m.source | default: P.source %}{% assign how = m.method | default: P.method %}
+    <li><p><b>{% include fig.html slug=page.slug key=mk %}</b> {{ m.unit }} <span class="tag">{{ site.data.claims.kinds[m.kind] }}</span></p>
+      <p>{{ m.definition }}</p>
+      <dl><div><dt>Period</dt><dd>{{ m.period | default: P.period }}</dd></div><div><dt>Method</dt><dd>{{ how | markdownify | remove: "<p>" | remove: "</p>" | strip }}</dd></div><div><dt>Source</dt><dd>{{ src | markdownify | remove: "<p>" | remove: "</p>" | strip }}</dd></div><div><dt>Can you check it?</dt><dd>{{ site.data.claims.evidence[ev] }}. Last checked {{ m.checked | default: P.checked | date: "%-d %b %Y" }}</dd></div></dl></li>
+    {%- endfor %}
+  </ul></details>
+</section>
+{%- endif %}

@@ -16,8 +16,8 @@ category: genai
 meta: "LLMs · Knowledge graphs · MSc research"
 tagline: "From a job title to <em>the skills it needs</em>."
 stats:
-  - { value: "48%", label: "of suggested skills are in the real job ad" }
-  - { value: "1,167", label: "real job ads in the leave-one-out test" }
+  - { claim: precision, label: "of suggested skills are in the real job ad" }
+  - { claim: ads, label: "real job ads in the leave-one-out test" }
 try_url: "https://huggingface.co/spaces/Malavnaik/skillbot-skills-explorer"
 code_url: https://github.com/malavnaik99/SkillBot-AI-Driven-Personalized-Learning-Platform
 demo_url: https://huggingface.co/spaces/Malavnaik/skillbot-skills-explorer
@@ -51,9 +51,9 @@ facts:
   - { k: Stack, v: "Python, GPT-3.5, Neo4j (thesis); sentence-transformers, transformers.js (browser)" }
   - { k: Data, v: "1,167 public job ads, five job areas (CC BY-SA 4.0)" }
 results:
-  - { value: "48%", label: "of the browser version's suggested skills are in the real job ad" }
-  - { value: "31%", label: "before I cleaned the data. The model was not what held it back" }
-  - { value: "1,167", label: "job ads, each hidden once and guessed from its title" }
+  - { claim: precision, label: "of the browser version's suggested skills are in the real job ad" }
+  - { claim: before_cleaning, label: "before I cleaned the data. The model was not what held it back" }
+  - { claim: ads, label: "job ads, each hidden once and guessed from its title" }
 system:
   - { name: Keep, text: "Only the job title, its area and its skills from each ad", when: "1,167 ads" }
   - { name: Clean, text: "Merge skills spelled differently, such as SQL and sql", when: "5,774 to 4,984 skills" }

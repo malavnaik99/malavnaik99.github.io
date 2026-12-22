@@ -42,7 +42,7 @@ build:
     {%- for b in page.build %}{% assign p = site.projects | where: "slug", b.project | first %}{% assign s = p.stats.first %}
     <li><div><h3>{{ b.what }}</h3><p>{{ b.text }}</p><p class="ab-tools">{{ b.tools }}</p>
       <p class="wk-links"><a href="{{ p.url | relative_url }}">See it: {{ p.title }}</a>{% if b.also %}{% assign q = site.projects | where: "slug", b.also | first %} <a href="{{ q.url | relative_url }}">{{ q.title }}</a>{% endif %}</p></div>
-      <p class="hm-figure"><b>{{ s.value | default: site.data.pipeline[s.pipeline] | default: site.data.automation[s.lab] }}</b> {{ s.label }}</p></li>
+      <p class="hm-figure"><b>{% include fig.html slug=b.project key=s.claim %}</b> {{ s.label }}</p></li>
     {%- endfor %}
   </ul>
   <p>In my jobs I have also worked with SQL Server, SSIS, Azure SQL, Excel and Power BI. The <a href="{{ '/resume/' | relative_url }}#cv-skills">résumé</a> lists every tool.</p>
@@ -56,7 +56,7 @@ build:
 <section class="ab-sec" aria-labelledby="how">
   <h2 id="how">How I work</h2>
   <ul class="ab-rules">
-    <li><h3>Look behind the average</h3><p>My moderation model scored 0.957 overall. Checked group by group, it wrongly flagged 35.6% of harmless comments that mention Black people, against 9.6% across all groups. <a href="{{ '/projects/moderation-classifier/' | relative_url }}">The numbers</a></p></li>
+    <li><h3>Look behind the average</h3><p>My moderation model scored 0.957 overall. Checked group by group, it wrongly flagged 35.6% of harmless comments that mention Black people, against 9.6% across all comments checked for identity. <a href="{{ '/projects/moderation-classifier/' | relative_url }}">The numbers</a></p></li>
     <li><h3>Quote, don't generate</h3><p>When the exact words matter, show them. My search tool for the EU Digital Services Act returns the law's own text and never writes an answer. <a href="{{ '/projects/ask-the-dsa/' | relative_url }}">How it works</a></p></li>
     <li><h3>A person approves</h3><p>My Gmail assistant can draft a reply, but only my tap can send it. <a href="{{ '/projects/gmail-auto-reply/' | relative_url }}">Why I built it that way</a></p></li>
     <li><h3>Fail in the open</h3><p>In December my bike pipeline paused itself and about 400 snapshots were lost for good. I published the timeline, the cause and the fix. <a href="{{ '/projects/dublin-bikes-pipeline/' | relative_url }}#what-broke-and-what-changed">What broke</a></p></li>

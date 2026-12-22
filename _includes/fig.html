@@ -1,0 +1,3 @@
+{%- comment -%} One project number, read from _data/claims.yml. Params: slug (project), key (its name under `metrics`). A `from:` number comes from that live data file. {%- endcomment -%}
+{%- assign fig = site.data.claims.projects[include.slug].metrics[include.key] -%}
+{%- if fig.from -%}{%- assign v = site.data -%}{%- assign path = fig.from | split: "." -%}{%- for k in path -%}{%- assign v = v[k] -%}{%- endfor -%}{%- include num.html n=v -%}{%- else -%}{{ fig.value }}{%- endif -%}

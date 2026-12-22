@@ -21,7 +21,7 @@ image: { path: /images/og/labs.png, width: 1200, height: 630, alt: "Labs: three 
   <h2 id="lab-moderation">How strict should a comment filter be?</h2>
   <dl class="lb-guide">
     <div><dt>Try this</dt><dd>Press <b>auto-action (0.82)</b>, then <b>send to review (0.22)</b>. Watch the percentage for each group.</dd></div>
-    <div><dt>What you should see</dt><dd>The strict line makes almost no mistakes, but catches only 37% of toxic comments. The looser one catches 80%, and wrongly flags 35.6% of harmless comments that mention Black people.</dd></div>
+    <div><dt>What you should see</dt><dd>The strict line is right about 9 times in 10, but catches only 37% of toxic comments. The looser one catches 80%, and wrongly flags 35.6% of harmless comments that mention Black people.</dd></div>
   </dl>
   {% include sandbox-moderation.html labs=true %}
   <p class="lb-more"><a href="{{ '/projects/moderation-classifier/' | relative_url }}">Read the case study: content moderation classifier</a></p>

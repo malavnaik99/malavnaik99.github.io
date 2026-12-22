@@ -3,7 +3,7 @@ title: "Blog automation bot with a human check"
 summary: "Publishes only the posts I've fact-checked and approved, to my blog, DEV and LinkedIn every Monday – running for free on GitHub Actions."
 problem: "Cross-posting by hand to four sites is slow, but nothing should go public under my name without me seeing it first."
 approach: "A Python bot on GitHub Actions that publishes only posts I've marked ready, and reports every step on Telegram."
-result: "Posts go to the blog, DEV and LinkedIn in about a minute of my time, on GitHub's free tier."
+result: "Posts go to the blog, DEV and LinkedIn every Monday with no copying by hand, on GitHub's free tier."
 resume: "Publishes only the articles I have checked and approved, to three sites every Monday, and never posts the same one twice. Python, GitHub Actions, Telegram, DEV and LinkedIn APIs."   # shown on /resume/ and in its PDF
 description: "A Python bot by Data & GenAI Engineer Malav Naik that publishes approved blog posts to the blog, DEV and LinkedIn every Monday and reports on Telegram."
 order: 6
@@ -17,8 +17,8 @@ meta: "Automation · GitHub Actions · Telegram"
 status: Live
 tagline: "Nothing goes public <em>until I approve it</em>."
 stats:
-  - { lab: posts_published, label: "posts published, each approved first" }   # _data/automation.json
-  - { lab: posts_queued, label: "approved posts in the queue" }
+  - { claim: published, label: "articles published by the bot, each approved first" }
+  - { claim: queued, label: "approved posts in the queue" }
 try_url: "/projects/blog-automation-bot/#sandbox-automation"
 try_label: "Watch the flow"
 code_url: https://github.com/malavnaik99/telegram-approval-bots
@@ -48,10 +48,10 @@ facts:
   - { k: Running, v: "Since October 2026" }
   - { k: Stack, v: "Python, GitHub Actions, Telegram, DEV and LinkedIn APIs, Jekyll" }
   - { k: Cost, v: "€0, on GitHub's free tier" }
-results:   # lab: numbers the bot writes itself after every post (_data/automation.json)
-  - { lab: posts_published, label: "posts published, each approved first" }
-  - { lab: posts_queued, label: "approved posts waiting in the queue" }
-  - { value: "30 sec", label: "of my time per post, for the one site without a way in for robots" }
+results:   # claim: a number in _data/claims.yml
+  - { claim: published, label: "articles published by the bot, each approved first" }
+  - { claim: queued, label: "approved posts waiting in the queue" }
+  - { claim: sites, label: "sites it posts to by itself: this blog, DEV and LinkedIn" }
 system:
   - { name: Approve, text: "I fact-check a post and mark it ready. An open question keeps it out", when: "any time" }
   - { name: Pick, text: "The next two approved posts in the queue", when: "Mondays from 9:00" }

@@ -1,0 +1,261 @@
+# Every number the site states about a project, in one place. Pages read their headline figures from here, and
+# scripts/claims_check.py (every deploy) stops if a project page, the home page, Labs, About or the résumé states a number that isn't.
+#
+# To change a number: change it here, run `python3 scripts/claims_check.py`, and it lists every page that still says the old one.
+#
+# A project:  name, evidence, source, period, method, checked   (its metrics use these unless they set their own)
+#             collection / transformation: how often data is collected, and how often it is modelled. Never one phrase for both.
+# A metric:   value       as shown (or `from: pipeline.tests_total` / `automation.posts_published`: read from that live data file)
+#             unit        what is counted
+#             kind        one of KINDS below
+#             definition  what the number means, in one plain sentence (shown on the case study under "What the numbers mean")
+#             also        other numbers the same source supports (comparisons, a table's cells)
+#             n           plain number, for the sizes that `sizes:` compares
+#             needs_owner true while only Malav can confirm it (a reminder in the deploy log, never a failure)
+kinds:   # what sort of number it is, in the words the pages use
+  dataset: Whole dataset
+  training: Used for training
+  validation: Used to set thresholds
+  test: Used for testing
+  result: Measured result
+  live: Live, read from the running system
+  sample: Fixed sample of past data
+  design: How it is built
+  career: From my career, stated by me
+evidence:   # how far someone else can check it
+  rerun: Anyone can run the public code again
+  recount: This site recounts it from the saved results before every publish
+  live: Read from the running system's own log at every publish
+  official: Copied from an official file
+  report: Stated in a published report; can only be checked there
+  listing: From the app's Google Play listing
+  owner: Stated by Malav
+
+projects:
+  moderation-classifier:
+    name: Content moderation classifier + fairness check
+    dataset: "[Civil Comments](https://www.kaggle.com/competitions/jigsaw-unintended-bias-in-toxicity-classification) (CC0)"
+    evidence: rerun
+    period: Comments posted from 2015 to 2017; model trained in October 2026
+    method: Scored once on the test comments, which neither model saw in training
+    source: "[Kaggle notebook](https://www.kaggle.com/code/malavnaik/moderation-classifier-civil-comments), final run v10, and the [model card](https://huggingface.co/Malavnaik/civil-comments-distilbert-moderation)"
+    checked: 2026-12-22
+    sizes: { total: dataset, parts: [baseline_training, validation, test], within: { training: baseline_training } }
+    metrics:
+      dataset: { value: "1.8 million", n: 1800000, unit: comments, kind: dataset, definition: "All comments in the Civil Comments dataset. Neither model was trained on all of them.", method: "Counted by the notebook before the split" }
+      baseline_training: { value: "1.4 million", n: 1440000, unit: comments, kind: training, definition: "What the simple baseline learned from: the 80% of the dataset kept for training.", method: "80% split, fixed random seed", also: ["80%", "10%"] }
+      training: { value: "300,000", n: 300000, unit: comments, kind: training, definition: "What DistilBERT was fine-tuned on: a random part of the training comments, one pass, the limit of the free GPU.", method: "Random sample, fixed random seed" }
+      validation: { value: "180,000", n: 180000, unit: "comments, about", kind: validation, definition: "The 10% used only to choose the two thresholds. The exact count isn't in the published output, so it is given as about 180,000.", method: "10% split, fixed random seed" }
+      test: { value: "180,488", n: 180488, unit: comments, kind: test, definition: "The 10% that neither model saw until the final score. 8.0% of them are toxic.", method: "10% split, fixed random seed", source: "`assets/data/moderation-sweep.json`", evidence: recount, also: ["8.0%"] }
+      rocauc:
+        value: "0.957"
+        unit: ROC-AUC
+        kind: result
+        evidence: recount
+        definition: "Shown one toxic and one harmless comment, how often the model gives the toxic one the higher score. 0.5 is guessing, 1 is perfect. The baseline scored 0.941."
+        data: "Civil Comments (public, CC0): 180,488 held-out test comments, 8.0% toxic, which the model never saw in training"
+        source: "The [Kaggle notebook](https://www.kaggle.com/code/malavnaik/moderation-classifier-civil-comments), final run v10 (DistilBERT)"
+        method: "Re-scoring the same test comments for the threshold sweep reproduced ROC-AUC 0.9574 (`assets/data/moderation-sweep.json`)"
+        also: ["0.941", "0.95", "0.9574"]
+      auto_action: { value: "36.6%", unit: of toxic test comments, kind: result, definition: "The share of toxic comments the model catches by itself at the strict threshold, chosen so that at least 90 of every 100 flags are right. On the test comments 91 of 100 were. Baseline: 30.9%.", also: ["30.9%", "90%", "37%", "91%"] }
+      thresholds: { value: "0.82", unit: "and 0.22, the two thresholds", kind: validation, definition: "Scores from which the model acts alone (0.82) or sends a comment to a person (0.22), chosen on the validation comments. Labs shows every threshold from 0.02 to 0.98.", method: "Chosen for 90% precision and 80% recall on the validation comments", source: "`assets/data/moderation-sweep.json`", evidence: recount, also: ["0.2192", "0.1", "1.0"] }
+      false_flags: { value: "9.6%", unit: "of harmless comments checked for identity", kind: result, definition: "Harmless comments sent to review by mistake, out of every test comment that raters had checked for mentions of identity groups, including those that mention none. Baseline: 12.8%.", also: ["12.8%", "13%"] }
+      worst_group: { value: "3.7×", unit: "the average", kind: result, definition: "35.6% of harmless comments that mention Black people are flagged, divided by the 9.6% average. The model card rounds two baseline figures twice and shows 49.5% and 29.5%; the exact shares give 49.6% and 29.6%.", source: "`_data/moderation_groups.json`", also: ["49.6%", "35.6%", "44.3%", "31.0%", "38.6%", "29.9%", "37.2%", "25.8%", "31.6%", "24.5%", "29.6%", "24.0%", "23.8%", "16.0%", "20.9%", "14.6%", "19.7%", "14.0%", "14.2%", "8.8%", "12.4%", "8.2%", "50%", "200"] }
+      review_load: { value: "8.5%", unit: of test comments, kind: result, definition: "Comments a person would have to review so that about 80% of the toxic ones are caught. Baseline: 10.7%. The model flags 11.7% in all, and 46 of every 100 flags are harmless.", also: ["10.7%", "11.7%"] }
+      prevalence: { value: "7.4%", unit: of comments estimated toxic, kind: result, definition: "Toxic share estimated from a random sample of 1,000 test comments, with a 95% range of 5.9 to 9.2%. The true share is 8.0%.", also: ["1,000", "95%", "5.9", "9.2%"] }
+      competition: { value: "0.915", unit: bias-aware score, kind: result, evidence: report, definition: "A late submission to the original Kaggle competition, which is closed, so it has no ranking." }
+      browser_copy: { value: "97.2%", unit: same decisions, kind: result, definition: "How often the compressed browser model makes the same decision as the full one, on 2,000 test comments. It differs on 2.8%.", also: ["2,000", "2.8%", "67 MB", "70 MB"] }
+
+  dublin-bikes-pipeline:
+    name: Dublin bikes + weather data pipeline
+    dataset: "[Dublinbikes GBFS feed](https://api.cyclocity.fr/contracts/dublin/gbfs/v3/gbfs.json) and Met Éireann weather at Dublin Airport (CC BY 4.0)"
+    collection: Every 15 minutes
+    transformation: Every hour (dbt, with its tests)
+    coverage: "16 October 2026 to now, with gaps from 16 to 21 December"
+    evidence: live
+    period: From 16 October 2026 to the last hourly run before this page was published
+    method: Counted by the pipeline itself on every hourly run
+    source: "The pipeline's [run log](https://huggingface.co/datasets/Malavnaik/dublin-bikes-weather-marts/blob/main/run_log.json)"
+    checked: 2026-12-22
+    metrics:
+      tests:
+        from: pipeline.tests_total
+        unit: tests
+        kind: live
+        definition: "Automatic data tests that run every hour, each time dbt rebuilds the tables."
+        data: "The Dublin bikes star schema: `fct_station_hour` with `dim_station` and `dim_hour`, built by dbt in DuckDB"
+        source: "The dbt tests in [malavnaik99/dublin-data-pipeline](https://github.com/malavnaik99/dublin-data-pipeline), described on the [case study](/projects/dublin-bikes-pipeline/), step 3"
+        method: "Counted from the pipeline's own run log: keys unique and never empty, every fact linked to its dimensions, counts never negative, freshness (newest data under 2 hours old) and volume (at least 75% of the expected snapshots in the last day)"
+        also: ["75%"]
+      tests_passed: { from: pipeline.tests_passed, unit: tests, kind: live, definition: "Tests that passed on the last hourly run before this page was published." }
+      station_hours: { from: pipeline.station_hours, unit: rows, kind: live, definition: "Rows in the main table: one station for one hour." }
+      interval: { value: "15 min", unit: between snapshots, kind: design, evidence: rerun, definition: "How often every station is saved. Modelling and testing are separate, and run every hour.", method: "A full day has about 96 snapshots; 14 and 15 December had 97", source: "[ingest.yml](https://github.com/malavnaik99/dublin-data-pipeline/blob/main/.github/workflows/ingest.yml), started by a free outside timer" }
+      cost: { value: "€0", unit: a month, kind: design, evidence: rerun, definition: "Only free tiers: GitHub Actions on a public repository, Hugging Face datasets and cron-job.org.", method: "No paid service in the code", source: "[The repository](https://github.com/malavnaik99/dublin-data-pipeline)" }
+      stations: { value: "114", unit: stations, kind: live, definition: "Stations in the tables. The city's feed lists 115, one of them a placeholder that is left out. Maps and rankings show 113, because one real station reports no docks.", source: "`assets/data/dublin-bikes/dim_station.parquet`", also: ["115", "113"] }
+      sql_sample: { from: sql_sample.rows.fct_station_hour, unit: station-hours, kind: sample, evidence: rerun, definition: "The SQL console holds a fixed sample: every station from 2 to 15 December 2026, the last full days before the outage. It isn't live.", period: 2 to 15 December 2026, method: "Cut from the published tables by `scripts/sql_sample.py`", source: "`_data/sql_sample.json`", also: ["10 MB"] }
+      rain: { value: "14.1%", unit: fewer pickups in rain, kind: result, evidence: rerun, definition: "Estimated pickups in the rainy hours of November 2026 against dry hours, matched by hour of day and weekday or weekend. Docks holding a bike barely change: 37.1% dry, 37.2% rainy.", period: November 2026, method: "96 rainy and 430 dry hours, by `scripts/bikes_report.py`", source: "`_data/bikes/2026-11.json`", also: ["37.1%", "37.2%", "100"] }
+      lost: { value: "400", unit: "snapshots lost, about", kind: result, definition: "Snapshots missing after the outage of 16 to 21 December 2026: 576 expected, 173 saved. They can't be recovered.", period: 16 to 21 December 2026, method: "Snapshots per day for one station, against 96 a day", source: "The [published tables](https://huggingface.co/datasets/Malavnaik/dublin-bikes-weather-marts)", evidence: rerun, also: ["576", "173"] }
+
+  ask-the-dsa:
+    name: Ask the EU Digital Services Act
+    dataset: "Regulation (EU) 2022/2065, official English text from [EUR-Lex](https://eur-lex.europa.eu/eli/reg/2022/2065/oj/eng)"
+    evidence: rerun
+    period: Text saved on 21 October 2026; tested in October 2026
+    method: "25 hand-written questions, each with the article that answers it, written before any search was built"
+    source: "The evaluation in [malavnaik99/eu-dsa-search](https://github.com/malavnaik99/eu-dsa-search)"
+    checked: 2026-12-22
+    metrics:
+      top3:
+        value: "84%"
+        unit: of 25 test questions
+        kind: result
+        evidence: recount
+        definition: "How often the right article was in the first three results, for search by meaning. Keyword search: 68%. Both combined: 80%. With 25 questions the 95% range runs from 65 to 94%."
+        data: "25 test questions about the EU Digital Services Act, over the official text from [EUR-Lex](https://eur-lex.europa.eu/eli/reg/2022/2065/oj/eng)"
+        source: "The evaluation in [malavnaik99/eu-dsa-search](https://github.com/malavnaik99/eu-dsa-search); its saved results are `assets/data/dsa-examples.json`"
+        method: "Vector search put the right article in the top 3 for 21 of 25 questions (84%); this site recounts it from the saved results before every publish (`scripts/make_receipts.py`)"
+        also: ["68%", "80%", "94%", "95%"]
+      browser: { value: "72%", unit: of 25 test questions, kind: result, definition: "The same test for the smaller model that runs in the browser. Run again in December 2026 with newer software, it scored 76%.", also: ["76%", "23 MB", "25 MB"] }
+      other_ranks: { value: "56%", unit: right article first, kind: result, definition: "Best score for putting the right article first, by the combined search. Meaning alone: 52%. Keywords alone: 48%. The table on this page also has the top five and MRR.", also: ["52%", "48%", "72%", "92%", "84%", "0.599", "0.675", "0.701"] }
+      passages: { value: "482", unit: passages searched, kind: dataset, definition: "Pieces the 93 articles are split into. The open dataset has 638, because it adds the 156 recitals.", method: "Counted by `build_corpus.py` and checked by its tests", also: ["638", "156", "1,200", "200"] }
+      articles: { value: "93", unit: articles, kind: dataset, definition: "Articles in the law." }
+      questions: { value: "25", unit: questions, kind: test, evidence: recount, definition: "Hand-written test questions. A small test: one question is worth 4 points." }
+      generated: { value: "0", unit: answers written by AI, kind: design, definition: "The tool only quotes the law. No text is generated.", method: "By design: there is no generation step in the code" }
+
+  skillbot:
+    name: SkillBot
+    dataset: "1,167 public job ads: [job-skill-set](https://huggingface.co/datasets/batuhanmtl/job-skill-set) (CC BY-SA 4.0)"
+    evidence: rerun
+    period: Browser version built and tested in October 2026
+    method: "Leave-one-out: each ad hidden in turn, 10 skills suggested from its title alone, then compared with the ad"
+    source: "`skills-explorer/` in the [project's repository](https://github.com/malavnaik99/SkillBot-AI-Driven-Personalized-Learning-Platform)"
+    checked: 2026-12-22
+    metrics:
+      precision: { value: "48%", unit: of suggested skills, kind: result, definition: "Suggested skills that were really in the hidden job ad, for the browser version. Simply listing the area's most common skills gives 47%. It is slightly optimistic, because the settings were chosen with the same test.", also: ["47%", "28%"] }
+      before_cleaning: { value: "31%", unit: of suggested skills, kind: result, definition: "The same test before skills spelled differently were merged." }
+      ads: { value: "1,167", unit: job ads, kind: test, definition: "Every ad in the dataset, each tested once.", also: ["5,774", "4,984", "25 MB"] }
+      thesis: { value: "87%", unit: recommendation accuracy, kind: result, evidence: report, definition: "A different system and a different test: the full MSc chatbot, in a study with 50 participants. It can't be compared with 48%.", period: MSc thesis, 2025, method: "Reported in the thesis; the full system's code isn't public", source: "[MSc thesis](https://norma.ncirl.ie/9439/)", also: ["84%", "2.3 million", "15,000", "86/100"] }
+
+  irish-rents:
+    name: Irish rents 2008–2025
+    dataset: "CSO table [RIH02](https://data.cso.ie/table/RIH02), RTB Average Monthly Rent Report (CC BY 4.0)"
+    evidence: rerun
+    period: First half of 2008 to second half of 2025
+    method: "`clean.py` in the repository; the same rows come out on GitHub Actions and on Kaggle"
+    source: "[malavnaik99/irish-rents-dataset](https://github.com/malavnaik99/irish-rents-dataset)"
+    checked: 2026-12-22
+    metrics:
+      rents: { value: "201,912", unit: average rents, kind: dataset, definition: "Rows that have a rent, after cleaning: one place, half-year, home size and type each." }
+      raw: { value: "674,352", unit: rows, kind: dataset, definition: "Rows in the official table before cleaning. 70% have no figure.", also: ["70%"] }
+      places: { value: "437", unit: places, kind: dataset, definition: "26 counties, 36 towns, cities and Dublin postal districts, and 375 smaller areas.", also: ["375"] }
+      limits: { value: "€20,000", unit: a month, kind: design, definition: "The cleaning stops if any rent is outside €50 to €20,000.", also: ["€50"] }
+      doubled: { value: "17 of 26", unit: counties, kind: result, definition: "Counties where the average new rent at least doubled from late 2015 to late 2025. The county rents quoted on this page come from the same table.", method: "Counted again from `data/rent/rents.json` on 22 December 2026", also: ["156%", "146%", "133%", "67%", "€1,325", "€1,004", "€2,162", "€1,739", "€1,719", "€992", "€1,010", "€1,034"] }
+
+  india-eu-trade:
+    name: India–EU Trade Deal guide
+    evidence: recount
+    period: As published today
+    method: Counted from the guide's data files before every publish
+    source: "`_data/india_eu_trade/sources.json`"
+    checked: 2026-12-22
+    metrics:
+      sources: { value: "27", unit: sources, kind: dataset, definition: "Places to find partners or trade fairs in the Lead Finder, each with its steps and link." }
+      sectors: { value: "11", unit: sectors, kind: design, definition: "Sectors a visitor can pick in the Lead Finder." }
+      choices: { value: "336", unit: combinations, kind: test, definition: "Every combination of picks in the Lead Finder, tested before every publish.", method: "`scripts/trade_finder_test.js`", source: "`scripts/trade_finder_test.js`" }
+      duties: { value: "44%", unit: import duty, kind: dataset, evidence: official, definition: "The duty rates quoted on this page are the official ones in the guide's data, each with its source there.", source: "`_data/india_eu_trade/sectors.json`", also: ["0%", "11%", "12%", "22%"] }
+      lighthouse: { value: "98", unit: of 100, kind: result, evidence: rerun, definition: "Google Lighthouse mobile scores of the live guide: performance 98, accessibility 100, best practices 96, SEO 100.", period: 18 December 2026, method: "Lighthouse 12.8, lowest of two runs", source: "`india-eu-trade/README.md`", also: ["96", "100"] }
+
+  blog-automation-bot:
+    name: Blog automation bot
+    evidence: live
+    period: From 15 October 2026 to the bot's last post
+    method: Written by the bot itself after every post
+    source: "`_data/automation.json`"
+    checked: 2026-12-22
+    metrics:
+      published: { from: automation.posts_published, unit: articles, kind: live, definition: "Articles the bot has published on this blog, each approved by me first. Articles I added by hand aren't counted, so the Writing page lists more." }
+      queued: { from: automation.posts_queued, unit: articles, kind: live, definition: "Approved articles waiting for their Monday." }
+      sites: { value: "3", unit: sites, kind: design, definition: "Sites it posts to by itself: this blog, DEV and LinkedIn. Medium has no official way in, so I import those by hand." }
+      cost: { value: "€0", unit: a month, kind: design, definition: "It runs on GitHub's free tier, with no server." }
+
+  gmail-auto-reply:
+    name: Gmail auto-reply with Telegram approval
+    evidence: rerun
+    period: Built in October 2026
+    method: Read in the code
+    source: "`autoreply.py` in [telegram-approval-bots](https://github.com/malavnaik99/telegram-approval-bots)"
+    checked: 2026-12-22
+    metrics:
+      taps: { value: "1 tap", unit: per reply, kind: design, definition: "What it takes to send a drafted reply. Without that tap, nothing is sent." }
+
+  permits-2025:
+    name: Employment Permits 2025 dashboard
+    evidence: official
+    period: January to December 2025
+    method: "Copied from the Department's files; both add up to the same total"
+    source: "[Permits by sector 2025](https://enterprise.gov.ie/en/publications/publication-files/permits-by-sector-2025.xlsx) and `permits-issued-to-companies-2025.xlsx`, Department of Enterprise"
+    checked: 2026-12-22
+    metrics:
+      permits: { value: "31,044", unit: permits, kind: dataset, definition: "Employment permits issued in Ireland in 2025." }
+      companies: { value: "8,330", unit: companies, kind: dataset, definition: "Companies that were issued at least one permit." }
+      health: { value: "25.6%", unit: of permits, kind: dataset, definition: "Share that went to health and social work, the largest sector." }
+      it: { value: "11.7%", unit: of permits, kind: dataset, definition: "Share that went to IT and communication. The first version guessed sectors from company names and wrongly showed 52.8% (and 22.2% for health).", also: ["52.8%", "22.2%"] }
+
+  through-the-hatch:
+    name: Through the Hatch
+    evidence: listing
+    period: As listed in December 2026
+    method: Read on the listing
+    source: "[Google Play](https://play.google.com/store/apps/details?id=game.throughthehatch)"
+    checked: 2026-12-02
+    metrics:
+      rooms: { value: "32", unit: rooms, kind: design, definition: "Rooms to escape." }
+      houses: { value: "4", unit: houses, kind: design, definition: "Houses the rooms are grouped into." }
+      ads: { value: "0", unit: forced ads, kind: design, definition: "Every room can be finished without watching an ad." }
+
+  bounce-chef:
+    name: Bounce Chef
+    evidence: listing
+    period: As listed in December 2026
+    method: Read on the listing
+    source: "[Google Play](https://play.google.com/store/apps/details?id=game.bouncechef)"
+    checked: 2026-12-02
+    metrics:
+      levels: { value: "100", unit: levels, kind: design, definition: "Levels, each one a dish." }
+      kitchens: { value: "10", unit: kitchens, kind: design, definition: "Kitchens the levels are grouped into." }
+      lives: { value: "0", unit: lives to wait for, kind: design, definition: "The game has no lives that run out." }
+
+  last-trail:
+    name: Last Trail
+    evidence: listing
+    period: As listed in December 2026
+    method: Read on the listing
+    source: "[Google Play](https://play.google.com/store/apps/details?id=game.lasttrail)"
+    checked: 2026-12-02
+    metrics:
+      levels: { value: "25", unit: levels per world, kind: design, definition: "Levels in each world, ending in a boss level." }
+      balls: { value: "12", unit: balls, kind: design, definition: "Balls to unlock." }
+      fingers: { value: "1", unit: finger, kind: design, definition: "The whole game is played with one finger." }
+
+  cadentiq:
+    name: Cadentiq
+    evidence: listing
+    period: As listed in December 2026
+    method: Read on the listing
+    source: "[Google Play](https://play.google.com/store/apps/details?id=com.cadentiq.app)"
+    checked: 2026-12-02
+    metrics: {}   # the page states no numbers
+
+# Numbers about Malav's jobs, on the résumé, About and the home page. No public evidence exists, so they rest on his word.
+career:
+  years: { value: "10 years", unit: "in data, about", kind: career, definition: "October 2015 to August 2024 in two jobs, and since March 2026 in the current one.", source: "`_data/journey.yml`", checked: 2026-12-22 }
+  azure_cost: { value: "25%", unit: "lower infrastructure costs, about", kind: career, definition: "Effect of moving on-premise SQL Server databases to Azure SQL at S&P Global Market Intelligence.", source: Malav's résumé, checked: 2026-12-22, needs_owner: true }
+  accenture: { value: "15+", unit: categories, kind: career, definition: "Case categories, concurrent cases (30+), business functions (6) and operations centres (3) in the current job.", source: Malav's résumé, checked: 2026-12-22, also: ["30+", "6", "3"], needs_owner: true }
+
+# Wording that has been wrong before. `say` is what to write instead.
+never:
+  - { match: "trained on (the |all )?1\\.8", say: "DistilBERT was fine-tuned on 300,000 comments; 1.8 million is the whole dataset." }
+  - { match: "every 15 minutes, (modelled|tested)", say: "Saved every 15 minutes, then modelled and tested every hour." }
+  - { match: "daily dbt|dbt (runs|run) (daily|every (day|morning))", say: "dbt runs every hour." }
+  - { match: "(9\\.6|12\\.8)% of harmless comments that mention", say: "9.6% covers every comment checked for identity, not only those that mention a group." }
+  - { match: "auto-actions? .{0,20}almost no mistakes|strict line makes almost no mistakes", say: "About 9 in 100 of the strict line's flags are wrong." }

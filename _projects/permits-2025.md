@@ -15,7 +15,7 @@ category: tools
 meta: "Dashboard · Chart.js · 2025 data"
 tagline: "Who sponsors work permits in Ireland, <em>and when</em>."
 stats:
-  - { value: "31,044", label: "permits in the official 2025 data" }
+  - { claim: permits, label: "permits in the official 2025 data" }
 try_url: "/permits-2025/"
 try_label: "Open the dashboard"
 demo_url: /permits-2025/
@@ -45,9 +45,9 @@ facts:
   - { k: Stack, v: "Chart.js, JavaScript, Excel" }
   - { k: Data, v: "Department of Enterprise, permits by company and by sector" }
 results:
-  - { value: "31,044", label: "permits issued in 2025, to 8,330 companies" }
-  - { value: "25.6%", label: "went to health and social work, the largest sector" }
-  - { value: "11.7%", label: "went to IT and communication, the second largest" }
+  - { claim: permits, label: "permits issued in 2025, to 8,330 companies" }
+  - { claim: health, label: "went to health and social work, the largest sector" }
+  - { claim: it, label: "went to IT and communication, the second largest" }
 
 ---
 ## Who actually sponsors work permits?

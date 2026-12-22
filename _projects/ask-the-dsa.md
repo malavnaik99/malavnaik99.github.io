@@ -16,9 +16,9 @@ category: genai
 meta: "Semantic search · sentence-transformers · BM25"
 tagline: "Ask in plain English, get <em>the law's own words</em> back."
 stats:
-  - { value: "84%", label: "of test questions with the right article in the top 3" }
-  - { value: "482", label: "chunks of the official text searched" }
-  - { value: "25", label: "hand-written test questions" }
+  - { claim: top3, label: "of test questions with the right article in the top 3" }
+  - { claim: passages, label: "chunks of the official text searched" }
+  - { claim: questions, label: "hand-written test questions" }
 try_url: "/labs/#sandbox-dsa"
 code_url: https://github.com/malavnaik99/eu-dsa-search
 demo_url: https://huggingface.co/spaces/Malavnaik/ask-the-dsa
@@ -51,10 +51,10 @@ facts:
   - { k: Stack, v: "Python, BeautifulSoup, BM25, sentence-transformers, transformers.js" }
   - { k: Data, v: "Regulation (EU) 2022/2065, the official text (EUR-Lex)" }
 results:
-  - { value: "84%", label: "of 25 test questions had the right article in the top three. Keyword search: 68%" }
-  - { value: "72%", label: "for the smaller model that runs free in the browser" }
-  - { value: "93", label: "articles, split into 482 searchable pieces that keep their number and link" }
-  - { value: "0", label: "answers written by AI. It only quotes the law" }
+  - { claim: top3, label: "of 25 test questions had the right article in the top three. Keyword search: 68%" }
+  - { claim: browser, label: "for the smaller model that runs free in the browser" }
+  - { claim: articles, label: "articles, split into 482 searchable pieces that keep their number and link" }
+  - { claim: generated, label: "answers written by AI. It only quotes the law" }
 system:
   - { name: Fetch, text: "The official English text, saved once so every run uses the same copy", when: "21 October 2026" }
   - { name: Split, text: "One piece per paragraph, each with its article, title, chapter and link", when: "93 articles, 156 recitals" }

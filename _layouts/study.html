@@ -13,12 +13,11 @@ layout: default
       <p class="hm-lede">{{ page.lede | default: page.summary }}</p>
       <p class="hm-actions">{% for b in page.buttons %}{% assign first = b.url | slice: 0 %}<a class="btn{% if forloop.first %} btn-accent{% endif %}" href="{% if first == "#" %}{{ b.url }}{% else %}{{ b.url | relative_url }}{% endif %}">{{ b.label }}</a> {% endfor %}</p>
     </div>
-    <dl class="hm-facts">{% for f in page.facts %}<div><dt>{{ f.k }}</dt><dd>{{ f.v }}</dd></div>{% endfor %}</dl>
+    <dl class="hm-facts">{% for f in page.facts %}<div><dt>{{ f.k }}</dt><dd>{{ f.v | default: site.data.claims.projects[page.slug][f.record] }}</dd></div>{% endfor %}</dl>
   </header>
   {% if page.results %}<ul class="st-results" aria-label="Measured results">
     {%- for r in page.results %}
-    {%- assign n = site.data.pipeline[r.pipeline] %}
-    <li><b>{% if r.pipeline %}{% include num.html n=n %}{% if r.of %} of {{ site.data.pipeline[r.of] }}{% endif %}{% elsif r.lab %}{{ site.data.automation[r.lab] }}{% else %}{{ r.value }}{% endif %}</b><span>{{ r.label }}{% if r.as_of %} {{ site.data.pipeline.run_at | date: "%-d %B %Y" }}{% endif %}</span></li>
+    <li><b>{% include fig.html slug=page.slug key=r.claim %}{% if r.of %} of {% include fig.html slug=page.slug key=r.of %}{% endif %}</b><span>{{ r.label }}{% if r.as_of %} {{ site.data.pipeline.run_at | date: "%-d %B %Y" }}{% endif %}</span></li>
     {%- endfor %}
   </ul>{% endif %}
   <div class="st-body">
@@ -27,10 +26,12 @@ layout: default
       {%- for part in h2s offset: 1 %}{% assign id = part | split: '"' | first %}
       <li><a href="#{{ id }}">{{ part | split: '</h2>' | first | remove_first: id | remove_first: '">' | strip_html }}</a></li>{% endfor %}
       {%- for a in site.posts %}{% if site.data.writing.projects[a.slug].project == page.slug %}<li><a href="#articles">Related articles</a></li>{% break %}{% endif %}{% endfor %}
+      {%- if site.data.claims.projects[page.slug].metrics.size > 0 %}<li><a href="#numbers">What the numbers mean</a></li>{% endif %}
       {%- if page.faq %}<li><a href="#faq">Questions</a></li>{% endif %}{% if page.sources %}<li><a href="#sources">Sources</a></li>{% endif %}
     </ol></nav>
     <div class="st-main prose">
       {{ content }}
+      {% include study/numbers.html %}
       {% include testimonials.html project=page.slug %}
       {%- capture notes %}{% for a in site.posts %}{% if site.data.writing.projects[a.slug].project == page.slug %}{% unless a.bikes_month %}<li><a href="{{ a.url | relative_url }}">{{ a.title }}</a></li>;{% endunless %}{% endif %}{% endfor %}{% endcapture %}{% assign notes = notes | split: ';' %}
       {% if notes.size > 0 %}<section aria-labelledby="articles"><h2 id="articles">Related articles</h2><ul>{% for n in notes limit: 4 %}{{ n }}{% endfor %}</ul></section>{% endif %}

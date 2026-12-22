@@ -42,8 +42,11 @@ jobs:
         run: |
           python3 -m pip install --quiet pyyaml
           python3 scripts/stamps_check.py --self-test
-      - name: Check the receipt cards still match docs/METRIC_SOURCES.md
-        run: python3 scripts/make_receipts.py --check
+      - name: Check every project number on the site comes from _data/claims.yml, and that they agree (each problem says what to fix)
+        run: |
+          python3 scripts/claims_check.py --self-test
+          python3 scripts/claims_check.py
+          python3 scripts/make_receipts.py --check
       - name: Check the Rent Tax Credit calculator (20% of rent, capped at the maximum)
         run: node assets/rent-credit.js --test
       - name: Check the Cost Rental checker, and give it the site's one set of tax rates (scripts/rent_build.py)

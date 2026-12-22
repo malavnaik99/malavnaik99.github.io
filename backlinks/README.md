@@ -188,7 +188,7 @@ Title: What I learned testing a €0 pipeline: dbt + DuckDB on Dublin bike-share
 
 I built a small pipeline as a learning project and wanted to share what actually caught problems, since most tutorials skip testing.
 
-Setup: a Python collector saves every Dublinbikes station every 15 minutes (append-only Parquet), and a daily dbt run on DuckDB builds a star schema with automatic data checks (freshness, volume, uniqueness).
+Setup: a Python collector saves every Dublinbikes station every 15 minutes (append-only Parquet), and an hourly dbt run on DuckDB builds a star schema with automatic data checks (freshness, volume, uniqueness).
 
 What I learned:
 - Freshness and volume checks caught more real problems than column-level tests.

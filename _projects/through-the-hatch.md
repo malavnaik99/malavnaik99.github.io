@@ -16,9 +16,9 @@ status: Live
 tagline: "An escape game played from <em>both sides of a wall</em>."
 oneline: "Two characters, two locked rooms: switch between them and pass keys, tools and clues through the hatch to get out."
 stats:
-  - { value: "32", label: "rooms to escape" }
-  - { value: "4", label: "houses" }
-  - { value: "0", label: "forced ads" }
+  - { claim: rooms, label: "rooms to escape" }
+  - { claim: houses, label: "houses" }
+  - { claim: ads, label: "forced ads" }
 screenshots:
   - { src: /images/projects/through-the-hatch/through-the-hatch-1.webp, width: 132, height: 297, alt: "Through the Hatch title screen: two arched doors joined by a glowing hatch. Two rooms. Two friends. One way out." }
   - { src: /images/projects/through-the-hatch/through-the-hatch-2.webp, width: 132, height: 297, alt: "Through the Hatch map of the houses: The Clockmaker's House, The Lighthouse, The Old Theatre and The Greenhouse." }

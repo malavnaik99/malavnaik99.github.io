@@ -17,9 +17,9 @@ status: Live
 tagline: "Your last shot builds <em>your next one</em>."
 oneline: "Pull back, aim and let go: every trail your ball leaves stays on the board, and you can roll along it on your next shot."
 stats:
-  - { value: "25", label: "levels per world" }
-  - { value: "12", label: "balls to unlock" }
-  - { value: "1", label: "finger is all it takes" }
+  - { claim: levels, label: "levels per world" }
+  - { claim: balls, label: "balls to unlock" }
+  - { claim: fingers, label: "finger is all it takes" }
 screenshots:
   - { src: /images/projects/last-trail/last-trail-1.webp, width: 210, height: 374, alt: "Last Trail: a level with the white trails of earlier shots left on the board. Caption: Your last shot builds your next one." }
   - { src: /images/projects/last-trail/last-trail-2.webp, width: 212, height: 374, alt: "Last Trail: a dotted line shows the aim of a shot. Caption: Pull back. Aim. Let go. One finger is all it takes." }
