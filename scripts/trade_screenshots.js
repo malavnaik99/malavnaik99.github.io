@@ -18,7 +18,7 @@ const DESK = { viewport: { width: 1440, height: 900 }, size: [1200, 750] };
 const SHOTS = [
   { dev: PHONE, name: "india-eu-trade-1", url: "/india-eu-trade/", at: null },
   { dev: PHONE, name: "india-eu-trade-2", url: "/india-eu-trade/export-to-india/", at: '.tr-card[data-sector="machinery"]' },
-  { dev: PHONE, name: "india-eu-trade-3", url: "/india-eu-trade/?role=in-exporter&sector=textiles&need=buyer", at: '[data-step="need"]' },
+  { dev: PHONE, name: "india-eu-trade-3", url: "/india-eu-trade/?role=in-exporter&sector=textiles&need=buyer", at: "#tr-results" },
   { dev: DESK, name: "desktop-guide", url: "/india-eu-trade/", at: null },
   { dev: DESK, name: "desktop-journeys", url: "/india-eu-trade/", at: "#journeys" },
   { dev: DESK, name: "desktop-sectors", url: "/india-eu-trade/", at: "#sectors" },

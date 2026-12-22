@@ -21,7 +21,7 @@
         '</div>' +
         '<h4 class="groups-title">Harmless comments wrongly flagged, by group mentioned</h4>' +
         '<p class="small muted">Across all identity-labelled harmless comments: <b class="mono" data-all></b> (the thin line on each bar). Groups with at least 200 harmless test comments.</p>' +
-        '<ul class="groups"></ul>';
+        '<ul class="groups"></ul><p class="sr-only" role="status"></p>';
       var input = box.querySelector("input"), ul = box.querySelector(".groups");
       var card = box.closest(".sandbox-card"), st = card && window.sandboxState; // full sandbox: shareable threshold (?t=)
       input.max = s.length - 1; input.disabled = false;
@@ -53,9 +53,12 @@
         });
       }
       function goTo(t) { var i = s.findIndex(function (r) { return Math.abs(r.t - t) < 0.001; }); if (i < 0) return false; input.value = i; show(i); return true; }
+      // Screen readers: one short summary when the visitor stops on a threshold (not on every pixel of a drag).
+      function say() { var el = box.querySelector("[role=status]"), r = s[+input.value]; if (el) el.textContent = "At " + r.t.toFixed(2) + ": precision " + pct(r.precision) + ", recall " + pct(r.recall) + ", " + pct(r.flagged) + " of comments flagged."; }
       function remember() { if (st) st.set("t", s[+input.value].t.toFixed(2)); }
       input.addEventListener("input", function () { show(+input.value); remember(); });
-      Array.prototype.forEach.call(box.querySelectorAll("[data-go]"), function (b) { b.addEventListener("click", function () { goTo(+b.dataset.go); remember(); }); });
+      input.addEventListener("change", say);
+      Array.prototype.forEach.call(box.querySelectorAll("[data-go]"), function (b) { b.addEventListener("click", function () { goTo(+b.dataset.go); remember(); say(); }); });
       if (!(st && goTo(parseFloat(st.get("t"))))) goTo(0.22);
       if (st) box.appendChild(st.link(card));
     }).catch(function () { box.innerHTML = '<p class="small muted">The saved results could not be loaded. Please try again later.</p>'; });

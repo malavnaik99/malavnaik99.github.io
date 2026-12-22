@@ -418,7 +418,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0; }
 .tldr { background: var(--soft); border-left: 2px solid var(--accent); border-radius: 0; padding: .9rem 1.15rem; margin: 1.5rem 0; }
 .tldr p:last-child { margin-bottom: 0; }
 .toc { border: 1px solid var(--line); border-radius: 0; padding: .9rem 1.15rem; margin: 1.5rem 0; font-size: .95rem; background: var(--card); }
-.toc ol { margin: .3rem 0 0; padding-left: 1.2rem; }
+.toc ol { margin: .3rem 0 0; padding: 0; list-style: none; } /* no list numbers: some posts number their own headings */
 .share { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 2rem 0; }
 .author { display: flex; gap: 1rem; align-items: flex-start; border: 1px solid var(--line); background: var(--card); border-radius: 0; padding: 1.1rem 1.2rem; margin: 2rem 0; }
 .author img { width: 64px; height: 64px; object-fit: cover; border-radius: 50%; flex: none; }

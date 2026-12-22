@@ -77,7 +77,7 @@ The full system needed paid APIs and servers to run. So I rebuilt its core idea,
 ## Demo
 Type a job title and see the skills most often asked for. Nothing you type is sent anywhere.
 
-<p><button type="button" id="load-demo">Load the demo (downloads about 25 MB, once)</button> · <a href="https://huggingface.co/spaces/Malavnaik/skillbot-skills-explorer">open it on Hugging Face</a></p>
+<p class="actions"><button class="btn" type="button" id="load-demo">Load the demo (downloads about 25 MB, once)</button> <a href="https://huggingface.co/spaces/Malavnaik/skillbot-skills-explorer">Open it on Hugging Face</a></p>
 <div id="demo-box"></div>
 <script>
 document.getElementById('load-demo').onclick = function () {

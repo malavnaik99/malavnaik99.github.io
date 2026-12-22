@@ -1,5 +1,5 @@
 // SQL console island: shows the console straight away, but loads DuckDB-WASM (pinned, from jsDelivr, about 10 MB) only when
-// the visitor uses the console, scrolls the page, or arrived via a #sql link. DuckDB runs in a Web Worker.
+// the visitor runs a query or opens a link to a shared one, never on scroll. DuckDB runs in a Web Worker.
 (function () {
   var DUCKDB = "https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.29.0/+esm";
   var TABLES = ["fct_station_hour", "dim_station", "dim_hour"];
@@ -7,10 +7,10 @@
   window.islands.sql = function (box) {
     var card = box.closest(".sandbox-card");
     box.innerHTML = '<label class="sr-only" for="sql-in">SQL query</label><textarea id="sql-in" class="sql-in" rows="5" spellcheck="false"></textarea>' +
-      '<p class="actions"><button class="btn btn-accent" type="button" data-run>Run</button> <span class="small muted" data-status role="status">DuckDB (about 10 MB) loads when you run a query or scroll.</span></p>' +
+      '<p class="actions"><button class="btn btn-accent" type="button" data-run>Run</button> <span class="small muted" data-status role="status">The first query downloads the DuckDB engine (about 10 MB, once).</span></p>' +
       '<div class="sql-out" data-out></div>';
     var input = box.querySelector("textarea"), run = box.querySelector("[data-run]"), status = box.querySelector("[data-status]"), out = box.querySelector("[data-out]");
-    var conn = null, started = false;
+    var conn = null, started = false, tries = 0;
     function exampleSql(name) { return card.querySelector('[data-sql-text="' + name + '"] code').textContent; } // not the pre: it also holds the Copy button
     var st = window.sandboxState, shared = st && st.get("sql"); // shareable query (?sql=)
     input.value = shared || exampleSql("empty");
@@ -53,7 +53,8 @@
       if (started) return;
       started = true;
       status.textContent = "Loading DuckDB…";
-      import(DUCKDB).then(function (duckdb) {
+      // ?retry: some browsers remember a failed import and never ask again
+      import(DUCKDB + (tries++ ? "?retry=" + tries : "")).then(function (duckdb) {
         return duckdb.selectBundle(duckdb.getJsDelivrBundles()).then(function (bundle) {
           var url = URL.createObjectURL(new Blob(['importScripts("' + bundle.mainWorker + '");'], { type: "text/javascript" }));
           var db = new duckdb.AsyncDuckDB(new duckdb.ConsoleLogger(duckdb.LogLevel.WARNING), new Worker(url));
@@ -61,23 +62,25 @@
             URL.revokeObjectURL(url);
             status.textContent = "Loading the sample tables…";
             return Promise.all(TABLES.map(function (t) {
-              return fetch(box.dataset.src + t + ".parquet").then(function (r) { return r.arrayBuffer(); })
+              return fetch(box.dataset.src + t + ".parquet").then(function (r) { if (!r.ok) throw new Error(t + " " + r.status); return r.arrayBuffer(); })
                 .then(function (buf) { return db.registerFileBuffer(t + ".parquet", new Uint8Array(buf)); });
             }));
           }).then(function () { return db.connect(); });
         });
       }).then(function (c) {
-        conn = c;
-        return Promise.all(TABLES.map(function (t) { return conn.query("create view " + t + " as select * from '" + t + ".parquet'"); }));
+        return Promise.all(TABLES.map(function (t) { return c.query("create view " + t + " as select * from '" + t + ".parquet'"); })).then(function () { conn = c; });
       }).then(function () {
         status.textContent = "Ready. Ctrl+Enter runs the query.";
+        run.textContent = "Run";
         execute();
-      }).catch(function (e) { status.textContent = "DuckDB could not start in this browser: " + String(e.message || e).split("\n")[0]; });
+      }).catch(function (e) {
+        console.warn("SQL console:", e);
+        started = false; // so Run tries again
+        run.textContent = "Try again";
+        status.textContent = "The database engine could not load. Check your connection, then press Try again. Some work networks and ad blockers stop it.";
+      });
     }
-    if (location.hash === "#sql" || shared) start(); // arrived by a link to the console: load DuckDB straight away
+    if (shared) start(); // opened a link to a shared query: show its result straight away
     if (st) box.appendChild(st.link(card));
-    card.addEventListener("focusin", start);
-    card.addEventListener("pointerdown", start);
-    window.addEventListener("scroll", start, { once: true, passive: true });
   };
 })();

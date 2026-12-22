@@ -82,7 +82,7 @@ For both I set two **threshold policies**, simulated a **review queue**, estimat
 ## Demo
 Type a comment, move the threshold, and see the scores and what a review queue would do. The model runs in your browser: nothing you type is sent anywhere.
 
-<p><button type="button" id="load-demo">Load the demo (downloads about 70 MB, once)</button> · <a href="https://huggingface.co/spaces/Malavnaik/moderation-classifier-demo">open it on Hugging Face</a></p>
+<p class="actions"><button class="btn" type="button" id="load-demo">Load the demo (downloads about 70 MB, once)</button> <a href="https://huggingface.co/spaces/Malavnaik/moderation-classifier-demo">Open it on Hugging Face</a></p>
 <div id="demo-box"></div>
 <script>
 document.getElementById('load-demo').onclick = function () {

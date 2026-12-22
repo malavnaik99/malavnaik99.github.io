@@ -20,7 +20,7 @@ description: "Writing by Malav Naik, a Data & GenAI Engineer in Dublin, on data 
 {% if site.posts.size == 0 %}<p class="muted">First posts coming soon.</p>{% endif %}
 <h2 class="sr-only">All posts</h2>
 <ul class="post-list writing-list">
-{% for post in site.posts %}{% assign s = site.data.series | where: "id", post.series | first %}{% assign minutes = post.content | number_of_words | divided_by: 200 | at_least: 1 %}
+{% for post in site.posts %}{% assign s = site.data.series | where: "id", post.series | first %}{% assign minutes = post.content | number_of_words | divided_by: 200 | at_least: 1 %}{% assign minutes = post.minutes | default: minutes %}
   <li data-series="{{ post.series }}"><a href="{{ post.url | relative_url }}"><span class="pd">{{ post.date | date: "%-d %b %Y" }}<br>{{ minutes }} min read</span><span><span class="pt">{{ post.title }}</span><span class="pdesc">{{ post.description }}</span>{% if s %}<span class="tag">{{ s.name }}</span>{% endif %}</span></a></li>
 {% endfor %}
 </ul>

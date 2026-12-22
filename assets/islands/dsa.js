@@ -5,7 +5,7 @@
     box.innerHTML = '<p class="small muted">Loading saved results…</p>';
     fetch(box.dataset.src).then(function (r) { return r.json(); }).then(function (d) {
       box.innerHTML = '<label class="pick"><span class="small muted">Pick a test question</span><select></select></label>' +
-        '<p class="small expected"></p><div class="compare"><section><h4>Keyword (BM25)</h4><ol data-m="keyword"></ol></section>' +
+        '<p class="small expected"></p><p class="sr-only" role="status"></p><div class="compare"><section><h4>Keyword (BM25)</h4><ol data-m="keyword"></ol></section>' +
         '<section><h4>Vector (all-MiniLM-L6-v2)</h4><ol data-m="vector"></ol></section></div>';
       var sel = box.querySelector("select");
       d.examples.forEach(function (ex, i) {
@@ -32,7 +32,12 @@
       }
       var card = box.closest(".sandbox-card"), st = card && window.sandboxState; // shareable question (?q=, 1-based)
       var q = st ? parseInt(st.get("q"), 10) : NaN, first = q >= 1 && q <= d.examples.length ? q - 1 : 0;
-      sel.addEventListener("change", function () { show(+sel.value); if (st) st.set("q", +sel.value + 1); });
+      sel.addEventListener("change", function () {
+        show(+sel.value);
+        var said = ["keyword", "vector"].map(function (m) { var ol = box.querySelector('[data-m="' + m + '"]'); return (m === "keyword" ? "Keyword" : "vector") + " search " + ol.parentNode.querySelector("h4").dataset.verdict; });
+        box.querySelector("[role=status]").textContent = box.querySelector(".expected").textContent + " " + said.join(", ") + ".";
+        if (st) st.set("q", +sel.value + 1);
+      });
       sel.value = first; show(first);
       if (st) box.appendChild(st.link(card));
     }).catch(function () { box.innerHTML = '<p class="small muted">The saved results could not be loaded. Please try again later.</p>'; });

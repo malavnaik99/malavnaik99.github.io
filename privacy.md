@@ -32,7 +32,7 @@ Like any website, these receive your IP address when your browser loads somethin
 - **Visit statistics from Cloudflare:** Cloudflare also adds its Web Analytics script (from static.cloudflareinsights.com) to every page.
 - **Launch badge:** the "Established online" badge at the bottom of every page is a picture loaded from websitelaunches.com.
 - **Pipeline status:** the home page asks GitHub when the Dublin bikes data collector last ran.
-- **SQL console:** its query engine (DuckDB) loads from jsDelivr when you open or scroll to the console.
+- **SQL console:** its query engine (DuckDB) loads from jsDelivr, and its file reader from DuckDB (extensions.duckdb.org), when you run a query or open a link to a shared query.
 - **Map images:** OpenStreetMap, only when you open a map.
 - **Videos:** YouTube's privacy-enhanced mode, loaded when you scroll to a video.
 - **Live data:** Hugging Face, on the Dublin Bikes and data project pages.

@@ -75,7 +75,7 @@ I deliberately made it **quote the law only**: no AI-written answer. A generated
 ## Demo
 Ask a question and see the top 3 articles. Nothing you type is sent anywhere.
 
-<p><button type="button" id="load-demo">Load the demo (downloads about 25 MB, once)</button> · <a href="https://huggingface.co/spaces/Malavnaik/ask-the-dsa">open it on Hugging Face</a></p>
+<p class="actions"><button class="btn" type="button" id="load-demo">Load the demo (downloads about 25 MB, once)</button> <a href="https://huggingface.co/spaces/Malavnaik/ask-the-dsa">Open it on Hugging Face</a></p>
 <div id="demo-box"></div>
 <script>
 document.getElementById('load-demo').onclick = function () {
