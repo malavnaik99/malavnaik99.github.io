@@ -74,6 +74,11 @@ Screen widths (CSS can't hold these in variables, so use these numbers): **480**
 | Form fields | `input`, `select` | Hairline border, focus ring |
 | Label | `.label` | Mono caps kicker |
 
+## Home page (Phase 2)
+
+Its own components, all prefixed `hm-` (listed in `HOME-PAGE.md`). `.hm-ink` turns any section into the ink band and
+resets the colour variables inside it, so buttons and links work there unchanged.
+
 ## Theme
 
 - One controller: the first script in `_layouts/default.html` picks the saved choice (localStorage `theme`),
@@ -95,4 +100,4 @@ it lives inside other people's pages).
 - `python3 scripts/check_tokens.py`: every deploy.
 - `node scripts/theme_test.js <address>`: by hand after design changes. Checks 16 pages × 2 themes × 4 widths for
   theme before first paint, no sideways overflow, no script errors, readable header/footer text, current-page marking,
-  then the remembered choice, the system setting and keyboard use of the phone menu.
+  then the remembered choice, the system setting, keyboard use of the phone menu, and the home page's threshold field and links.
