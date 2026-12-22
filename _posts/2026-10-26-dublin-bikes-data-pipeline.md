@@ -14,7 +14,7 @@ linkedin_intro: "Live city data is gone as soon as it updates, so I built a smal
 x_post: "Live city data vanishes as it updates, so I built a pipeline that keeps it: every Dublinbikes station every 15 minutes plus the weather, modelled with dbt + DuckDB, tested every morning, with a live dashboard. Total cost: €0."
 reddit: {"community": "r/Dublin", "title": "I've been logging Dublinbikes availability every 15 minutes, with a free dashboard of when stations run empty", "text": "A hobby data project: every station every 15 minutes since mid-October, plus Met Éireann weather. The page shows average free bikes by hour of day and which stations are most often empty. It's only a few weeks of data so far. Which stations do you find hardest at rush hour?"}
 status: ready
-tldr: "A Python job on GitHub Actions saves every Dublinbikes station every 15 minutes, plus Met Éireann weather, as append-only Parquet on Hugging Face. Every morning dbt on DuckDB builds a tested star schema with 14 data checks and Telegram alerts, and a static dashboard reads the results. Total cost: €0, on free tiers only."
+tldr: "A Python job on GitHub Actions saves every Dublinbikes station every 15 minutes, plus Met Éireann weather, as append-only Parquet on Hugging Face. Every morning dbt on DuckDB builds a tested star schema with 15 data checks and Telegram alerts, and a static dashboard reads the results. Total cost: €0, on free tiers only."
 faq:
   - q: "Why use cron-job.org instead of GitHub's own scheduler?"
     a: "GitHub's scheduler is unreliable for frequent jobs. The 15-minute schedule didn't fire once in its first hour, and a free external timer that calls GitHub's API fixed it."
@@ -52,19 +52,20 @@ The fact table is **incremental**: each run only recomputes the last three hours
 
 DuckDB writes everything to a single file, so I store it in a second Hugging Face dataset between runs. That's how the incremental table "remembers" what it already built without a database server.
 
-## 3. How do you test a data pipeline? 14 checks, every run
+## 3. How do you test a data pipeline? 15 checks, every run
 
-dbt runs 14 data tests on every build:
+dbt runs 15 data tests on every build:
 
 - keys are unique and never empty;
 - every row in the fact table links to a station and an hour;
 - bike and dock counts are never negative;
+- no placeholder "stations" in the station list;
 - **freshness**: the newest snapshot is less than 2 hours old;
 - **volume**: at least 75% of the expected snapshots arrived in the last 24 hours.
 
 The last two catch the real-world failures: a feed that goes quiet, or a collector that silently stops. If any check fails, I get a Telegram alert.
 
-The data also taught me something: one "station" in the feed is a placeholder that never has a bike. Left in, it tops every "most often empty" list. The dashboard now leaves out stations that never had a bike in the period.
+The data also taught me something: one "station" in the feed is a placeholder that never has a bike. Left in, it tops every "most often empty" list. The dashboard now leaves out stations that never had a bike in the period, and since 12 November 2026 a 15th check stops a placeholder from coming back (this post first said 14 checks).
 
 ## 4. Publish: a dashboard with no backend
 
