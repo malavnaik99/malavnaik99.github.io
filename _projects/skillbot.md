@@ -118,7 +118,7 @@ document.getElementById('load-demo').onclick = function () {
 ## Why two numbers, 87% and 48%? {#two-numbers}
 They measure different things, so they can't be compared:
 
-| | MSc system | Free skills explorer |
+| Question | MSc system | Free skills explorer |
 |---|---|---|
 | **What it is** | A chatbot: fine-tuned GPT-3.5 plus a knowledge graph | A small open model that runs in your browser |
 | **How it was tested** | A study with 50 participants: suggested skills compared with a correct list for each case | 1,167 real job ads: 10 skills guessed from the job title alone, then compared with the hidden ad |

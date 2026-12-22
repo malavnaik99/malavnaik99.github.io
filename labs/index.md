@@ -3,9 +3,9 @@ layout: default
 title: Labs
 permalink: /labs/
 wide: true
-description: "Three working demos by Malav Naik, Data & GenAI Engineer, that run in your browser: a content moderation threshold, keyword vs vector search over the EU Digital Services Act, and SQL over a tested Dublin bikes pipeline. Plus BREAK RSA, a game about encryption."
+description: "Three working demos by Malav Naik that run in your browser: a moderation threshold, keyword vs vector search over EU law, and SQL on Dublin bikes data."
 # Share preview (LinkedIn, X, messaging apps), made by scripts/make_og_images.py
-image: { path: /images/og/labs.png, width: 1200, height: 630, alt: "Labs: three sandboxes you can use right here: Real results from my projects, in your browser. By Malav Naik, malavnaik.com" }
+image: { path: /images/og/labs.png, width: 1200, height: 630, alt: "Labs: three questions you can test yourself: Working demos on real results from my projects, in your browser. By Malav Naik, malavnaik.com" }
 ---
 <p class="label">Labs</p>
 <h1>Three questions you can test yourself</h1>

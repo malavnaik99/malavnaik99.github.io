@@ -104,6 +104,10 @@ the folded `.toc` below 1000px.
 Classes prefixed `ab-`: `.ab-hero`, `.ab-build` (what I can build, on `.hm-list`), `.ab-path` (career, newest first),
 `.ab-rules` (how I work), `.ab-open` (the ink band) and `.ab-two` (education and profiles).
 
+## Ireland Guides front page (Phase 3)
+
+Classes prefixed `ig-`: `.ig` (one group, on `.hm-list` with a dated `.hm-figure`) and `.ig-how` (how the data is kept current).
+
 ## Theme
 
 - One controller: the first script in `_layouts/default.html` picks the saved choice (localStorage `theme`),

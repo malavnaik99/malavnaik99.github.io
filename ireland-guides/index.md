@@ -4,51 +4,100 @@ title: "Ireland Guides: Rent, Cost Rental, Parking, Dublin Bikes and Living in I
 seo_title: "Ireland Guides: Rent, Dublin Bikes & More"
 breadcrumb: "Ireland Guides"
 permalink: /ireland-guides/
-description: "Free guides to living in Ireland by Malav Naik: Cost Rental homes open now and an eligibility checker, a free parking finder with sunrise and sunset spots, rents in every county, the Rent Tax Credit, rent vs minimum wage, Dublin Bikes statistics and a first-30-days checklist, from official and open data."
+wide: true
+description: "Free guides to living in Ireland: Cost Rental homes open now, rents in every county, the Rent Tax Credit, free parking, Dublin Bikes and your first 30 days."
+# Share preview (LinkedIn, X, messaging apps), made by scripts/make_og_images.py
+image: { path: /images/og/ireland-guides.png, width: 1200, height: 630, alt: "Ireland Guides: Rent, housing, parking, bikes and your first month, from official and open data. By Malav Naik, malavnaik.com" }
 # A guide is listed only once its page exists, so nothing here links to a page that isn't built yet.
-guides:
-  - url: /cost-rental/
-    name: "Cost Rental homes open now"
-    text: "Every Cost Rental (Starter Homes for Renters) scheme taking applications in Ireland, with rents, closing dates and the official link to apply, checked against each landlord's own page."
-  - url: /cost-rental/eligibility/
-    name: "Cost Rental eligibility checker"
-    text: "Work out your net household income the way the rules count it, compare it with the €66,000 (Dublin) or €59,000 limit, and see the most rent that passes the 35% test."
-  - url: /cost-rental/how-to-apply/
-    name: "How to apply for Cost Rental"
-    text: "The steps from advert to keys, the lottery, the 72-hour document deadline, the documents to get ready now and the mistakes that get applications rejected."
-  - url: /free-parking/
-    name: "Free Parking Ireland"
-    text: "Car parks marked free near any town in Ireland, and free car parks next to viewpoints and beaches for the sunrise or sunset, with today's times. From OpenStreetMap, plus the accessible parking bays the Dublin councils and Galway City publish."
-  - url: /rent/
-    name: "Irish Rent Reality Check"
-    text: "The average new rent in every county, town and Dublin district since 2008, how much of a typical wage it takes, and a page for each of the 26 counties. Official RTB data via the CSO, refreshed weekly."
-  - url: /dublin-bikes/
-    name: "Dublin Bikes statistics"
-    text: "Estimated pickups per month, the busiest and quietest stations, the busiest hours and how rain changes use. Updated monthly from open Dublinbikes and Met Éireann data."
-  - url: /rent-tax-credit/
-    name: "Rent Tax Credit 2027: what it's worth in your county"
-    text: "What the 2027 Rent Tax Credit is worth against the average rent in every county, a calculator, who can claim and how to claim it in myAccount, from Revenue and Budget 2027."
-  - url: /rent-vs-minimum-wage/
-    name: "Rent vs minimum wage, by county"
-    text: "How many hours a month on the 2027 minimum wage it takes to pay the average new rent in each of the 26 counties, with a chart you can download."
-  - url: /blog/dublin-bikes-before-it-ends/
-    name: "Dublin Bikes before it ends"
-    text: "The busiest and quietest stations, the busiest hours, the rain effect and the stations most often empty or full, before the current scheme's contract ends in September 2027."
-  - url: /living-in-ireland/first-30-days/
-    name: "Your first 30 days in Ireland: a checklist by stamp"
-    text: "The first things to do after you arrive, in order, each with its official page: immigration registration, PPS number, Revenue myAccount, your first job, a GP and getting around."
-  - url: /living-in-ireland/
-    needs_review: true  # listed only once a row in _data/stamps.yml is reviewed
-    name: "Living in Ireland: stamp by stamp"
-    text: "For each immigration stamp, the official pages to check for work, healthcare, tax, payments, housing and citizenship."
+# `fig` picks the live figure (worked out from the data files below); leave it out for a guide without one.
+groups:
+  - name: "Renting a home"
+    guides:
+      - url: /cost-rental/
+        fig: cost
+        name: "Cost Rental homes open now"
+        text: "Every Cost Rental (Starter Homes for Renters) scheme taking applications, with rents, closing dates and the official link to apply, checked against the official listing or the landlord's own page."
+        links:
+          - { url: /cost-rental/eligibility/, label: "Cost Rental eligibility checker" }
+          - { url: /cost-rental/how-to-apply/, label: "How to apply for Cost Rental" }
+      - url: /rent/
+        fig: rent
+        name: "Irish Rent Reality Check"
+        text: "The average new rent in every county, town and Dublin district since 2008, how much of a typical wage it takes, and a page for each of the 26 counties."
+      - url: /rent-tax-credit/
+        fig: credit
+        name: "Rent Tax Credit: what it's worth in your county"
+        text: "A calculator, who can claim, and how to claim it in myAccount, with the average rent in every county."
+      - url: /rent-vs-minimum-wage/
+        fig: wage
+        name: "Rent vs minimum wage, by county"
+        text: "How many hours a month on the minimum wage it takes to pay the average new rent in each of the 26 counties, with a chart you can download."
+  - name: "Getting around"
+    guides:
+      - url: /free-parking/
+        fig: parking
+        name: "Free Parking Ireland"
+        text: "Free car parks near any town, and next to viewpoints and beaches for the sunrise or sunset, with today's times. Also the accessible bays the Dublin councils and Galway City publish."
+      - url: /dublin-bikes/
+        fig: bikes
+        name: "Dublin Bikes statistics"
+        text: "The busiest and quietest stations, the busiest hours and how rain changes use, month by month."
+      - url: /blog/dublin-bikes-before-it-ends/
+        name: "Dublin Bikes before it ends"
+        text: "What the data says about every station before the current scheme's contract ends in September 2027."
+  - name: "Arriving in Ireland"
+    guides:
+      - url: /living-in-ireland/first-30-days/
+        name: "Your first 30 days in Ireland: a checklist by stamp"
+        text: "The first things to do, in order, each with its official page: immigration registration, PPS number, Revenue myAccount, your first job, a GP and getting around."
+      - url: /living-in-ireland/
+        needs_review: true  # listed only once a row in _data/stamps.yml is reviewed
+        name: "Living in Ireland: stamp by stamp"
+        text: "For each immigration stamp, the official pages to check for work, healthcare, tax, payments, housing and citizenship."
 ---
-<p class="label">Ireland Guides</p>
+{%- comment -%} The figures, each from the same data file as the guide it belongs to, as "number|what it is|date". {%- endcomment -%}
+{%- assign K = site.data.cost_rental_build %}{% assign N = site.data.rent_national %}{% assign R = site.data.rent_summary %}{% assign C = site.data.ireland_rates.rent_tax_credit %}{% assign W = site.data.ireland_rates.minimum_wage %}{% assign P = site.data.parking_summary -%}
+{%- assign B = site.data.bikes | sort | last %}{% assign B = B[1] %}{% assign dub = R.counties | where: "id", "dublin" | first -%}
+{%- assign wage_day = W.source.checked %}{% if R.data_updated_iso > wage_day %}{% assign wage_day = R.data_updated_iso %}{% endif -%}
+{%- capture f_cost %}{% if K %}{{ K.order.open | size }}|{% if K.order.open.size == 1 %}scheme{% else %}schemes{% endif %} taking applications|{{ K.built }}{% endif %}{% endcapture -%}
+{%- capture f_rent %}{{ N.rent_eur }}|average new rent a month, {{ N.label }}|{{ N.updated }}{% endcapture -%}
+{%- capture f_credit %}€{% include num.html n=C.max_single %}|most one person can claim for {{ C.year }}|{{ C.source_amount.checked }}{% endcapture -%}
+{%- capture f_wage %}{{ dub.rent | divided_by: W.hourly | round }} hours|a month pay the average new rent in Dublin, before tax|{{ wage_day }}{% endcapture -%}
+{%- capture f_parking %}{% include num.html n=P.counts.free %}|car parks marked free|{{ P.built }}{% endcapture -%}
+{%- capture f_bikes %}{% include num.html n=B.estimated_pickups_per_day %}|estimated pickups a day, {{ B.period.label }}|{{ B.period.last_day }}{% endcapture -%}
+<p class="label">Free guides</p>
 <h1>Ireland Guides</h1>
-<p class="lead">Free, practical guides for anyone living in Ireland or planning a move here, built from official and open data. Each one shows where its numbers come from and when they were last updated.</p>
+<p class="lead" style="max-width:44rem">Practical guides for anyone living in Ireland or planning a move here, built from official and open data. Each one shows where its numbers come from and when they were last updated.</p>
 
-{% for g in page.guides %}{% assign live = site.html_pages | concat: site.posts | where: "url", g.url | first %}{% if g.needs_review %}{% include stamps-live.html %}{% unless stamps_live %}{% assign live = nil %}{% endunless %}{% endif %}{% if live %}
-## [{{ g.name }}]({{ g.url | relative_url }})
-{{ g.text }}
-{% endif %}{% endfor %}
-
-I'm Malav Naik, a Data & GenAI Engineer in Dublin. I build these as open-data projects: [read how they're made]({{ '/work/' | relative_url }}), or [tell me about an error]({{ '/contact/' | relative_url }}).
+{% for group in page.groups %}<section class="ig" aria-labelledby="ig-{{ forloop.index }}">
+  <h2 id="ig-{{ forloop.index }}">{{ group.name }}</h2>
+  <ul class="hm-list">
+    {%- for g in group.guides %}{% assign live = site.html_pages | concat: site.posts | where: "url", g.url | first %}{% if g.needs_review %}{% include stamps-live.html %}{% unless stamps_live %}{% assign live = nil %}{% endunless %}{% endif %}{% if live %}
+    {%- case g.fig %}{% when "cost" %}{% assign f = f_cost %}{% when "rent" %}{% assign f = f_rent %}{% when "credit" %}{% assign f = f_credit %}{% when "wage" %}{% assign f = f_wage %}{% when "parking" %}{% assign f = f_parking %}{% when "bikes" %}{% assign f = f_bikes %}{% else %}{% assign f = "" %}{% endcase %}{% assign f = f | split: "|" %}
+    <li><div><h3><a href="{{ g.url | relative_url }}">{{ g.name }}</a></h3><p>{{ g.text }}</p>
+      {%- if g.links %}<p class="wk-links">{% for l in g.links %}<a href="{{ l.url | relative_url }}">{{ l.label }}</a> {% endfor %}</p>{% endif %}</div>
+      {%- if f.size == 3 %}<p class="hm-figure"><b{% if g.fig == "cost" %} data-closes="{% for x in K.order.open %}{{ K.schemes[x].closes_ms }} {% endfor %}"{% endif %}>{{ f[0] }}</b> <span>{{ f[1] }}</span><span class="ig-date">Updated <time datetime="{{ f[2] | date: "%Y-%m-%d" }}">{{ f[2] | date: "%-d %b %Y" }}</time></span></p>{% endif %}</li>
+    {%- endif %}{% endfor %}
+  </ul>
+</section>
+{% endfor %}
+<section class="ig" aria-labelledby="ig-how">
+  <h2 id="ig-how">How the data is kept current</h2>
+  <ul class="ig-how">
+    <li><b>Cost Rental</b> three checks a day of the official pages</li>
+    <li><b>Rents</b> a weekly check for new official figures</li>
+    <li><b>Free parking</b> a weekly refresh from OpenStreetMap</li>
+    <li><b>Dublin Bikes</b> a reading every 15 minutes, and new statistics each month</li>
+    <li><b>Immigration stamps</b> a weekly check of the links, and a monthly check that the official wording hasn't changed</li>
+  </ul>
+  <p>These checks run by themselves. When one fails, it opens a public issue that says what broke. I'm Malav Naik, a Data &amp; GenAI Engineer in Dublin: see <a href="{{ '/work/' | relative_url }}">how I build these</a>, or <a href="{{ '/contact/' | relative_url }}">tell me about an error</a>.</p>
+</section>
+<script>
+// A scheme can close between two site rebuilds: count the ones still open now (0 = no closing date given), as /cost-rental/ does.
+(function () {
+  var b = document.querySelector("[data-closes]"); if (!b) return;
+  var n = b.dataset.closes.trim().split(/\s+/).filter(function (t) { return t === "0" || +t > Date.now(); }).length;
+  if (!b.dataset.closes.trim()) n = 0;
+  b.textContent = n; b.nextElementSibling.textContent = (n === 1 ? "scheme" : "schemes") + " taking applications";
+})();
+</script>

@@ -55,7 +55,7 @@ Posts get links to the previous and next published editions; the hub gets the ho
 <p>It rained (at least 0.1 mm at Dublin Airport) in {{ rain.wet_hours }} hours. In those hours there were <strong>{{ rain.pct_change_vs_dry_same_hour | abs }}% {% if rain.pct_change_vs_dry_same_hour < 0 %}fewer{% else %}more{% endif %} estimated pickups</strong> than in dry hours at the same time of day. Without adjusting for the time of day, rainy hours averaged {{ rain.wet_avg_estimated_pickups_per_hour }} pickups and dry hours {{ rain.dry_avg_estimated_pickups_per_hour }}. Hours with only a trace of rain are left out. It's a small sample, so treat this as a first look.</p>
 <table>
   <caption>Rainy vs dry hours, {{ r.period.label }}</caption>
-  <thead><tr><th scope="col"></th><th scope="col">Hours</th><th scope="col">Average estimated pickups an hour</th></tr></thead>
+  <thead><tr><th scope="col">Weather</th><th scope="col">Hours</th><th scope="col">Average estimated pickups an hour</th></tr></thead>
   <tbody>
     <tr><th scope="row">Rainy (0.1 mm or more)</th><td>{{ rain.wet_hours }}</td><td>{{ rain.wet_avg_estimated_pickups_per_hour }}</td></tr>
     <tr><th scope="row">Dry (0 mm)</th><td>{{ rain.dry_hours }}</td><td>{{ rain.dry_avg_estimated_pickups_per_hour }}</td></tr>

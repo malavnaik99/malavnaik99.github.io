@@ -13,7 +13,7 @@ description: "A browser game by Malav Naik: try to break RSA encryption level by
 
 <div class="sandbox-card" id="game">
   <p class="label">Game · 7 levels + a daily lock</p>
-  <h3>Throw prime atoms. Crack the lock. Read the secret.</h3>
+  <h2>Throw prime atoms. Crack the lock. Read the secret.</h2>
   <p class="small muted">Every number is real: new primes every round, a genuine (textbook) RSA encryption of the message, and speeds measured on your own device. Nothing is sent anywhere; your stars stay in this browser. Play the <b>Daily lock</b> to get the same lock as everyone else today and share your score.</p>
   <div class="island" data-island="rsa">
     <button class="btn btn-accent" type="button" data-island-load>Start the game</button>

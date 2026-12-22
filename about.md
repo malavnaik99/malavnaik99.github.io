@@ -5,7 +5,7 @@ permalink: /about/
 wide: true
 # When this page first went up (git history); ProfilePage dateCreated in _includes/schema.html.
 date_created: 2026-10-15
-description: "About Malav Naik, a Data & GenAI Engineer in Dublin with 10 years in data across India and Ireland: what he builds, his path to applied AI, how he works, and the roles he is open to."
+description: "About Malav Naik, a Data & GenAI Engineer in Dublin with 10 years in data: what he builds, his path to applied AI, how he works, and the roles he is open to."
 # "What I can build": each row's figure is the project's first `stats` line, so it can't differ from the case study.
 build:
   - what: "Data pipelines that test themselves"

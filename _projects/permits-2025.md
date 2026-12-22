@@ -4,7 +4,7 @@ summary: "Which Irish sectors and employers sponsor work permits, and when – a
 problem: "International students in Ireland rarely know which employers sponsor work permits, or when hiring peaks."
 approach: "Combined the official 2025 company and sector files into a single-page Chart.js dashboard."
 result: "A searchable, serverless dashboard of permits by sector, month and employer."
-description: "An interactive dashboard by Data & GenAI Engineer Malav Naik analysing employment permits issued to companies in Ireland in 2025: sectors, top employers and monthly demand."
+description: "A dashboard by Malav Naik, Data & GenAI Engineer, of employment permits issued in Ireland in 2025: official sectors, top employers and monthly demand."
 order: 8
 # Project row (home page and /work/)
 oneline: "Which Irish sectors and employers sponsor work permits, and when: a dashboard of the official 2025 data."
