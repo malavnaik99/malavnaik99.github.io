@@ -1937,7 +1937,7 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, summary:focus-visible
 .hm-bikes .sky::after { display: none; }
 .hm-page .hm-status { font: 500 .85rem/1.5 var(--font-mono); color: var(--sub); }
 .hm-bikes .sky-place[data-place="phoenix_park"] { display: none; } /* it sits where the map fades out under the text */
-.hm-bikes .sky-bar { max-width: none; margin: 0; } .js .hm-bikes .sky-explore-btn { display: flex; margin: 12px 0; }
+.hm-bikes .sky-bar { max-width: none; margin: 0; } .js .hm-bikes .sky-explore-btn { display: flex !important; width: max-content; margin: 12px 0; }
 .hm-bikes .sky-key a { color: var(--sub); }
 .hm-bikes .btn.small { min-height: var(--tap); padding: 0 14px; }
 .hm-flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); } .hm-page .hm-flow { margin-top: 56px; }
