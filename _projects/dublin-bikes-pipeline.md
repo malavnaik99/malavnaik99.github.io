@@ -2,7 +2,7 @@
 title: "Dublin bikes + weather data pipeline"
 summary: "Collects every Dublinbikes station every 15 minutes, models it with dbt and DuckDB into a tested star schema, and feeds a live dashboard – for €0."
 problem: "The Dublinbikes feed only shows right now; questions about weather and time of day need history that can be trusted."
-approach: "A collector every 15 minutes, then a daily dbt + DuckDB run into an incremental star schema with automatic data tests and Telegram alerts."
+approach: "A collector every 15 minutes, then an hourly dbt + DuckDB run into an incremental star schema with automatic data tests, and a GitHub Issue if the data goes stale."
 result: "Every station, every 15 minutes, modelled and tested into a live dashboard and public dataset, for €0."
 description: "A data pipeline by Data & GenAI Engineer Malav Naik: a Python collector, a dbt + DuckDB star schema with freshness and volume tests, and a live Dublinbikes dashboard."
 order: 2
@@ -41,9 +41,9 @@ faq:
   - q: "Is the Dublin Bikes data free to use?"
     a: "Yes. The Dublinbikes feed and Met Éireann's weather are both open data under CC BY 4.0, and my [raw snapshots](https://huggingface.co/datasets/Malavnaik/dublin-bikes-weather-raw) and [modelled tables](https://huggingface.co/datasets/Malavnaik/dublin-bikes-weather-marts) on Hugging Face are CC BY 4.0 too: reuse them with a credit and a link."
   - q: "How often is the data collected?"
-    a: "Every Dublinbikes station is recorded every 15 minutes, and the Dublin Airport weather once an hour. Every morning dbt rebuilds the modelled tables."
+    a: "Every Dublinbikes station is recorded every 15 minutes, and the Dublin Airport weather once an hour. Every hour dbt updates the modelled tables."
   - q: "How do you know the data is correct?"
-    a: "Automatic data tests run every time: keys unique and never empty, every fact linked to its dimensions, counts never negative, freshness (newest data under 2 hours old) and volume (at least 75% of the expected snapshots in the last day). A failure sends me a Telegram alert."
+    a: "Automatic data tests run every time: keys unique and never empty, every fact linked to its dimensions, counts never negative, freshness (newest data under 2 hours old) and volume (at least 75% of the expected snapshots in the last day). If the data goes over 2 hours old, an hourly check on this site opens a GitHub Issue that says what broke and how to fix it."
   - q: "How much does the pipeline cost to run?"
     a: "€0. It runs on free tiers only: GitHub Actions for the jobs and Hugging Face for the data and dbt docs."
   - q: "Where can I see what the data shows?"
@@ -78,7 +78,7 @@ An end-to-end pipeline that runs on free tiers only:
 ## How it works
 
 <svg viewBox="0 0 640 300" role="img" aria-labelledby="dp-title" style="width:100%;height:auto;max-width:640px" font-family="sans-serif" font-size="16">
-  <title id="dp-title">Flow: Dublinbikes and Met Éireann feeds are collected every 15 minutes into raw Parquet files on Hugging Face; a daily dbt run on DuckDB builds staging, hourly and star-schema tables with tests; the results feed the dashboard, and failures alert on Telegram</title>
+  <title id="dp-title">Flow: Dublinbikes and Met Éireann feeds are collected every 15 minutes into raw Parquet files on Hugging Face; an hourly dbt run on DuckDB builds staging, hourly and star-schema tables with tests; the results feed the dashboard, and a GitHub Issue opens if the data goes stale</title>
   <g fill="none" stroke="currentColor" stroke-width="1.5">
     <rect x="10" y="10" width="290" height="50" rx="8"/><rect x="340" y="10" width="290" height="50" rx="8"/>
     <rect x="120" y="95" width="400" height="50" rx="8"/>
@@ -89,14 +89,14 @@ An end-to-end pipeline that runs on free tiers only:
   <g fill="currentColor" text-anchor="middle">
     <text x="155" y="41">Dublinbikes feed (GBFS)</text><text x="485" y="41">Met Éireann weather</text>
     <text x="320" y="126">Every 15 min: raw Parquet, never overwritten</text>
-    <text x="320" y="211">Daily: dbt + DuckDB models and data checks</text>
-    <text x="155" y="281">Live dashboard</text><text x="485" y="281">Telegram alert if a check fails</text>
+    <text x="320" y="211">Hourly: dbt + DuckDB models and data checks</text>
+    <text x="155" y="281">Live dashboard</text><text x="485" y="281">GitHub Issue if data is late</text>
   </g>
 </svg>
 
-1. **Collect:** a Python job on GitHub Actions, started every 15 minutes, saves each station's bikes and free docks, and once an hour the Dublin Airport weather, as date-partitioned Parquet files in a public [Hugging Face dataset](https://huggingface.co/datasets/Malavnaik/dublin-bikes-weather-raw). After three failures in a row it switches itself off and messages me on Telegram.
-2. **Model:** every morning dbt builds, in DuckDB: *staging* views (types, time zones, de-duplication) → an *hourly* summary per station → a **star schema**: `fct_station_hour` with `dim_station` and `dim_hour` (local time, weekday and that hour's weather). The fact table is **incremental and idempotent**: each run recomputes only the last few hours, and rerunning gives the same result. See the [dbt docs and lineage graph](https://huggingface.co/spaces/Malavnaik/dublin-bikes-dbt-docs).
-3. **Check:** {{ site.data.pipeline.tests_total }} automatic data tests run every time: keys unique and never empty, every fact linked to its dimensions, counts never negative, **freshness** (newest data under 2 hours old) and **volume** (at least 75% of the expected snapshots in the last day). A failure sends me a Telegram alert.
+1. **Collect:** a Python job on GitHub Actions, started every 15 minutes, saves each station's bikes and free docks, and once an hour the Dublin Airport weather, as date-partitioned Parquet files in a public [Hugging Face dataset](https://huggingface.co/datasets/Malavnaik/dublin-bikes-weather-raw).
+2. **Model:** every hour dbt builds, in DuckDB: *staging* views (types, time zones, de-duplication) → an *hourly* summary per station → a **star schema**: `fct_station_hour` with `dim_station` and `dim_hour` (local time, weekday and that hour's weather). The fact table is **incremental and idempotent**: each run recomputes only the last few hours, and rerunning gives the same result. See the [dbt docs and lineage graph](https://huggingface.co/spaces/Malavnaik/dublin-bikes-dbt-docs).
+3. **Check:** {{ site.data.pipeline.tests_total }} automatic data tests run every time: keys unique and never empty, every fact linked to its dimensions, counts never negative, **freshness** (newest data under 2 hours old) and **volume** (at least 75% of the expected snapshots in the last day). If the data goes over 2 hours old, an hourly check on this site opens a GitHub Issue that says what broke and how to fix it.
 4. **Publish:** the tables, a run log and the dashboard summary go to a second [Hugging Face dataset](https://huggingface.co/datasets/Malavnaik/dublin-bikes-weather-marts). Cost: €0.
 
 ## Live dashboard

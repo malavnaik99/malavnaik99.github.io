@@ -31,7 +31,9 @@ faq:
     a: "Type a job title and it shows the 10 skills most often asked for in similar real job ads. It runs free in your browser, using a small open model (all-MiniLM-L6-v2) over 1,167 public job ads."
   - q: "How well does the skills explorer work?"
     a: "In a leave-one-out test on 1,167 job ads, 48% of its suggested skills were in the real ad: about 5 of 10. Most of the gain came from cleaning the data: merging spelling variants of the same skill took it from 31% to 48%."
-  - q: "What are its limits?"
+  - q: "Why does this page show both 87% and 48%?"
+    a: "They come from two different systems and two different tests, so they can't be compared. 87% is the recommendation accuracy my thesis reports for the full MSc chatbot, in a study with 50 participants. 48% is the share of the free explorer's suggested skills that were in the real job ad, tested on 1,167 ads from the job title alone."
+  - q: "What are the skills explorer's limits?"
     a: "It covers only five job areas (IT, finance, sales, HR and business development), so a title like \"nurse\" will struggle. The skill lists were extracted by software, not people, and 48% is slightly optimistic because the settings were chosen with the same test."
   - q: "Can I see the code?"
     a: "The [GitHub repository](https://github.com/malavnaik99/SkillBot-AI-Driven-Personalized-Learning-Platform) holds the thesis, the data exploration, an early prototype and the skills explorer (in `skills-explorer/`). The code of the full MSc system isn't public."
@@ -46,7 +48,7 @@ For my MSc in Data Analytics at the National College of Ireland, I designed and 
 - a **knowledge graph** of about 2.3 million facts linking jobs, skills and courses (with TransE embeddings, stored in Neo4j), and
 - **prompt templates** that feed the graph's context, the user's profile and the chat history into each answer.
 
-**Reported in the thesis**, from a study with 50 participants: 87% recommendation accuracy, an F1-score of 84%, and a usability score (SUS) of 86/100.
+**Reported in the thesis**, from a study with 50 participants: 87% recommendation accuracy, an F1-score of 84%, and a usability score (SUS) of 86/100. That 87% and the 48% at the top of this page come from [two different systems and two different tests](#two-numbers).
 
 *The code of that full system isn't public. The [GitHub repository](https://github.com/malavnaik99/SkillBot-AI-Driven-Personalized-Learning-Platform) holds the thesis, the data exploration and an early prototype notebook, so the numbers above can only be checked in the thesis itself.*
 
@@ -99,6 +101,18 @@ To test it honestly, I hid each of the 1,167 ads in turn and asked the tool to s
 - The biggest gain came from cleaning the data, not from the model: merging spelling variants took it from 31% to 48%.
 - I chose the final settings with this same test, so 48% is slightly optimistic.
 - **Limits:** only five job areas (try "nurse" and it will struggle), and the skill lists were extracted by software, not people.
+
+## Why two numbers, 87% and 48%? {#two-numbers}
+They measure different things, so they can't be compared:
+
+| | MSc system | Free skills explorer |
+|---|---|---|
+| **What it is** | A chatbot: fine-tuned GPT-3.5 plus a knowledge graph | A small open model that runs in your browser |
+| **How it was tested** | A study with 50 participants: suggested skills compared with a correct list for each case | 1,167 real job ads: 10 skills guessed from the job title alone, then compared with the hidden ad |
+| **Result** | **87%** recommendation accuracy | **48%** of suggested skills in the real ad |
+| **Can you try it?** | No, the numbers are only in [the thesis](https://norma.ncirl.ie/9439/) | Yes, in the demo above |
+
+I lead with 48% because it belongs to the version you can use and check yourself.
 
 ## Data and credits
 [job-skill-set](https://huggingface.co/datasets/batuhanmtl/job-skill-set) by Batuhan Mutlu, built from [LinkedIn Job Postings](https://www.kaggle.com/datasets/arshkon/linkedin-job-postings) by Arsh Koneru, both under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

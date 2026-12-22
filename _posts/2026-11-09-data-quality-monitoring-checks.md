@@ -105,6 +105,6 @@ Negative quantities, end dates before start dates, prices outside a plausible ra
 
 ## A real example
 
-My [Dublin bikes data pipeline](https://malavnaik.com/projects/dublin-bikes-pipeline/) runs these checks every morning as dbt tests: freshness (the newest data must be under two hours old), volume (at least 72 collector runs in the last 24 hours), uniqueness (one row per station per hour), and joins to the station and hour tables. If any fails, I get a Telegram message before anyone looks at the dashboard.
+My [Dublin bikes data pipeline](https://malavnaik.com/projects/dublin-bikes-pipeline/) runs these checks every hour as dbt tests: freshness (the newest data must be under two hours old), volume (at least 72 collector runs in the last 24 hours), uniqueness (one row per station per hour), and joins to the station and hour tables. If the data goes stale, an hourly check opens a GitHub Issue that says what broke and how to fix it.
 
 Tools like dbt tests and Great Expectations package these ideas nicely. But the ideas matter more than the tool, and you can start today with plain SQL.

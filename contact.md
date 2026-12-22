@@ -6,7 +6,10 @@ description: "How to contact Malav Naik, a Data & GenAI Engineer in Dublin, Irel
 ---
 # Contact
 
-The best way to reach me is a message on [LinkedIn](https://www.linkedin.com/in/malav-naik). I read every message and usually reply within a few days.
+{%- assign id = site.data.identity %}{% assign linkedin = id.profiles | where: "name", "LinkedIn" | first %}
+Email me at **[{{ id.email }}](mailto:{{ id.email }})** or send a message on [LinkedIn]({{ linkedin.url }}). I read every message and usually reply within a few days.
+
+{{ id.open_to }} My [résumé]({{ '/resume/' | relative_url }}) has the details.
 
 You can also find me here:
 

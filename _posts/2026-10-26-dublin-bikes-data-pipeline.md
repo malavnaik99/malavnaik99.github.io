@@ -14,7 +14,7 @@ linkedin_intro: "Live city data is gone as soon as it updates, so I built a smal
 x_post: "Live city data vanishes as it updates, so I built a pipeline that keeps it: every Dublinbikes station every 15 minutes plus the weather, modelled with dbt + DuckDB, tested every morning, with a live dashboard. Total cost: €0."
 reddit: {"community": "r/Dublin", "title": "I've been logging Dublinbikes availability every 15 minutes, with a free dashboard of when stations run empty", "text": "A hobby data project: every station every 15 minutes since mid-October, plus Met Éireann weather. The page shows average free bikes by hour of day and which stations are most often empty. It's only a few weeks of data so far. Which stations do you find hardest at rush hour?"}
 status: ready
-tldr: "A Python job on GitHub Actions saves every Dublinbikes station every 15 minutes, plus Met Éireann weather, as append-only Parquet on Hugging Face. Every morning dbt on DuckDB builds a tested star schema with 15 data checks and Telegram alerts, and a static dashboard reads the results. Total cost: €0, on free tiers only."
+tldr: "A Python job on GitHub Actions saves every Dublinbikes station every 15 minutes, plus Met Éireann weather, as append-only Parquet on Hugging Face. Every morning dbt on DuckDB builds a tested star schema with 15 data checks, and a static dashboard reads the results. Total cost: €0, on free tiers only."
 faq:
   - q: "Why use cron-job.org instead of GitHub's own scheduler?"
     a: "GitHub's scheduler is unreliable for frequent jobs. The 15-minute schedule didn't fire once in its first hour, and a free external timer that calls GitHub's API fixed it."
@@ -38,7 +38,7 @@ Each run writes a new Parquet file, partitioned by date, to a public Hugging Fac
 Two lessons from this step:
 
 - **GitHub's own scheduler is unreliable for frequent jobs.** My 15-minute schedule didn't fire once in its first hour. A free external timer (cron-job.org) that calls GitHub's API fixed it.
-- **Fail loudly, then stop.** After three failed runs in a row the workflow switches itself off and sends me a Telegram message, instead of failing silently for days.
+- **Fail loudly.** A failed run shows red in GitHub Actions, and if the bike data goes over 2 hours old, an hourly check on my website opens a GitHub Issue that says what broke and how to fix it. (Updated December 2026: this post first described a Telegram alert and a workflow that switched itself off after three failures. dbt now also runs every hour, not once a morning.)
 
 ## 2. Model: dbt on DuckDB
 
@@ -63,7 +63,7 @@ dbt runs 15 data tests on every build:
 - **freshness**: the newest snapshot is less than 2 hours old;
 - **volume**: at least 75% of the expected snapshots arrived in the last 24 hours.
 
-The last two catch the real-world failures: a feed that goes quiet, or a collector that silently stops. If any check fails, I get a Telegram alert.
+The last two catch the real-world failures: a feed that goes quiet, or a collector that silently stops. When data stops arriving, the GitHub Issue described above opens.
 
 The data also taught me something: one "station" in the feed is a placeholder that never has a bike. Left in, it tops every "most often empty" list. The dashboard now leaves out stations that never had a bike in the period, and since 12 November 2026 a 15th check stops a placeholder from coming back (this post first said 14 checks).
 
