@@ -1,11 +1,11 @@
 {
- "built": "2026-12-14",
- "osm_total": 35618,
+ "built": "2026-12-22",
+ "osm_total": 35672,
  "counts": {
-  "free": 2484,
+  "free": 2485,
   "conditional": 47,
-  "paid": 1003,
-  "customers": 3185,
+  "paid": 1005,
+  "customers": 3188,
   "permit": 139,
   "park-ride": 63,
   "free-limited": 24
@@ -15,14 +15,14 @@
   "free_near_view": 372,
   "view_direction_recorded": 56,
   "viewpoints": 724,
-  "beaches": 1647
+  "beaches": 1655
  },
  "dublin": {
   "free": 389,
   "free-limited": 4,
   "conditional": 4,
-  "paid": 266,
-  "customers": 1104,
+  "paid": 268,
+  "customers": 1105,
   "permit": 91,
   "park-ride": 26
  },
@@ -64,7 +64,7 @@
    "publisher": "Galway City Council",
    "title": "AccessibleParkingBays",
    "url": "https://data.gov.ie/dataset/accessibleparkingbays",
-   "modified": "2026-12-10",
+   "modified": "2026-12-21",
    "count": 151
   }
  ]
