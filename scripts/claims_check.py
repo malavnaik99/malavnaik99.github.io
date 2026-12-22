@@ -203,7 +203,7 @@ def wording_problems(C, files):
 def self_test():
     assert figures("84% of 25, 180,488 comments, €0, 1.8 million, 3.7 times, 15+ cases, in 2026") == {"84%", "180,488", "€0", "1.8 million", "3.7", "15+"}
     assert figures("2,000 stations, 0.957. GPT-3.5 and RSA-2048, Article 74, 617-digit") == {"2,000", "0.957"}
-    assert figures(page_text('<img width="480">{% include x n=300 %} [a](/x/500) https://a.ie/700 text 900 # note 800')) == {"900"}
+    assert figures(page_text('<td width="480">{% include x n=300 %} [a](/x/500) https://a.ie/700 text 900 # note 800')) == {"900"}
     day = dt.date(2026, 12, 22)
     m = {"value": "84%", "unit": "u", "kind": "result", "definition": "d", "source": "`x`"}
     C = {"kinds": {"result": ""}, "evidence": {"rerun": ""}, "never": [{"match": "daily dbt", "say": "hourly"}], "career": {},
