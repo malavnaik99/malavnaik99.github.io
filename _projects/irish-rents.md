@@ -4,6 +4,7 @@ summary: "The official average rent of new tenancies in every Irish county, town
 problem: "Ireland's official rent table has 674,352 rows, codes repeated as labels and 70% empty cells."
 approach: "A reproducible Python cleaning pipeline with a Kaggle notebook that rebuilds the data from the official source."
 result: "201,912 rents for 437 places, 2008–2025, published on Kaggle and Hugging Face."
+resume: "A repeatable cleaning pipeline that turns the official rent table into one open dataset: 201,912 rents for 437 places. Python, pandas, Kaggle, GitHub Actions."   # shown on /resume/ and in its PDF
 description: "A cleaned open dataset of RTB average rents from the CSO, 2008–2025, by Data & GenAI Engineer Malav Naik, with a reproducible cleaning notebook."
 order: 5
 # Project row (home page and /work/)

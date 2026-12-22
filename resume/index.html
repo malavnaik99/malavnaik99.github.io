@@ -4,24 +4,30 @@ title: Résumé
 description: "Résumé of Malav Naik, Data & GenAI Engineer in Dublin, Ireland: experience, education, skills and projects."
 ---
 {%- comment -%}
-Irish CV layout. Experience/Education come from _data/journey.yml, projects from the _projects collection (same order as /work/)
-and skills from _data/toolkit.yml, so this page can't drift from the home page. The client is never named.
-The PDF is printed from this page (A4): resume/malav-naik-resume.pdf.
+Irish CV layout. Experience/Education come from _data/journey.yml, skills from _data/toolkit.yml, and key projects are the _projects/ files
+that have a `resume:` line (same order as /work/), so this page can't drift from the rest of the site. The client is never named.
+The PDF is printed from this page (A4): node scripts/resume_pdf.js _site. The deploy stops if the PDF is older than this page (scripts/resume_check.py).
+Work eligibility: only from identity.json (work_eligibility), only while it is verified and in date, and never in the PDF.
 {%- endcomment -%}
-{%- assign linkedin = site.data.identity.profiles | where: "name", "LinkedIn" | first -%}
-{%- assign github = site.data.identity.profiles | where: "name", "GitHub" | first -%}
+{%- assign id = site.data.identity -%}
+{%- assign linkedin = id.profiles | where: "name", "LinkedIn" | first -%}
+{%- assign github = id.profiles | where: "name", "GitHub" | first -%}
+{%- assign we = id.work_eligibility -%}{%- assign today = site.time | date: "%Y-%m-%d" -%}
 <div class="cv">
 <header class="cv-head">
-  <h1>Malav Naik</h1>
-  <p class="cv-contact"><a href="mailto:{{ site.data.identity.email }}">{{ site.data.identity.email }}</a> | Dublin, Ireland | <a href="{{ linkedin.url }}">LinkedIn</a> | <a href="{{ github.url }}">GitHub</a></p>
-  <p class="cv-contact">Visa Status: Stamp 1G — Eligible to work full-time until Dec 2027</p>
-  <p class="cv-contact">{{ site.data.identity.open_to }}</p>
+  <h1>{{ id.name }}</h1>
+  <p class="cv-title">{{ id.job_title | escape }}</p>
+  <p class="cv-contact"><a href="mailto:{{ id.email }}">{{ id.email }}</a> | {{ id.location.city }}, {{ id.location.country }} | <a href="{{ id.site }}">{{ id.site | remove: "https://" }}</a> | <a href="{{ linkedin.url }}">{{ linkedin.url | remove: "https://www." }}</a> | <a href="{{ github.url }}">{{ github.url | remove: "https://" }}</a></p>
+  <p class="cv-contact">{{ id.open_to }}</p>
+  {%- if we.publish and we.statement and we.verified and we.review_by and we.review_by >= today %}
+  <p class="cv-contact noprint">{{ we.statement | escape }}</p>
+  {%- endif %}
   <p class="noprint"><a class="btn small" href="{{ '/resume/malav-naik-resume.pdf' | relative_url }}">Download as PDF</a></p>
 </header>
 
 <section aria-labelledby="cv-profile">
   <h2 id="cv-profile">Profile</h2>
-  <p>Data professional in Dublin with about 10 years of experience in data across India and Ireland. Core stack spans SQL, SQL Server, SSIS, Azure SQL, Python, dbt, DuckDB and Power BI, including an on-premise SQL Server to Azure SQL migration that cut infrastructure costs by about 25%. Works closely with business users and non-technical stakeholders, defining KPIs and building dashboards and reports for them. Builds GenAI and AI automation systems with retrieval-augmented generation, knowledge graphs and large language models, from an MSc thesis on personalised learning to a fairness-checked content moderation model (ROC-AUC 0.957). Has handled problems ranging from multi-million-record financial data pipelines and public open data to platform integrity escalations for a global technology client.</p>
+  <p>Data &amp; GenAI Engineer with about 10 years in data across India and Ireland. Built SSIS pipelines over multi-million-record financial datasets at S&amp;P Global Market Intelligence, and helped move on-premise SQL Server databases to Azure SQL, which cut infrastructure costs by about 25%. Now builds and measures GenAI and data systems independently: a content moderation model checked for who it gets wrong, search that quotes EU law, and a dbt pipeline tested hourly. Works directly with business users and non-technical teams.</p>
 </section>
 
 <section aria-labelledby="cv-experience">
@@ -35,16 +41,6 @@ The PDF is printed from this page (A4): resume/malav-naik-resume.pdf.
   {% endfor %}
 </section>
 
-<section aria-labelledby="cv-projects">
-  <h2 id="cv-projects">Key projects</h2>
-  <ul class="cv-projects">
-    {%- assign projects = site.projects | sort: "order" %}
-    {% for p in projects %}{% assign a = p.approach | strip %}{% assign last = a | slice: -1 %}<li><a href="{{ p.url | relative_url }}"><strong>{{ p.title }}:</strong></a> {{ a }}{% unless last == "." %}.{% endunless %} {{ p.result }}{% if p.tech %} Stack: {{ p.tech | join: ", " }}.{% endif %}</li>
-    {% endfor %}<li><strong>Hybrid Data Warehouse &amp; Visualisation Application (MSc):</strong> Built ETL across SQL Server, PostgreSQL and MongoDB over multi-source datasets with millions of records, with dashboards for non-technical stakeholders.</li>
-  </ul>
-  <p>All projects, with code and sources for every number: <a href="{{ '/work/' | absolute_url }}">{{ '/work/' | absolute_url | remove: 'https://' }}</a></p>
-</section>
-
 <section aria-labelledby="cv-skills">
   <h2 id="cv-skills">Skills</h2>
   <ul>
@@ -52,6 +48,18 @@ The PDF is printed from this page (A4): resume/malav-naik-resume.pdf.
     {% endfor %}<li><strong>Cloud:</strong> Azure PaaS Databases, Azure SQL MI, AWS QuickSight, AWS Glue</li>
     <li><strong>Operations:</strong> Platform Integrity Analysis, Escalation Decision Frameworks, Cross-Functional Workflow Orchestration, Incident Classification, SLA Management, Process Gap Analysis, Compliance Documentation</li>
   </ul>
+</section>
+
+<section aria-labelledby="cv-projects">
+  <h2 id="cv-projects">Key projects</h2>
+  <p>Independent work, designed and built alone. Each title links to a case study with the code, the method and the limits.</p>
+  {%- assign projects = site.projects | sort: "order" %}
+  <ul class="cv-projects">
+    {% for p in projects %}{% if p.resume %}<li><a href="{{ p.url | relative_url }}"><strong>{{ p.title | escape }}:</strong></a> {{ p.resume | escape }}</li>
+    {% endif %}{% endfor %}<li><strong>Hybrid Data Warehouse &amp; Visualisation Application (MSc):</strong> Built ETL across SQL Server, PostgreSQL and MongoDB over multi-source datasets with millions of records, with dashboards for non-technical stakeholders.</li>
+  </ul>
+  {%- assign apps = projects | where: "category", "apps" %}
+  <p>Also: {% for p in projects %}{% unless p.resume or p.category == "apps" %}<a href="{{ p.url | relative_url }}">{{ p.title | split: ":" | first | escape }}</a>, {% endunless %}{% endfor %}and {{ apps.size }} Android apps co-developed with Bhoomin Naik. Everything, with sources for every number: <a href="{{ '/work/' | absolute_url }}">{{ '/work/' | absolute_url | remove: 'https://' }}</a></p>
 </section>
 
 <section aria-labelledby="cv-education">

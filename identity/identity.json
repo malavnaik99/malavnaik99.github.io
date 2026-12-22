@@ -57,6 +57,15 @@
     "Forward Deployed Engineer"
   ],
   "open_to": "Open to AI Engineer, Applied AI Engineer and Forward Deployed Engineer roles in Dublin.",
+  "work_eligibility": {
+    "_note": "This repo is public, so everything here is public even while publish is false. Keep it empty until Malav gives the exact wording. Never add permit, passport or application numbers. The résumé page shows the statement only while publish is true, it has been verified and review_by is ahead; the PDF never shows it, because a saved file can't expire.",
+    "country": "Ireland",
+    "publish": false,
+    "statement": null,
+    "sponsorship": null,
+    "verified": null,
+    "review_by": null
+  },
   "bio_short": "Data & GenAI Engineer in Dublin. About 10 years in data: SQL and ETL pipelines, Azure SQL, dbt, and LLM tools that are tested and measured.",
   "bio_medium": "Malav Naik is a Data & GenAI Engineer in Dublin, Ireland, with about 10 years in data. He built ETL pipelines at S&P Global Market Intelligence, holds an MSc in Data Analytics, and builds tested GenAI and AI automation tools. Open to AI Engineer roles.",
   "bio_long": "Malav Naik is a Data & GenAI Engineer based in Dublin, Ireland, with about 10 years of experience in data. At S&P Global Market Intelligence (2019–2024) he built SSIS pipelines for financial data and helped migrate on-premise SQL Server to Azure SQL, cutting infrastructure costs by about 25%. He holds an MSc in Data Analytics from National College of Ireland, with a thesis on knowledge graphs and prompt engineering. He now works as an Escalation Operations Analyst at Accenture, with a global technology client. His public projects include a tested dbt and DuckDB data pipeline, a content moderation classifier with fairness checks, and LLM tools that act only after human approval. He is open to AI Engineer, Applied AI Engineer and Forward Deployed Engineer roles in Dublin.",

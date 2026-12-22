@@ -4,6 +4,7 @@ summary: "A toxicity classifier fine-tuned on 300,000 public comments and tested
 problem: "A single accuracy number can't say where to draw the line, how much lands on human reviewers, or whether a model is fair."
 approach: "Trained a TF-IDF baseline and fine-tuned DistilBERT on public comments (Civil Comments, 1.8 million in all), set two threshold policies, simulated a review queue and checked false-positive rates by identity group."
 result: "ROC-AUC 0.957; 36.6% of toxic comments auto-actioned at ≥ 90% precision; harmless comments wrongly flagged cut from 12.8% to 9.6%."
+resume: "Fine-tuned DistilBERT on 300,000 public comments and tested it on 180,488 others: ROC-AUC 0.957, against 0.941 for a simple baseline. Checked false flags for 11 identity groups, which showed a gap the headline score hides. Python, PyTorch, scikit-learn, Hugging Face."   # shown on /resume/ and in its PDF
 description: "A DistilBERT content moderation classifier by Data & GenAI Engineer Malav Naik on Civil Comments, with threshold policies, a review queue and fairness checks."
 order: 1
 # Project row (home page and /work/)

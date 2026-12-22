@@ -4,6 +4,7 @@ summary: "Publishes only the posts I've fact-checked and approved, to my blog, D
 problem: "Cross-posting by hand to four sites is slow, but nothing should go public under my name without me seeing it first."
 approach: "A Python bot on GitHub Actions that publishes only posts I've marked ready, and reports every step on Telegram."
 result: "Posts go to the blog, DEV and LinkedIn in about a minute of my time, on GitHub's free tier."
+resume: "Publishes only the articles I have checked and approved, to three sites every Monday, and never posts the same one twice. Python, GitHub Actions, Telegram, DEV and LinkedIn APIs."   # shown on /resume/ and in its PDF
 description: "A Python bot by Data & GenAI Engineer Malav Naik that publishes approved blog posts to the blog, DEV and LinkedIn every Monday and reports on Telegram."
 order: 6
 # Project row (home page and /work/)

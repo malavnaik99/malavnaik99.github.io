@@ -77,6 +77,8 @@ jobs:
       - uses: actions/jekyll-build-pages@v1
       - name: Check the built Cost Rental pages agree with the scheme files (counts, cards, messages, official links)
         run: python3 scripts/cost_rental.py check-pages _site
+      - name: Check the résumé PDF was re-printed after the last change to the résumé page
+        run: python3 scripts/resume_check.py _site
       - name: Check every image has alt text
         run: |
           missing=$(grep -rlP '<img(?![^>]*\balt=)[^>]*>' _site || true)

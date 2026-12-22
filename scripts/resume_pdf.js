@@ -18,11 +18,12 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": 
   });
   await page.goto("https://malavnaik.com/resume/");
   await page.evaluate(() => document.fonts.ready);
-  const pdf = await page.pdf({ format: "A4", preferCSSPageSize: true });
+  const pdf = await page.pdf({ format: "A4", preferCSSPageSize: true, tagged: true });
   await browser.close();
   const links = [...pdf.toString("latin1").matchAll(/\/URI \(([^)]*)\)/g)].map((m) => m[1]);
   const bad = links.filter((l) => !/^(https:\/\/|mailto:)/.test(l));
   if (!links.length || bad.length) throw new Error("Not saved. Links that aren't real addresses: " + (bad.join(", ") || "no links found"));
   fs.writeFileSync(out, pdf);
+  require("child_process").execFileSync("python3", [path.join(__dirname, "resume_check.py"), site, "--save"], { stdio: "inherit" });
   console.log(`Saved ${path.relative(process.cwd(), out)}: ${links.length} links, all real addresses.`);
 })().catch((e) => { console.error(e.message); process.exit(1); });

@@ -25,6 +25,17 @@ for f in root.rglob("*"):
     text = f.read_text(errors="ignore")
     problems += [f"{f.relative_to(root)} still contains \"{b}\"." for b in banned if b in text]
 
+# Work eligibility: only through identity.json, and only complete. Never a visa line typed into a page, never an identifier.
+we = identity["work_eligibility"]
+if we["publish"] and not all(we[k] for k in ("country", "statement", "verified", "review_by")):
+    problems.append("identity.json work_eligibility has publish: true, but needs a statement, a verified date and a review_by date.")
+private = re.compile(r"(?i)\bstamp ?\d|\bvisa status|\beligible to work|\bpassport\b|\bIRP\b|\bPPS ?N?\b|permit (number|no\b|ref)")
+for name in ("resume/index.html", "about.md", "now.md", "contact.md", "_data/journey.yml"):
+    problems += [f'{name} has "{m.group(0)}": work eligibility is shown only from identity.json (work_eligibility).'
+                 for m in [private.search((root / name).read_text())] if m]
+if re.search(r"(?i)\bstamp ?\d[\w]*\b.*\d{4}|passport|\bIRP\b|\bPPS|\b[A-Z]{2,3}\d{5,}", we["statement"] or ""):
+    problems.append("identity.json work_eligibility.statement has an expiry date or an identifier in it. Leave both out.")
+
 if problems:
     print("The site no longer matches identity/identity.json:\n- " + "\n- ".join(problems))
     sys.exit(1)

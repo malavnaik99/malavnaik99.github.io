@@ -520,6 +520,7 @@ ul.plain { list-style: none; padding: 0; } ul.plain li { margin: 0 0 1rem; }
 
 /* Résumé (Irish CV layout): caps section headings with a thin rule, title and dates on one line. */
 .cv h1 { text-transform: uppercase; letter-spacing: .06em; font-size: clamp(1.9rem, 5vw, 2.4rem); margin: 0 0 .4rem; }
+.cv-title { margin: 0 0 .5rem; font-size: 1.15rem; font-weight: 600; }
 .cv-contact { margin: 0 0 .2rem; font-size: .95rem; color: var(--sub); }
 .cv-head .noprint { margin-top: 1rem; }
 .cv h2 { text-transform: uppercase; letter-spacing: .1em; font-size: .95rem; margin: 2rem 0 .8rem; padding-bottom: .35rem; border-bottom: 1px solid var(--text); }
@@ -532,11 +533,11 @@ ul.plain { list-style: none; padding: 0; } ul.plain li { margin: 0 0 1rem; }
 .cv-projects a strong { color: var(--text); }
 @media (max-width: 560px) { .cv-line { flex-direction: column; } }
 @media print {
-  .cv { font-size: 10pt; line-height: 1.4; } .cv * { color: #000 !important; }
+  .page:has(.cv) { max-width: none; width: auto; margin: 0; padding: 0; } .cv { max-width: none; font-size: 10pt; line-height: 1.38; } .cv * { color: #000 !important; }
   .cv :is(h1, h2, h3) { font-family: var(--font); font-weight: 700; } /* the serif is too thin at this size on paper */
   .cv h1 { font-size: 20pt; } .cv h2 { font-size: 10.5pt; margin: 12pt 0 6pt; border-color: #000; break-after: avoid; }
-  .cv-contact, .cv-dates, .cv-org { color: #000; } .cv h3 { font-size: 10.5pt; }
-  .cv-role, .cv li { break-inside: avoid; } .cv a, .cv-projects a strong { color: #000; text-decoration: none; }
+  .cv-title { font-size: 12pt; margin-bottom: 3pt; } .cv-contact, .cv-dates { font-size: 9.5pt; } .cv h3 { font-size: 10.5pt; }
+  .cv-role, .cv li { break-inside: avoid; } .cv li { margin-bottom: 1.2pt; } .cv-role { margin-bottom: 7pt; } .cv p { margin-block: 0 3pt; } .cv h2 { margin: 10pt 0 5pt; } .cv a, .cv-projects a strong { color: #000; text-decoration: none; }
 }
 
 /* Home page on phones: the same content, packed tighter so the page stays short (target: at most 7 screens at 390 px). */

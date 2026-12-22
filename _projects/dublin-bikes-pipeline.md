@@ -4,6 +4,7 @@ summary: "Collects every Dublinbikes station every 15 minutes, models it with db
 problem: "The Dublinbikes feed only shows right now; questions about weather and time of day need history that can be trusted."
 approach: "A collector every 15 minutes, then an hourly dbt + DuckDB run into an incremental star schema with automatic data tests, and a GitHub Issue if the data goes stale."
 result: "Every station, every 15 minutes, modelled and tested into a live dashboard and public dataset, for €0."
+resume: "Saves every station every 15 minutes. Every hour, dbt and DuckDB rebuild a star schema and run automatic data tests, and a GitHub Issue opens if the data goes stale. Runs for €0. Python, dbt, DuckDB, Parquet, GitHub Actions."   # shown on /resume/ and in its PDF
 description: "A data pipeline by Malav Naik, Data & GenAI Engineer: a Python collector, a tested dbt and DuckDB star schema, and a live Dublinbikes dashboard."
 order: 2
 # Project row (home page and /work/)
