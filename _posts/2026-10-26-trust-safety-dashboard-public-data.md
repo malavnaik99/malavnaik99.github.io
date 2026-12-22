@@ -2,7 +2,7 @@
 id: 43
 title: "Content Moderation Fairness on 1.8M Comments"
 slug: trust-safety-dashboard-public-data
-description: "I trained two moderation models on 1.8 million public comments and measured them like a trust & safety team: thresholds, review queues, prevalence and fairness."
+description: "I trained two moderation models on public comments and measured them like a trust & safety team: thresholds, review queues, prevalence and fairness."
 series: trust-safety
 tags: [trustandsafety, datascience, portfolio, python]
 image: "/images/malav-naik-grand-canal-square-dublin.jpg"
@@ -13,7 +13,7 @@ canonical_url: "https://malavnaik.com/blog/trust-safety-dashboard-public-data/"
 linkedin_intro: "I trained two content moderation models on 1.8 million public comments and checked them the way a trust & safety team would. The modern model was better on every measure, but harmless comments that simply mention some groups were still flagged up to about four times more often than average. Here is what I built, what I found, and a demo you can try in your browser."
 x_post: "I trained two content moderation models on 1.8M public comments and checked them like a trust & safety team would: review queues, prevalence and fairness by identity group. The fairness results surprised me."
 status: ready
-tldr: "I trained two content moderation models, a TF-IDF baseline and DistilBERT, on 1.8 million public comments and measured them like a trust and safety team. DistilBERT was better on every measure (ROC-AUC 0.957, about 20% less review work for the same coverage), but harmless comments that simply mention some groups were still flagged up to about four times more often than average."
+tldr: "I trained two content moderation models, a TF-IDF baseline and DistilBERT, on Civil Comments, a public set of 1.8 million comments, and measured them like a trust and safety team. DistilBERT was better on every measure (ROC-AUC 0.957, about 20% less review work for the same coverage), but harmless comments that simply mention some groups were still flagged up to about four times more often than average."
 faq:
   - q: "Which model worked better, the simple baseline or DistilBERT?"
     a: "DistilBERT. On 180,488 unseen test comments it reached a ROC-AUC of 0.957 (baseline 0.941), auto-actioned 36.6% of toxic comments at 90% precision (baseline 30.9%) and sent 8.5% of comments to human review (baseline 10.7%)."
@@ -26,7 +26,7 @@ last_modified_at: 2026-10-27
 
 *Content warning: this project uses a dataset of real toxic comments. This post doesn't quote any of them.*
 
-You can't share real moderation data from work, and you shouldn't. But you can practise every core trust and safety analytics skill on public data. So I did: I trained two content moderation models on 1.8 million public comments and measured them the way a trust and safety team would.
+You can't share real moderation data from work, and you shouldn't. But you can practise every core trust and safety analytics skill on public data. So I did: I trained two content moderation models on a public set of 1.8 million comments and measured them the way a trust and safety team would.
 
 Everything is public: the [Kaggle notebook](https://www.kaggle.com/code/malavnaik/moderation-classifier-civil-comments), the [model and its model card](https://huggingface.co/Malavnaik/civil-comments-distilbert-moderation), a [demo that runs in your browser](https://huggingface.co/spaces/Malavnaik/moderation-classifier-demo) and the [code](https://github.com/malavnaik99/moderation-classifier). The project write-up is [on my site](https://malavnaik.com/projects/moderation-classifier/).
 
@@ -37,7 +37,7 @@ The [Civil Comments](https://www.kaggle.com/competitions/jigsaw-unintended-bias-
 ## Two models
 
 - **A simple baseline:** TF-IDF word features with logistic regression. Fast, cheap and surprisingly strong.
-- **A modern model:** DistilBERT, a small transformer that reads words in context, fine-tuned on Kaggle's free GPU.
+- **A modern model:** DistilBERT, a small transformer that reads words in context, fine-tuned on a random 300,000 of the training comments, which is what one pass on Kaggle's free GPU allowed. The baseline used all 1.4 million of them. (Sizes added December 2026.)
 
 Every number below comes from 180,488 test comments that neither model saw during training.
 

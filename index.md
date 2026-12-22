@@ -42,7 +42,7 @@ description: "Malav Naik, Data & GenAI Engineer in Dublin, Ireland: tested data 
       <p>My content moderation classifier ranks comments well ({{ home.auc }}). Then I checked who it gets wrong. Harmless comments that mention some groups are flagged almost four times as often as average.</p>
       <dl class="hm-facts">
         <div><dt>Problem</dt><dd>One accuracy number can't say where to draw the line, or whether a model is fair.</dd></div>
-        <div><dt>Built</dt><dd>DistilBERT trained on public comments (1.8 million in all), with two flagging policies and a false-flag check for each group.</dd></div>
+        <div><dt>Built</dt><dd>DistilBERT fine-tuned on 300,000 public comments, with two flagging policies and a false-flag check for each group.</dd></div>
         <div><dt>Result</dt><dd>Harmless comments wrongly flagged fell from {{ groups.all.baseline }}% to {{ groups.all.model }}%. The gap between groups shrank but did not close.</dd></div>
         <div><dt>Stack</dt><dd>Python, PyTorch, DistilBERT, scikit-learn, ONNX, transformers.js</dd></div>
       </dl>
@@ -91,10 +91,7 @@ description: "Malav Naik, Data & GenAI Engineer in Dublin, Ireland: tested data 
       <p class="hm-note">Meaning-based search put this article first. Keyword search missed it.</p>
     </div>
     <div class="hm-compare">
-      {%- assign rows = "vector|Meaning-based search,keyword|Keyword search" | split: "," %}
-      {%- for row in rows %}{% assign r = row | split: "|" %}{% assign k = r[0] %}{% assign s = home.dsa[k] %}
-      <div class="{{ k }}"><span>{{ r[1] }}</span><b>{{ s.hits }} of {{ home.dsa.n }}</b><span class="hm-squares" aria-hidden="true">{% for x in s.rows %}<i{% if x == 1 %} class="y"{% endif %}></i>{% endfor %}</span></div>
-      {%- endfor %}
+      {% include home/compare.html %}
       <p class="hm-note">Each square is one test question, in the same order on both rows. Filled means the right article was in the top three. In the strip above, the two stronger grey blocks are the second and third results.</p>
     </div>
   </div>

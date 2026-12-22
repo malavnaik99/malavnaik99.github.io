@@ -1,0 +1,6 @@
+{%- comment -%} Keyword against meaning-based search, one square per test question (_data/home.json, written by scripts/make_art.mjs). Used on the home page and the Ask the DSA case study. {%- endcomment -%}
+{%- assign dsa = site.data.home.dsa -%}
+      {%- assign rows = "vector|Meaning-based search,keyword|Keyword search" | split: "," %}
+      {%- for row in rows %}{% assign r = row | split: "|" %}{% assign k = r[0] %}{% assign s = dsa[k] %}
+      <div class="{{ k }}"><span>{{ r[1] }}</span><b>{{ s.hits }} of {{ dsa.n }}</b><span class="hm-squares" aria-hidden="true">{% for x in s.rows %}<i{% if x == 1 %} class="y"{% endif %}></i>{% endfor %}</span></div>
+      {%- endfor %}

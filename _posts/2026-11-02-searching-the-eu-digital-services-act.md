@@ -54,7 +54,7 @@ The demo uses a compressed copy of the same model (about 23 MB), downloaded once
 
 ## Where it fails
 
-The misses are telling. "Does a platform have to explain why it removed my post?" should find Article 17, but the law calls this a *statement of reasons* and never uses the word "explain". The everyday question and the legal wording barely overlap, and a small model doesn't always bridge the gap.
+The misses are telling. "What is the maximum fine the Commission can impose on a very large platform?" should find Article 74, *Fines*, but the search puts the articles on *penalties* first. The topic is right and the article is wrong: several articles share the same words, and a small model can't always tell which one answers the question. (Corrected December 2026: this section first used "Does a platform have to explain why it removed my post?", which the search in the demo does find.)
 
 ## What I'd do next
 

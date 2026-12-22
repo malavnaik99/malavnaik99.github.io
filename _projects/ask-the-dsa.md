@@ -34,58 +34,68 @@ faq:
   - q: "Why doesn't it use AI to write the answer?"
     a: "A generated answer can sound confident and still be wrong about the law, while a quoted paragraph can always be checked. Quoting only also lets it run free in your browser."
   - q: "How accurate is the version in the browser?"
-    a: "The compressed model in the browser finds the right article in the top 3 for 72% of the test questions, which is why it always shows three results with links. It struggles when everyday words differ from the law's own terms, such as \"explain\" for what the law calls a statement of reasons."
+    a: "The compressed model in the browser finds the right article in the top 3 for 72% of the test questions, which is why it always shows three results with links. It struggles when several articles share the same words: asked for the \"maximum fine\", it finds the articles on penalties before Article 74, Fines."
   - q: "Can I try it or see the code?"
     a: "Yes. Try the [Labs sandbox](/labs/#sandbox-dsa) or the [demo on Hugging Face](https://huggingface.co/spaces/Malavnaik/ask-the-dsa). The code and evaluation are [on GitHub](https://github.com/malavnaik99/eu-dsa-search), and the split-up law is an [open dataset](https://huggingface.co/datasets/Malavnaik/eu-dsa-articles)."
+# Case study layout (_layouts/study.html; every field is explained in docs/redesign/CASE-STUDY.md).
+layout: study
+wide: true
+kind: Search and retrieval
+lede: "Ask in everyday words and get the articles that answer, quoted and linked. It never writes an answer of its own."
+buttons:
+  - { label: "Compare the searches", url: "#try-it" }
+  - { label: "Code on GitHub", url: "https://github.com/malavnaik99/eu-dsa-search" }
+  - { label: "Open dataset", url: "https://huggingface.co/datasets/Malavnaik/eu-dsa-articles" }
+facts:
+  - { k: Role, v: "Designed and built by Malav Naik" }   # confirmed by Malav, 22 Dec 2026
+  - { k: Built, v: "October 2026" }
+  - { k: Stack, v: "Python, BeautifulSoup, BM25, sentence-transformers, transformers.js" }
+  - { k: Data, v: "Regulation (EU) 2022/2065, the official text (EUR-Lex)" }
+results:
+  - { value: "84%", label: "of 25 test questions had the right article in the top three. Keyword search: 68%" }
+  - { value: "72%", label: "for the smaller model that runs free in the browser" }
+  - { value: "93", label: "articles, split into 482 searchable pieces that keep their number and link" }
+  - { value: "0", label: "answers written by AI. It only quotes the law" }
+system:
+  - { name: Fetch, text: "The official English text, saved once so every run uses the same copy", when: "21 October 2026" }
+  - { name: Split, text: "One piece per paragraph, each with its article, title, chapter and link", when: "93 articles, 156 recitals" }
+  - { name: Question, text: "25 questions in everyday words, each with the article that answers it", when: "before any search was built" }
+  - { name: Compare, text: "Keyword, meaning-based and combined search on the same questions", when: "Kaggle notebook" }
+  - { name: Ship, text: "The best one for a list of three, compressed to run in the browser", when: "about 23 MB" }
+decisions:   # checked against build_corpus.py, eval/evaluate.py and space/embed.mjs on 22 Dec 2026
+  - what: "Quote the law, never answer"
+    why: "A generated answer can sound confident and still be wrong. A quoted paragraph with a link can always be checked."
+    cost: "The reader has to do the last step and read three results."
+  - what: "Meaning-based search, not the combined one"
+    why: "The demo shows three articles, and this method had the right one in the top three most often: 84% against 80%."
+    cost: "The combined search put the right article first more often, 56% against 52%."
+  - what: "One piece per paragraph"
+    why: "A result has to point to the exact paragraph. Paragraphs over 1,200 characters, like the definitions, are split into their points."
+    cost: "A split point keeps only the first 200 characters of its introduction, so some context is lost."
+  - what: "Run it in the browser"
+    why: "Questions stay private and there is no server to pay for."
+    cost: "The compressed model is weaker: 72% in the top three instead of 84%."
 ---
 *Not legal advice. This demo only quotes the law and links to it; it never writes answers of its own.*
 
-## The problem
-The EU's Digital Services Act (DSA) sets the rules for how online platforms handle illegal content, appeals, ads and transparency. It is 93 articles and 156 recitals long. People who work in trust & safety need to find **the right article** fast, but they ask in everyday words ("can a platform take down my post without telling me why?"), while the law uses its own terms ("statement of reasons").
+## The law speaks its own language
+The EU's Digital Services Act (DSA) sets the rules for how online platforms handle illegal content, appeals, ads and transparency. It has 93 articles and 156 recitals. People who work in trust and safety need **the right article** fast, but they ask in everyday words ("can a platform take down my post without telling me why?"), while the law uses its own ("statement of reasons").
 
-## What I built
-A search tool that takes a plain-English question and returns the three articles most likely to answer it, each with the matching paragraph quoted and a link to the official text.
+## The system
+{% include study/system.html %}
 
-I deliberately made it **quote the law only**: no AI-written answer. A generated answer can sound confident and still be wrong about the law, while a quoted paragraph can always be checked. This also means it runs free in the visitor's browser.
+The split-up law is an [open dataset](https://huggingface.co/datasets/Malavnaik/eu-dsa-articles) of 638 pieces. The search uses the 482 that come from articles; the recitals explain the law but don't set rules.
 
-## How it works
+## Decisions and trade-offs
+{% include study/decisions.html %}
 
-<svg viewBox="0 0 640 250" role="img" aria-labelledby="dsa-title" style="width:100%;height:auto;max-width:640px" font-family="sans-serif" font-size="14">
-  <title id="dsa-title">Flow: the official DSA text from EUR-Lex is split into 638 paragraph chunks and published as a Hugging Face dataset; each chunk is turned into a vector by a small embedding model; in the browser the question is turned into a vector with the same model and the closest articles are shown with quotes and links; three search methods are compared on 25 test questions in a Kaggle notebook</title>
-  <g fill="none" stroke="currentColor" stroke-width="1.5">
-    <rect x="10" y="10" width="190" height="56" rx="8"/><rect x="225" y="10" width="190" height="56" rx="8"/><rect x="440" y="10" width="190" height="56" rx="8"/>
-    <rect x="120" y="160" width="190" height="56" rx="8"/><rect x="335" y="160" width="190" height="56" rx="8"/>
-    <path d="M200 38h21M415 38h21M320 66v40M215 106h215M215 106v50M430 106v50"/>
-  </g>
-  <g fill="currentColor" text-anchor="middle">
-    <text x="105" y="34">Official DSA text</text><text x="105" y="52">(EUR-Lex)</text>
-    <text x="320" y="34">638 paragraph chunks</text><text x="320" y="52">(Hugging Face dataset)</text>
-    <text x="535" y="34">Vectors from a small</text><text x="535" y="52">embedding model</text>
-    <text x="215" y="184">Kaggle: 3 search</text><text x="215" y="202">methods, 25 questions</text>
-    <text x="430" y="184">Browser demo: top 3</text><text x="430" y="202">articles, quoted</text>
-  </g>
-</svg>
+## How it is tested
+- **The questions came first.** I wrote them, with the right article for each, before building any search.
+- **The text is checked.** Tests confirm that all 93 articles and 156 recitals are there, that none is empty, and that the definitions are split into their points.
+- **The browser model is tested too,** on the same 25 questions, because it is not the same model.
 
-1. **Get the official text.** The English DSA from EUR-Lex, the EU's official law website.
-2. **Split it into chunks**, one per paragraph of each article (long lists, like the definitions in Article 3, are split into their points), plus the recitals. Each chunk keeps its article number, title, chapter and link: 638 chunks in total, published as an [open dataset](https://huggingface.co/datasets/Malavnaik/eu-dsa-articles).
-3. **Write a test set first:** 25 questions in everyday language, each with the article(s) that answer it, checked against the text.
-4. **Compare three ways of searching:** classic **keyword search** (BM25), **semantic search** with the small open model `all-MiniLM-L6-v2` (it matches meaning, not exact words), and a **hybrid** of the two.
-5. **Ship the winner** in a demo that runs entirely in your browser, using a compressed copy of the same model (about 23 MB).
-
-## Demo
-Ask a question and see the top 3 articles. Nothing you type is sent anywhere.
-
-<p class="actions"><button class="btn" type="button" id="load-demo">Load the demo (downloads about 25 MB, once)</button> <a href="https://huggingface.co/spaces/Malavnaik/ask-the-dsa">Open it on Hugging Face</a></p>
-<div id="demo-box"></div>
-<script>
-document.getElementById('load-demo').onclick = function () {
-  this.disabled = true;
-  document.getElementById('demo-box').innerHTML = '<iframe src="https://malavnaik-ask-the-dsa.static.hf.space" title="Ask the EU Digital Services Act demo" width="100%" height="760" style="border:1px solid var(--line);border-radius:8px" loading="lazy"></iframe>';
-};
-</script>
-
-## Results
-How often the right article was found, on the 25 test questions (searching the 482 article chunks). Keyword = BM25:
+## What the results say
+How often the right article was found for the 25 questions:
 
 | Measure | Keyword | Semantic | Hybrid |
 |---|---|---|---|
@@ -96,14 +106,51 @@ How often the right article was found, on the 25 test questions (searching the 4
 
 *Mean reciprocal rank: 1 means the right article always came first.
 
-- **Why semantic search in the demo:** the demo shows three articles, and semantic search put the right one in the top 3 most often (84%). The hybrid was slightly better at ranking it *first*.
-- **The browser version is weaker:** the compressed model in the demo finds the right article in the top 3 for **72%** of the questions (56% first, 92% in the top 5). That's the honest price of a free, private demo, and the reason it always shows three results with links.
-- **Where it fails:** everyday words that the law expresses differently. "Does a platform have to explain why it removed my post?" should find Article 17, which the law calls a *statement of reasons* and which never uses the word "explain". The hybrid search ranked three other articles above it.
+<div class="st-figure hm-compare" role="group" aria-label="Right article in the top three, by question">
+{% include home/compare.html %}
+<p class="hm-note">Each square is one question, in the same order on both rows. Filled means the right article was in the top three.</p>
+</div>
 
-## Links
-- [Kaggle notebook](https://www.kaggle.com/code/malavnaik/searching-the-eu-digital-services-act): the evaluation, top to bottom
-- [Dataset on Hugging Face](https://huggingface.co/datasets/Malavnaik/eu-dsa-articles)
-- [Demo on Hugging Face](https://huggingface.co/spaces/Malavnaik/ask-the-dsa)
+**They fail on different questions.** Meaning-based search found six that keyword search missed, and missed two that keyword search found.
+
+### Where it fails
+These are the four questions the 84% version got wrong:
+
+| Question | Should find | Found first |
+|---|---|---|
+| What is the maximum fine the Commission can impose on a very large platform? | Article 74, Fines | Article 52, Penalties |
+| Do platforms have to monitor everything users post? | Article 8, no general monitoring | Article 72, Monitoring actions |
+| What should a platform do if it learns of a threat to someone's life? | Article 18, suspicions of criminal offences | Article 36, Crisis response mechanism |
+| From what date does the regulation apply to all providers? | Article 93, entry into force | Article 2, Scope |
+
+The pattern is clear: it matches the topic, not the role an article plays. "Monitor" leads to the article on how regulators monitor, not the one that says platforms don't have to.
+
+## Try it
+Pick one of the 25 questions and compare the two searches side by side.
+
+{% include sandbox-dsa.html %}
+
+To ask your own question, load the live search. Nothing you type is sent anywhere.
+
+<p class="actions"><button class="btn" type="button" id="load-demo">Load the demo (downloads about 25 MB, once)</button> <a href="https://huggingface.co/spaces/Malavnaik/ask-the-dsa">Open it on Hugging Face</a></p>
+<div id="demo-box"></div>
+<script>
+document.getElementById('load-demo').onclick = function () {
+  this.disabled = true;
+  document.getElementById('demo-box').innerHTML = '<iframe src="https://malavnaik-ask-the-dsa.static.hf.space" title="Ask the EU Digital Services Act demo" width="100%" height="760" style="border:1px solid var(--line);border-radius:8px" loading="lazy"></iframe>';
+};
+</script>
+
+## Limits and next steps
+- **25 questions is a small test.** One question is worth 4 points, and the 95% range around 84% runs from 65 to 94%. The lead over keyword search is promising, not proven.
+- **It moves a little.** Run again in December 2026 with newer software, the browser model scored 76% instead of 72%: one more question right.
+- **I wrote the questions.** People who work with the DSA would ask different ones, so that is the next test to run.
+- **A small model.** A stronger one may do better. What matters is how much of that survives compression for the browser.
+
+## Evidence
+- [Kaggle notebook](https://www.kaggle.com/code/malavnaik/searching-the-eu-digital-services-act), the evaluation from top to bottom
+- [Dataset](https://huggingface.co/datasets/Malavnaik/eu-dsa-articles) and [live demo](https://huggingface.co/spaces/Malavnaik/ask-the-dsa) on Hugging Face
 - [Code on GitHub](https://github.com/malavnaik99/eu-dsa-search)
+- [How I built it: I Built a Search Tool for the EU Digital Services Act, and Tested It First]({{ '/blog/searching-the-eu-digital-services-act/' | relative_url }})
 
 *Source of the law: [EUR-Lex](https://eur-lex.europa.eu/eli/reg/2022/2065/oj/eng), © European Union. Only the Official Journal text is authentic.*

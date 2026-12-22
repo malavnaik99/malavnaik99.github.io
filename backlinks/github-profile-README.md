@@ -12,7 +12,7 @@
 
 | Project | What it shows | Code |
 |---|---|---|
-| [Content moderation classifier + fairness check](https://malavnaik.com/projects/moderation-classifier/) | DistilBERT on 1.8M public comments, ROC-AUC 0.957, false-positive rates by identity group | [repo](https://github.com/malavnaik99/moderation-classifier) |
+| [Content moderation classifier + fairness check](https://malavnaik.com/projects/moderation-classifier/) | DistilBERT fine-tuned on 300,000 public comments, ROC-AUC 0.957, false-positive rates by identity group | [repo](https://github.com/malavnaik99/moderation-classifier) |
 | [Dublin bikes + weather data pipeline](https://malavnaik.com/projects/dublin-bikes-pipeline/) | Python collector, dbt + DuckDB star schema with automatic data checks, €0 a month | [repo](https://github.com/malavnaik99/dublin-data-pipeline) |
 | [Ask the EU Digital Services Act](https://malavnaik.com/projects/ask-the-dsa/) | Keyword vs semantic vs hybrid search, tested on 25 questions, runs in the browser | [repo](https://github.com/malavnaik99/eu-dsa-search) |
 | [SkillBot](https://malavnaik.com/projects/skillbot/) | MSc research: an LLM plus a knowledge graph for skill recommendations | [repo](https://github.com/malavnaik99/SkillBot-AI-Driven-Personalized-Learning-Platform) |
