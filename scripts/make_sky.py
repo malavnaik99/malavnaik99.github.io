@@ -3,6 +3,7 @@
     python3 scripts/make_sky.py              # snapshot: _data/sky.json from assets/data/dublin-bikes/*.parquet (needs: pip install duckdb)
     python3 scripts/make_sky.py --river      # river: _data/sky_river.json, the River Liffey from OpenStreetMap (needs overpass-api.de)
     python3 scripts/make_sky.py --outlines   # outlines: assets/data/dublin-outlines.json, coast, canals, Phoenix Park from OpenStreetMap (needs overpass-api.de)
+    python3 scripts/make_sky.py --from-live  # deploy step: refresh _data/sky.json from the pipeline's live file (keeps the old one if that fails)
     python3 scripts/make_sky.py --self-test  # offline checks of the river test and the snapshot format
 
 _data/sky.json is also the saved fallback the page shows when there is no fresh live data, so the sky is never empty.
@@ -50,6 +51,15 @@ def check_snapshot(d):
     assert len(d["hours"]) == len(d["bikes"][0]) and len(d["stations"]) == len(d["bikes"]), "hours/stations/bikes don't line up"
     assert all(s[3] > 0 and s[0].lower() != "station118" for s in d["stations"]), "placeholder or 0-dock station included"
     assert all(BBOX[0] < s[1] < BBOX[2] and BBOX[1] < s[2] < BBOX[3] for s in d["stations"]), "a station is outside Dublin"
+
+
+def from_live(text, current):
+    """The pipeline's live file as the new saved snapshot, or an error saying why not (the deploy then keeps the old one)."""
+    d = json.loads(text)
+    check_snapshot(d)
+    assert d["hours"] and str(d.get("generated_utc", "")) > str(current.get("generated_utc", "")), "not newer than the saved snapshot"
+    d["source"] = "Saved at the last publish from the Dublin bikes pipeline's latest file, hourly averages"
+    return d
 
 
 def metres(a, b):
@@ -207,6 +217,12 @@ def self_test():
     assert 'rel["waterway"="river"]["name"~"Liffey"]' in q and "way(r.r)" in q and q.count(",".join(map(str, BBOX))) == 3
     assert simplify([[53.0, -6.0], [53.0, -6.0001], [53.0, -6.0002]]) == [[53.0, -6.0], [53.0, -6.0002]], "a straight line keeps its ends only"
     assert len(simplify([[53.0, -6.0], [53.01, -6.0], [53.0, -6.0001]])) == 3, "a 1 km detour stays"
+    snap = {"generated_utc": "2026-12-21T14:00:00Z", "hours": ["2026-12-21T14:00"], "stations": stations, "bikes": [[3], [0]]}
+    assert from_live(json.dumps(snap), {"generated_utc": "2026-10-26T06:00:00Z"})["source"].startswith("Saved at the last publish")
+    for bad, cur in ((dict(snap, generated_utc="2026-10-01T00:00:00Z"), {"generated_utc": "2026-10-26T06:00:00Z"}),  # older
+                     (dict(snap, bikes=[[3]]), {}), (dict(snap, hours=[]), {})):  # rows don't line up, no hours
+        try: from_live(json.dumps(bad), cur); raise SystemExit("from_live accepted a bad file")
+        except (AssertionError, IndexError): pass
     if SKY.exists():
         check_snapshot(json.loads(SKY.read_text()))
     if OUTLINES.exists() and SKY.exists():
@@ -236,6 +252,16 @@ if __name__ == "__main__":
         OUTLINES.write_text(json.dumps({"source": "© OpenStreetMap contributors (ODbL): coastline, River Liffey, Grand Canal, Royal Canal, Phoenix Park; simplified to 20 m",
                                         "lines": o, "labels": LABELS}, separators=(",", ":")))
         print(f"wrote {OUTLINES.relative_to(ROOT)}: {OUTLINES.stat().st_size} bytes")
+    elif "--from-live" in sys.argv:
+        url = json.loads((ROOT / "_data/sky_live.json").read_text())["url"]
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "malavnaik.com site build (make_sky.py)"})
+            d = from_live(urllib.request.urlopen(req, timeout=30).read(), json.loads(SKY.read_text()))
+        except Exception as e:  # never stop a deploy: the committed snapshot stays the fallback
+            print(f"::warning::Kept the saved bike snapshot ({json.loads(SKY.read_text())['generated_utc']}): the live file could not be used: {e}")
+        else:
+            SKY.write_text(json.dumps(d, separators=(",", ":")))
+            print(f"Saved bike snapshot refreshed to {d['generated_utc']}: {len(d['stations'])} stations x {len(d['hours'])} hours")
     elif "--labels" in sys.argv:  # label positions only, no download
         o = json.loads(OUTLINES.read_text()); o["labels"] = LABELS
         OUTLINES.write_text(json.dumps(o, separators=(",", ":")))

@@ -68,6 +68,10 @@ jobs:
         run: |
           python3 -m pip install --quiet pillow
           python3 scripts/make_webp.py --test
+      - name: Refresh the home page's saved bike snapshot from the pipeline's latest file (keeps the old one if that fails); the charts below use it too
+        run: |
+          python3 scripts/make_sky.py --self-test
+          python3 scripts/make_sky.py --from-live
       - name: Draw the charts and maps on the home page and trade guide from the data files (assets/art/)
         run: node scripts/make_art.mjs --test
       - uses: actions/jekyll-build-pages@v1

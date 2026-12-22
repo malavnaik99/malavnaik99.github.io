@@ -87,6 +87,18 @@ const contrast = (a, b) => {
     check(!html.includes(words), `${path}: "${words}" is not in the page text`);
   }
 
+  // Bike map with the live feed unreachable: it says what it shows instead, and from when (never just "unavailable").
+  {
+    const c = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    await c.route(/huggingface\.co/, (r) => r.abort());
+    const pg = await c.newPage(); await pg.goto(BASE + "/");
+    await (await pg.$("[data-sky-root]")).scrollIntoViewIfNeeded(); await pg.waitForTimeout(5000);
+    await pg.click("text=Explore the live map"); await pg.waitForTimeout(1000);
+    const note = await pg.$eval("[data-sky-nolive]", (e) => (e.hidden ? "" : e.textContent));
+    check(/^Not live right now: showing the saved snapshot from \w{3} \d+ \w{3}, \d\d:\d\d\.$/.test(note), `bike map without the live feed says what it shows: "${note}"`);
+    await c.close();
+  }
+
   // Remembered choice, system setting, no reload, phone menu.
   const ctx = await browser.newContext({ viewport: { width: 375, height: 800 }, colorScheme: "dark" });
   const page = await ctx.newPage();

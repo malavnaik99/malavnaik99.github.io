@@ -21,14 +21,17 @@
     return DAY[day] + " " + (+m[3]) + " " + MON[+m[2] - 1] + ", " + m[4] + (i > 0 && hours[i] === hours[i - 1] ? " (again: clocks went back)" : "");
   }
   var num = function (n) { return n.toLocaleString("en-IE"); };
-  // The saved snapshot, or the pipeline's live file when it is under two hours old.
+  // The pipeline's live file when it is under two hours old ("live"); if it is older but still newer than the saved snapshot,
+  // that file with its real time ("latest reading"); otherwise the saved snapshot (refreshed at every publish).
   function load(src, live) {
     return fetch(src).then(function (r) { return r.json(); }).then(function (j) {
       if (!live) return { data: j.snapshot, label: "saved snapshot" };
       var ctl = new AbortController();
       setTimeout(function () { ctl.abort(); }, 4000);
       return fetch(live, { signal: ctl.signal }).then(function (r) { return r.ok ? r.json() : null; }).then(function (l) {
-        return valid(l) && Date.now() - Date.parse(l.generated_utc) < MAX_AGE ? { data: l, label: "live" } : { data: j.snapshot, label: "saved snapshot" };
+        if (!valid(l)) return { data: j.snapshot, label: "saved snapshot" };
+        if (Date.now() - Date.parse(l.generated_utc) < MAX_AGE) return { data: l, label: "live" };
+        return String(l.generated_utc) > String(j.snapshot.generated_utc) ? { data: l, label: "latest reading" } : { data: j.snapshot, label: "saved snapshot" };
       }).catch(function () { return { data: j.snapshot, label: "saved snapshot" }; });
     }).then(function (r) { return { d: clean(r.data), label: r.label }; });
   }
@@ -45,7 +48,7 @@
       d = res.d; label = res.label;
       hero.classList.add("has-sky");
       if (label === "live") bar.classList.add("is-live");
-      map.status(label);
+      map.status(label, when(d.hours, d.hours.length - 1));
       range.max = d.hours.length - 1; range.disabled = false;
       show(d.hours.length - 1); // the newest hour first
       // Then the last 48 hours play once, after the page has settled (keeps page-load speed scores intact); not if the

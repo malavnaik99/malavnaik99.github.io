@@ -40,8 +40,13 @@
       dpr: function () { return dpr; },
       layer: function (fn) { layer = fn; render(); },
       render: render,
-      // "live", "saved snapshot" or null (no station data): anything but live shows the note in explore mode.
-      status: function (label) { var n = dialog.querySelector("[data-sky-nolive]"); n.textContent = "Live data unavailable"; n.hidden = label === "live"; } // words written here, not in the page, so search engines never read them
+      // "live", "latest reading", "saved snapshot" or null (no station data): anything but live shows the note in explore mode,
+      // saying what is shown instead and from when. Words written here, not in the page, so search engines never read them.
+      status: function (label, time) {
+        var n = dialog.querySelector("[data-sky-nolive]");
+        n.textContent = label ? "Not live right now: showing the " + label + " from " + time + "." : "Bike data could not be loaded right now.";
+        n.hidden = label === "live";
+      }
     };
 
     function css(v) { return getComputedStyle(canvas).getPropertyValue(v).trim(); } // the section's own colours (it can be dark on a light page)
