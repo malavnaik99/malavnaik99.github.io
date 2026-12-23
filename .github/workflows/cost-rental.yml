@@ -1,6 +1,6 @@
 # Cost Rental watch (scripts/cost_rental.py). What to do when it breaks: docs/ireland-living/RUNBOOK.md.
 #
-# Three times a day it reads each official Cost Rental page in _data/cost_rental.yml:
+# Six times a day (GitHub often skips or delays a run, so expect fewer) it reads each official Cost Rental page in _data/cost_rental.yml:
 # - a new scheme on the national listing (newstarterhomes.ie/rent/) → published by itself and kept up to date (its file
 #   has `auto: true`), only when every fact reads cleanly; the commit then starts "Deploy site to Pages". Anything it
 #   can't read cleanly → one issue "Cost Rental watch: some schemes couldn't be published automatically".
@@ -8,7 +8,12 @@
 # - any other official page changed → an issue "Cost Rental watch: <landlord> page changed" with the changed lines.
 #   You ask Claude to add or update the scheme by hand.
 # - the own page of a scheme you added by hand (no `auto: true`) changed → the same kind of issue, named after the scheme.
-# - nobody has confirmed a scheme with no closing date for 7 days → the site shows "Verification required", and one issue
+#   Unchanged → that counts as a check, and its "last checked" day moves on.
+# - a page with the rules (the Housing Agency's questions and answers, the Act) changed → the same kind of issue.
+# - a closed scheme is open again on the listing → reopened by itself with its new closing date, or the "couldn't be
+#   published automatically" issue when that isn't clear. Never skipped in silence.
+# - a scheme's last check is too old (robot: before yesterday; person: over 7 days), or its opening date passed
+#   and nobody has confirmed it opened → the site shows "Verification required", and one issue
 #   "Cost Rental watch: some schemes need checking by a person" lists it (it closes itself).
 # - a page can't be read for 2 days → one issue, which closes itself when every page reads again.
 # - a scheme opened or closed since the last run → starts "Deploy site to Pages", so the list, the scheme pages and
@@ -22,7 +27,7 @@ name: Cost Rental watch
 
 on:
   schedule:
-    - cron: "17 6,12,18 * * *"   # 06:17, 12:17, 18:17 UTC: just after the usual 12:00 and 17:00 closing times
+    - cron: "17 6,9,12,15,18,21 * * *"   # UTC: just after the usual 12:00, 14:00 and 17:00 closing times
   workflow_dispatch:              # the "Run workflow" button
     inputs:
       test_chat:
@@ -106,7 +111,7 @@ jobs:
           path: .cache/cost-rental
           key: cost-rental-${{ github.ref_name }}-${{ github.run_id }}
 
-      - name: Rebuild the site when a scheme was published, changed, opened or closed
+      - name: Rebuild the site when a scheme was published, changed, opened, closed or went stale
         if: steps.watch.outputs.rebuild == 'yes' && github.ref_name == 'main'
         run: gh workflow run static.yml --ref main
 
@@ -134,7 +139,7 @@ jobs:
             echo '```'
             tail -n 15 watch.log 2>/dev/null || echo "(no log: a check before the watcher failed; open the run link below and look for the red step)"
             echo '```'
-            echo "**What to do:** if a scheme file is named (\`_cost_rental/...\`), it has a mistake: open Claude Code on this repo and paste this issue. If it looks like a network problem, wait for the next run (they're 6 hours apart). See \"Cost Rental watch\" in \`MAINTENANCE.md\`."
+            echo "**What to do:** if a scheme file is named (\`_cost_rental/...\`), it has a mistake: open Claude Code on this repo and paste this issue. If it looks like a network problem, wait for the next run (a few hours). See \"Cost Rental watch\" in \`MAINTENANCE.md\`."
             echo
             echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. This issue closes itself after the next good run."
           } > issue.md

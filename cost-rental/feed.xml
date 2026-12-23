@@ -2,8 +2,9 @@
 layout: null
 ---
 {%- comment -%}
-RSS feed of Cost Rental schemes on malavnaik.com, newest first (by the date each was added to the site). One item per
-scheme; its link never changes, so feed readers don't show a scheme twice when its details are updated.
+RSS feed of Cost Rental schemes on malavnaik.com, newest first. feed_items() in scripts/cost_rental.py picks the entries: one
+when a scheme is listed, reopens, opens or gets a new closing date, each title starting with its status now. Closed schemes
+leave after 30 days. An entry's guid never changes, so feed readers don't show it twice.
 {%- endcomment -%}
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
@@ -14,14 +15,13 @@ scheme; its link never changes, so feed readers don't show a scheme twice when i
 <description>New Cost Rental (Starter Homes for Renters) schemes in Ireland, with rents, closing dates and the official link to apply. Each one taken from the official listing or the landlord's own page. An independent guide, not official.</description>
 <language>en-ie</language>
 <lastBuildDate>{{ site.time | date_to_rfc822 }}</lastBuildDate>
-{%- assign docs = site.cost_rental | sort: "added" | reverse %}
-{%- for d in docs limit: 50 %}{% assign B = site.data.cost_rental_build.schemes[d.slug] %}
+{%- for i in site.data.cost_rental_build.feed limit: 50 %}{% assign d = site.cost_rental | where: "slug", i.slug | first %}{% assign B = site.data.cost_rental_build.schemes[i.slug] %}
 <item>
-<title>{{ d.name | xml_escape }}, {{ d.place | xml_escape }}: {{ B.sizes | xml_escape }} from €{{ B.from }} a month</title>
+<title>{{ i.title | xml_escape }}</title>
 <link>{{ d.url | absolute_url }}</link>
-<guid isPermaLink="true">{{ d.url | absolute_url }}</guid>
-<pubDate>{{ d.added | date_to_rfc822 }}</pubDate>
-<description>Status on {{ site.data.cost_rental_build.built | date: "%-d %B %Y" }}: {{ B.status_label }}. {{ d.provider | xml_escape }}{% if d.homes %}, {{ d.homes }} home{% if d.homes != 1 %}s{% endif %}{% endif %}. {% if B.opens_label != "" %}Applications open {{ B.opens_label }}. {% endif %}{% if B.closes_label != "" %}Closing date: {{ B.closes_label }} (Irish time).{% else %}The landlord gives no closing date.{% endif %} Income limit €{% include num.html n=B.cap %} net a year. Apply only on the official page: {{ d.apply_url | xml_escape }}</description>
+<guid isPermaLink="{% if i.id == "" %}true{% else %}false{% endif %}">{{ d.url | absolute_url }}{{ i.id }}</guid>
+<pubDate>{{ i.date | date_to_rfc822 }}</pubDate>
+<description>Status on {{ site.data.cost_rental_build.built | date: "%-d %B %Y" }}: {{ B.status_label }}. {{ d.provider | xml_escape }}{% if d.homes %}, {{ d.homes }} home{% if d.homes != 1 %}s{% endif %}{% endif %}. {% if B.opens_label != "" %}Applications open {{ B.opens_label }}. {% endif %}{% if B.closes_label != "" %}Closing date: {{ B.closes_label }} (Irish time).{% else %}The landlord gives no closing date.{% endif %} Income limit €{% include num.html n=B.cap %} net a year. {% if B.status == "accepting_applications" %}Apply only on the official page: {{ d.apply_url | xml_escape }}{% else %}Official page: {{ d.source_url | xml_escape }}{% endif %}</description>
 </item>
 {%- endfor %}
 </channel>

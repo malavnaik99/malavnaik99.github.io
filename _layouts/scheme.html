@@ -59,7 +59,7 @@ comparison come from _data/cost_rental_build.json, written by `python3 scripts/c
 <ul>{% for h in page.history %}<li>{{ h.date | date: "%-d %B %Y" }}: {{ h.change }}</li>{% endfor %}</ul>
 {%- endif %}
 
-<div class="card" style="border-left:4px solid var(--dg-warn)" role="note"><p style="margin:0">{% if page.auto %}Facts taken automatically from the <a href="{{ page.source_url }}">official listing</a>, which a robot reads again every day while the scheme is open. Last checked on{% else %}Facts checked against the <a href="{{ page.source_url }}">official page</a> on{% endif %} <time datetime="{{ page.verified | date: '%Y-%m-%d' }}">{{ page.verified | date: "%-d %B %Y" }}</time>. This is an independent guide, not the landlord: the official page always comes first, and only the landlord decides who qualifies.</p></div>
+<div class="card" style="border-left:4px solid var(--dg-warn)" role="note"><p style="margin:0">{% if page.auto %}Facts taken automatically from the <a href="{{ page.source_url }}">official listing</a>, which a robot reads again every day while the scheme is open. Last checked on{% else %}Facts taken by a person from the <a href="{{ page.source_url }}">official page</a>. While the scheme is open, a robot also checks that the page hasn't changed. Last checked on{% endif %} <time datetime="{{ page.verified | date: '%Y-%m-%d' }}">{{ page.verified | date: "%-d %B %Y" }}</time>. This is an independent guide, not the landlord: the official page always comes first, and only the landlord decides who qualifies.</p></div>
 
 {% include cr-alerts.html %}
 

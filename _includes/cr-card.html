@@ -2,7 +2,7 @@
 _cost_rental document); its status, dates and rents come from _data/cost_rental_build.json (scripts/cost_rental.py
 export). assets/cost-rental.js draws the bar in [data-track], keeps the status, countdown and official link current, and
 fills [data-fit-pill] from the eligibility checker's saved answers (data-cap: the income limit; data-need: each home size's
-net income needed for the 35% test). data-until: when "accepting" stops being supported (closing time, or a week after the last check). {%- endcomment -%}
+net income needed for the 35% test). data-until: when "accepting" stops being supported (closing time, or sooner when the last check gets too old). {%- endcomment -%}
 {%- assign d = include.d -%}{%- assign B = site.data.cost_rental_build.schemes[d.slug] -%}{%- assign st = B.status -%}
 <li class="crx-row" data-scheme data-slug="{{ d.slug }}" data-cap="{{ B.cap }}" data-need="{% for r in B.rows %}{{ r.size }}:{{ r.min_net }} {% endfor %}" data-apply="{{ d.apply_url }}" data-source="{{ d.source_url }}" data-opens="{{ B.opens_ms }}" data-closes="{{ B.closes_ms }}" data-until="{{ B.until_ms }}" data-fixed="{{ d.status }}" data-county="{{ d.county }}" data-sizes="{{ B.rows | map: 'size' | uniq | join: ' ' }}" data-closes-label="{{ B.closes_label }}" style="view-transition-name:cr-{{ d.slug }}">
   <div class="crx-info">
