@@ -136,14 +136,14 @@
     <p>The real setup, end to end. There's no server and no database: the site is rebuilt from data files and published as static pages on GitHub Pages.</p>
     <ol class="cs-pipe" aria-label="From official source to published page">
       <li><span class="cs-pipe-k">Source</span><b>Official pages</b><span>The agreement's text and tariff schedules; European Commission press releases, Q&amp;A and factsheets; India's Ministry of Commerce factsheet and FAQ.</span></li>
-      <li><span class="cs-pipe-k">Data</span><b>4 JSON files</b><span>status, sectors, sources, questions. Every record has its source link and checked date.</span></li>
+      <li><span class="cs-pipe-k">Data</span><b>5 JSON files</b><span>status, sectors, sources, questions, and a log of every changed fact. Every record has its source link and checked date.</span></li>
       <li class="cs-pipe-gate"><span class="cs-pipe-k">Validate</span><b>Checks on every deploy</b><span>Python checks fields, figures and dates, and that no final duty lacks its timing; Node tests all {{ combos }} Lead Finder choices. A failure stops the deploy.</span></li>
       <li><span class="cs-pipe-k">Publish</span><b>Jekyll → static HTML</b><span>Built by GitHub Actions and served by GitHub Pages: plain pages whose content reads without JavaScript.</span></li>
       <li><span class="cs-pipe-k">Use</span><b>Guide and Lead Finder</b><span>{{ n_roles | plus: 1 }} pages, a few KB of JavaScript that ranks sources in the browser, PDF and share links.</span></li>
     </ol>
     <div class="cs-loop">
-      <p class="cs-pipe-k">Every month</p>
-      <p>A scheduled GitHub Action opens every link, flags records not re-checked for 90 days and re-reads the Commission's Q&amp;A for news. If anything needs attention it opens <b>one GitHub issue</b> in plain English, saying what broke and how to fix it, and closes it again once it's fixed.</p>
+      <p class="cs-pipe-k">Every week</p>
+      <p>A scheduled GitHub Action opens every link, re-reads {{ T.status.watch.size }} official pages for changes, and says which facts are due for a person to look at again. It never changes a fact by itself. If anything needs attention it opens <b>one GitHub issue</b> in plain English, saying what broke and how to fix it, and closes it again once it's fixed.</p>
     </div>
   </div>
 </section>
@@ -155,7 +155,7 @@
     <ul class="cs-quality">
       <li><b>{{ combos }} / {{ combos }}</b><span>Lead Finder choices tested on every deploy (<code>scripts/trade_finder_test.js</code>), plus a browser test of the real pages.</span></li>
       <li><b>{{ lh.performance }} · {{ lh.accessibility }} · {{ lh.best_practices }} · {{ lh.seo }}</b><span>Lighthouse on mobile, the live guide, {{ lh.date | date: "%-d %b %Y" }}: performance, accessibility, best practices, SEO.</span></li>
-      <li><b>Monthly</b><span>automatic check of every source link and date, reported as one self-closing GitHub issue.</span></li>
+      <li><b>Weekly</b><span>automatic check of every source link, {{ T.status.watch.size }} watched official pages and every date, reported as one self-closing GitHub issue.</span></li>
       <li><b>Keyboard &amp; screen reader</b><span>Real buttons with pressed states, visible focus, labelled sources, and live results that are announced.</span></li>
       <li><b>Content without JavaScript</b><span>Status, figures, every duty card in both directions, all {{ n_sources }} resources and the questions are in the page itself. The Lead Finder picker, sector filter, direction switch, sharing and PDF need JavaScript.</span></li>
       <li><b>No tracking</b><span>No cookies, no sign-up, nothing stored: choices live in the page address.</span></li>

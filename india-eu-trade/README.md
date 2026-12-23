@@ -1,7 +1,7 @@
 # India–EU Trade Deal guide: how to keep it up to date
 
 The guide lives at https://malavnaik.com/india-eu-trade/ (plus four pages for each type of visitor).
-Every fact on those pages comes from four small files in `_data/india_eu_trade/`. You never edit the pages themselves.
+Every fact on those pages comes from five small files in `_data/india_eu_trade/`. You never edit the pages themselves.
 
 | File | What it holds |
 |---|---|
@@ -9,8 +9,9 @@ Every fact on those pages comes from four small files in `_data/india_eu_trade/`
 | `sectors.json` | What changes for each sector: the duty today, in year 1 and at the end, when it's reached, and its limits. Also the steps to claim the lower duty (`claim`), what stays at 0% duty (`beyond`), and the links on every card for checking one product (`lookup`) |
 | `sources.json` | Every place the Lead Finder points to, plus the visitor types and the "What do you need?" choices |
 | `faq.json` | The questions and answers |
+| `changes.json` | The public log of changed facts (see "When a published fact changes") |
 
-Every record has a `source_url` (the official page the fact comes from) and a `verified_on` date (the day someone last checked that page).
+Every record has a `source_url` (the official page the fact comes from) and a `verified_on` date (the day a person last confirmed the facts on that page).
 
 ## To edit a file on GitHub (no tools needed)
 
@@ -28,6 +29,7 @@ Open `status.json` and find the step, for example `"id": "parliament"`:
 2. Put the date in `"date"`, as `"2027-04-22"` (year-month-day).
 3. Put the official page that announced it in `"source_url"`.
 4. Set `"verified_on"` to today's date.
+5. Log it in `changes.json` (see "When a published fact changes" below).
 
 When the deal **takes effect** (step `"id": "applies"`), do the same, then in `sectors.json` change every `"status": "pending"` to `"status": "confirmed"`. The cards then say "In force" instead of "Negotiated · not in force", and the "Not in force yet" notice above them disappears. Ask Claude to update the "In 30 seconds" lines, the FAQ answer "Is it live yet?" and the disclaimer at the same time.
 
@@ -47,7 +49,7 @@ Official places to watch:
   - `needs`: `buyer`, `supplier`, `agent`, `distributor`, `fair`, `market`.
   - `cost`: `free` (only if the source itself says it's free), `browse` (free to look through, no sign-up), `membership`, `paid`, or `check` (price not published).
   - `steps`: 1 to 4 short "how to use it" steps, using the names of the buttons and menus the site really has.
-  - `verified_on`: today's date. For a trade fair, `starts` and `ends` (`2027-01-12`) only if the fair's own site publishes the dates. Once `ends` has passed, the date stops showing and the monthly issue asks for the next edition.
+  - `verified_on`: today's date. For a trade fair, `starts` and `ends` (`2027-01-12`) only if the fair's own site publishes the dates. Once `ends` has passed, the date stops showing and the weekly issue asks for the next edition.
 - Only add official or well-established sources, and only facts you read on their own site. The page links out; it never copies contact lists.
 
 ## The rule for duty figures
@@ -65,19 +67,36 @@ The deploy stops if one is missing. Year 1 runs from the day the deal starts to 
 
 When official figures disagree, add a line to `differs` in `status.json` with both sources instead of picking one.
 
-## When the monthly issue appears
+## When the weekly issue appears
 
-On the 2nd of each month a check runs (`.github/workflows/india-eu-trade-check.yml`). If something needs you, it opens one issue called **"India–EU trade guide: needs checking"**, with a tick-box list:
+Every Friday a check runs (`.github/workflows/india-eu-trade-check.yml`). If something needs you, it opens one issue called **"India–EU trade guide: needs checking"**. The live site is fine meanwhile: the check never changes anything.
 
-- **Broken data:** a field is missing or wrong. Fix the file and line it names.
-- **Dead links:** open the link yourself. If the page moved, put the new address in the file. If the source is gone, remove that record (see above).
-- **Not re-checked for 90 days:** open the record's `source_url`, check the facts on the page still match, then set `verified_on` to today's date. Until you do, the page shows an amber "May be out of date" note on that item.
+**Easiest:** paste the whole issue to Claude and say "Deal with these India–EU trade items". What each part means:
 
-The issue updates itself each month and closes itself when everything passes. To run the check straight away: **Actions → India–EU trade guide check → Run workflow**. Sites that block robots (some government sites answer "Forbidden") are not counted as dead; the weekly Site health check also tests every link on the pages.
+1. **An official page changed.** Read this first: it may be news. The line says what to look for. If a step moved, see "When the deal moves a step" above. Then copy the new `fingerprint` from the issue into that page's entry under `watch` in `status.json` and set its `verified_on` to today. If only wording changed, just do that last part.
+2. **Broken data.** A field is missing or wrong. Fix the file and line it names.
+3. **Dead links.** Open the link yourself. If the page moved, put the new address in the file. If the source is gone, remove that record (see above).
+4. **Couldn't be read.** The page refused the robot or failed three times. Open it in your browser: if it loads, do nothing, and the line goes away by itself.
+5. **Time for a person to look again.** Nothing is wrong. Open each record's `source_url`, confirm the facts, then set `verified_on` to today's date.
 
-**"An official page has changed"** means the Commission's Q&A on the deal (the page that gives the next steps and the "around summer 2027" target) now reads differently from when it was last checked. That's usually news: the European Parliament voted, or a date was set. Read the page, update `status.json` if a step moved (see "When the deal moves a step" above), then copy the new `fingerprint` given in the issue into the `watch` entry at the end of `status.json` and set its `verified_on` to today. If only wording changed, just do the last step.
+The issue updates itself each week and closes itself when everything passes. When something new turns up while it's open, it also adds a comment, so GitHub emails you. If the check itself breaks, a separate issue, **"India–EU trade guide: the weekly check failed"**, says so. To run it straight away: **Actions → India–EU trade guide check → Run workflow**.
 
-Easiest of all: paste the issue to Claude and say "Re-check these India–EU trade items."
+**The pages it watches** are listed under `watch` in `status.json`: the Commission's Q&A, its India page (with its latest news), the agreement's text (also when a document is replaced), the main factsheet, the chapter memo and the steel page.
+
+**What it can't see.** The Council's website, India's Press Information Bureau (PIB) and India's Commerce Department refuse robots. Their refusals are only noted (`ROBOT_BLOCKERS` in `scripts/trade_check.py`), so news that appears only there isn't noticed. A person reads those pages when their facts come up in part 5. India's own approval would most likely be announced on [PIB](https://www.pib.gov.in/) first.
+
+**How long facts stay trusted** (`recheck_days` in `status.json`): the deal's status 90 days, places and fairs 120, duties and rules for Indian goods 150, for EU goods 180. The numbers differ so the work comes in small batches. The issue asks 14 days before the page starts showing "May be out of date".
+
+`verified_on` always means **a person confirmed the facts** that day. Never move it because a link opened.
+
+## When a published fact changes
+
+`changes.json` is the public log under "Sources & method" on the page. When a status step, a key number, a duty, a limit or an exclusion changes:
+
+1. Add a line at the top of `"entries"`: today's date and one plain sentence saying what changed and why.
+2. Set `"facts"` to the code the check gives you. Run `python3 scripts/trade_check.py`, or copy it from the failed deploy's log.
+
+The site won't update until both are done, so no fact changes silently. New wording, a new source link or a new `verified_on` needs no line.
 
 ## Share images
 

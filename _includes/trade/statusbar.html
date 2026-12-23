@@ -18,5 +18,5 @@
   <details class="tr-st-more"><summary>What each step means</summary>
     <dl>{% for m in ms %}<dt>{{ m.name }}</dt><dd>{{ m.note }} {% include trade/fresh.html d=m.verified_on %}</dd>{% endfor %}</dl>
   </details>
-  <p class="tr-st-note">Last verified {{ oldest.verified_on | date: "%-d %b %Y" }} on official EU and Indian government pages. Between checks, a monthly automatic job opens every link and watches the Commission's Q&amp;A for changes; a person confirms the facts.</p>
+  <p class="tr-st-note">Last verified {{ oldest.verified_on | date: "%-d %b %Y" }} on official EU and Indian government pages. Between checks, a weekly automatic job opens every link and watches {{ T.status.watch.size }} official pages for changes; a person confirms the facts.</p>
 </div>

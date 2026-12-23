@@ -1,15 +1,16 @@
-# Monthly check of the India–EU trade guide (/india-eu-trade/), scripts/trade_check.py:
-# every record still has its link, source and date, every link in the data still opens, and nothing has gone
-# 90 days without being re-checked. If anything fails it opens (or updates) ONE issue, "India–EU trade guide:
-# needs checking", saying what broke and how to fix it, and closes that issue itself once everything passes.
-# The links on the pages themselves are also checked weekly by Site health (site-health.yml).
-# It never changes the site. What to do when the issue appears: india-eu-trade/README.md.
+# Weekly check of the India–EU trade guide (/india-eu-trade/), scripts/trade_check.py:
+# every record still has its link, source and date; every link in the data still opens; the official pages listed under
+# "watch" in _data/india_eu_trade/status.json still say what they said when a person last read them; and which facts are due
+# for a person to look at again. If something needs attention it opens (or updates) ONE issue, "India–EU trade guide: needs
+# checking", in plain English, and closes that issue itself once everything passes. If the check itself breaks, a second issue
+# says so. It never changes the site or a fact. The links on the pages are also checked weekly by Site health.
+# What to do when an issue appears: india-eu-trade/README.md.
 name: India–EU trade guide check
 
 on:
   schedule:
-    - cron: "17 6 2 * *"   # the 2nd of each month, 06:17 UTC
-  workflow_dispatch:        # the "Run workflow" button
+    - cron: "23 5 * * 5"   # Fridays, 05:23 UTC: the European Parliament mostly votes from Tuesday to Thursday
+  workflow_dispatch:        # the "Run workflow" button (on another branch it only prints what it finds)
 
 permissions:
   contents: read
@@ -19,15 +20,44 @@ concurrency:
   group: india-eu-trade-check
   cancel-in-progress: false
 
+env:
+  FAIL_TITLE: "India–EU trade guide: the weekly check failed"
+  GH_TOKEN: ${{ github.token }}
+  GITHUB_TOKEN: ${{ github.token }}
+
 jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash   # with pipefail, so a failing check isn't hidden by "tee"
     steps:
       - uses: actions/checkout@v4
       - name: Prove the check itself works
-        run: python3 scripts/trade_check.py --self-test
-      - name: Check the data and every link, and open, update or close the issue
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 scripts/trade_check.py --issue
+        run: python3 scripts/trade_check.py --self-test 2>&1 | tee check.log
+      - name: Check the data, every link and the official pages, and open, update or close the issue
+        run: python3 scripts/trade_check.py ${{ github.ref_name == 'main' && '--issue' || '--links' }} 2>&1 | tee check.log
+
+      - name: Close the failure issue after a good run
+        if: github.ref_name == 'main'
+        run: |
+          for n in $(gh issue list --state open --search "in:title \"$FAIL_TITLE\"" --json number,title --jq ".[] | select(.title == \"$FAIL_TITLE\") | .number"); do
+            gh issue close "$n" --comment "Fixed: the check ran fine on $(date -u +%Y-%m-%d) ($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
+          done
+
+      - name: Report the failure as an issue
+        if: failure() && github.ref_name == 'main'
+        run: |
+          { echo "**What happened:** the weekly check of the India–EU trade guide broke on $(date -u +%Y-%m-%d). **The live site is fine**, but changes on the official pages aren't being noticed until this is fixed."
+            echo
+            echo "**The last lines of the run:**"
+            echo '```'
+            tail -n 15 check.log 2>/dev/null || echo "(no log: the run stopped before the check; open the run link below)"
+            echo '```'
+            echo "**What to do:** press **Actions → India–EU trade guide check → Run workflow** once. If it fails again, open Claude Code on this repo and paste this issue."
+            echo
+            echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. This issue closes itself after the next good run."
+          } > issue.md
+          n=$(gh issue list --state open --search "in:title \"$FAIL_TITLE\"" --json number,title --jq "map(select(.title == \"$FAIL_TITLE\")) | .[0].number // empty")
+          if [ -n "$n" ]; then gh issue comment "$n" --body-file issue.md; else gh issue create --title "$FAIL_TITLE" --body-file issue.md; fi
