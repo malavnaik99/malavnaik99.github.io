@@ -1,0 +1,172 @@
+{
+ "_note": "What each Cost Rental landlord asks for, in our own words, from its own page (url) on the day checked. Read by the pages, scripts/cost_rental.py and assets/cost-rental.js. match: part of the landlord's name in a scheme file, lower case, letters only. pct: the most rent, as a % of net income (null: not stated); firm: a limit, not a guide. sizes: who each home size suits: 1 = one adult, C = a couple, 2/3/4 = that many adults, n2 = two adults who aren't a couple, C+1 = a couple and one adult; :1-2 = with 1 to 2 children (null: not stated). docs: replaces an item of _data/cost_rental_docs.yml with the same id, or adds one; skip: items it doesn't ask for. Keep ids: they are visitors' saved ticks. checked null: nobody has read the landlord's own page.",
+ "usual": {"name": "the Housing Agency", "url": "https://newstarterhomes.ie/cost-rental/faq/", "checked": "2026-12-23", "pct": 35, "sizes": {"1-bed": ["1", "C"], "2-bed": ["2", "C:1-", "1:1-"], "3-bed": ["3", "C:2-", "1:2-"], "4-bed": ["4", "C:3-", "1:3-"]}},
+ "landlords": [
+  {
+   "id": "circle",
+   "match": "circle",
+   "name": "Circle Voluntary Housing Association",
+   "url": "https://circlevha.ie/cost-rental/",
+   "checked": "2026-12-23",
+   "time": "48 hours after the lottery",
+   "when": "If you're drawn in the lottery, you have 48 hours to upload everything. After that, the home goes to the next person.",
+   "apply": "One application per household. Applying more than once gets you disqualified.",
+   "pct": 35,
+   "firm": true,
+   "rent": "The rent must be no more than 35% of your net household income.",
+   "sizes": {"1-bed": ["1", "C"], "2-bed": ["n2", "C:1-2", "1:1-2"], "3-bed": ["3", "C:2-4", "1:2-4"], "4-bed": ["4", "C:3-", "1:3-"]},
+   "sizes_note": "Circle also looks at children's ages: a boy and a girl aged 10 or over shouldn't share a room, so they may need a bigger home.",
+   "skip": ["income-letter"],
+   "docs": [
+    {"id": "payslips", "text": "**Last 12 months' payslips**, and your **Statement of Liability** (formerly P21)"},
+    {"id": "photo-id", "text": "**Photo ID for every adult** (passport, passport card, travel document, EU/EEA driving licence or EU national identity card), and a **passport or birth certificate for everyone under 18**"},
+    {"id": "address", "text": "**Proof of address** for every adult, and **proof that you live in Ireland**, such as your tenancy agreement or an employer's letter. An IRP card isn't accepted"},
+    {"id": "landlord-ref", "text": "A **landlord reference** from the last 6 weeks, with your rent, your tenancy dates, a phone number and email, and a line saying the landlord doesn't receive HAP. Living with family or friends? A similar letter from them"},
+    {"id": "bank", "text": "**Six months' bank statements** for every adult (a year if self-employed), with the last three rent payments highlighted"}
+   ]
+  },
+  {
+   "id": "cluid",
+   "match": "cluid",
+   "name": "Clúid Housing",
+   "url": "https://www.cluid.ie/cost-rental-faq/",
+   "checked": "2026-12-23",
+   "time": "Before the lottery, when you register",
+   "when": "You upload everything when you register your interest. Missing papers keep you out of the lottery.",
+   "apply": "One application per household for each home type that suits you. A second one for the same type gets you disqualified.",
+   "pct": 42,
+   "firm": false,
+   "rent": "Clúid generally treats rent as affordable up to 42% of your net household income, more than the usual 35%.",
+   "sizes": {"1-bed": ["1", "C"], "2-bed": ["2", "C:1-2", "1:1-2"], "3-bed": ["3", "C:1-3", "1:1-3"], "4-bed": ["4", "C:3-", "1:3-"]},
+   "alerts": "https://www.cluid.ie/cost-rental/",
+   "skip": ["income-letter", "eds"],
+   "docs": [
+    {"id": "payslips", "text": "**Three months' payslips** for every adult (12 if you're paid weekly, 6 if fortnightly)"},
+    {"id": "photo-id", "text": "**Photo ID for every household member, including children** (passport, passport card, travel document, EU/EEA driving licence or learner permit, or EU national identity card). A birth certificate for children under 2"},
+    {"id": "address", "text": "**Proof of address from the last 6 weeks**, and **proof that you live in Ireland**. An Irish residence card or permit counts"},
+    {"id": "employer-ref", "text": "An **employer reference** from the last 12 weeks for the main applicants, signed by a line manager or HR"},
+    {"id": "landlord-ref", "text": "A **landlord reference** from the last 12 weeks naming the main applicants. Not renting privately? A character reference from a colleague or family friend"},
+    {"id": "bank", "text": "**Six months' bank statements** for every adult, showing your name, address, wages and rent payments"},
+    {"id": "ppsn", "text": "A **PPS number for every adult**. Without one you can't apply"},
+    {"id": "cluid-no-income", "text": "For an adult with **no income**: statements from social welfare and Revenue that show none. For a **full-time student**: a letter from the college"}
+   ]
+  },
+  {
+   "id": "fingal",
+   "match": "fingal",
+   "name": "Fingal County Council",
+   "url": "https://www.fingal.ie/Housing/CostRental",
+   "checked": "2026-12-23",
+   "time": "While applications are open",
+   "when": "You upload your papers online while applications are open.",
+   "apply": "One application per household for each home.",
+   "pct": null,
+   "firm": false,
+   "rent": "You must be able to afford the rent. Fingal's page gives no percentage.",
+   "sizes": {"1-bed": ["1", "C"], "2-bed": ["2", "1:1-"], "3-bed": ["3", "C+1", "C:1-", "1:2-"]},
+   "skip": [],
+   "docs": [
+    {"id": "bank", "text": "**Three months' bank statements** for every adult, showing your income and rent payments"}
+   ]
+  },
+  {
+   "id": "lda",
+   "match": "landdevelopment",
+   "name": "Land Development Agency",
+   "url": "https://lda.ie/homes/lda-cost-rental",
+   "checked": "2026-12-23",
+   "time": "72 hours after the lottery",
+   "when": "If you're drawn in the lottery, you have 72 hours to upload everything. After that, the home goes to the next person.",
+   "apply": "One application per household for each home type that suits you. A second one for the same type gets you disqualified.",
+   "pct": 35,
+   "firm": true,
+   "rent": "The rent must be no more than 35% of your net household income.",
+   "sizes": {"studio": ["1", "C"], "1-bed": ["1", "C"], "2-bed": ["2", "C+1", "C:1-2", "1:1-2"], "3-bed": ["3", "C+2", "C:1-", "1:2-"], "4-bed": ["4", "C+2", "C:2-", "1:3-"]},
+   "sizes_note": "The LDA won't let more than two children share a room, or two children of opposite sex if one is 10 or over.",
+   "skip": [],
+   "docs": [
+    {"id": "income-letter", "text": "A **cover letter** saying how you worked out your net household income, how the adults are related, everyone's residency status, where you live now, and how many people would live in the home"},
+    {"id": "photo-id", "text": "**Photo ID for every household member**, and a **photo of each person holding theirs**"},
+    {"id": "address", "text": "**Proof of address from the last 2 months**, and **proof that you live in Ireland**"},
+    {"id": "bank", "text": "**Three months' bank statements** for every adult, with your wages and the last three rent payments highlighted"},
+    {"id": "tax-domicile", "text": "**Proof that Ireland is your tax domicile**, such as a statement from Revenue"},
+    {"id": "ppsn", "text": "**Proof of the PPS number** of every applicant, such as an Employment Detail Summary"},
+    {"id": "lda-visa", "text": "If you need a visa to live here: proof that you hold **stamp 4, 5 or 6**, or **stamp 1 with an employment permit** and an employer reference. Tourist and study visas don't qualify"}
+   ]
+  },
+  {
+   "id": "oaklee",
+   "match": "oaklee",
+   "name": "Oaklee",
+   "url": "https://www.oaklee.ie/how-to-apply-for-cost-rental",
+   "checked": "2026-12-23",
+   "time": "72 hours after the lottery",
+   "when": "If you're drawn in the lottery, you have 72 hours. You can upload papers when you apply, which is faster.",
+   "apply": "One application per household for each advertised home.",
+   "pct": 35,
+   "firm": false,
+   "rent": "No more than 35% of your net household income. If too few people qualify, Oaklee may consider more, with two years' proof of paying as much rent.",
+   "sizes": null,
+   "alerts": "https://www.oaklee.ie/how-to-apply-for-cost-rental",
+   "skip": [],
+   "docs": [
+    {"id": "bank", "text": "**Three months' bank statements** for every adult, with the last three rent payments highlighted"},
+    {"id": "tax-domicile", "text": "**Proof that Ireland is your tax domicile**, such as a statement from Revenue. Tourist and study visas don't qualify"},
+    {"id": "ppsn", "text": "**PPS number** for every household member"}
+   ]
+  },
+  {
+   "id": "respond",
+   "match": "respond",
+   "name": "Respond",
+   "url": "https://www.respond.ie/cost-rental/",
+   "checked": "2026-12-23",
+   "time": "Before the lottery, by a deadline",
+   "when": "When the form says you're eligible, you upload your papers before a deadline to get into the lottery. Later, you have 24 hours to accept an offer, and must be free to view within 7 days.",
+   "apply": "One application per household for each development.",
+   "pct": null,
+   "firm": false,
+   "rent": "Respond checks this with the calculator on its page, and gives no percentage.",
+   "sizes": null,
+   "skip": ["income-letter", "address", "employer-ref", "landlord-ref"],
+   "docs": [
+    {"id": "payslips", "text": "**Last three months' payslips** for every adult"},
+    {"id": "self-employed", "text": "If self-employed: your **notice of self-assessment** for the last tax year, or a **registered accountant's letter** showing your net earnings"},
+    {"id": "bank", "text": "**Six months' bank statements**. Respond also uses these to check your address and that you live here"}
+   ]
+  },
+  {
+   "id": "sdcc",
+   "match": "southdublin",
+   "name": "South Dublin County Council",
+   "url": "https://www.sdcc.ie/en/services/housing/cost-rental-homes/",
+   "checked": "2026-12-23",
+   "time": "72 hours after the lottery",
+   "when": "If you're drawn in the lottery, you have 72 hours to upload everything.",
+   "apply": "One application per household for each scheme. Applying more than once gets you disqualified.",
+   "pct": 35,
+   "firm": false,
+   "rent": "Around 35% of your net household income. The council may accept more if you can show two years of paying as much without missing payments.",
+   "sizes": {"1-bed": ["1", "C"], "2-bed": ["2", "C:1-", "1:1-"], "3-bed": ["3", "C:2-", "1:2-"], "4-bed": ["4", "C:3-", "1:3-"]},
+   "skip": ["income-letter"],
+   "docs": []
+  },
+  {
+   "id": "tuath",
+   "match": "tuath",
+   "name": "Tuath Housing",
+   "url": "https://tuathhousing.ie/cost-rental/",
+   "checked": null,
+   "source": "https://newstarterhomes.ie/rent/semp/",
+   "time": "Not checked yet: ask Tuath",
+   "when": "Tuath's website doesn't let our robot in, so nobody has checked its own list yet. The official listing says Tuath asks for a deposit up front and encourages you to upload all your papers when you apply.",
+   "apply": "Ask Tuath. The Housing Agency says one application per household for each development.",
+   "pct": null,
+   "firm": false,
+   "rent": "Ask Tuath. The usual guide is 35% of your net household income.",
+   "sizes": null,
+   "skip": [],
+   "docs": []
+  }
+ ]
+}

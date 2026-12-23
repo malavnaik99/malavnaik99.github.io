@@ -4,7 +4,7 @@ wide: true
 title: "Cost Rental eligibility checker"
 seo_title: "Cost Rental Eligibility Checker"
 breadcrumb: "Eligibility checker"
-description: "Free Cost Rental eligibility checker for Ireland: add up your net household income the way the rules do, compare it with the €66,000 (Dublin) or €59,000 limit, see the most rent that passes the 35% test and which home sizes suit you. Runs in your browser; nothing is sent anywhere."
+description: "Free Cost Rental eligibility checker for Ireland: add up your net household income the way the rules do, compare it with the €66,000 (Dublin) or €59,000 limit, see the most rent landlords usually accept and which home sizes suit you. Runs in your browser; nothing is sent anywhere."
 web_app:
   name: "Cost Rental eligibility checker"
   category: "UtilitiesApplication"
@@ -15,9 +15,9 @@ faq:
   - q: "What counts as net household income?"
     a: "Gross income minus income tax, USC, PRSI and pension (superannuation) contributions (S.I. No. 755/2021, Regulation 11). The Housing Agency says it is the net income of each household member aged 18 and over, added together, and that some payments may be left out, including Child Benefit, Carer's Allowance, foster care payments, Domiciliary Care Allowance and Fuel Allowance. Landlords ask you to show how you worked it out."
   - q: "What is the 35% rule?"
-    a: "Landlords check that the rent is around 35% of your net household income or less. At 35%, a home renting at €1,400 a month needs a net household income of at least €48,000 a year. The Land Development Agency and Circle state it as a maximum. The Housing Agency says a landlord may accept more if you can show that you've paid the same rent or higher for the last two years without missing payments."
+    a: "Landlords check that the rent is around 35% of your net household income or less. At 35%, a home renting at €1,400 a month needs a net household income of at least €48,000 a year. The Land Development Agency and Circle state it as a maximum, and Clúid goes up to 42%. The Housing Agency says a landlord may accept more if you can show that you've paid the same rent or higher for the last two years without missing payments."
   - q: "Do I have to be living in Ireland already?"
-    a: "Yes. The Housing Agency says all members of the household must be living in Ireland at the time of applying. The Land Development Agency also asks that applicants are permanent residents with their tax domicile in Ireland, and Oaklee says people on tourist or study visas don't qualify."
+    a: "Yes. The Housing Agency says all members of the household must be living in Ireland at the time of applying. The Land Development Agency also asks that applicants are permanent residents with their tax domicile in Ireland, and says people on tourist or study visas don't qualify: if you need a visa, it wants proof of stamp 4, 5 or 6, or stamp 1 with an employment permit."
   - q: "Can I apply if I get HAP or own a property?"
     a: "No. Landlords ask that your household doesn't get social housing support (including HAP and Rent Supplement) and doesn't own a property. The LDA says this means a property in Ireland or elsewhere."
   - q: "Is there a waiting list?"
@@ -35,6 +35,9 @@ sources:
   - name: "Land Development Agency: LDA Cost Rental"
     url: https://lda.ie/homes/lda-cost-rental
     note: "the 35% test, property and HAP rules, home-size guidelines"
+  - name: "Clúid Housing: Cost Rental questions and answers"
+    url: https://www.cluid.ie/cost-rental-faq/
+    note: "rent up to 42% of net income; overtime, bonus and commission"
   - name: "Circle Voluntary Housing Association: Cost Rental"
     url: https://circlevha.ie/cost-rental/
     note: "overtime, bonus and commission; income that is left out"
@@ -49,46 +52,51 @@ sources:
 Every rule comes from _data/ireland_rates.json (cost_rental), each with its official quote and the date it was checked.
 The tax rates for "estimate from gross pay" come from _data/tax.json, which the deploy exports from scripts/rent_build.py.
 The checker is assets/cost-rental.js (self-tested in the deploy). It runs in the browser and sends nothing anywhere: the
-answers stay in this browser (localStorage), so /cost-rental/ can mark which schemes fit; "Copy link" puts them after "#".
+answers stay in this browser (localStorage) for 90 days, so /cost-rental/ can mark which schemes fit; "Copy link" puts them after "#".
+On phones it asks one question at a time. Home sizes and rent limits by landlord: _data/cost_rental_landlords.json.
 {%- endcomment -%}
 {%- assign C = site.data.ireland_rates.cost_rental -%}
 {% include cr-bar.html on="check" %}
 <div class="crx crx-checkpage">
 <div class="crx-head">
   <h1>Cost Rental eligibility checker</h1>
-  <p class="lead">Cost Rental homes (now also called "Starter Homes for Renters") are rented at least 25% below market rent to households under an income limit. Check where you stand in two minutes: this works out your <strong>net</strong> household income the way the rules count it.</p>
-  <p class="crx-note" role="note"><strong>An independent guide, not an official decision.</strong> The landlord of each scheme (a council, the Land Development Agency or a housing body) decides who is eligible. Always read the scheme's own rules before you apply. Nothing you type here is sent anywhere: your answers stay in this browser, so the scheme list can mark what fits you, until you clear them. <span class="crx-checked">Rules checked <time datetime="{{ C.source_caps.checked }}">{{ C.source_caps.checked | date: "%-d %B %Y" }}</time> against the official regulations.</span></p>
+  <p class="lead">Six short questions. We add up your <strong>net</strong> household income the way the rules count it, and compare it with what landlords ask for.</p>
+  <p class="crx-note" role="note"><strong>A guide, not a decision:</strong> the landlord decides. Your answers stay in this browser for 90 days, or until you clear them. Nothing is sent anywhere. <span class="crx-checked">Rules checked <time datetime="{{ C.source_caps.checked }}">{{ C.source_caps.checked | date: "%-d %B %Y" }}</time> against the official regulations.</span></p>
 </div>
 
-<section class="crx-checker" data-checker aria-labelledby="check-title">
+<section class="crx-checker" aria-labelledby="check-title">
   <h2 id="check-title" class="sr-only">Check your household</h2>
   <noscript><p class="crx-note"><strong>The checker needs JavaScript.</strong> The rules below are everything it checks.</p></noscript>
-  <form class="crx-form" data-cost-rental
+  <script type="application/json" data-guides>{{ site.data.cost_rental_build.guides.js | jsonify }}</script>
+  <form class="crx-form" data-cost-rental data-at="1"
         data-rules='{"cap_dublin":{{ C.cap_dublin }},"cap_elsewhere":{{ C.cap_elsewhere }},"afford_pct":{{ C.afford_pct }}}'
-        data-tax='{{ site.data.tax | jsonify }}'>
+        data-tax='{{ site.data.tax | jsonify }}' data-lowest='{{ site.data.cost_rental_build.lowest | jsonify }}'>
    <div class="crx-steps">
-    <fieldset class="crx-step"><legend><span class="crx-num">1</span> Where is the home you want to apply for?</legend>
+    <fieldset class="crx-step is-now"><legend><span class="crx-num">1</span> Where is the home you want to apply for?</legend>
       <div class="crx-tiles">
         <label class="crx-tile"><input type="radio" name="where" value="dublin"><b>Dublin</b><small>Dublin City, Dún Laoghaire-Rathdown, Fingal or South Dublin council area</small><em>Limit €{% include num.html n=C.cap_dublin %}</em></label>
         <label class="crx-tile"><input type="radio" name="where" value="elsewhere"><b>Anywhere else in Ireland</b><small>Any other county</small><em>Limit €{% include num.html n=C.cap_elsewhere %}</em></label>
       </div>
     </fieldset>
-    <fieldset class="crx-step"><legend><span class="crx-num">2</span> Who would live there?</legend>
+    <fieldset class="crx-step"><legend><span class="crx-num">2</span> Does everyone who would live there already live in Ireland?</legend>
+      <div class="crx-seg"><label><input type="radio" name="living" value="yes"><span>Yes</span></label><label><input type="radio" name="living" value="no"><span>No</span></label><label><input type="radio" name="living" value="unsure"><span>Not sure</span></label></div>
+      <p class="crx-hint">Landlords ask for this on the day you apply. The LDA and Oaklee say people on tourist or study visas don't qualify. If you need a visa, the LDA asks for proof of stamp 4, 5 or 6, or stamp 1 with an employment permit.</p>
+    </fieldset>
+    <fieldset class="crx-step"><legend><span class="crx-num">3</span> Who would live there?</legend>
       <div class="crx-steppers">
         <div class="crx-stepper"><label for="cr-adults">Adults <small>18 and over</small></label>
           <span class="crx-pm"><button type="button" data-step="-1" data-for="adults" aria-label="One adult fewer">&minus;</button><input id="cr-adults" name="adults" type="number" inputmode="numeric" min="1" max="4" value="1"><button type="button" data-step="1" data-for="adults" aria-label="One more adult">+</button></span></div>
         <div class="crx-stepper"><label for="cr-children">Children <small>under 18</small></label>
           <span class="crx-pm"><button type="button" data-step="-1" data-for="children" aria-label="One child fewer">&minus;</button><input id="cr-children" name="children" type="number" inputmode="numeric" min="0" max="5" value="0"><button type="button" data-step="1" data-for="children" aria-label="One more child">+</button></span></div>
       </div>
-      <p class="crx-hint"><strong>Everyone must already be living in Ireland when you apply.</strong> Oaklee says people on tourist or study visas don't qualify.</p>
       <label class="crx-tick" data-couple-row hidden><input type="checkbox" name="couple"> Two of the adults are a couple</label>
     </fieldset>
-    <fieldset class="crx-step"><legend><span class="crx-num">3</span> Each adult's yearly income</legend>
+    <fieldset class="crx-step"><legend><span class="crx-num">4</span> Each adult's yearly income</legend>
       <fieldset class="crx-kind"><legend class="sr-only">Which figure do you know?</legend>
         <span class="crx-seg"><label><input type="radio" name="kind" value="net" checked><span>Take-home pay</span></label><label data-gross-option><input type="radio" name="kind" value="gross"><span>Gross salary</span></label></span>
       </fieldset>
       <p class="crx-hint" data-hint="net">After income tax, USC, PRSI and pension contributions.</p>
-      <p class="crx-hint" data-hint="gross" hidden>Before tax. We estimate take-home pay as a PAYE employee at {{ site.data.tax.year }} tax rates, so it is only a guide: your payslip or Revenue's Employment Detail Summary shows the real figures.</p>
+      <p class="crx-hint" data-hint="gross" hidden>Before tax. We estimate take-home pay as a PAYE employee at {{ site.data.tax.year }} tax rates, so it's only a guide: your payslip or Revenue's Employment Detail Summary shows the real figures.</p>
       <label class="crx-tick" data-married-row hidden><input type="checkbox" name="married"> Adults 1 and 2 are married or civil partners, taxed together</label>
       <div class="crx-adults" data-adults>
         {%- for i in (0..3) %}
@@ -113,55 +121,36 @@ answers stay in this browser (localStorage), so /cost-rental/ can mark which sch
       <p class="crx-hint"><strong>Leave these out:</strong> Child Benefit, Guardian's Payment, Carer's Allowance, foster care payments, Domiciliary Care Allowance, Fuel, Living Alone and Mobility Allowance, scholarships and education grants, urgent needs payments, rent or mortgage supplements, payments under FÁS schemes, and help from charities. The Housing Agency says these may be disregarded. Other social welfare payments count.</p>
       <p class="crx-hint">Overtime, bonus or commission? A landlord may count only part of it, so ask if it puts you over the limit.</p>
     </fieldset>
-    <fieldset class="crx-step"><legend><span class="crx-num">4</span> Property and housing support</legend>
-      <fieldset class="crx-yn"><legend>Does anyone in the household own a property, in Ireland or elsewhere?</legend>
-        <span class="crx-seg"><label><input type="radio" name="owns" value="no" checked><span>No</span></label><label><input type="radio" name="owns" value="yes"><span>Yes</span></label></span>
-      </fieldset>
-      <fieldset class="crx-yn"><legend>Does the household get social housing support, such as HAP or Rent Supplement?</legend>
-        <span class="crx-seg"><label><input type="radio" name="support" value="no" checked><span>No</span></label><label><input type="radio" name="support" value="yes"><span>Yes</span></label></span>
-      </fieldset>
+    <fieldset class="crx-step"><legend><span class="crx-num">5</span> Does anyone in the household own a property?</legend>
+      <div class="crx-seg"><label><input type="radio" name="owns" value="yes"><span>Yes</span></label><label><input type="radio" name="owns" value="no"><span>No</span></label><label><input type="radio" name="owns" value="unsure"><span>Not sure</span></label></div>
+      <p class="crx-hint">The LDA says in Ireland or elsewhere.</p>
     </fieldset>
+    <fieldset class="crx-step"><legend><span class="crx-num">6</span> Does the household get social housing support?</legend>
+      <div class="crx-seg"><label><input type="radio" name="support" value="yes"><span>Yes</span></label><label><input type="radio" name="support" value="no"><span>No</span></label><label><input type="radio" name="support" value="unsure"><span>Not sure</span></label></div>
+      <p class="crx-hint">Such as HAP (Housing Assistance Payment) or Rent Supplement.</p>
+    </fieldset>
+    <p class="crx-need" data-need role="alert" hidden>Answer this one to go on.</p>
+    <div class="crx-stepnav"><button type="button" class="btn" data-back>Back</button> <span data-stepno>Question 1 of 6</span> <button type="button" class="btn btn-accent" data-next>Continue</button></div>
     <p class="crx-submit"><button class="btn btn-accent" type="submit">Show my result</button></p>
    </div>
 
    <div class="crx-result" data-result data-state="empty" tabindex="-1" aria-labelledby="crx-result-h">
-    <h2 id="crx-result-h" data-panel-only>Your result</h2>
-    <p class="crx-verdict" data-verdict aria-live="polite">Choose where the home is and enter at least one income to see your result.</p>
-    <ul class="crx-why" data-why hidden></ul>
-    <div class="crx-meter">
-      <div class="crx-meter-track" aria-hidden="true"><span class="crx-meter-fill" data-fill></span><span class="crx-meter-cap" data-capmark><span data-caplabel>Limit</span></span></div>
-      <p class="crx-meter-text"><span><span data-net-kind>Net household income</span> <b class="crx-num-roll" data-net>€0</b></span> <span class="crx-room" data-room hidden><b class="crx-num-roll" data-roomn>€0</b><span data-roomw> under the limit</span></span></p>
+    <h2 id="crx-result-h">Your result</h2>
+    <p class="crx-verdict" data-verdict aria-live="polite">Answer the questions and your result appears here.</p>
+    <div data-body hidden>
+      <ul class="crx-reasons" data-reasons hidden></ul>
+      <p data-notyes hidden>This isn't approval. The landlord decides, and there may be a lottery.</p>
+      <dl class="crx-out">
+        <div data-netrow hidden><dt>Net household income</dt><dd><span data-net></span><span class="crx-meter" data-meter aria-hidden="true" hidden><span data-fill></span><i data-capmark></i></span></dd></div>
+        <div data-rent><dt>Most rent at {{ C.afford_pct }}% of it, the usual guide</dt><dd><b data-maxrent></b> <span class="crx-dim" data-more></span></dd></div>
+        <div><dt>Home sizes that usually suit you</dt><dd><b data-sizes></b> <span class="crx-dim" data-sizes-more></span></dd></div>
+      </dl>
+      <p class="crx-low" data-low hidden><strong>Your income may be too low for these rents.</strong> <span data-low-text></span> You may qualify for social housing support instead: see <a href="https://www.citizensinformation.ie/en/housing/local-authority-and-social-housing/applying-for-local-authority-housing/">how to apply, on Citizens Information</a>, or ask your council.</p>
+      <p class="crx-go"><a class="btn btn-accent" href="{{ '/cost-rental/' | relative_url }}">See the homes</a> <a class="btn" href="{{ '/cost-rental/how-to-apply/' | relative_url }}">Prepare to apply</a></p>
+      <p class="crx-tools"><button type="button" class="crx-link" data-again>Change my answers</button> <button type="button" class="crx-link" data-copy>Copy link to this result</button> <button type="button" class="crx-link" data-clear>Clear my answers</button></p>
     </div>
-    <ul class="crx-checks">
-      <li data-check="income">Net income within the limit</li>
-      <li data-check="owns">No property owned</li>
-      <li data-check="support">No HAP or Rent Supplement</li>
-    </ul>
-    <p class="crx-small">Not checked here: everyone must already be living in Ireland when you apply.</p>
-    <div class="crx-rentmax" data-rentbox>
-      <p>Most rent that passes the {{ C.afford_pct }}% test</p>
-      <p class="crx-big"><b class="crx-num-roll" data-maxrent>€0</b> a month</p>
-      <p class="crx-small">The usual guide, and a firm limit for the LDA and Circle. Some landlords accept more if you can show two years of paying as much.</p>
-    </div>
-    <div class="crx-fit">
-      <p>Home sizes that suit your household</p>
-      <ul aria-hidden="true">{% assign zs = "studio|Studio;1-bed|1 bed;2-bed|2 bed;3-bed|3 bed;4-bed|4 bed" | split: ";" %}{% for z in zs %}{% assign zz = z | split: "|" %}<li data-size="{{ zz[0] }}">{{ zz[1] }}</li>{% endfor %}</ul>
-      <p class="crx-small" data-sizes-text></p>
-    </div>
-    <p class="crx-go"><a class="btn" href="{{ '/cost-rental/' | relative_url }}">See which schemes fit you</a></p>
-    <p class="crx-tools" data-panel-only><button type="button" class="crx-link" data-copy>Copy link to this result</button> <button type="button" class="crx-link" data-docs-open hidden>Apply checklist <span class="crx-unit" data-docs-count></span></button> <button type="button" class="crx-link" data-clear>Clear my answers</button></p>
    </div>
   </form>
-  <button type="button" class="crx-dock is-empty" data-bar aria-label="Show my full result">
-    <span class="crx-dock-meter" aria-hidden="true"><span data-barfill></span></span>
-    <span class="crx-dock-text" data-bartext></span>
-    <span class="crx-dock-more" aria-hidden="true">Details</span>
-  </button>
-  <dialog class="crx-sheet" data-sheet aria-labelledby="crx-sheet-h">
-    <div class="crx-grip" data-grip aria-hidden="true"><span></span></div>
-    <div class="crx-sheet-head"><h2 id="crx-sheet-h">Your result</h2><button type="button" class="crx-x" data-sheet-close aria-label="Close">&times;</button></div>
-    <div data-sheet-body></div>
-  </dialog>
 </section>
 
 <div class="prose">
@@ -170,9 +159,9 @@ answers stay in this browser (localStorage), so /cost-rental/ can mark which sch
   <li><strong>Income limit:</strong> combined net household income of no more than <strong>€{% include num.html n=C.cap_dublin %}</strong> a year for a home in the four Dublin council areas, or <strong>€{% include num.html n=C.cap_elsewhere %}</strong> anywhere else.</li>
   <li><strong>Net income</strong> means gross income minus income tax, USC, PRSI and pension contributions, for each adult (18+) in the household, added together. Child Benefit, Carer's Allowance and some other payments may be left out.</li>
   <li><strong>Everyone in the household lives in Ireland</strong> at the time of applying.</li>
-  <li><strong>Affordability:</strong> landlords want the rent to be around {{ C.afford_pct }}% of your net income or less. For some, such as the LDA, it's a firm limit; others accept more if you can show two years of paying as much.</li>
+  <li><strong>Affordability:</strong> landlords want the rent to be around {{ C.afford_pct }}% of your net income or less. For some, such as the LDA, it's a firm limit. Clúid goes up to 42%, and others accept more if you can show two years of paying as much.</li>
   <li><strong>No social housing support</strong> (including HAP and Rent Supplement), and <strong>no property owned</strong>.</li>
-  <li><strong>Household size must suit the home.</strong> A one-bed won't go to a family of three, and a two-bed won't go to one adult.</li>
+  <li><strong>Household size must suit the home.</strong> <a href="{{ '/cost-rental/how-to-apply/#papers' | relative_url }}">Each landlord has its own guide</a>. A one-bed won't go to a family of three, and a two-bed won't go to one adult.</li>
 </ul>
 <p class="crx-small">The income limit, what net income means and the size rule are in the regulations. The rest are what the Housing Agency and landlords ask for.</p>
 </div>
@@ -187,5 +176,4 @@ answers stay in this browser (localStorage), so /cost-rental/ can mark which sch
 {% include faq.html %}
 {% include sources.html %}
 </div>
-{% include cr-docs.html %}
 <script src="{{ '/assets/cost-rental.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>

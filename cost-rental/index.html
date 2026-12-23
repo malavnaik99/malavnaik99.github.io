@@ -49,6 +49,7 @@ scheme fits the household entered in the eligibility checker (kept in their own 
 <p class="crx-answer" data-answer><strong>{{ K.answer[0] }}</strong> {{ K.answer[1] }}</p>
 <p class="crx-dim">{% if K.read_ms > 0 %}<span data-read="{{ K.read_ms }}">Official listing last read on {{ K.read_label }}.</span> {% endif %}An independent guide, not an official site.</p>
 
+<script type="application/json" data-guides>{{ K.guides.js | jsonify }}</script>
 <section class="crx-board" data-board aria-label="Cost Rental schemes">
   <form class="crx-filters" data-filters hidden>
     <label>County <select name="county"><option value="">All counties</option>{% for c in K.counties %}<option>{{ c }}</option>{% endfor %}</select></label>
@@ -67,7 +68,7 @@ scheme fits the household entered in the eligibility checker (kept in their own 
     <h2 id="ready">Be ready for the next one</h2>
     <ul>
       <li><h3><a href="{{ '/cost-rental/eligibility/' | relative_url }}">Check if you qualify</a></h3><p>Your income, household and home size against the usual rules. Private to your device.</p></li>
-      <li><h3><a href="{{ '/cost-rental/how-to-apply/' | relative_url }}">Gather your documents</a></h3><p>After the lottery you may get only 48 hours to send them. <button type="button" class="crx-link" data-docs-open hidden>My checklist: <span data-docs-count></span></button></p></li>
+      <li><h3><a href="{{ '/cost-rental/how-to-apply/' | relative_url }}">Gather your documents</a></h3><p>Some landlords want them before the lottery, and others give you only 48 hours after it. {% assign D = site.data.cost_rental_docs | map: "id" | join: " " %}<span data-docs-count="{{ D }}"></span></p></li>
       <li><h3>Hear about new homes</h3><p><a href="https://www.cluid.ie/cost-rental/">Clúid</a> and <a href="https://www.oaklee.ie/how-to-apply-for-cost-rental">Oaklee</a> send alerts for their own homes. For every home listed here, add our <a href="{{ '/cost-rental/feed.xml' | relative_url }}">RSS feed</a> to a free feed reader app: no sign-up with us.{% if site.data.cost_rental.alerts.telegram != "" %} Or follow our <a href="{{ site.data.cost_rental.alerts.telegram }}">Telegram channel</a>.{% endif %}</p></li>
     </ul>
   </section>
@@ -91,7 +92,7 @@ scheme fits the household entered in the eligibility checker (kept in their own 
 <h2 id="what">What is Cost Rental?</h2>
 <p>Homes let by councils, the Land Development Agency and housing bodies, now also called "Starter Homes for Renters". They're for households with a net income of up to €{% include num.html n=C.cap_dublin %} a year in Dublin or €{% include num.html n=C.cap_elsewhere %} elsewhere.</p>
 <p>Rents are set to cover what the homes cost to build, finance and run, not for profit, and must be at least 25% below comparable market rents. Tenancies are long-term and secure, and rents can only rise each year in line with inflation. You apply to each scheme separately: there's no waiting list.</p>
-<p>By law, your household's combined <strong>net</strong> income (after tax, USC, PRSI and pension contributions) must be no more than the limit for where the <strong>home</strong> is, and the home must suit your household's size. Landlords also ask that <strong>everyone who would live there already lives in Ireland when you apply</strong>, and that you don't own a property or get social housing support (including HAP). They usually want the rent to be around {{ C.afford_pct }}% of your net income or less, though some accept more if you can show two years of paying as much. The <a href="{{ '/cost-rental/eligibility/' | relative_url }}">eligibility checker</a> works it all out for you.</p>
+<p>By law, your household's combined <strong>net</strong> income (after tax, USC, PRSI and pension contributions) must be no more than the limit for where the <strong>home</strong> is, and the home must suit your household's size. Landlords also ask that <strong>everyone who would live there already lives in Ireland when you apply</strong>, and that you don't own a property or get social housing support (including HAP). They usually want the rent to be around {{ C.afford_pct }}% of your net income or less, though Clúid goes up to 42% and some accept more if you can show two years of paying as much. The <a href="{{ '/cost-rental/eligibility/' | relative_url }}">eligibility checker</a> works it all out for you.</p>
 
 <h2 id="where">Where this comes from</h2>
 <p>There's no official data feed. Every day, a robot reads the Housing Agency's national listing (the first link below) and adds each new scheme here, with its rents, closing date, landlord and link to apply. It only does so when those facts all agree with each other on the official page; anything unclear is left for a person to check. It also reads the landlords' own pages and flags any change, so schemes listed only there are added by hand, and one could be missed. Each scheme says where its facts come from and when.</p>
@@ -109,5 +110,4 @@ scheme fits the household entered in the eligibility checker (kept in their own 
 {% include faq.html %}
 {% include sources.html %}
 </div>
-{% include cr-docs.html %}
 <script src="{{ '/assets/cost-rental.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>

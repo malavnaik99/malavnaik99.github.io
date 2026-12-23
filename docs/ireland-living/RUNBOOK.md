@@ -78,6 +78,23 @@ Facts only, no copied text. Required: `title`, `description`, `name`, `place`, `
 - County and size filters appear with two or more current schemes, sorting with four. Closed schemes are folded away, never filtered.
 - Apply links that serve several schemes tell people which scheme to look for (worked out from the scheme files).
 
+### What each landlord asks for
+- `_data/cost_rental_landlords.json` holds one profile per landlord, from its own page: how long people have to send papers, how
+  many times they can apply, the most rent it accepts (`pct`), who each home size suits, and its own papers. The note at the
+  top of the file explains every field. The usual papers are in `_data/cost_rental_docs.yml` (the Housing Agency's list).
+- Used by "Prepare to apply" (one fold-out per landlord), each scheme's page, each scheme's "net income needed" (Clúid's 42%, others
+  35%), and the notes on the home list.
+- **To change one:** read the landlord's page, change the facts in our own words, and set `checked` to that day. Never copy text.
+  `python3 scripts/cost_rental.py check` finds mistakes, and runs before every deploy.
+- **A landlord whose page refuses robots** (Tuath): `checked` stays `null`, and the site says nobody has checked its list. Once
+  Malav sends a screenshot, fill it in and set `checked`.
+- After three months the robot opens "landlord rules need reading again".
+
+### The eligibility checker
+`assess()` in `assets/cost-rental.js`: six questions, no answer assumed. The result is "likely", "ask the landlord" or "outside the
+usual rules", never approval. 34 example households in the file's self-test must give the right answer before every deploy.
+Answers stay in the visitor's browser for 90 days.
+
 ### The six statuses
 | Status | When |
 |---|---|
