@@ -4,8 +4,8 @@
 # 1. Finds the workbooks of the two newest years, and saves any new edition in data/permits/raw/ (scripts/permits_build.py).
 # 2. Checks them. If a check fails, the workbooks are still saved, this run goes red (GitHub emails you) and the issue
 #    "Employment permits: monthly save failed" explains why. It closes itself after the next good run.
-# 3. If they pass, rebuilds the tidy figures in data/permits/ from every saved edition (scripts/permits_data.py).
-# 4. Changes nothing on the website, so it doesn't start a deploy.
+# 3. If they pass, rebuilds the figures of /employment-permits/ from every saved edition (scripts/permits_data.py).
+# 4. Doesn't start a deploy: the new figures show after the next one.
 name: Employment permits save
 
 on:
@@ -59,10 +59,10 @@ jobs:
         shell: bash
         run: |
           { echo "## Employment permits save"; echo '```'; cat build.log 2>/dev/null || echo "The run stopped before the download step."; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          if [ -z "$(git status --porcelain data/permits)" ]; then echo "Nothing new to keep."; exit 0; fi
+          if [ -z "$(git status --porcelain data/permits _data/permits.json)" ]; then echo "Nothing new to keep."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/permits
+          git add data/permits _data/permits.json
           git commit -m "Employment permits: saved the newest official workbooks"
           git pull --rebase origin main   # another automatic update may have landed meanwhile
           git push origin HEAD:main
@@ -78,7 +78,7 @@ jobs:
         if: failure()
         shell: bash
         run: |
-          { echo "**What happened:** the monthly save of the official employment permit workbooks had a problem on $(date -u +%Y-%m-%d). **The website is fine:** this job never changes a page. Workbooks that could be downloaded are saved in \`data/permits/raw/\`, unless the message below says otherwise."
+          { echo "**What happened:** the monthly save of the official employment permit workbooks had a problem on $(date -u +%Y-%m-%d). **The website is fine:** it keeps showing the last good figures. Workbooks that could be downloaded are saved in \`data/permits/raw/\`, unless the message below says otherwise."
             echo
             echo "**The reason, from the run:**"
             echo '```'

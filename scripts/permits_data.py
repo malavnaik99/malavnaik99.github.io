@@ -1,13 +1,14 @@
 """Turn the saved employment permit workbooks (scripts/permits_build.py) into one tidy set of figures.
 
-  python3 scripts/permits_data.py              rebuild the files below from the saved editions
+  python3 scripts/permits_data.py              rebuild the figures from the saved editions (monthly job)
+  python3 scripts/permits_data.py --employers  build the employer search's file for the same editions (every deploy)
   python3 scripts/permits_data.py --self-test  offline tests
 
-Writes, in data/permits/:
-  summary.json     yearly and monthly totals, sectors, counties and nationalities, and the fair same-months comparison
-  revisions.json   what changed in months already published, edition by edition
-  totals.csv, sectors.csv, counties.csv, nationalities.csv   the same figures as plain tables, with the official labels
-  employers.json   every employer name since 2020. Not kept in git (.gitignore): rebuild it when it is needed
+Writes:
+  _data/permits.json   everything /employment-permits/ shows: yearly and monthly totals, sectors, counties, nationalities, the fair
+                       same-months comparison, and what changed in months already published
+  data/permits/totals.csv, sectors.csv, counties.csv, nationalities.csv   the same figures as plain tables, with the official labels
+  data/permits/employers.json   every employer name since 2020. Not kept in git (.gitignore): it names private people
 
 Rules: only editions that passed their checks are used (2020 has a known fault, see labels.json). Totals start in 2011, because the
 2009 and 2010 workbooks disagree with each other. Sectors and employers start in 2020 and are never joined to older ones. Nothing is
@@ -16,6 +17,7 @@ If anything doesn't add up, it stops and leaves the last good files as they were
 """
 import collections
 import csv
+import hashlib
 import io
 import json
 import re
@@ -27,6 +29,7 @@ from rent_national import sheet_rows
 FIRST = 2011
 KNOWN_FAULTS = {"2020-12"}  # failed for a reason explained in labels.json, and usable with care
 MEASURES = ("issued", "refused", "withdrawn", "new", "renewal")
+PAGE = "_data/permits.json"
 clean = lambda v: re.sub(r"\s+", " ", str(v or "")).strip()  # noqa: E731
 suffix = re.compile(r"\b(limited|ltd|unlimited|uc|ulc|dac|designated activity company|plc|llp|teoranta|teo|company|co|clg)\b\.?")
 
@@ -136,8 +139,9 @@ def fair(years):
     return [{"year": y["year"], "issued": sum(y["months"][:n]), "change_pct": round((now / sum(y["months"][:n]) - 1) * 100, 1)} for y in reversed(years[:-1])]
 
 
-def employers(years):
-    """Every name since 2020. Only names that differ in spaces or capitals are one employer; the rest is offered as "similar"."""
+def employers(years, removed=()):
+    """Every name since 2020. Only names that differ in spaces or capitals are one employer; the rest is offered as "similar".
+    removed: fingerprints (see fingerprint()) of names taken out because the person asked."""
     span, new = [y["year"] for y in years], years[-1]
     rows, last = {}, {}
     for i, y in enumerate(years):
@@ -148,12 +152,23 @@ def employers(years):
             if y["year"] == new["year"] - 1:
                 r["before"] += sum(months[:len(new["months"])])
             last[name.casefold()] = max(last.get(name.casefold(), ""), f"{y['year']}-{max((m for m, v in enumerate(months, 1) if v), default=0):02d}")
-    order = sorted(rows)
+    order = sorted(k for k in rows if fingerprint(k) not in removed)
     alike = collections.defaultdict(list)
     for i, k in enumerate(order):
         alike[re.sub(r"[^\w]+", " ", suffix.sub(" ", k.replace("&", " and "))).strip()].append(i)
     return {"to": new["entry"]["period"], "years": span, "columns": ["name", "issued each year", "last month issued", f"issued January to {pb.calendar.month_name[len(new['months'])]} {new['year'] - 1}"],
             "rows": [[rows[k]["name"], rows[k]["years"], last[k], rows[k]["before"]] for k in order], "similar": [v for k, v in alike.items() if k and len(v) > 1]}
+
+
+def fingerprint(name):
+    """How a removed name is written in labels.json, so that the list doesn't name the person: SHA-256 of the tidy lower-case name."""
+    return hashlib.sha256(clean(name).casefold().encode()).hexdigest()
+
+
+def versus(now, before):
+    """'+2,499 (+34.4%)'. No percentage on a base under 100, where a few permits look like a boom."""
+    d = now - before
+    return ("no change" if not d else f"{d:+,}".replace("-", "−")) + (f" ({d / before * 100:+.1f}%)".replace("-", "−") if d and before >= 100 else "")
 
 
 def revisions(editions):
@@ -209,14 +224,22 @@ def build(editions, labels):
         gap = sum(y["months"]) - y["total"]["issued"]
         if gap and not (abs(gap) <= 13 and notes):
             raise ValueError(f"{y['year']}: the months add up to {gap:+} against the yearly total, and labels.json has no note about it")
+    n = len(years[-1]["months"])
     S["sectors"] = [{"key": s["key"], "name": s["name"], "months": {str(y["year"]): [sum(c) for c in zip(*(f for n, f in y["sector"].items() if sector[n] == s["key"]))] or [0] * len(y["months"])
                                                                     for y in modern}} for s in labels["sectors"]]
+    for s in S["sectors"]:  # the newest year against the same months of the year before
+        this, last = (sum(s["months"].get(str(years[-1]["year"] - i), [0] * 12)[:n]) for i in (0, 1))
+        s.update(now=this, before=last, change=versus(this, last))
+    S["sectors"].sort(key=lambda s: (s["key"] == "none", -s["now"]))
     for key, kind, name in (("counties", "county", place), ("nationalities", "nationality", lambda n: country.get(n, n))):
         by = {y["year"]: tidy(y[kind], name) for y in years}
         S[key] = [{"name": n, **{m: [by[y].get(n, {}).get(m, 0) for y in by] for m in ("issued", "refused")}} for n in sorted(set().union(*by.values()))]
         for i, y in enumerate(years):  # joining labels must never lose a permit
             if any(sum(r[m][i] for r in S[key]) != y["total"][m] for m in ("issued", "refused")):
                 raise ValueError(f"{y['year']}: {key} no longer add up after joining labels")
+        for r in S[key]:  # no months here, so the fair comparison is each one's share of its year
+            r["share"], r["share_before"] = (round(r["issued"][i] / years[i]["total"]["issued"] * 100, 1) for i in (-1, -2))
+        S[key].sort(key=lambda r: ("not stated" in r["name"].lower(), -r["issued"][-1], -r["issued"][-2], r["name"]))
     for i, y in enumerate(modern):
         if [sum(c) for c in zip(*(s["months"][str(y["year"])] for s in S["sectors"]))] != y["months"]:
             raise ValueError(f"{y['year']}: sectors no longer add up after joining labels")
@@ -229,11 +252,22 @@ def build(editions, labels):
         "sectors": [(y["year"], m, "issued", next(s["name"] for s in labels["sectors"] if s["key"] == sector[n]), n, v, *end(y)) for y in modern for n, f in y["sector"].items() for m, v in enumerate(f, 1)],
         "counties": [(*base(y), m, place(n), n, v, *end(y)) for y in years for n, f in y["county"].items() for m, v in f.items()],
         "nationalities": [(*base(y), m, country.get(n, n), n, v, *end(y)) for y in years for n, f in y["nationality"].items() for m, v in f.items()]}
-    out = {f"{k}.csv": table(head, sorted(v, key=lambda r: (r[0], str(r[1]).zfill(5), r[3], r[4], r[2]))) for k, v in tables.items()}
-    out["summary.json"] = lines(S)
-    out["revisions.json"] = lines({"about": "Months already published that changed in a later edition: [month, before, after].", "changes": revisions(editions)})
-    out["employers.json"] = json.dumps(employers(modern), ensure_ascii=False, separators=(",", ":")) + "\n"
+    S["revisions"] = revisions(editions)
+    employers(modern)  # built here only to be sure that a deploy can build it
+    out = {f"data/permits/{k}.csv": table(head, sorted(v, key=lambda r: (r[0], str(r[1]).zfill(5), r[3], r[4], r[2]))) for k, v in tables.items()}
+    out[PAGE] = lines(S)
     return out
+
+
+def employer_file():
+    """The employer search's file, from exactly the editions the page shows. So a newer edition that is still waiting for a fix
+    (a new sector name, say) can never stop a deploy, and the search always matches the page."""
+    page = json.loads((pb.ROOT / PAGE).read_text(encoding="utf-8"))
+    editions = {e["folder"]: e for e in json.loads((pb.OUT / "editions.json").read_text(encoding="utf-8"))}
+    years = [new_year(e, pb.load(e)) for y in page["years"] if y["year"] >= pb.FIRST_READ for e in [editions[y["edition"]]]]
+    data = employers(years, set(json.loads((pb.OUT / "labels.json").read_text(encoding="utf-8")).get("removed", [])))
+    (pb.OUT / "employers.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    print(f"Employer search: {len(data['rows']):,} names, {years[0]['year']} to {data['to']}.")
 
 
 def table(head, rows):
@@ -261,13 +295,13 @@ def main():
     files = build(editions, json.loads((pb.OUT / "labels.json").read_text(encoding="utf-8")))
     changed = []
     for name, text in files.items():  # everything is built and checked before the first file is written
-        path = pb.OUT / name
+        path = pb.ROOT / name
         if not path.exists() or path.read_text(encoding="utf-8") != text:
             tmp = path.with_suffix(".tmp")
             tmp.write_text(text, encoding="utf-8")
             tmp.replace(path)
             changed.append(name)
-    S = json.loads(files["summary.json"])
+    S = json.loads(files[PAGE])
     print(f"Data to {S['to']}: {len(S['years'])} years, {S['same_months']['issued']:,} permits so far this year. Changed files: {', '.join(changed) or 'none'}.")
 
 
@@ -306,14 +340,19 @@ def self_test():
             try:
                 last = edition("2025-02", pb.sample(200, 20, employers=[E, ["zed ltd", 200, 20, 220], ["Total", 200, 20, 220]]))
                 files = build([last, a, b], labels)
-                S = json.loads(files["summary.json"])
+                S = json.loads(files[PAGE])
                 assert S["same_months"] == {"months": 2, "issued": 222, "against": [{"year": 2025, "issued": 220, "change_pct": 0.9}]}
                 assert S["years"][1]["edition"] == "2026-02-2" and S["years"][1]["withdrawn"] is None
                 assert next(c for c in S["counties"] if c["name"] == "Dublin")["issued"] == [195, 197]
-                P = json.loads(files["employers.json"])
+                assert S["sectors"][0]["now"] == 222 and S["sectors"][0]["change"] == "+2 (+0.9%)" and len(S["revisions"]) == 1
+                assert next(c for c in S["counties"] if c["name"] == "Dublin")["share"] == round(197 / 222 * 100, 1) and S["counties"][0]["name"] == "Dublin"
+                assert versus(90, 100) == "−10 (−10.0%)" and versus(9, 3) == "+6" and versus(5, 5) == "no change"
+                pair = [new_year(e, pb.load(e)) for e in (last, b)]
+                P = employers(pair)
+                assert len(employers(pair, {fingerprint(" zed  LTD")})["rows"]) == 2  # removed on request, whatever the spelling
                 assert ["ZED Ltd", [220, 10], "2026-01", 220] in P["rows"] and len(P["rows"]) == 3  # spaces and capitals join; Ltd and Limited don't
                 assert [sorted(P["rows"][i][0] for i in g) for g in P["similar"]] == [["Acme Limited", "Acme Ltd"]]
-                assert "2026,1,issued,Construction,F - Construction,102,2026-02-2,2026-03-02" in files["sectors.csv"]
+                assert "2026,1,issued,Construction,F - Construction,102,2026-02-2,2026-03-02" in files["data/permits/sectors.csv"]
                 build([last, a, {**b, "status": "failed"}], labels)  # a failed edition is passed over
                 for bad, words in ((lambda: build([last, b], {**labels, "sectors": []}), "new sector wording"), (lambda: build([last, {**b, "status": "failed"}, {**b, "period": "2027-02"}], labels), "a year is missing"),
                                    (lambda: table(["x"], [["=1+1"]]), "starts with")):
@@ -334,6 +373,6 @@ if __name__ == "__main__":
         self_test()
     else:
         try:
-            main()
+            employer_file() if "--employers" in sys.argv else main()
         except (ValueError, KeyError, StopIteration) as e:
             sys.exit(f"DATA NOT REBUILT (the last good files are unchanged): {e!r}")
