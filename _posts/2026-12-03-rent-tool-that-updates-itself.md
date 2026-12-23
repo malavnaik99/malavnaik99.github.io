@@ -25,7 +25,7 @@ Every Wednesday at 05:23 UTC, a GitHub Actions workflow runs one Python script (
 3. **Compares with what's live.** The CSO only publishes new rents a few times a year, so most weeks nothing has changed, and the run stops there.
 4. **If the data changed and every check passed,** it saves the new data, rewrites the 26 county pages, commits to the repository and starts the deploy. The site updates a few minutes later.
 
-There's no server and no database: the data is two JSON files in the repository, and GitHub Pages serves the site.
+There's no server and no database: the data is two JSON files in the repository, and the site is plain static files.
 
 ## Check first, then write
 
