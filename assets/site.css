@@ -1633,6 +1633,8 @@ body.tr-page { --tr-eu: #1F4E8C; --tr-in: #8A6430; --tr-amber: #B88B50; --tr-nav
 }
 .tr-page .container.page:has(> .tr > .tr-hero:first-child) { padding-top: 0; }
 
+/* the map is for wider screens; it loads lazily, so phones never download it */
+@media (max-width: 700px) { .tr-hero-fig { display: none; } }
 /* phones: the short version. Every step of the deal is in the details under the status, and the benefits are on each role page. */
 @media (max-width: 640px) {
   .tr-duty summary { grid-template-columns: minmax(0, 1fr) auto 20px; gap: 3px 10px; padding: .75rem 0; }

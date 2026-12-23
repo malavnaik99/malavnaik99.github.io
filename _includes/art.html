@@ -1,11 +1,10 @@
 {%- comment -%}
   A chart or map drawn by scripts/make_art.mjs, in the version that matches the page's theme (light: name.svg, dark:
-  name-dark.svg; CSS shows one, and the other, being lazy-loaded, is never downloaded). include.m: a phone version exists
-  (name-m.svg, shown up to 700px). include.lazy: false for a picture at the top of the page. include.one: one version only
-  (the corridor maps, which sit on the ink band in both themes).
-  {% include art.html name="corridor" w=960 h=560 m=true alt="…" %}
+  name-dark.svg; CSS shows one, and the other, being lazy-loaded, is never downloaded). include.lazy: false for a picture at the top of the page. include.one: one version only
+  (the corridor map, which sits on the ink band in both themes).
+  {% include art.html name="corridor" w=960 h=560 one=true alt="…" %}
 {%- endcomment -%}
 {%- assign base = '/assets/art/' | append: include.name | relative_url -%}
 {%- capture load %}{% if include.lazy == false %}decoding="async"{% else %}loading="lazy"{% endif %}{% endcapture -%}
 {%- assign looks = "|-dark" | split: "|" -%}{%- if include.one -%}{%- assign looks = "" | split: "|" | push: "" -%}{%- endif -%}
-{%- for v in looks %}<span class="art{% unless include.one %}{% if v == '' %} art-light{% else %} art-dark{% endif %}{% endunless %}"><picture>{% if include.m %}<source media="(max-width: 700px)" srcset="{{ base }}-m{{ v }}.svg">{% endif %}<img src="{{ base }}{{ v }}.svg" width="{{ include.w }}" height="{{ include.h }}" {{ load }} alt="{{ include.alt | escape }}"></picture></span>{% endfor -%}
+{%- for v in looks %}<span class="art{% unless include.one %}{% if v == '' %} art-light{% else %} art-dark{% endif %}{% endunless %}"><img src="{{ base }}{{ v }}.svg" width="{{ include.w }}" height="{{ include.h }}" {{ load }} alt="{{ include.alt | escape }}"></span>{% endfor -%}

@@ -1,9 +1,9 @@
 // Draws the India–EU trade guide's charts and maps, and works out the numbers behind the home page's charts, from the
 // site's own data files, so every dot, bar and border is real. The deploy runs it before the site is built (node scripts/make_art.mjs), so a chart always
-// matches the data it was built from. Output: assets/art/*.svg (shown as pictures; "-m" files are the phone versions) and _data/home.json.
+// matches the data it was built from. Output: assets/art/*.svg (shown as pictures) and _data/home.json.
 //
-// The two corridor maps need map libraries (borders from Natural Earth via world-atlas). Borders don't change, so the
-// deploy skips them and keeps the committed files. To redraw them: npm i d3-geo@3 topojson-client@3 world-atlas@2 in a
+// The corridor map needs map libraries (borders from Natural Earth via world-atlas). Borders don't change, so the
+// deploy skips them and keeps the committed file. To redraw it: npm i d3-geo@3 topojson-client@3 world-atlas@2 in a
 // scratch folder, then NODE_PATH=<that folder>/node_modules node scripts/make_art.mjs
 // Self-test: node scripts/make_art.mjs --test (checks every file was written, is an SVG and has a description).
 import fs from 'node:fs';
@@ -21,8 +21,8 @@ const SANS = 'Inter, Arial, sans-serif', MONO = "'JetBrains Mono', ui-monospace,
 const r1 = (n) => Math.round(n * 10) / 10;
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 // Each chart is written twice: name.svg for the light theme and name-dark.svg for the dark one (the same drawing with the
-// light colours swapped for the dark theme's; _includes/art.html shows the one that matches the page). The corridor maps
-// sit on the ink band in both themes, so they have one version.
+// light colours swapped for the dark theme's; _includes/art.html shows the one that matches the page). The corridor map
+// sits on the ink band in both themes, so it has one version.
 const DARK = { [C.ivory]: '#121418', [C.ink]: '#F2F1EC', [C.cobalt]: '#7C97FF', [C.grey]: '#8D9099', [C.text2]: '#A3A6AE',
   [T.ivory]: '#121418', [T.charcoal]: '#F2F1EC', [T.slate]: '#A3A6AE', [T.green]: '#34D399' };
 const svg = (name, w, h, label, body) => {
@@ -98,26 +98,8 @@ if (d3) {
   svg('corridor', W, H, 'Map of Europe to India: the 27 EU countries shaded blue, India shaded amber, joined by a dotted line from Brussels to New Delhi.', b);
 }
 
-
-// ---- Phone versions: drawn at 360 px wide so every label stays at least 11 px on a phone ----------------
-if (d3) { // corridor
-  const world = require('world-atlas/countries-110m.json'), W = 360, H = 400;
-  const EU = new Set(['040','056','100','191','196','203','208','233','246','250','276','300','348','372','380','428','440','442','470','528','616','620','642','703','705','724','752']);
-  const proj = d3.geoConicConformal().parallels([20, 55]).rotate([-40, 0]).fitExtent([[8, 50], [W - 8, H - 40]], { type: 'MultiPoint', coordinates: [[-10, 58], [30, 60], [90, 26], [78, 8], [-9, 37]] });
-  proj.clipExtent([[0, 0], [W, H]]);
-  const path = d3.geoPath(proj).digits(1);
-  let b = ''; // transparent: the map sits on the page\'s ink band
-  for (const f of topojson.feature(world, world.objects.countries).features) { const c = d3.geoCentroid(f); if (c[0] < -30 || c[0] > 120 || c[1] < -5 || c[1] > 80) continue; const p = path(f); if (p) b += `<path d="${p}" fill="${f.id === '356' ? T.amber : EU.has(f.id) ? '#3A5480' : '#2A2F3A'}" stroke="#171A20" stroke-width=".5"/>`; }
-  const bru = proj([4.35, 50.85]), del = proj([77.21, 28.61]);
-  b += `<path d="M${r1(bru[0])} ${r1(bru[1])} Q ${r1((bru[0] + del[0]) / 2)} ${r1(Math.min(bru[1], del[1]) - 70)} ${r1(del[0])} ${r1(del[1])}" fill="none" stroke="${T.ivory}" stroke-width="1.5" stroke-dasharray="1 5" stroke-linecap="round"/>`;
-  b += `<circle cx="${r1(bru[0])}" cy="${r1(bru[1])}" r="3.5" fill="${T.ivory}"/><circle cx="${r1(del[0])}" cy="${r1(del[1])}" r="3.5" fill="${T.ivory}"/>`;
-  b += txt(16, 28, 'EU 27  ←→  INDIA', { mono: 1, size: 12, fill: T.ivory, ls: '.1em' });
-  b += txt(16, H - 16, 'Borders: Natural Earth. Not a shipping route.', { mono: 1, size: 11, fill: '#9AA6B8' });
-  svg('corridor-m', W, H, 'Map: the 27 EU countries in blue and India in amber, joined by a dotted line from Brussels to New Delhi.', b);
-}
-
 if (process.argv.includes('--test')) {
-  for (const n of ['corridor', 'corridor-m']) if (!fs.existsSync(OUT + n + '.svg')) throw new Error(n + '.svg is missing: redraw it (see the top of this file)');
+  if (!fs.existsSync(OUT + 'corridor.svg')) throw new Error('corridor.svg is missing: redraw it (see the top of this file)');
   // Home page: the counts add up, and the typed table of groups still matches the published sweep.
   const h = J('_data/home.json'), f = h.field, steps = f.steps.split(',').map((s) => s.split(' ').map(Number)), tox = f.toxic.split(' ').map(Number);
   const must = (ok, what) => { if (!ok) throw new Error('Home page numbers: ' + what); };
