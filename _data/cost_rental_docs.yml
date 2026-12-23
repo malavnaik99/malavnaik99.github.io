@@ -1,6 +1,6 @@
-# Documents to get ready before applying for Cost Rental: Oaklee's published list (other landlords ask for similar
-# things). Used by /cost-rental/how-to-apply/ and the "Apply checklist" on /cost-rental/ and the eligibility checker,
-# which keeps each visitor's ticks in their own browser by `id`. Keep ids stable: changing one un-ticks that item.
+# The papers most Cost Rental landlords ask for (the Housing Agency's list, newstarterhomes.ie/cost-rental/faq/, read on 23 Dec
+# 2026). What one landlord does differently is in _data/cost_rental_landlords.json. Shown on /cost-rental/how-to-apply/, which
+# keeps each visitor's ticks in their own browser by `id`. Keep ids stable: changing one un-ticks that item.
 - id: income-letter
   text: "A **letter showing how you worked out your net household income**, for every household member over 18"
 - id: eds
@@ -14,14 +14,10 @@
 - id: photo-id
   text: "**Photo ID for every household member, including children** (passport, passport card, travel document, EU/EEA driving licence including an Irish provisional one, or EU national identity card)"
 - id: address
-  text: "**Proof of address**, such as a utility bill or a letter from a bank, and **proof of residency** in Ireland"
-- id: tax-domicile
-  text: "**Proof that Ireland is your tax domicile**, such as a statement from Revenue"
-- id: ppsn
-  text: "**PPS number** for each household member"
+  text: "**Proof of address from the last 3 months**, such as a utility bill or a letter from a bank, and **proof that you live in Ireland**, such as your tenancy agreement or an employer's letter"
 - id: employer-ref
-  text: "An **employer reference** for each adult (role, start date, contract and salary)"
+  text: "An **employer reference** from the last 6 weeks for each adult (role, start date, contract and salary)"
 - id: landlord-ref
-  text: "A **landlord reference** dated within the last 6 weeks, with your current rent and a copy of your lease, if you rent"
+  text: "A **landlord reference** from the last 6 weeks, with your current rent and a copy of your lease. Never rented? A character reference, and proof of savings or of paying towards household costs"
 - id: bank
-  text: "**Three months' bank statements** for every adult, with the last three rent payments highlighted"
+  text: "**Bank statements** for every adult. Landlords ask for three months to a year"

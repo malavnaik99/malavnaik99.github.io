@@ -46,6 +46,8 @@ ROOT = Path(__file__).resolve().parent.parent
 RENTS = ROOT / "data/rent/rents.json"      # RTB/CSO average rents, refreshed weekly by scripts/rent_build.py
 RULES = ROOT / "_data/ireland_rates.json"  # income limits and the 35% test, each with its official quote
 BUILD = ROOT / "_data/cost_rental_build.json"
+LANDLORDS = ROOT / "_data/cost_rental_landlords.json"  # what each landlord asks for, from its own page
+PROFILE_DAYS = 92  # after this long a person is asked to read a landlord's page again
 ALERTS_LOG = ROOT / "docs/ireland-living/alerts-log.json"  # every alert ever sent: what makes each one go out once
 SETTINGS = ROOT / "_data/cost_rental.yml"
 READ = ROOT / "_data/cost_rental_read.json"  # when the robot first read the listing on the latest day it could: the page says so
@@ -231,8 +233,57 @@ def duplicates(schemes, now):
     return out
 
 
+HOUSEHOLD = re.compile(r"(1|2|3|4|n2|C|C\+1|C\+2)(?::(\d)-(\d?))?")  # who a home size suits (see the note in LANDLORDS)
+
+
+def landlords():
+    return json.loads(LANDLORDS.read_text(encoding="utf-8"))
+
+
+def landlord_of(provider, profiles):
+    """The profile of a scheme's landlord (its `provider`), or None when there isn't one."""
+    name = norm(unicodedata.normalize("NFKD", provider).encode("ascii", "ignore").decode())
+    return next((p for p in profiles if p["match"] in name), None)
+
+
+def household_words(token):
+    """'C:1-2' → 'a couple with 1 or 2 children'"""
+    who, low, high = HOUSEHOLD.fullmatch(token).groups()
+    base = {"1": "a lone parent" if low else "one person", "C": "a couple", "n2": "two adults", "2": "two adults", "3": "three adults",
+            "4": "four adults", "C+1": "a couple and one adult", "C+2": "a couple and two adults"}[who]
+    if not low:
+        return base
+    kids = f"{low} or more" if not high else low if low == high else f"{low} or {high}" if int(high) == int(low) + 1 else f"{low} to {high}"
+    return f"{base} with {kids} child{'' if kids == '1' else 'ren'}"
+
+
+def landlord_problems(data, today=None):
+    today, out, seen = today or dt.date.today(), [], set()
+    for p in data["landlords"]:
+        who = p.get("name") or p.get("id")
+        if p["id"] in seen or not re.fullmatch(r"[a-z]+", p["id"]) or p["match"] != norm(p["match"]):
+            out.append(f"{who}: its id must be new and lower-case, and `match` lower-case letters only")
+        seen.add(p["id"])
+        if not re.match(r"https://[^/]+\.ie/", p["url"]):
+            out.append(f"{who}: `url` must be the landlord's own https:// page on an Irish (.ie) site")
+        if p["checked"] and dt.date.fromisoformat(p["checked"]) > today or not p["checked"] and not p.get("source"):
+            out.append(f"{who}: `checked` must be the day its page was read; if nobody has, say where the facts come from in `source`")
+        out += [f"{who}: '{k}' is missing" for k in ("time", "when", "apply", "rent") if not p.get(k)]
+        if p["pct"] is not None and not 20 <= p["pct"] <= 60:
+            out.append(f"{who}: `pct` must be a percentage of net income, like 35")
+        out += [f"{who}: home size '{z}: {t}' can't be read" for z, ts in (p["sizes"] or {}).items() for t in ts
+                if z not in SIZES or not HOUSEHOLD.fullmatch(t)]
+        ids = [d["id"] for d in p["docs"]]
+        if len(ids) != len(set(ids)) or set(ids) & set(p["skip"]):
+            out.append(f"{who}: a document is listed twice, or both listed and skipped")
+    return out
+
+
 def check():
     bad, good = 0, {}
+    for p in landlord_problems(landlords()):
+        print(f"::error file=_data/{LANDLORDS.name}::{p}")
+        bad += 1
     for path in sorted(SCHEMES.glob("*.md")):  # the file name is the scheme's id, so two can't share one
         try:
             s = front_matter(path)
@@ -317,23 +368,39 @@ def answer(schemes, out, lists):
     return [f"{n} schemes are taking applications.", f"The next to close is {schemes[nxt]['name']}, on {out[nxt]['closes_label']}." if nxt else ""]
 
 
+def guides(data, docs):
+    """The landlords as the pages show them: who each home size suits in words, and the full list of papers."""
+    words = lambda g: [[z.replace("-", " "), "; ".join(household_words(t) for t in g["sizes"][z])] for z in SIZES if z in (g["sizes"] or {})]  # noqa: E731
+    out = []
+    for p in sorted(data["landlords"], key=lambda p: norm(p["name"])):
+        own = {d["id"]: d for d in p["docs"]}
+        core = [own.pop(d["id"], d) for d in docs if d["id"] not in p["skip"]]
+        out.append({**p, "size_words": words(p), "docs": core + [d for d in p["docs"] if d["id"] in own]})
+    return {"usual": {**data["usual"], "size_words": words(data["usual"])}, "landlords": out,
+            "js": {"usual": {"sizes": data["usual"]["sizes"]}, "landlords": [{k: p[k] for k in ("id", "name", "sizes", "pct", "firm")} for p in out]}}  # all the browser needs
+
+
 def page_data(schemes, rules, now):
     cap = {True: rules["cap_dublin"], False: rules["cap_elsewhere"]}
-    out, order = {}, {k: [] for k in LABELS}
+    profiles, out, order = landlords()["landlords"], {}, {k: [] for k in LABELS}
+    lowest = {"dublin": {}, "elsewhere": {}}  # the lowest rent listed here for each home size
     links_to = {}  # apply link → the developments it serves: more than one means it's the landlord's general page
     for s in schemes.values():
         links_to.setdefault(s["apply_url"], set()).add(norm(s["name"]))
     for slug, s in schemes.items():
         dublin = s["county"] == "Dublin"  # County Dublin is exactly the four Dublin council areas of the €66,000 limit
-        rows = []
+        rows, who = [], landlord_of(s["provider"], profiles) or {}
+        pct = who.get("pct") or rules["afford_pct"]
         for size in SIZES:
             rent = s["rents"].get(size)
             if rent is None:
                 continue
-            least = Decimal(str(rent)) * 1200 / rules["afford_pct"]  # the least net income that passes the test
+            low = lowest["dublin" if dublin else "elsewhere"]
+            low[size] = min(low.get(size, rent), rent)
+            least = Decimal(str(rent)) * 1200 / pct  # the least net income that passes the test
             row = {"size": size, "label": size.replace("-", " "), "rent": euro(rent),
                    "min_net": int(least.to_integral_value(ROUND_CEILING))}
-            row["over_cap"] = row["min_net"] > cap[dublin]  # no household under the limit passes a 35% test
+            row["over_cap"] = row["min_net"] > cap[dublin]  # no household under the limit passes this test
             m = market_rent(s.get("rent_place"), size)
             if m:
                 row.update(market=m[0], diff=round(m[0] - rent))
@@ -343,7 +410,7 @@ def page_data(schemes, rules, now):
         st = status(s, now)
         order[st].append(slug)
         out[slug] = {
-            "status": st, "status_label": LABELS[st], "why": why(s), "until_ms": int(review_at(s).timestamp() * 1000), "dublin": dublin, "cap": cap[dublin], "rows": rows, "price": price(s), "least": min(s["rents"].values()),
+            "status": st, "status_label": LABELS[st], "why": why(s), "until_ms": int(review_at(s).timestamp() * 1000), "dublin": dublin, "cap": cap[dublin], "rows": rows, "landlord": who.get("id", ""), "pct": pct, "price": price(s), "least": min(s["rents"].values()),
             "apply_host": urllib.parse.urlsplit(s["apply_url"]).netloc.removeprefix("www."), "general": len(links_to[s["apply_url"]]) > 1,
             "sizes": ", ".join(r["label"] for r in rows),
             "opens_label": label(s["opens"]) if s.get("opens") else "",
@@ -362,7 +429,7 @@ def page_data(schemes, rules, now):
     current = [x for k in lists if k != "closed" for x in lists[k]]
     read = json.loads(READ.read_text(encoding="utf-8"))["listing"] if READ.exists() else ""
     return {"built": now.isoformat(), "schemes": out, "order": order, "lists": lists, "total": len(out),
-            "feed": feed_items(schemes, out, now), "answer": answer(schemes, out, lists),
+            "feed": feed_items(schemes, out, now), "lowest": lowest, "answer": answer(schemes, out, lists),
             "read_ms": int(dt.datetime.fromisoformat(read).timestamp() * 1000) if read else 0, "read_label": label(read) if read else "",
             "counties": sorted({schemes[x]["county"] for x in current}),  # only what can be filtered: not the closed ones
             "sizes": [z for z in SIZES if any(z in schemes[x]["rents"] for x in current)]}
@@ -395,6 +462,7 @@ def feed_items(schemes, out, now):
 def export():
     rules = json.loads(RULES.read_text(encoding="utf-8"))["cost_rental"]
     data = page_data(load_schemes(), rules, dt.datetime.now(dt.timezone.utc))
+    data["guides"] = guides(landlords(), yaml.safe_load((ROOT / "_data/cost_rental_docs.yml").read_text(encoding="utf-8")))
     BUILD.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"Wrote {BUILD.relative_to(ROOT)}: " + ", ".join(f"{len(v)} {k}" for k, v in data["order"].items() if v))
 
@@ -628,6 +696,15 @@ def watch():
              "then tell Claude what it says: *\"(scheme) closes on (date)\"*, *\"is closed\"* or *\"is still open, no date\"*. "
              "If it's a scheme the robot looks after, it also tries again on every run. "
              f"This issue closes itself once every scheme is confirmed or closed.\n\nRun log: {RUN_URL}", live, existing)
+
+    old = [f"{p['name']}: {p['url']} (last read {p['checked']})" for p in landlords()["landlords"]
+           if p["checked"] and (now.date() - dt.date.fromisoformat(p["checked"])).days > PROFILE_DAYS]
+    standing("Cost Rental watch: landlord rules need reading again", old,
+             "**What happened:** it's over three months since anyone checked what these landlords ask for:\n"
+             + "\n".join(f"- {u}" for u in old) +
+             "\n\n**The site still works**, but a deadline or a document may have changed.\n\n**What to do:** paste this issue into Claude "
+             "Code: *\"Read these landlords' pages again and update their profiles\"*. If a page refuses robots, open it yourself and send "
+             f"Claude a screenshot. This issue closes itself once every page has been read again.\n\nRun log: {RUN_URL}", live, existing)
 
     standing("Cost Rental watch: some official pages can't be read", unreadable,
              "**What broke:** the watcher couldn't read these official pages, so a new scheme on them "
@@ -1293,6 +1370,20 @@ def self_test():
     assert price(good) == "From €1,024" and price({"rents": {"2-bed": 1612.31}}) == "€1,612.31" and price({"rents": {"2-bed": 900}, "rents_from": True}) == "From €900"
     two_, d = {"x": good, "y": {**good, "name": "Elm"}}, None
     assert page_data(two_, rules, t(8, 9))["schemes"]["x"]["general"] and not page_data({"x": good}, rules, t(8, 9))["schemes"]["x"]["general"]
+    # landlord profiles: valid, matched to schemes, and used for each scheme's own rent test
+    real = landlords()
+    assert landlord_problems(real) == [], landlord_problems(real)
+    broken = {"landlords": [{**real["landlords"][0], "url": "http://x.com", "checked": None, "pct": 350, "time": "", "sizes": {"2-bed": ["couple"]}}]}
+    assert len(landlord_problems(broken)) == 5
+    find = lambda n: (landlord_of(n, real["landlords"]) or {}).get("id")  # noqa: E731
+    assert [find(n) for n in ("Clúid Housing", "Tuath Housing Association", "Land Development Agency", "South Dublin County Council", "Monaghan County Council")] == ["cluid", "tuath", "lda", "sdcc", None]
+    at42 = page_data({"x": {**good, "provider": "Clúid Housing", "rents": {"1-bed": 1245}}}, rules, t(8, 9))["schemes"]["x"]
+    assert at42["pct"] == 42 and at42["rows"][0]["min_net"] == 35572             # 1,245 × 12 ÷ 42%
+    assert household_words("C:1-2") == "a couple with 1 or 2 children" and household_words("1:2-") == "a lone parent with 2 or more children"
+    assert household_words("C:1-3") == "a couple with 1 to 3 children" and household_words("1") == "one person"
+    merged = guides({"usual": real["usual"], "landlords": [{**real["landlords"][0], "skip": ["b"], "docs": [{"id": "a", "text": "own"}, {"id": "z", "text": "extra"}]}]},
+                    [{"id": "a", "text": "core"}, {"id": "b", "text": "not asked"}, {"id": "c", "text": "core"}])["landlords"][0]["docs"]
+    assert [(d["id"], d["text"]) for d in merged] == [("a", "own"), ("c", "core"), ("z", "extra")]
     # move-in dates, as the listing words them (real sentences, Dec 2026)
     said = lambda x: (AVAILABLE.search(x) or [None, None])[1]  # noqa: E731
     assert said("This home is expected to become available to let from early January.") == "early January"

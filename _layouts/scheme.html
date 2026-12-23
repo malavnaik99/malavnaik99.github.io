@@ -9,7 +9,7 @@ comparison come from _data/cost_rental_build.json, written by `python3 scripts/c
 {%- assign B = site.data.cost_rental_build.schemes[page.slug] -%}
 {%- assign C = site.data.ireland_rates.cost_rental -%}
 {%- unless B %}<p><strong>Build data missing:</strong> run <code>python3 scripts/cost_rental.py export</code> before building.</p>{% endunless %}
-{%- assign st = B.status %}
+{%- assign st = B.status %}{% assign G = site.data.cost_rental_build.guides %}{% assign LL = G.landlords | where: "id", B.landlord | first %}
 {% include cr-bar.html on="homes" %}
 <article class="crx crx-scheme" {% include cr-data.html d=page %}>
 <header>
@@ -27,7 +27,12 @@ comparison come from _data/cost_rental_build.json, written by `python3 scripts/c
   <h2>Before you apply</h2>
   <ul>
     <li><a href="{{ '/cost-rental/eligibility/' | relative_url }}">Check if you qualify</a>. Everyone who would live there must already be living in Ireland when you apply.</li>
-    <li><a href="{{ '/cost-rental/how-to-apply/' | relative_url }}">Get your documents ready</a>: some landlords give you only 48 hours after the lottery.</li>
+    {%- if LL and LL.checked %}
+    <li><strong>Documents:</strong> {{ LL.when }} <a href="{{ '/cost-rental/how-to-apply/' | relative_url }}#{{ LL.id }}">{{ LL.name }}'s list</a></li>
+    <li><strong>How many times:</strong> {{ LL.apply }}</li>
+    {%- else %}
+    <li><strong>Documents:</strong> {% if LL %}{{ LL.when }}{% else %}We haven't read what {{ page.provider }} asks for, so follow its advert.{% endif %} <a href="{{ '/cost-rental/how-to-apply/' | relative_url }}{% if LL %}#{{ LL.id }}{% endif %}">Get the usual papers ready</a>: some landlords give you only 48 hours.</li>
+    {%- endif %}
     <li>You rarely need to be first: if more people apply than there are homes, the landlord normally picks by lottery. If the advert mentions an allocation plan, read how that scheme chooses.</li>
   </ul>
 </aside>
@@ -47,13 +52,20 @@ comparison come from _data/cost_rental_build.json, written by `python3 scripts/c
 
 <h2 id="rents">Rents</h2>
 <table>
-  <thead><tr><th scope="col">Home</th><th scope="col">Rent a month{% if page.rents_from %} (from){% endif %}</th><th scope="col">Net income needed ({{ C.afford_pct }}% test)</th>{% if B.market_period != "" %}<th scope="col">Average private rent nearby</th>{% endif %}</tr></thead>
+  <thead><tr><th scope="col">Home</th><th scope="col">Rent a month{% if page.rents_from %} (from){% endif %}</th><th scope="col">Net income needed ({{ B.pct }}% test)</th>{% if B.market_period != "" %}<th scope="col">Average private rent nearby</th>{% endif %}</tr></thead>
   <tbody>{% assign over = false %}{% for r in B.rows %}{% if r.over_cap %}{% assign over = true %}{% endif %}
     <tr><td>{{ r.label | capitalize }}</td><td>{% if page.rents_from %}From {% endif %}€{{ r.rent }}</td><td>{% if r.over_cap %}€{% include num.html n=r.min_net %}: above the €{% include num.html n=B.cap %} limit{% else %}€{% include num.html n=r.min_net %} to €{% include num.html n=B.cap %}{% endif %}</td>{% if B.market_period != "" %}<td>{% if r.market %}€{% include num.html n=r.market %}: {% if r.diff > 0 %}this rent is €{% include num.html n=r.diff %} less{% elsif r.diff < 0 %}this rent is €{% assign more = r.diff | abs %}{% include num.html n=more %} more{% else %}the same{% endif %}{% else %}No figure{% endif %}</td>{% endif %}</tr>{% endfor %}
   </tbody>
 </table>
-<p class="small muted"><strong>{{ C.afford_pct }}% test:</strong> the least net household income for which the rent is no more than {{ C.afford_pct }}% of it. The Land Development Agency uses this test; other landlords check affordability their own way, so read the official page.{% if page.rents_from %} The rents are the landlord's starting prices, so the figures are for the cheapest home of each size.{% endif %}{% if over %} Where the figure is above the income limit, no household under the limit would pass a {{ C.afford_pct }}% test: ask the landlord how it checks affordability.{% endif %}{% if B.market_period != "" %}
+<p class="small muted"><strong>{{ B.pct }}% test:</strong> the least net household income for which the rent is no more than {{ B.pct }}% of it. {% if LL.pct %}{{ LL.rent }}{% else %}That's the usual guide: we don't have {{ page.provider }}'s own figure, so read the official page.{% endif %}{% if page.rents_from %} The rents are the landlord's starting prices, so the figures are for the cheapest home of each size.{% endif %}{% if over %} Where the figure is above the income limit, no household under the limit would pass a {{ B.pct }}% test: ask the landlord how it checks affordability.{% endif %}{% if B.market_period != "" %}
 <br><strong>Average private rent nearby:</strong> the Residential Tenancies Board's average monthly rent for new tenancies of that size in {{ B.market_place }} ({{ B.market_period }}), for homes of every age and type, published by the CSO. A rough guide, not a valuation.{% endif %}</p>
+
+{%- if LL.size_words.size > 0 %}
+<h2 id="sizes">Who each home suits</h2>
+<p>By {{ LL.name }}'s own guide:</p>
+<ul>{% for w in LL.size_words %}{% if B.sizes contains w[0] %}<li><strong>{{ w[0] | capitalize }}:</strong> {{ w[1] }}.</li>{% endif %}{% endfor %}</ul>
+{% if LL.sizes_note %}<p class="small muted">{{ LL.sizes_note }}</p>{% endif %}
+{%- endif %}
 
 {%- if page.note %}
 <h2 id="good-to-know">Good to know</h2>

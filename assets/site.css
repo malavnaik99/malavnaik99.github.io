@@ -862,12 +862,11 @@ html.br-noscroll, html.br-noscroll body { overflow: hidden; }
 
 /* Cost Rental app (/cost-rental/, its scheme pages and /cost-rental/eligibility/). Colour is kept for status (always beside a
    word) and actions; --crx-warm marks the last day before a deadline. */
-.crx, .crx-sheet { --crx-warm: #A35A00; --crx-well: rgba(15,23,42,.05);
+.crx { --crx-warm: #A35A00; --crx-well: rgba(15,23,42,.05);
   --crx-edge: linear-gradient(var(--line), var(--line)); --crx-ease: cubic-bezier(.22, 1, .36, 1); }
 .crx { max-width: 1120px; margin: 0 auto; }
-:root[data-theme="dark"] :is(.crx, .crx-sheet) { --crx-warm: #FFB547; --crx-well: rgba(255,255,255,.05); --crx-edge: linear-gradient(var(--line), var(--line)); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme]) :is(.crx, .crx-sheet) { --crx-warm: #FFB547; --crx-well: rgba(255,255,255,.05); --crx-edge: linear-gradient(var(--line), var(--line)); } }
-.crx-result, .crx-sheet { border: 1px solid transparent; background: linear-gradient(var(--card), var(--card)) padding-box, var(--crx-edge) border-box; }
+:root[data-theme="dark"] .crx { --crx-warm: #FFB547; --crx-well: rgba(255,255,255,.05); --crx-edge: linear-gradient(var(--line), var(--line)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .crx { --crx-warm: #FFB547; --crx-well: rgba(255,255,255,.05); --crx-edge: linear-gradient(var(--line), var(--line)); } }
 .crx-link { padding: .35rem 0; border: 0; background: none; color: var(--accent); font: 600 .88rem/1.3 var(--font); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; }
 .crx-link:hover { text-decoration-thickness: 2px; }
 .crx h1 { font: 400 clamp(2.6rem, 6vw, 4.5rem)/.98 var(--font-serif); letter-spacing: -.01em; margin: 0 0 1.1rem; text-wrap: balance; }
@@ -979,7 +978,7 @@ html.br-noscroll, html.br-noscroll body { overflow: hidden; }
 .crx-pm input::-webkit-inner-spin-button, .crx-money input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .crx-tick { display: flex; align-items: center; gap: .6rem; min-height: 44px; margin-top: .6rem; cursor: pointer; }
 .crx-tick input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
-.crx-kind, .crx-yn { border: 0; margin: 0; padding: 0; min-width: 0; }
+.crx-kind { border: 0; margin: 0; padding: 0; min-width: 0; }
 .crx-seg { position: relative; display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 0; background: var(--glass); border: 1px solid var(--line); }
 .crx-seg label { position: relative; display: inline-block; }
 .crx-seg input, .crx-tile input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
@@ -1003,89 +1002,54 @@ html.br-noscroll, html.br-noscroll body { overflow: hidden; }
 .crx-money span:last-child { font-size: .85rem; font-weight: 500; }
 .crx-est:empty { display: none; }
 .crx-est { display: block; margin-top: .3rem; color: var(--label); font-size: .85rem; font-weight: 600; }
-.crx-yn + .crx-yn { margin-top: 1.1rem; }
-.crx-yn legend { margin: 0 0 .5rem; padding: 0; font-size: 1rem; font-weight: 600; line-height: 1.4; }
 .crx-submit { margin: 0 0 0 3.25rem; }
-@property --crx-glow { syntax: "<color>"; inherits: true; initial-value: transparent; }
-.crx-result { --v: var(--muted); --crx-glow: transparent; position: sticky; top: 84px; padding: 1.5rem 1.5rem 1.4rem; border-radius: 0;
-  background: radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--crx-glow) 16%, transparent), transparent 75%) padding-box, linear-gradient(var(--card), var(--card)) padding-box, var(--crx-edge) border-box;
-  transition: --crx-glow .7s ease; }
-.crx-result[data-tone="emerald"] { --crx-glow: rgba(52,211,153,.55); }
-.crx-result[data-state][data-tone="amber"] { --crx-glow: rgba(251,191,36,.5); --v: var(--dg-warn); }
-.crx-result[data-tone="rose"] { --crx-glow: rgba(251,113,133,.5); }
-.crx-result:focus { outline: none; }
-.crx-result:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.crx-result[data-state="yes"] { --v: var(--dg-ok); } .crx-result[data-state="no"] { --v: var(--dg-bad); }
-.crx-result h2 { margin: 0 0 .8rem; font: 600 .95rem/1.3 var(--font); color: var(--muted); letter-spacing: 0; }
-.crx-verdict { display: flex; gap: .7rem; align-items: flex-start; margin: 0 0 1.2rem; font: 700 1.25rem/1.3 var(--font-head); letter-spacing: -.015em; }
-.crx-verdict::before { flex: none; display: grid; place-items: center; width: 1.8rem; height: 1.8rem; margin-top: -.1rem; border-radius: 50%; background: color-mix(in srgb, var(--v) 18%, transparent); color: var(--v); font: 800 1rem/1 var(--font); }
-.crx-result[data-state="yes"] .crx-verdict::before { content: "✓"; }
-.crx-result[data-state="no"] .crx-verdict::before { content: "!"; }
-.crx-result[data-state="empty"] .crx-verdict { font: 500 1rem/1.5 var(--font); color: var(--sub); }
-.crx-why { margin: -.4rem 0 1.2rem; padding-left: 1.1rem; font-size: .9rem; line-height: 1.5; color: var(--sub); }
-.crx-why li + li { margin-top: .4rem; }
-.crx-meter { margin: 0 0 1.2rem; padding: 2rem 0 0; }
-.crx-meter-track { position: relative; height: 14px; border-radius: 0; background: var(--crx-well); }
-.crx-meter-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 0; background: var(--dg-ok); transition: width .6s cubic-bezier(.2, .8, .2, 1), background-color .3s; }
-.crx-result[data-tone="amber"] .crx-meter-fill { background: var(--dg-warn); }
-.crx-result.is-over .crx-meter-fill { background: var(--dg-bad); }
-.crx-result[data-state="empty"] .crx-meter-fill { background: var(--muted); }
-.crx-meter-cap { position: absolute; top: -7px; bottom: -7px; left: 80%; width: 2px; border-radius: 0; background: var(--text); transition: left .6s cubic-bezier(.2, .8, .2, 1); }
-.crx-meter-cap span { position: absolute; bottom: calc(100% + 5px); right: -1px; white-space: nowrap; font-size: .76rem; font-weight: 700; color: var(--sub); }
-.crx-meter-text { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1rem; margin: .7rem 0 0; font-size: .88rem; color: var(--muted); }
-.crx-meter-text b { color: var(--text); font-variant-numeric: tabular-nums; }
-.crx-meter-text [data-room] { font-weight: 700; color: var(--v); }
-.crx-meter-text [data-room] b { color: inherit; }
-.crx-checks { list-style: none; margin: 0 0 1.2rem; padding: .9rem 0; border-block: 1px solid var(--line); display: grid; gap: .45rem; font-size: .92rem; }
-.crx-checks li { display: flex; align-items: center; gap: .6rem; color: var(--sub); }
-.crx-checks li::before { content: "–"; flex: none; display: grid; place-items: center; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: var(--crx-well); color: var(--muted); font: 800 .75rem/1 var(--font); transition: background-color .25s, color .25s; }
-.crx-checks li[data-ok="ok"]::before { content: "✓"; background: var(--dg-ok-bg); color: var(--dg-ok); }
-.crx-checks li[data-ok="no"]::before { content: "✕"; background: var(--dg-bad-bg); color: var(--dg-bad); }
-.crx-checks li[data-ok="no"] { color: var(--text); }
-.crx-rentmax p, .crx-fit p { margin: 0; }
-.crx-rentmax > p:first-child, .crx-fit > p:first-child { font-size: .92rem; font-weight: 600; color: var(--sub); }
-.crx-big { margin: .3rem 0 .2rem !important; color: var(--muted); }
-.crx-big b { font: 800 2.6rem/1.05 var(--font-head); letter-spacing: -.035em; color: var(--text); font-variant-numeric: tabular-nums; }
+.crx-need { margin: 0 0 1rem; color: var(--dg-bad); font-weight: 600; }
+.crx-stepnav { display: none; }
+/* The result: a plain statement, the reasons, then the sums. The colour of the top line repeats what the words say. */
+.crx-result { --v: var(--line-strong); position: sticky; top: calc(var(--header-h) + 72px); padding: 1.4rem 1.5rem; border: 1px solid var(--line); border-top: 3px solid var(--v); background: var(--card); }
+.crx-result[data-state="likely"] { --v: var(--dg-ok); } .crx-result[data-state="ask"] { --v: var(--dg-warn); } .crx-result[data-state="outside"] { --v: var(--dg-bad); }
+.crx-result:focus { outline: none; } .crx-result:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.crx-result h2 { margin: 0 0 .5rem; font: 600 .95rem/1.3 var(--font); color: var(--muted); letter-spacing: 0; }
+.crx-result p { margin: 0 0 .9rem; line-height: 1.55; }
+.crx-result .crx-verdict { font: 700 1.25rem/1.35 var(--font-head); letter-spacing: -.01em; }
+.crx-result:is([data-state="empty"], [data-state="part"]) .crx-verdict { font: 500 1rem/1.5 var(--font); color: var(--sub); letter-spacing: 0; }
+.crx-reasons { margin: 0 0 1rem; padding-left: 1.1rem; color: var(--sub); font-size: .95rem; line-height: 1.5; } .crx-reasons li + li { margin-top: .4rem; }
+.crx-out { margin: 0 0 1rem; border-top: 1px solid var(--line); }
+.crx-out > div { padding: .75rem 0; border-bottom: 1px solid var(--line); }
+.crx-out dt { color: var(--muted); font-size: .88rem; } .crx-out dd { margin: .15rem 0 0; font-variant-numeric: tabular-nums; line-height: 1.5; } .crx-out dd > b { font-size: 1.15rem; }
+.crx-out dd .crx-dim { display: block; } .crx-out .crx-dim:empty { display: none; } .crx-out ul { margin: .3rem 0 0; padding-left: 1.1rem; }
+.crx-meter { position: relative; display: block; height: 10px; margin: .6rem 0 .3rem; background: var(--crx-well); }
+.crx-meter > span { position: absolute; inset: 0 auto 0 0; background: var(--dg-ok); } .crx-meter.is-over > span { background: var(--dg-bad); }
+.crx-meter > i { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--text); }
+.crx-low { padding: .8rem 1rem; border-left: 3px solid var(--dg-warn); background: var(--glass); font-size: .95rem; }
 .crx-small { color: var(--muted); font-size: .8rem; line-height: 1.45; }
-.crx-rentmax { margin: 0 0 1.2rem; transition: opacity .25s; }
-.crx-rentmax.is-off { opacity: .35; }
-.crx-fit ul { display: flex; flex-wrap: wrap; gap: .35rem; list-style: none; margin: .55rem 0 .45rem; padding: 0; }
-.crx-fit li { padding: .2rem .65rem; border-radius: 0; border: 1px solid var(--line); color: var(--muted); font-size: .85rem; font-weight: 600; opacity: .55; transition: background-color .25s, color .25s, opacity .25s, border-color .25s; }
-.crx-fit li.is-on { opacity: 1; border-color: var(--accent); background: var(--soft); color: var(--label); }
-.crx-go { margin: 1.2rem 0 0; }
-.crx-go .btn { width: 100%; }
-.crx-dock { display: none; }
+.crx-go { display: flex; flex-wrap: wrap; gap: .6rem; } .crx-go .btn { flex: 1 1 9rem; min-height: 44px; justify-content: center; text-align: center; }
 @media (max-width: 900px) {
   .crx-form { grid-template-columns: minmax(0, 1fr); }
   .crx-result { position: static; scroll-margin-top: 80px; }
-  /* Phones: an edge-to-edge frosted bar with the result, shown while the result panel is off screen; tap for the full
-     breakdown in a sheet. The page keeps room for it at the bottom, and focused fields scroll clear of it. */
-  .crx-dock { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: .85rem; width: 100%; margin: 0; padding: .8rem var(--pad) calc(.8rem + env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--glass-line); border-radius: 0; background: color-mix(in srgb, var(--card) 72%, transparent); -webkit-backdrop-filter: blur(12px) saturate(1.5); backdrop-filter: blur(12px) saturate(1.5); color: var(--text); font: 700 .95rem/1.3 var(--font); font-variant-numeric: tabular-nums; text-align: left; cursor: pointer; transform: translateY(105%); visibility: hidden; transition: transform .45s var(--crx-ease), visibility .45s; }
-  .crx-dock.is-away:not(.is-empty) { transform: none; visibility: visible; }
-  .crx-dock.is-away:not(.is-empty):active { transform: scale(.98); }
-  .crx-dock-meter { position: relative; flex: 0 0 44px; height: 8px; border-radius: 0; background: var(--crx-well); overflow: hidden; }
-  .crx-dock-meter span { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 0; background: var(--dg-ok); transition: width .5s var(--crx-ease); }
-  .crx-dock[data-tone="amber"] .crx-dock-meter span { background: var(--dg-warn); } .crx-dock[data-tone="rose"] .crx-dock-meter span { background: var(--dg-bad); }
-  .crx-dock[data-tone="emerald"] .crx-dock-text { color: var(--dg-ok); } .crx-dock[data-tone="amber"] .crx-dock-text { color: var(--dg-warn); } .crx-dock[data-tone="rose"] .crx-dock-text { color: var(--dg-bad); }
-  .crx-dock-more { display: inline-flex; align-items: center; gap: .35rem; margin-left: auto; padding: .4rem .8rem; border-radius: 0; border: 1px solid var(--line); background: var(--glass); color: var(--sub); font-size: .82rem; }
-  .crx-dock-more::after { content: ""; width: .4rem; height: .4rem; margin-top: .2rem; border-left: 2px solid; border-top: 2px solid; transform: rotate(45deg); }
-  body:has(.crx-dock) { padding-bottom: calc(4.6rem + env(safe-area-inset-bottom)); }
-  html:has(.crx-dock) { scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
 }
-@media (max-width: 600px) {
-  .crx-tiles, .crx-steppers, .crx-adult { grid-template-columns: minmax(0, 1fr) !important; }
-  .crx-step { padding-left: 2.8rem; }
-  .crx-submit { margin-left: 2.8rem; }
+@media (max-width: 600px) { .crx-tiles, .crx-steppers, .crx-adult { grid-template-columns: minmax(0, 1fr) !important; } }
+@media (max-width: 640px) {  /* phones: one question at a time, then the result */
+  .crx-checkpage .crx-head h1 { font-size: clamp(1.9rem, 9vw, 3rem); margin-bottom: .7rem; } .crx-checker { margin-top: 1.5rem; } .crx-checkpage .crx-note { margin-top: 1rem; }
+  .crx-form { display: block; scroll-margin-top: 80px; }
+  .crx-step { padding: 0 0 1.2rem; } .crx-step::before, .crx-num { display: none; }
+  .crx-step > legend { font-size: 1.35rem; } .crx-step > legend:focus { outline: none; }
+  .js .crx-step:not(.is-now), .js .crx-submit, .js .crx-form[data-at="done"] .crx-steps, .js .crx-form:not([data-at="done"]) .crx-result { display: none; }
+  .js .crx-stepnav { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .75rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; text-align: center; }
+  .crx-stepnav .btn { min-height: 48px; } .crx-stepnav .btn:disabled { visibility: hidden; }
 }
 
-/* Cost Rental app, connected features (assets/cost-rental.js): rolling numbers, input presets, the tax breakdown, share
-   and clear, the household strip and fit pills on /cost-rental/, the switch, sheets and drawers, and the toast. */
-.crx-num-roll, .crx-from, .crx-tile em, .crx-count, .crx-money input, .crx-dock-text, .crx-tax table, .crx-docs-progress b { font-variant-numeric: tabular-nums; }
-.odo { white-space: nowrap; }
-.odo-d { position: relative; display: inline-block; clip-path: inset(0 -.1em); }
-.odo-ph { visibility: hidden; }
-.odo-s { position: absolute; left: 0; right: 0; top: 0; display: flex; flex-direction: column; text-align: center; transition: transform .9s var(--crx-ease, ease); }
-.odo-s > span { display: block; }
+/* Each landlord's rules and papers (/cost-rental/how-to-apply/): one fold-out each */
+.crx-folds { margin: 1.5rem 0; } .crx-fold { border-top: 1px solid var(--line-strong); scroll-margin-top: calc(var(--header-h) + 60px); } .crx-fold:last-of-type { border-bottom: 1px solid var(--line-strong); }
+.crx-fold > summary { position: relative; display: block; min-height: 56px; padding: .8rem 4rem .8rem 0; cursor: pointer; list-style: none; line-height: 1.45; } .crx-fold > summary::-webkit-details-marker { display: none; }
+.crx-fold > summary b { display: block; font-size: 1.1rem; }
+.crx-fold > summary::after { content: "Show"; position: absolute; right: 0; top: .85rem; color: var(--accent); font-weight: 600; font-size: .95rem; } .crx-fold[open] > summary::after { content: "Hide"; }
+.crx-fold > :not(summary) { margin-bottom: 1.2rem; } .crx-fold h3 { margin: 0 0 .5rem; font: 600 1.05rem/1.4 var(--font); }
+.crx-docs { list-style: none; margin: 0; padding: 0; } .crx-docs li { margin: 0; border-bottom: 1px solid var(--line); }
+.crx-docs label { display: flex; gap: .85rem; min-height: 48px; padding: .7rem 0; line-height: 1.5; font-size: 1rem; cursor: pointer; } .crx-docs input { flex: none; width: 22px; height: 22px; margin: .1rem 0 0; accent-color: var(--accent); }
+.crx-docs input:checked + span { color: var(--muted); }
+
+/* Cost Rental app, smaller parts (assets/cost-rental.js): input presets, the tax breakdown, share and clear, and the toast. */
 .crx-presets { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .55rem; }
 .crx-presets button { min-height: 32px; padding: 0 .8rem; border-radius: 0; border: 1px solid var(--line); background: var(--glass); color: var(--sub); font: 600 .82rem/1 var(--font); cursor: pointer; }
 .crx-presets button:hover { border-color: var(--muted); color: var(--text); }
@@ -1101,19 +1065,20 @@ html.br-noscroll, html.br-noscroll body { overflow: hidden; }
 .crx-tax tbody th, .crx-tax thead th:first-child { padding-left: 0; text-align: left; font-weight: 500; color: var(--sub); }
 .crx-tax thead th { color: var(--muted); font-size: .78rem; font-weight: 600; }
 .crx-tax tr.is-total :is(th, td) { border-bottom: 0; color: var(--text); font-weight: 700; }
-.crx-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: .1rem 1.2rem; margin: .9rem 0 0; }
-.crx-tools .crx-unit { display: inline-block; color: var(--muted); font-weight: 500; text-decoration: none; }
+.crx-tools { display: flex; flex-wrap: wrap; gap: .1rem 1.2rem; margin: .9rem 0 0; }
 html:not(.js) :is(.crx-tools, .crx-presets) { display: none; }
 /* /cost-rental/: whose answers the pills use, and the pills themselves */
 .crx-me { margin: 0 0 1.5rem; color: var(--sub); font-size: .93rem; } .crx-me > * { margin-right: .6rem; }
 .crx-pill { width: fit-content; padding: .1rem .6rem; border: 1px solid currentColor; background: var(--dg-n-bg); color: var(--sub); font-size: .82rem; font-weight: 600; line-height: 1.6; }
 .crx-row .crx-pill { margin-top: .5rem; }
 .crx-pill-fits { background: var(--dg-ok-bg); color: var(--dg-ok); }
-.crx-pill-budget, .crx-pill-size { background: var(--dg-warn-bg); color: var(--dg-warn); }
-.crx-pill-income, .crx-pill-blocked { background: var(--dg-bad-bg); color: var(--dg-bad); }
-/* press states: a small give under the finger (the bar has its own, above) */
-.crx .btn, .crx-sheet .btn, .crx-seg span, .crx-presets button, .crx-tile, .crx-x { transition: transform .2s var(--crx-ease), background-color .2s, color .2s, border-color .2s; }
-.crx .btn:active, .crx-sheet .btn:active, .crx-seg span:active, .crx-presets button:active, .crx-tile:active, .crx-x:active { transform: scale(.98); }
+.crx-pill-askrent, .crx-pill-size, .crx-pill-asksize { background: var(--dg-warn-bg); color: var(--dg-warn); }
+.crx-pill-income, .crx-pill-budget, .crx-pill-blocked { background: var(--dg-bad-bg); color: var(--dg-bad); }
+.crx-toast { position: fixed; z-index: 40; left: 50%; bottom: calc(1.25rem + env(safe-area-inset-bottom)); max-width: min(92vw, 460px); margin: 0; padding: .7rem 1.05rem; border-radius: 0; background: var(--text); color: var(--bg); font-size: .9rem; font-weight: 600; line-height: 1.4; box-shadow: 0 20px 50px -20px rgba(0,0,0,.6); opacity: 0; transform: translate(-50%, 150%); pointer-events: none; transition: transform .45s var(--crx-ease, ease), opacity .3s; }
+.crx-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { .crx-ind, .crx-toast { transition: none !important; } }
+.crx .btn, .crx-seg span, .crx-presets button, .crx-tile { transition: transform .2s var(--crx-ease), background-color .2s, color .2s, border-color .2s; }
+.crx .btn:active, .crx-seg span:active, .crx-presets button:active, .crx-tile:active { transform: scale(.98); }
 
 /* Free Parking Ireland (/free-parking/, assets/islands/parkingmap.js). Its colours are Irish road signs: the blue of a
    parking sign for free parking, the brown of a tourist sign for viewpoints and beaches, warning-sign yellow for
