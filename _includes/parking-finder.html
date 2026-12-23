@@ -7,16 +7,17 @@ The finder itself is assets/islands/parkingmap.js; sunrise and sunset times come
 {%- endcomment -%}
 <section class="pk-app" aria-labelledby="pk-title">
   <header class="pk-bar">
-    <img class="pk-logo" src="{{ '/assets/free-parking/logo.svg' | relative_url }}" alt="" width="64" height="64">
+    <img class="pk-logo" src="{{ '/assets/free-parking/logo.svg' | relative_url }}" alt="" width="40" height="40">
     <div>
       <h1 id="pk-title">{{ include.title }}</h1>
       <p class="pk-tagline">{{ include.tagline }}</p>
     </div>
   </header>
-  <p class="pk-signs" role="note"><span class="pk-diamond" aria-hidden="true">!</span><span><strong>The signs on the street always come first.</strong> This is community and council data, not live: it can be out of date and can't tell you whether a space is free right now.</span></p>
+  <p class="pk-signs" role="note">Signs on the street always come first.</p>
   <div class="island pk-finder" data-island="parkingmap" data-osm="{{ '/data/parking/osm.json' | relative_url }}" data-official="{{ '/data/parking/official.json' | relative_url }}"{% if include.start %} data-start="{{ include.start }}"{% endif %}>
     <button class="btn btn-accent" type="button" data-island-load>Open the finder</button>
     <noscript><p class="small">The finder needs JavaScript. The data itself is open: <a href="{{ '/data/parking/osm.json' | relative_url }}">car parks from OpenStreetMap</a> and <a href="{{ '/data/parking/official.json' | relative_url }}">council accessible bays</a> (JSON files).</p></noscript>
   </div>
+  <p class="pk-after">This is community and council data, not live. It can be out of date, and it can't tell you whether a space is free right now. If a sign or road marking says something different, the sign is what counts.</p>
 </section>
 <script src="{{ '/assets/sun.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>

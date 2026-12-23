@@ -347,7 +347,7 @@ def landmark(el):
     if kind == "island" and name == "\u00c1rainn":
         other.add("Inis M\u00f3r")  # the biggest Aran island: OpenStreetMap has only its other two names
     other = sorted(o for o in other if o and fold(o) not in fold(name))
-    return [name, round(lat, 4), round(lon, 4), kind] + ([" / ".join(other)] if other else [])
+    return [name, round(lat, 3), round(lon, 3), kind] + ([" / ".join(other)] if other else [])
 
 
 def search_list(els):
