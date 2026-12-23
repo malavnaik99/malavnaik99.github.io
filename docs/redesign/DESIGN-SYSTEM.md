@@ -117,6 +117,13 @@ only for "this figure has a catch"), `--line-1` to `--line-3` (chart lines, chec
 `assets/site.css`, the tool's own layout is in `rent/index.html` and its behaviour in `assets/rent.js`. The place pages are
 written by `scripts/rent_build.py`; their top bar is `_includes/rent-bar.html`. If the page ever looks wrong, removing the `body_class` line (for place pages: in the script, then `--pages-only`) gives the site's normal colours.
 
+## Free Parking (Dec 2026)
+
+`body_class: pk-page` on /free-parking/ and /free-parking/dublin/. Layout: search, modes, filters, then the list; the map opens beside it
+(5 parts list, 7 parts map) from 960px, and takes its place on a phone. Shared tokens, square corners, plus four road-sign colours on
+`.pk-app` (`--pk-blue`, `--pk-brown`, `--pk-sun`, `--pk-yellow`). Each kind of parking has a mark and words (P, clock, ?, €, bag, card), and
+map markers differ by shape: square = free, diamond = check who may park, circle = viewpoint or beach. Classes prefixed `pk-`.
+
 ## Theme
 
 - One controller: the first script in `_layouts/default.html` picks the saved choice (localStorage `theme`),

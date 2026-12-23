@@ -19,13 +19,14 @@ async function open(browser, options, theme) {
   await page.goto(BASE + "/free-parking/", { waitUntil: "load" });
   await page.waitForSelector("#pk-place:not([disabled])");
   page.find = async (q) => { await page.fill("#pk-place", q); await page.click(".pk-field button"); };
+  page.pick = async (kind) => { if (await page.isVisible(".pk-more summary") && !(await page.$eval(".pk-more", (d) => d.open))) await page.click(".pk-more summary"); await page.check("#pk-c-" + kind); };
   page.results = () => page.$$eval(".pk-item", (l) => l.map((x) => ({ text: x.innerText.replace(/\s+/g, " "), n: +x.querySelector(".pk-num").textContent,
-    label: x.querySelector(".pk-chip").textContent, group: (() => { let g = x.parentElement.previousElementSibling; while (g && g.tagName !== "H2") g = g.previousElementSibling; return g ? g.textContent : ""; })() })));
+    label: x.querySelector(".pk-chip").lastChild.textContent, y: x.getBoundingClientRect().top + scrollY, group: (() => { let g = x.parentElement.previousElementSibling; while (g && g.tagName !== "H2") g = g.previousElementSibling; return g ? g.textContent : ""; })() })));
   return page;
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(); process.on("unhandledRejection", (e) => { console.log("FAIL " + e.message.split("\n")[0]); process.exit(1); });
   const osm = await (await browser.newPage()).goto(BASE + "/data/parking/osm.json").then((r) => r.json());
   const free = osm.spots.filter((s) => s.c === "free" || s.c === "free-limited");
   check(free.length > 500 && !free.some((s) => s.u), "no car park is Free with who may park unknown");
@@ -42,9 +43,9 @@ async function open(browser, options, theme) {
   await Promise.all([
     (async () => { // search: what people type, with and without fadas
       const p = await open(browser), status = () => p.textContent("[data-status]");
-      const finds = { "Dun Laoghaire": /Dún Laoghaire/, "Dún Laoghaire": /Dún Laoghaire/, "cork city": /near Cork\b/, "Limerick City": /near Limerick/, "Cliffs of Moher": /Cliffs of Moher/i,
-        "Inis Mor": /near Árainn/, "Dublin Zoo": /Dublin Zoo/, "phoenix park": /Phoenix Park/, "Croke Park": /Croke Park/, "Dublin": /near Dublin\b/, "Bray": /near Bray\b/, "Galway": /near Galway/, "Glendalough": /Glendalough/, "Howth": /near Howth/, "Tramore": /near Tramore/,
-        "Cork": /near Cork\b/, "Letterkenny": /near Letterkenny/, "Sandymount": /near Sandymount/, "Blackrock": /near Blackrock/, "Newcastle": /near Newcastle/, "Ballyduff": /near Ballyduff/ };
+      const finds = { "Dun Laoghaire": /Dún Laoghaire/, "Dún Laoghaire": /Dún Laoghaire/, "cork city": /km of Cork\b/, "Limerick City": /km of Limerick/, "Cliffs of Moher": /Cliffs of Moher/i,
+        "Inis Mor": /km of Árainn/, "Dublin Zoo": /Dublin Zoo/, "phoenix park": /Phoenix Park/, "Croke Park": /Croke Park/, "Dublin": /km of Dublin\b/, "Bray": /km of Bray\b/, "Galway": /km of Galway/, "Glendalough": /Glendalough/, "Howth": /km of Howth/, "Tramore": /km of Tramore/,
+        "Cork": /km of Cork\b/, "Letterkenny": /km of Letterkenny/, "Sandymount": /km of Sandymount/, "Blackrock": /km of Blackrock/, "Newcastle": /km of Newcastle/, "Ballyduff": /km of Ballyduff/ };
       for (const q in finds) { await p.find(q); check(finds[q].test(await status()) && !/No place called/.test(await status()) && (await p.results()).length > 0, `search "${q}" finds it (${(await status()).slice(0, 90)})`); }
       for (const q of ["dublin 8", "D08", "T12", "Grafton Street", "Belfast", "Newry", "xyzzy", "Letterkeny"]) {
         await p.find(q);
@@ -67,6 +68,7 @@ async function open(browser, options, theme) {
       check(hours.length > 0, "the data has car parks with a view and opening hours to test");
       for (const mode of ["rise", "set"]) for (const town of ["Dublin", "Kilkenny", "Wexford", "Bray", "Cork"]) {
         await p.find(town); await p.check(`input[value=${mode}]`, { force: true });
+        if (await p.isVisible("[data-next]")) await p.click("[data-next]");
         const r = await p.results();
         const late = r.filter((x) => /Hours: (?!all day, every day|Mon to Sun(, public holidays)?, all day)/.test(x.text));
         check(late.every((x) => /may be shut at sun(rise|set)/.test(x.text)), `${town} ${mode}: opening hours carry a warning`);
@@ -78,22 +80,27 @@ async function open(browser, options, theme) {
       const p = await open(browser);
       for (const town of ["Letterkenny", "Bray", "Dublin", "Galway", "Wexford"]) {
         await p.find(town);
-        const r = await p.results(), firstCheck = r.findIndex((x) => /check who may park/.test(x.label));
-        check(r.length > 0 && r.length <= 25 && r.every((x, i) => x.n === i + 1), `${town}: numbered 1 to ${r.length}`);
-        check(r.every((x) => /check who may park/.test(x.label) === /check who may park/.test(x.group)), `${town}: "check" car parks only in their own group`);
-        check(firstCheck < 0 || r.slice(firstCheck).every((x) => /check who may park/.test(x.label)), `${town}: the "check" group comes last`);
-        check(r.every((x) => /Hours( not recorded|:)/.test(x.text) && /last checked|no check date recorded/.test(x.text)), `${town}: unknown hours and check dates are said`);
+        const r = await p.results(), firstCheck = r.findIndex((x) => /check who may park/i.test(x.label));
+        check(r.length > 0 && r.length <= 10 && r.every((x, i) => x.n === i + 1), `${town}: numbered 1 to ${r.length}`);
+        check(r.every((x) => /check who may park/i.test(x.label) === /check who may park/i.test(x.group)), `${town}: "check" car parks only in their own group`);
+        check(firstCheck < 0 || r.slice(firstCheck).every((x) => /check who may park/i.test(x.label)), `${town}: the "check" group comes last`);
+        check(r.every((x) => /Hours( not recorded|:)|Longest stay|\u00b7/.test(x.text)), `${town}: each row says what is recorded`);
+        await p.locator(".pk-row").first().click();
+        const d = await p.innerText(".pk-details:not([hidden])");
+        check(["Charge", "Who may park", "Hours", "Time limit", "Last checked"].every((k) => d.includes(k)) && /Check the sign when you arrive/.test(d), `${town}: details answer every question, unknowns included`);
+        check(await p.locator(".pk-details:not([hidden]) .pk-actions a").first().getAttribute("href").then((h) => /destination=5\d\.\d+,-\d/.test(h)), `${town}: directions go to coordinates in Ireland`);
         check(!/\b(available|vacant|spaces free)\b/i.test(r.map((x) => x.text).join(" ")), `${town}: no claim about empty spaces`);
       }
+      const before = (await p.results()).length; await p.click("[data-next]");
+      check((await p.results()).length === before + 10 && await p.evaluate(() => document.activeElement.classList.contains("pk-row")), "\"Show 10 more\" adds ten and moves there");
       await p.check("input[value=set]", { force: true });
-      check((await p.results()).every((x) => /^(Free|No charge)/.test(x.label)), "Sunset lists only car parks with no charge");
+      check((await p.results()).every((x) => /^(Free|Check)/.test(x.label)), "Sunset lists only car parks with no charge");
       check(!p.errors.length, "no script errors: " + p.errors);
     })(),
     (async () => { // accessible bays: a gap in the data never reads as "none"
       const p = await open(browser);
-      await p.click(".pk-more summary");
       check(await p.isHidden("[data-cover]"), "no coverage note until accessible bays are chosen");
-      await p.check("#pk-c-accessible");
+      await p.pick("accessible");
       for (const [town, covered] of [["Dublin", true], ["Cork", false], ["Letterkenny", false], ["Limerick", false]]) {
         await p.find(town);
         await p.waitForFunction(() => !/^Loading/.test(document.querySelector("[data-cover]").textContent));
@@ -106,30 +113,64 @@ async function open(browser, options, theme) {
       p.on("request", (r) => { if (/official\.json/.test(r.url())) asked.push(r.url()); });
       await p.route("**/official.json", (r) => r.abort());
       await p.find("Bray"); check(!asked.length, "the council file waits until accessible bays are chosen");
-      await p.click(".pk-more summary"); await p.click("#pk-c-accessible");
+      await p.click(".pk-more summary"); await p.click("#pk-c-accessible"); // click, not check: the tick comes off again
       await p.waitForFunction(() => /could not be loaded/.test(document.querySelector("[data-cover]").textContent));
       await p.find("Howth"); check((await p.results()).length > 0 && !(await p.isChecked("#pk-c-accessible")), "without the council file, everything else still works");
     })(),
-    (async () => { // the map: what is shared is said first, on a phone too
+    (async () => { // the map: asks once, numbers match the list, works from the keyboard, and says when its pictures fail
       const p = await open(browser);
-      check(/address and the area shown/.test(await p.innerText(".pk-map-ask")), "the map button says what OpenStreetMap will see");
-      await p.find("Bray"); await p.click("[data-map]");
-      await p.waitForSelector(".leaflet-interactive");
-      check(await p.locator(".leaflet-interactive").count() === (await p.results()).length + 1, "one marker for each result, and one for the place");
+      await p.find("Bray"); await p.click("[data-view=map]");
+      check(/address and the area shown/.test(await p.innerText(".pk-map-ask")) && !(await p.locator(".leaflet-container").count()), "the map says what OpenStreetMap will see before it loads");
+      await p.click(".pk-map-ask .btn"); await p.waitForSelector(".pk-mark");
+      check(!(await p.isVisible(".pk-items")), "on a phone the map takes the list's place");
+      const names = await p.$$eval(".pk-mark", (l) => l.map((x) => [x.innerText.trim(), x.getAttribute("aria-label"), x.tabIndex]));
+      check(names.length === 10 && names.every((n, i) => n[0] === String(i + 1) && n[1].startsWith(i + 1 + ". ") && n[2] === 0), "ten numbered markers, each named and reachable by keyboard");
+      await p.locator(".pk-mark").nth(1).focus(); await p.keyboard.press("Enter");
+      check(/^2\. /.test(await p.innerText("[data-card]")), "Enter on marker 2 shows car park 2");
+      check(await p.$eval("[data-card]", (e) => e.getBoundingClientRect().bottom <= innerHeight + 1), "the chosen car park's card is on the screen");
+      await p.click(".pk-card-nav .btn:last-child"); check(/^3\. /.test(await p.innerText("[data-card]")), "Next goes to car park 3");
+      await p.waitForFunction(() => /aren't loading/.test(document.querySelector("[data-tiles]").textContent));
+      await p.reload({ waitUntil: "load" }); await p.waitForSelector(".leaflet-container"); check(true, "the choice of the map is remembered");
       check(!p.errors.length, "map: no script errors: " + p.errors);
+      const w = await open(browser, { viewport: { width: 1440, height: 900 } });
+      await w.find("Bray"); await w.click("[data-view=map]"); await w.click(".pk-map-ask .btn"); await w.waitForSelector(".pk-mark");
+      await w.locator(".pk-mark").nth(3).focus(); await w.keyboard.press("Enter");
+      check(await w.$$eval(".pk-item", (l) => l.findIndex((x) => x.classList.contains("pk-item--on"))) === 3 && await w.locator(".pk-details:not([hidden])").count() === 1, "on a wide screen a marker opens its row");
+      await w.locator(".pk-row").nth(5).click();
+      check(await w.$$eval(".pk-mark", (l) => l.findIndex((x) => x.classList.contains("pk-mark--on"))) === 5, "a row lights up its marker");
+    })(),
+    (async () => { // a shared link opens the place, and the place then leaves the address
+      const p = await open(browser); await p.goto("about:blank"); await p.goto(BASE + "/free-parking/#near=blackrock-near-dundalk", { waitUntil: "load" });
+      await p.waitForSelector(".pk-item");
+      check(/Dundalk/.test(await p.textContent("[data-status]")) && !/#/.test(p.url()), "a shared link opens its place and tidies the address");
+    })(),
+    (async () => { // the map data or the sun file missing
+      const ctx = await browser.newContext(), p = await ctx.newPage(); let block = true;
+      await ctx.route("**/parking/osm.json", (r) => block ? r.abort() : r.continue());
+      await p.goto(BASE + "/free-parking/"); await p.waitForSelector("[data-status] button"); block = false; await p.click("[data-status] button");
+      await p.waitForSelector("#pk-place:not([disabled])"); check(true, "\"Try again\" recovers from a failed download");
+      const c2 = await browser.newContext(), q = await c2.newPage(), errs = []; q.on("pageerror", (e) => errs.push(e.message));
+      await c2.route("**/assets/sun.js*", (r) => r.abort());
+      await q.goto(BASE + "/free-parking/"); await q.waitForSelector("#pk-place:not([disabled])"); await q.fill("#pk-place", "Bray"); await q.click(".pk-field button");
+      await q.check("input[value=set]", { force: true });
+      check(/sun times didn't load/.test(await q.textContent("[data-sky]")) && !errs.length, "without the sun file, Sunset says so and nothing breaks: " + errs);
     })(),
     (async () => { // location allowed, and refused
       const yes = await open(browser, { geolocation: { latitude: 53.2744, longitude: -9.0491 }, permissions: ["geolocation"] });
       await yes.click("[data-near]"); await yes.waitForSelector(".pk-item");
-      check(/near you|nearest to you/.test(await yes.textContent("[data-status]")), "Near me lists results");
+      check(/km of you/.test(await yes.textContent("[data-status]")), "Near me lists results");
       const no = await open(browser);
-      await no.click("[data-near]"); await no.waitForFunction(() => /Couldn't/.test(document.querySelector("[data-status]").textContent));
+      const london = await open(browser, { geolocation: { latitude: 51.5, longitude: -0.12 }, permissions: ["geolocation"] });
+      await london.click("[data-near]"); await london.waitForFunction(() => /outside the Republic/.test(document.querySelector("[data-status]").textContent));
+      await no.click("[data-near]"); await no.waitForFunction(() => /wasn't shared/.test(document.querySelector("[data-status]").textContent));
       await no.find("Howth"); check((await no.results()).length > 0, "a refused location leaves search working");
     })(),
     ...["light", "dark"].map(async (theme) => {
       for (const width of [320, 360, 390, 768, 1440]) {
         const p = await open(browser, { viewport: { width, height: 900 } }, theme);
-        await p.click(".pk-more summary"); await p.check("#pk-c-accessible"); await p.find("Letterkenny");
+        await p.find("Letterkenny"); const top = (await p.results())[0].y;
+        check(top <= (width >= 960 ? 520 : 560), `${width}px ${theme}: the first result is on the first screen (${Math.round(top)} px)`);
+        await p.locator(".pk-row").first().click(); await p.pick("accessible");
         check(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}px ${theme}: no sideways scroll`);
         check(!p.errors.length, `${width}px ${theme}: no script errors`);
         await p.context().close();
