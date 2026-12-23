@@ -341,6 +341,12 @@ def label(value, end_of_day=False):
     return f"{t:%A} {t.day} {t:%B %Y}" + (f" at {t:%H:%M}" if "T" in str(value) else "")
 
 
+def short(value, end_of_day=False):
+    """'9 December at 12:00': for the sentences at the top, short enough that "today at 12:00" takes the same room."""
+    t = when(value, end_of_day).astimezone(IRL)
+    return f"{t.day} {t:%B}" + (f" at {t:%H:%M}" if "T" in str(value) else "")
+
+
 def euro(n):
     """1375 → '1,375'; 1346.59 → '1,346.59' (cents only when the official rent has them)."""
     return f"{int(n):,}" if n == int(n) else f"{n:,.2f}"
@@ -360,12 +366,12 @@ def answer(schemes, out, lists):
     if not n:
         nxt, last = first(lists["soon"], "opens"), first(lists["closed"], "closes")
         return ["No scheme we know of is taking applications right now.",
-                f"{schemes[nxt]['name']} opens on {out[nxt]['opens_label']}." if nxt
-                else f"{schemes[last]['name']} was the last to close, on {out[last]['closes_label']}." if last else ""]
+                f"{schemes[nxt]['name']} opens on {out[nxt]['opens_short']}." if nxt
+                else f"{schemes[last]['name']} was the last to close, on {out[last]['closes_short']}." if last else ""]
     nxt = first(lists["open"], "closes")
     if n == 1:
-        return ["1 scheme is taking applications.", f"It closes on {out[nxt]['closes_label']}." if nxt else "The landlord gives no closing date."]
-    return [f"{n} schemes are taking applications.", f"The next to close is {schemes[nxt]['name']}, on {out[nxt]['closes_label']}." if nxt else ""]
+        return ["1 scheme is taking applications.", f"It closes on {out[nxt]['closes_short']}." if nxt else "The landlord gives no closing date."]
+    return [f"{n} schemes are taking applications.", f"The next to close is {schemes[nxt]['name']}, on {out[nxt]['closes_short']}." if nxt else ""]
 
 
 def guides(data, docs):
@@ -413,7 +419,8 @@ def page_data(schemes, rules, now):
             "status": st, "status_label": LABELS[st], "why": why(s), "until_ms": int(review_at(s).timestamp() * 1000), "dublin": dublin, "cap": cap[dublin], "rows": rows, "landlord": who.get("id", ""), "pct": pct, "price": price(s), "least": min(s["rents"].values()),
             "apply_host": urllib.parse.urlsplit(s["apply_url"]).netloc.removeprefix("www."), "general": len(links_to[s["apply_url"]]) > 1,
             "sizes": ", ".join(r["label"] for r in rows),
-            "opens_label": label(s["opens"]) if s.get("opens") else "",
+            "opens_label": label(s["opens"]) if s.get("opens") else "", "opens_short": short(s["opens"]) if s.get("opens") else "",
+            "closes_short": short(s["closes"], True) if s.get("closes") else "",
             "closes_label": label(s["closes"], True) if s.get("closes") else "",
             "opens_ms": int(when(s["opens"]).timestamp() * 1000) if s.get("opens") else 0,
             "closes_ms": int(when(s["closes"], True).timestamp() * 1000) if s.get("closes") else 0,
@@ -430,7 +437,7 @@ def page_data(schemes, rules, now):
     read = json.loads(READ.read_text(encoding="utf-8"))["listing"] if READ.exists() else ""
     return {"built": now.isoformat(), "schemes": out, "order": order, "lists": lists, "total": len(out),
             "feed": feed_items(schemes, out, now), "lowest": lowest, "answer": answer(schemes, out, lists),
-            "read_ms": int(dt.datetime.fromisoformat(read).timestamp() * 1000) if read else 0, "read_label": label(read) if read else "",
+            "read_ms": int(dt.datetime.fromisoformat(read).timestamp() * 1000) if read else 0, "read_label": short(read) if read else "",
             "counties": sorted({schemes[x]["county"] for x in current}),  # only what can be filtered: not the closed ones
             "sizes": [z for z in SIZES if any(z in schemes[x]["rents"] for x in current)]}
 
@@ -1363,10 +1370,10 @@ def self_test():
     assert len(page_problems('<p data-answer><strong>1 scheme is open.</strong> </p><b data-count="open">1</b>', none)) == 2
     # the answer at the top, and prices that say "from" only when homes differ
     say = lambda now, **k: " ".join(page_data(k, rules, now)["answer"])  # noqa: E731
-    assert say(t(8, 9), x=good) == "1 scheme is taking applications. It closes on Wednesday 9 December 2026 at 12:00."
-    assert say(t(10, 9), x=good) == "No scheme we know of is taking applications right now. The Crossings was the last to close, on Wednesday 9 December 2026 at 12:00."
-    assert say(t(8, 9), x=no_close, y={**good, "name": "Elm"}) == "2 schemes are taking applications. The next to close is Elm, on Wednesday 9 December 2026 at 12:00."
-    assert say(t(7, 9), x=soon) == "No scheme we know of is taking applications right now. The Crossings opens on Tuesday 8 December 2026 at 14:00."
+    assert say(t(8, 9), x=good) == "1 scheme is taking applications. It closes on 9 December at 12:00."
+    assert say(t(10, 9), x=good) == "No scheme we know of is taking applications right now. The Crossings was the last to close, on 9 December at 12:00."
+    assert say(t(8, 9), x=no_close, y={**good, "name": "Elm"}) == "2 schemes are taking applications. The next to close is Elm, on 9 December at 12:00."
+    assert say(t(7, 9), x=soon) == "No scheme we know of is taking applications right now. The Crossings opens on 8 December at 14:00."
     assert price(good) == "From €1,024" and price({"rents": {"2-bed": 1612.31}}) == "€1,612.31" and price({"rents": {"2-bed": 900}, "rents_from": True}) == "From €900"
     two_, d = {"x": good, "y": {**good, "name": "Elm"}}, None
     assert page_data(two_, rules, t(8, 9))["schemes"]["x"]["general"] and not page_data({"x": good}, rules, t(8, 9))["schemes"]["x"]["general"]

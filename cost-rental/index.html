@@ -47,7 +47,7 @@ scheme fits the household entered in the eligibility checker (kept in their own 
 <div class="crx crx-home">
 <h1>Cost Rental homes in Ireland</h1>
 <p class="crx-answer" data-answer><strong>{{ K.answer[0] }}</strong> {{ K.answer[1] }}</p>
-<p class="crx-dim">{% if K.read_ms > 0 %}<span data-read="{{ K.read_ms }}">Official listing last read on {{ K.read_label }}.</span> {% endif %}An independent guide, not an official site.</p>
+<p class="crx-dim">{% if K.read_ms > 0 %}<span data-read="{{ K.read_ms }}">Official listing read on {{ K.read_label }}.</span> {% endif %}An independent guide, not an official site.</p>
 
 <script type="application/json" data-guides>{{ K.guides.js | jsonify }}</script>
 <section class="crx-board" data-board aria-label="Cost Rental schemes">
