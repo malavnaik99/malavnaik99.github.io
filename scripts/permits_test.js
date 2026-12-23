@@ -46,7 +46,8 @@ const now = P.years[P.years.length - 1], n = now.months.length;
   const search = async () => {
     const p = await open(), sent = []; await go(p); await p.waitForTimeout(300);
     const E = JSON.parse(await p.evaluate(() => fetch("/data/permits/employers.json").then((r) => r.text())));
-    ok(E.to === P.to && E.years.every((y, i) => { const m = P.years.find((x) => x.year === y); return Math.abs(sum(E.rows.map((r) => r[1][i])) - sum(m.months)) <= 2; }), "employers add up to the page's totals");
+    ok(E.to === P.to && E.years.every((y, i) => { const m = P.years.find((x) => x.year === y); return Math.abs(sum(E.rows.map((r) => r[1][i])) + E.left_out.issued[i] - sum(m.months)) <= 2; }), "employers, with those left out, add up to the page's totals");
+    ok(E.left_out.names > 0 && !E.rows.some((r) => /^(mr|mrs|ms|miss)\.? /i.test(r[0]) && !/limited|ltd/i.test(r[0])), "names that may be private people are left out");
     p.on("request", (r) => sent.push(r.url()));
     const type = async (q) => { await p.fill("#pm-q", ""); await p.waitForTimeout(140); await p.fill("#pm-q", q); await p.waitForFunction(() => /match|words|Type at/.test(document.querySelector("#pm-say").textContent)); };
     let missed = 0, wrong = 0;

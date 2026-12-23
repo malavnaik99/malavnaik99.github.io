@@ -3,11 +3,11 @@ layout: default
 title: "Employment permits in Ireland"
 seo_title: "Irish Employment Permit Statistics Since 2011"
 breadcrumb: "Employment permits"
-description: "How many employment permits Ireland issues, by month, sector, county and nationality since 2011, and a search of every employer since 2020. Official data."
+description: "How many employment permits Ireland issues, by month, sector, county and nationality since 2011, and a search of employers since 2020. Official data."
 redirect_from: /permits-2025/   # this page's address until December 2026
 wide: true
 body_class: pm-page
-image: { path: /images/og/employment-permits.png, width: 1200, height: 630, alt: "Employment permits in Ireland: Every year since 2011, and every employer since 2020. By Malav Naik, malavnaik.com" }
+image: { path: /images/og/employment-permits.png, width: 1200, height: 630, alt: "Employment permits in Ireland: Every year since 2011, and employers since 2020. By Malav Naik, malavnaik.com" }
 # JSON-LD (see _includes/schema.html)
 web_app:
   name: "Employment permits in Ireland"
@@ -28,7 +28,7 @@ faq:
   - q: "Is one permit one person?"
     a: "Not always. Permits can be renewed, and until 2019 the Department counted renewals separately. Since 2020 it publishes one figure, \"Issued\", without saying whether renewals are in it. So this page always counts permits, never people."
   - q: "Why can't I find an employer?"
-    a: "The official files use legal names, which can differ from the name on the door, and a name can change from one year to the next. Try one distinctive word of it. An employer that isn't there may also never have been issued a permit since 2020."
+    a: "The official files use legal names, which can differ from the name on the door, and a name can change from one year to the next. Try one distinctive word of it. An employer that isn't there may also never have been issued a permit since 2020, or its name may look like a private person's: those are left out."
   - q: "Can I see permit types, jobs or salaries?"
     a: "No. The Department's yearly workbooks don't include them, so this page doesn't guess. An employer's sector isn't in them either."
   - q: "Is this immigration advice?"
@@ -57,20 +57,20 @@ faq:
 <div class="pm-hero">
 <section class="pm-head" id="overview" aria-labelledby="h-overview">
     <h1 id="h-overview">Employment permits in Ireland</h1>
-    <p class="pm-lede">Look up any employer issued a permit since 2020, and see where permits have gone since {{ P.years[0].year }}. One checked record, made from the official files.</p>
+    <p class="pm-lede">Look up employers issued a permit since 2020, and see where permits have gone since {{ P.years[0].year }}. One checked record, made from the official files.</p>
     <p class="small muted">Figures to the end of {{ m_end }} {{ now.year }}, published on {{ P.published | date: "%-d %B %Y" }} by the <a href="{{ P.source }}">Department of Enterprise, Tourism and Employment</a>.</p>
 </section>
 
 <section class="pm-search hm-ink" id="employers" aria-labelledby="h-employers">
   <div class="pm-ask">
     <h2 id="h-employers">Look up an employer</h2>
-    <p id="pm-warn" class="pm-warn"><b>Past permits, not job openings.</b> They don't show that an employer is hiring now or will support your application.</p>
+    <p id="pm-warn" class="pm-warn"><b>Past permits, not job openings.</b> They don't show that an employer is hiring now or will support your application. Names that may belong to a private person are not listed. Their permits still count in every total on this page.</p>
   </div>
   <div class="no-js-hide">
     <label for="pm-q">Any part of the employer's name</label>
     <div class="pm-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="pm-q" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-describedby="pm-warn"></div>
   </div>
-  <noscript><p>The search needs JavaScript. Every name is also in the <a href="{{ P.source }}">Department's employer workbooks</a>.</p></noscript>
+  <noscript><p>The search needs JavaScript. The names are also in the <a href="{{ P.source }}">Department's employer workbooks</a>.</p></noscript>
   <p id="pm-say" class="pm-say" role="status"></p>
   <div id="pm-cols" class="pm-row pm-cols" aria-hidden="true" hidden></div>
   <ul id="pm-results" class="pm-results"></ul>
@@ -221,6 +221,7 @@ faq:
     <li>The Department publishes four workbooks a year: employers, sectors, nationalities and counties. A program checks for new ones each month.</li>
     <li>Years are compared over the same months only.</li>
     <li>Employers are joined only when names differ in spaces or capitals. Others that look alike are shown as similar, because they can be different companies.</li>
+    <li>The employer search lists a name only when it shows an organisation. Families and sole traders in the official files are left out, so a few small businesses are missing too.</li>
     <li>If you are listed by your own name and want it out of this search, <a href="{{ '/contact/' | relative_url }}">write to me</a>.</li>
     </ul>
     <h3>Faults in the official files</h3>
@@ -245,6 +246,7 @@ faq:
     <li><a href="{{ P.source }}">Employers</a> <span class="muted">The Department's own workbooks, on its site</span></li>
   </ul>
   <p class="small muted">Source: Department of Enterprise, Tourism and Employment, reused under its <a href="https://enterprise.gov.ie/en/re-use-of-public-service-info/">public sector information terms</a>. This is not an official site. <a href="{{ '/projects/permits-2025/' | relative_url }}">How I built it</a>.</p>
+  <p class="small muted">The official figures may be reused under those terms. The page itself is covered by the <a href="{{ '/terms/' | relative_url }}">terms of use</a>.</p>
   </div>
 </section>
 {% include faq.html %}

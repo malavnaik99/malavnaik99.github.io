@@ -8,7 +8,8 @@ Writes:
   _data/permits.json   everything /employment-permits/ shows: yearly and monthly totals, sectors, counties, nationalities, the fair
                        same-months comparison, and what changed in months already published
   data/permits/totals.csv, sectors.csv, counties.csv, nationalities.csv   the same figures as plain tables, with the official labels
-  data/permits/employers.json   every employer name since 2020. Not kept in git (.gitignore): it names private people
+  data/permits/employers.json   every organisation issued a permit since 2020. Names that may be a private person's are left
+                                out (is_organisation()). Not kept in git (.gitignore)
 
 Rules: only editions that passed their checks are used (2020 has a known fault, see labels.json). To take an edition back, set its
 "status" to "held" in editions.json and run this again: the page returns to the edition before it, and the monthly job leaves it alone. Totals start in 2011, because the
@@ -140,9 +141,61 @@ def fair(years):
     return [{"year": y["year"], "issued": sum(y["months"][:n]), "change_pct": round((now / sum(y["months"][:n]) - 1) * 100, 1)} for y in reversed(years[:-1])]
 
 
-def employers(years, removed=()):
+# ---- Private people ----
+# Families and sole traders are in the official employer files under their own names, so the search lists a name only when something in it
+# shows an organisation: a legal form, a business word, or a single word. Anything else is left out and only counted. An organisation left
+# out by this rule can be added, after a person has looked at it, to "organisations" in data/permits/labels.json.
+LEGAL_FORM = re.compile(
+    r"(?<!\w)(?:limited|ltd|limted|limitied|limtied|limitd|unlimited|dac|d\.a\.c\.|designated activity|plc|p\.l\.c|llp|teoranta|company|clg|incorporated|"
+    r"inc|gmbh|llc|pllc|corp|corporation|sarl|uab|s\.a\.|b\.v\.?|n\.v\.?|s\.r\.l\.?|s\.r\.o\.?|n\.a\.|a\.g\.)(?![a-z])"
+    r"|(?<!\w)(?:ulc|u\.?c\.?|(?:&|and) co\.?)$", re.I)
+BUSINESS_WORD = re.compile(
+    r"(?<!\w)(?:"
+    r"academ(?:y|ies)|accountancy|accountants?|acquisitions?|advis(?:ers|ors|ory)|agenc(?:y|ies)|airlines?|airport|airways|allianc?e|"
+    r"ambulance|anonim|antiques|apartments|architects?|architecture|archives?|associates|associations?|athletics?|"
+    r"aut(?:o|os|omotive|ism)|authority|aviation|bakeries|bakers|bakery|bank|bar|basketball|beauty|bistro|bloodstock|board|bookmakers|"
+    r"boutique|brewery|brewing|brokerage|bros|brothers|builders|building|bus|business|butchers|cafe|café|capital|care|carpentry|cars?|"
+    r"caterers|catering|center|centres?|chamber|charity|chartered|chemists?|childcare|children'?s?|chinese|chocolates|"
+    r"cinema|civil|cleaning|clinics?|clubs?|co-?op|co-?operative|colleges?|coláiste|commercial|commission|commissioners|communications|"
+    r"community|computers?|computing|conference|congregation|constructions?|consultanc(?:y|ies)|consultants?|consulting|contracting|"
+    r"contractors?|controls|convent|corporate|council|couriers|couture|creative|creche|cricket|crèche|cuideachta|cuisine|cumann|cyber|"
+    r"dair(?:y|ies)|data|delivery|dental|dentists?|department|designs?|developments?|diagnostics?|digital|dining|diocese|disability|"
+    r"distillery|distribution|distributors|dublin|earthmoving|education(?:al)?|ehealth|eireann|electric(?:al)?|electronics?|embassy|"
+    r"energy|engineering|engineers|enterprises?|entertainments?|environmental|equestrian|equine|estates?|europe(?:an)?|events|"
+    r"executive|exports?|fabrication|facilities|family practice|farming|farms?|fashions?|federation|festival|films?|finance|financial|"
+    r"fisheries|fitness|flooring|florists?|foods?|football|foundation|fruit|fund|funds|furniture|gaa|gaelic|galler(?:y|ies)|garage|"
+    r"garages|gardens|gas|global|golf|government|group|gym|gymnastics?|hair|hairdress(?:ing|ers)|haulage|health|healthcare|herbs|hire|"
+    r"hockey|holdings?|holidays|home(?:care|s)?|horticulture|hospice|hospitality|hospitals?|hostel|hotels?|house|housing|hse|hub|"
+    r"iarnród|industr(?:y|ies|ial)|information|inn|innovations?|installations?|institiúid|institutes?|institution|insulations?|"
+    r"insurance|integrated|interiors|international|investments?|ireland|irish|jewellers|jockey|joinery|kitchens?|laborator(?:y|ies)|"
+    r"labs?|landscaping|laundry|law society|lawyers|league|leasing|leisure|library|lodge|logistics|machinery|maintenance|management|"
+    r"manufacturers|manufacturing|marketing|meats?|mechanical|media|medical|medicine|mental|mines|ministr(?:y|ies)|"
+    r"mission(?:ary|aries)?|mobility|montessori|motors?|museum|mushrooms?|music|national|network(?:s|ing)?|nurser(?:y|ies)|nursing|"
+    r"office|operations|optical|opticians|optometrists?|orchestra|order|organi[sz]ation|orthodontics?|osteopath(?:s|ic|y)?|packaging|"
+    r"parish|partners?(?:hip)?|pharma|pharmac(?:y|ies|eutical|euticals|ists)|photography|physio(?:therapy)?|pizza(?:s)?|pizzeria|"
+    r"plastering|plastics|plumbing|poultry|practice|precision|presbyterian|press|print(?:ing|ers)|production(?:s)?|products|"
+    r"project|projects|properties|property|provincial|psychology|pub|publishing|quarries|racing|radio|radiology|raidió|railway|"
+    r"recruitment|recycling|refrigeration|refugee|regional|regulation|regulator|relief|renewables?|renovations|rentals?|repairs?|"
+    r"research|residential|resources?|restaurants?|retail|retirement|roofing|rugby|safety|salons?|sawmills|schools?|science|sciences|"
+    r"seafoods?|security|services?|shipping|shop|sisters of|soccer|social|sociedad|societ(?:y|ies)|societe|software|solicitors?|"
+    r"solutions|spa|specsavers|sports?|stables|stationery|stockbrockers|stockbrokers|stores?|stud|studios?|supermarkets?|suppliers|"
+    r"supplies|support|surger(?:y|ies)|surveyors|swimming|systems?|tailoring|takeaway|tandoori|tavern|taverns|team|tech|technical|"
+    r"technolog(?:y|ies|ical)|telecom(?:s|munications)?|tennis|textiles?|theatre|therap(?:y|ies|eutics)|tourism|tours|toys|trading|"
+    r"training|transport|travel|treatments?|trust|tyres?|undertaking|union|universal|university|utilities|ventilation|veterinary|vets|"
+    r"village|voluntary|welding|wholesale|windows|wines?|woollen|workshops?|worldwide|yoga|youth|éireann"
+    r")(?!\w)", re.I)
+
+
+def is_organisation(name, reviewed=()):
+    """Does the name itself show an organisation? "Mary Example t/a Example Travel" doesn't: the part before "t/a" is a person."""
+    owner = re.split(r"\bt/a\b", clean(name), flags=re.I)[0]
+    return bool(LEGAL_FORM.search(owner.strip()) or BUSINESS_WORD.search(owner) or re.fullmatch(r"[^\s()]+", owner.strip())) or clean(name).casefold() in reviewed
+
+
+def employers(years, removed=(), organisations=()):
     """Every name since 2020. Only names that differ in spaces or capitals are one employer; the rest is offered as "similar".
-    removed: fingerprints (see fingerprint()) of names taken out because the person asked."""
+    removed: fingerprints (see fingerprint()) of names taken out because someone asked. organisations: see is_organisation().
+    left_out: how many names, and how many permits each year, are in the official files but not listed here."""
     span, new = [y["year"] for y in years], years[-1]
     rows, last = {}, {}
     for i, y in enumerate(years):
@@ -153,12 +206,14 @@ def employers(years, removed=()):
             if y["year"] == new["year"] - 1:
                 r["before"] += sum(months[:len(new["months"])])
             last[name.casefold()] = max(last.get(name.casefold(), ""), f"{y['year']}-{max((m for m, v in enumerate(months, 1) if v), default=0):02d}")
-    order = sorted(k for k in rows if fingerprint(k) not in removed)
+    reviewed = {clean(n).casefold() for n in organisations}
+    order = sorted(k for k in rows if fingerprint(k) not in removed and is_organisation(rows[k]["name"], reviewed))
+    hidden = [rows[k]["years"] for k in rows.keys() - set(order)]
     alike = collections.defaultdict(list)
     for i, k in enumerate(order):
         alike[re.sub(r"[^\w]+", " ", suffix.sub(" ", k.replace("&", " and "))).strip()].append(i)
     return {"to": new["entry"]["period"], "years": span, "columns": ["name", "issued each year", "last month issued", f"issued January to {pb.calendar.month_name[len(new['months'])]} {new['year'] - 1}"],
-            "rows": [[rows[k]["name"], rows[k]["years"], last[k], rows[k]["before"]] for k in order], "similar": [v for k, v in alike.items() if k and len(v) > 1]}
+            "rows": [[rows[k]["name"], rows[k]["years"], last[k], rows[k]["before"]] for k in order], "left_out": {"names": len(hidden), "issued": [sum(c) for c in zip(*hidden)] or [0] * len(span)}, "similar": [v for k, v in alike.items() if k and len(v) > 1]}
 
 
 def fingerprint(name):
@@ -266,9 +321,10 @@ def employer_file():
     page = json.loads((pb.ROOT / PAGE).read_text(encoding="utf-8"))
     editions = {e["folder"]: e for e in json.loads((pb.OUT / "editions.json").read_text(encoding="utf-8"))}
     years = [new_year(e, pb.load(e)) for y in page["years"] if y["year"] >= pb.FIRST_READ for e in [editions[y["edition"]]]]
-    data = employers(years, set(json.loads((pb.OUT / "labels.json").read_text(encoding="utf-8")).get("removed", [])))
+    labels = json.loads((pb.OUT / "labels.json").read_text(encoding="utf-8"))
+    data = employers(years, set(labels.get("removed", [])), labels.get("organisations", []))
     (pb.OUT / "employers.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-    print(f"Employer search: {len(data['rows']):,} names, {years[0]['year']} to {data['to']}.")
+    print(f"Employer search: {len(data['rows']):,} names, {years[0]['year']} to {data['to']}. Left out as possible private people: {data['left_out']['names']:,}.")
 
 
 def table(head, rows):
@@ -350,6 +406,14 @@ def self_test():
                 assert versus(90, 100) == "−10 (−10.0%)" and versus(9, 3) == "+6" and versus(5, 5) == "no change"
                 pair = [new_year(e, pb.load(e)) for e in (last, b)]
                 P = employers(pair)
+                assert P["left_out"] == {"names": 0, "issued": [0, 0]}
+                for name in ("Mary Example", "Dr. Mary Example", "MARY O'EXAMPLE", "John & Mary Example", "Ms Maria Sa", "Li Teo", "Mary Example t/a Example Travel", "Mary Example (Horse Trainer)"):
+                    assert not is_organisation(name), name
+                for name in ("Mary Example Ltd", "Mary Example Ltd.T/A Cafe", "Example ULC", "Example U.C", "Example & Co.", "Example Nursing Home", "Example"):
+                    assert is_organisation(name), name
+                assert is_organisation("Example  and Example", {"example and example"})
+                people = employers([{**y, "employers": {**y["employers"], "Mary Example": [2, 1]}} for y in pair])
+                assert people["rows"] == P["rows"] and people["similar"] == P["similar"] and people["left_out"] == {"names": 1, "issued": [3, 3]}
                 assert len(employers(pair, {fingerprint(" zed  LTD")})["rows"]) == 2  # removed on request, whatever the spelling
                 assert ["ZED Ltd", [220, 10], "2026-01", 220] in P["rows"] and len(P["rows"]) == 3  # spaces and capitals join; Ltd and Limited don't
                 assert [sorted(P["rows"][i][0] for i in g) for g in P["similar"]] == [["Acme Limited", "Acme Ltd"]]

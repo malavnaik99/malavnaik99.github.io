@@ -39,7 +39,7 @@ PAGES = {
                      "stat": {"value": "15 min", "label": "between snapshots of every station"},
                      "icons": ["dublin-bikes-pipeline"]},
     "employment-permits": {"title": "Employment permits in Ireland",
-                           "tagline": "Every year since 2011, and <em>every employer since 2020</em>.",
+                           "tagline": "Every year since 2011, and <em>employers since 2020</em>.",
                            "stat": False, "icons": ["permits-2025"]},
     # Guides whose numbers refresh by themselves: no number in the picture (stat False), so it never goes out of date.
     # The key is the file name; the page's address is in its `image:` line.

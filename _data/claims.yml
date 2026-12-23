@@ -197,7 +197,7 @@ projects:
     checked: 2026-12-23
     metrics:
       workbooks: { value: "72", unit: workbooks, kind: dataset, definition: "Official workbooks saved on 23 December 2026: four a year, from 2009 to the edition covering January to November 2026." }
-      names: { value: "23,430", unit: employer names, kind: dataset, period: "2020 to November 2026", definition: "Different names in the official employer files since 2020. A group can use several names, so there are fewer employers than names." }
+      names: { value: "21,777", unit: employer names, kind: dataset, period: "2020 to November 2026", definition: "Different names in the official employer files since 2020, without the 1,653 that may belong to a private person. A group can use several names, so there are fewer employers than names." }
       missing: { value: "1,525", unit: permits, kind: dataset, period: "2019", definition: "The difference between the total printed in the 2019 employer file (16,383) and the sum of its rows (14,858). The file has no section for August.", also: ["16,383", "14,858"] }
       permits: { value: "31,044", unit: permits, kind: dataset, period: "January to December 2025", definition: "Employment permits issued in Ireland in 2025." }
       health: { value: "25.6%", unit: of permits, kind: dataset, period: "January to December 2025", definition: "Share that went to health and social work, the largest sector." }

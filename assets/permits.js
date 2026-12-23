@@ -102,7 +102,7 @@
     // Then the first of the words, longest first, that any name has.
     var one = words.length > 1 && words.slice().sort(function (a, b) { return b.length - a.length; }).find(function (w) { return w.length > 2 && E.rows.some(function (r) { return has(r, w); }); });
     all = one ? E.rows.filter(function (r) { return has(r, one); }) : [];
-    show(rank(all, one || ""), one ? "No name has all those words. These have “" + one + "”." : "No name matches. The files use legal names, which can differ from the brand. Try one distinctive word.");
+    show(rank(all, one || ""), one ? "No name has all those words. These have “" + one + "”." : "No name matches. The files use legal names, which can differ from the brand. Try one distinctive word. Names that may be a private person's are left out.");
   }
   // Arrow keys go from the box into the results and back; Enter or Space opens a row, as on any summary.
   function step(e) {

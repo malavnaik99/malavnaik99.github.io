@@ -24,10 +24,10 @@ job starts **Deploy site to Pages** by itself, and /employment-permits/ shows th
   the newest year against earlier ones **over the same months only**, and which published months changed in a later edition.
 - `data/permits/totals.csv`, `sectors.csv`, `counties.csv`, `nationalities.csv`: the page's downloads. Each row has the Department's own
   label, the edition it came from and its publication date; `editions.json` has that edition's download date and fingerprint.
-- `data/permits/labels.json`: every label that is tidied, the note on every known fault, and the fingerprints of names removed on
-  request. This is the only one of these files to edit by hand.
-- `data/permits/employers.json`: the employer search. It names private people too, so it is **not kept in the repository**: every deploy
-  builds it again from the editions the page shows (`python3 scripts/permits_data.py --employers`).
+- `data/permits/labels.json`: every label that is tidied, the note on every known fault, the fingerprints of names removed on
+  request, and `organisations`: organisations the privacy rule would leave out, added after a person looked. This is the only one of these files to edit by hand.
+- `data/permits/employers.json`: the employer search. Names that may belong to a private person are left out and only counted
+  (`left_out`; the rule is `is_organisation()` in `scripts/permits_data.py`). It is **not kept in the repository**: every deploy builds it again from the editions the page shows (`python3 scripts/permits_data.py --employers`).
 
 Employers are joined only when names differ in spaces or capitals. Names that differ in "Ltd", "UC" and the like stay separate and are
 listed as similar, because the same words can be two companies. A sector is never worked out from an employer's name.

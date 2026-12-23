@@ -1,6 +1,6 @@
 ---
 title: "Employment permits in Ireland"
-summary: "Every employment permit Ireland has issued since 2011, by month, sector, county and nationality, with a search of every employer since 2020. Updated from the official files each month."
+summary: "Every employment permit Ireland has issued since 2011, by month, sector, county and nationality, with a search of employers since 2020. Updated from the official files each month."
 problem: "International students and workers in Ireland can't easily see which employers have been issued work permits, and the official files are easy to misread."
 approach: "A Python pipeline that saves every edition of the official workbooks, checks that they agree, and builds a static page from them."
 result: "One free page that covers every year since 2011 and lists its known faults."
