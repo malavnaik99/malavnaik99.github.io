@@ -1,4 +1,4 @@
-// Cost Rental app: the eligibility checker (/cost-rental/eligibility/), the closing-date board (/cost-rental/) and each
+// Cost Rental app: the eligibility checker (/cost-rental/eligibility/), the home list (/cost-rental/) and each
 // scheme page's live status. Indicative only: each landlord makes the decision.
 // Rules come from _data/ireland_rates.json (cost_rental: the income limits, 35% test, each with its official quote);
 // tax rates from _data/tax.json, which the deploy exports from scripts/rent_build.py (one set of tax rates site-wide).
@@ -129,14 +129,29 @@ function timeLeft(ms) {  // "2 days, 3 hours" · "3 hours, 5 minutes" · "25 min
 }
 
 var DAY = 864e5;
-// Where a scheme's bar sits on the closing-date board: % from the left edge (now) and % wide, ending at its closing
-// moment (or running off the end when no closing date is published). null when it isn't open in that window.
-function barSpan(opens, closes, now, end) {
-  var span = end - now, from = Math.max(now, opens || 0), to = closes ? Math.min(closes, end) : end;
-  if (to <= from || from >= end) return null;
-  return { left: (from - now) / span * 100, width: (to - from) / span * 100, endless: !closes };
+// "today at 14:00", "tomorrow at 14:00" or "on Wednesday 9 December 2026 at 14:00", by the calendar in Ireland. label is the
+// build's Irish-time wording; without a time in it, the landlord gave only a day.
+function irishDay(ms) { return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Dublin", year: "numeric", month: "2-digit", day: "2-digit" }).format(ms); }
+function whenText(ms, label, now) {
+  var at = (/ at \d\d:\d\d$/.exec(label) || [""])[0], day = irishDay(ms);
+  return day === irishDay(now) ? "today" + at : day === irishDay(now + DAY) ? "tomorrow" + at : "on " + label;
 }
-function urgency(ms) { return ms <= DAY ? "hot" : ms <= 3 * DAY ? "warm" : "calm"; }  // bar colour: under a day, under three
+function dayText(iso, now) {  // when a scheme was last checked: "today", "yesterday" or "on 21 December 2026"
+  if (iso === irishDay(now)) return "today";
+  if (iso === irishDay(now - DAY)) return "yesterday";
+  return "on " + new Date(iso + "T12:00:00Z").toLocaleDateString("en-IE", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+}
+// The page's first sentence and the next: answer() in scripts/cost_rental.py writes the same for the page's code.
+// Each list holds { name, opens, closes, opensLabel, closesLabel }.
+function answerText(open, soon, closed, now) {
+  function first(list, key, sign) { return list.filter(function (x) { return x[key]; }).sort(function (a, b) { return sign * (a[key] - b[key]); })[0]; }
+  var next = first(open, "closes", 1), opens = first(soon, "opens", 1), last = first(closed, "closes", -1);
+  if (!open.length) return ["No scheme we know of is taking applications right now.",
+    opens ? opens.name + " opens " + whenText(opens.opens, opens.opensLabel, now) + "."
+      : last ? last.name + (irishDay(last.closes) === irishDay(now) ? " closed " : " was the last to close, ") + whenText(last.closes, last.closesLabel, now) + "." : ""];
+  if (open.length === 1) return ["1 scheme is taking applications.", next ? "It closes " + whenText(next.closes, next.closesLabel, now) + "." : "The landlord gives no closing date."];
+  return [open.length + " schemes are taking applications.", next ? "The next to close is " + next.name + ", " + whenText(next.closes, next.closesLabel, now) + "." : ""];
+}
 
 if (typeof module !== "undefined" && process.argv.indexOf("--test") > -1) {
   var assert = require("assert");
@@ -225,18 +240,22 @@ if (typeof module !== "undefined" && process.argv.indexOf("--test") > -1) {
   assert.strictEqual(timeLeft(3 * H + 5 * 60000), "3 hours, 5 minutes");
   assert.strictEqual(timeLeft(61 * 60000), "1 hour, 1 minute");
   assert.strictEqual(timeLeft(20 * 1000), "1 minute");                    // never "0 minutes" while still open
-  // closing-date board
-  var b = barSpan(0, t0 + 2 * DAY, t0, t0 + 8 * DAY);
-  assert.strictEqual(b.left, 0); assert.strictEqual(b.width, 25); assert.strictEqual(b.endless, false);
-  b = barSpan(t0 + 2 * DAY, t0 + 4 * DAY, t0, t0 + 8 * DAY);          // opening soon: starts later
-  assert.strictEqual(b.left, 25); assert.strictEqual(b.width, 25);
-  assert.strictEqual(barSpan(0, 0, t0, t0 + 8 * DAY).width, 100);       // no closing date: runs to the edge
-  assert.strictEqual(barSpan(0, 0, t0, t0 + 8 * DAY).endless, true);
-  assert.strictEqual(barSpan(0, t0 + 20 * DAY, t0, t0 + 8 * DAY).width, 100);  // closes after the edge
-  assert.strictEqual(barSpan(0, t0 - 1, t0, t0 + 8 * DAY), null);       // already closed
-  assert.strictEqual(barSpan(t0 + 9 * DAY, 0, t0, t0 + 8 * DAY), null); // opens after the edge
-  assert.strictEqual(urgency(DAY), "hot"); assert.strictEqual(urgency(DAY + 1), "warm");
-  assert.strictEqual(urgency(3 * DAY + 1), "calm");
+  // dates in words, by the calendar in Ireland
+  var L = "Wednesday 9 December 2026 at 17:00";
+  assert.strictEqual(whenText(t0, L, t0 - 3 * H), "today at 17:00"); assert.strictEqual(whenText(t0, L, t0 - 20 * H), "tomorrow at 17:00");
+  assert.strictEqual(whenText(t0, L, t0 - 3 * DAY), "on " + L); assert.strictEqual(whenText(t0, "Wednesday 9 December 2026", t0 - H), "today");
+  assert.strictEqual(irishDay(Date.UTC(2027, 5, 9, 23, 30)), "2027-06-10");  // past midnight in Irish summer time
+  assert.strictEqual(dayText("2026-12-09", t0), "today"); assert.strictEqual(dayText("2026-12-08", t0), "yesterday");
+  assert.strictEqual(dayText("2026-12-01", t0), "on 1 December 2026");
+  // the answer at the top
+  var elm = { name: "Elm", closes: t0, closesLabel: L }, oak = { name: "Oak", closes: t0 + 5 * DAY, closesLabel: "Monday 14 December 2026 at 17:00" };
+  assert.deepStrictEqual(answerText([elm], [], [], t0 - H), ["1 scheme is taking applications.", "It closes today at 17:00."]);
+  assert.deepStrictEqual(answerText([oak, elm], [], [], t0 - 2 * DAY), ["2 schemes are taking applications.", "The next to close is Elm, on " + L + "."]);
+  assert.strictEqual(answerText([{ name: "Ash" }], [], [], t0)[1], "The landlord gives no closing date.");
+  assert.strictEqual(answerText([], [], [elm], t0 + H)[1], "Elm closed today at 17:00.");
+  assert.strictEqual(answerText([], [], [elm, { name: "Old", closes: 1, closesLabel: "x" }], t0 + 3 * DAY)[1], "Elm was the last to close, on " + L + ".");
+  assert.strictEqual(answerText([], [{ name: "New", opens: t0, opensLabel: L }], [oak], t0 - 20 * H)[1], "New opens tomorrow at 17:00.");
+  assert.strictEqual(answerText([], [], [], t0)[1], "");
   console.log("Cost Rental checker self-test passed.");
 } else if (typeof document !== "undefined") {
   var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -247,7 +266,7 @@ if (typeof module !== "undefined" && process.argv.indexOf("--test") > -1) {
   var commands = window.siteCommands = window.siteCommands || [];  // extra Ctrl+K entries (assets/islands/search.js)
   var go = function (el) { el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); };
   var toastBox = null;
-  if (document.querySelector("[data-board], [data-cost-rental]")) {
+  if (document.querySelector("[data-board], [data-cost-rental], [data-ics]")) {
     toastBox = document.createElement("p");
     toastBox.className = "crx-toast"; toastBox.setAttribute("role", "status");
     document.body.appendChild(toastBox);
@@ -282,8 +301,8 @@ if (typeof module !== "undefined" && process.argv.indexOf("--test") > -1) {
     var ds = text.replace(/\D/g, "");
     el.querySelectorAll(".odo-s").forEach(function (s, i) { s.style.transform = "translateY(-" + ds[i] * 10 + "%)"; });
   }
-  function pills(box) {  // the sliding highlight behind the chosen option of a chip row or a two-way switch
-    var ind = document.createElement("i");  // not a span: the chip rows style every span as an option
+  function pills(box) {  // the sliding highlight behind the chosen option of a two-way switch
+    var ind = document.createElement("i");
     ind.className = "crx-ind"; ind.setAttribute("aria-hidden", "true");
     box.appendChild(ind); box.classList.add("has-ind");
     box._place = function (animate) {
@@ -540,193 +559,140 @@ if (typeof module !== "undefined" && process.argv.indexOf("--test") > -1) {
       { k: "Checker", t: "Clear my answers", x: "reset forget delete", run: function () { app.querySelector("[data-clear]").click(); } });
   });
 
-  // Scheme status, countdowns, the closing-date board and its filters (/cost-rental/ and each scheme page). Without
-  // JavaScript the pages still show the status as of the last site build, which happens when a scheme opens or closes.
+  // The home list and its filters (/cost-rental/), and each scheme page. Without JavaScript the pages still show each
+  // status, date and the answer at the top as of the last site build, which happens when a scheme opens, closes or goes stale.
   var lists = {}, board = document.querySelector("[data-board]"), filters = document.querySelector("[data-filters]");
-  var nextBox = document.querySelector("[data-next]"), drawn = false, saved = kept(KEY), me = saved && saved.result;
+  var saved = kept(KEY), me = saved && saved.result, FILTERS = "cr-filters", CURRENT = ["open", "soon", "check", "paused"];
+  var LIST = { accepting_applications: "open", opening_soon: "soon", verification_required: "check", temporarily_unavailable: "paused" };  // others: closed
   document.querySelectorAll("[data-list]").forEach(function (ul) { lists[ul.dataset.list] = ul; });
-  function filter(animate) {
-    var c = filters ? filters.elements.county.value : "", z = filters ? filters.elements.size.value : "";
-    var q = filters && filters.elements.qualify && filters.elements.qualify.checked && me;
-    function apply() {
-      var seen = {};
-      Object.keys(lists).forEach(function (k) {
-        var shown = 0, rows = lists[k].querySelectorAll("[data-scheme]");
-        rows.forEach(function (li) {
-          li.hidden = (!!c && li.dataset.county !== c) || (!!z && (" " + li.dataset.sizes + " ").indexOf(" " + z + " ") < 0) || (!!q && li.dataset.fit !== "fits");
-          if (!li.hidden) shown++;
-        });
-        var empty = document.querySelector('[data-empty="' + k + '"]'), n = document.querySelector('[data-count="' + k + '"]');
-        if (empty) { empty.hidden = shown > 0; empty.textContent = shown ? "" : rows.length ? "None match what you picked." : empty.dataset.none; }
-        if (n) n.textContent = shown < rows.length ? shown + " of " + rows.length : shown;
-        var total = document.querySelector('[data-total="' + k + '"]');
-        if (total) total.textContent = rows.length;
-        if (k === "check") lists[k].parentNode.hidden = !rows.length;
-        seen[k] = shown;
-      });
-      var said = document.querySelector("[data-said]");  // read out after a filter is used, never on load or on the minute tick
-      if (said && animate) said.textContent = seen.open + " accepting applications, " + seen.soon + " opening soon, " + seen.check + " need checking, " + seen.closed + " closed.";
-    }
-    if (animate && !reduce && document.startViewTransition) document.startViewTransition(apply); else apply();
+  function rows(key) { return Array.prototype.slice.call(lists[key].querySelectorAll("[data-scheme]")); }
+  function put(el, text) { if (el && el.textContent !== text) el.textContent = text; }  // no change, nothing for a screen reader to re-read
+  function sizeName(z) { return z.replace("-", " "); }
+
+  function filter(say) {  // the closed list is never filtered: it's there for typical rents
+    var f = filters.elements, c = f.county.value, z = f.size.value, on = !!(c || z), seen = {}, many = CURRENT.reduce(function (n, k) { return n + rows(k).length; }, 0) > 1;
+    var order = { rent: function (a, b) { return a.dataset.rent - b.dataset.rent; }, "new": function (a, b) { return a.dataset.added < b.dataset.added ? 1 : -1; } }[f.sort.value]
+      || function (a, b) { return (+a.dataset.closes || Infinity) - (+b.dataset.closes || Infinity) || 0; };  // no closing date: last
+    CURRENT.forEach(function (k) {
+      var all = rows(k), empty = document.querySelector('[data-empty="' + k + '"]');
+      all.sort(order).forEach(function (li, i) { if (lists[k].children[i] !== li) lists[k].insertBefore(li, lists[k].children[i] || null); });
+      all.forEach(function (li) { li.hidden = many && ((!!c && li.dataset.county !== c) || (!!z && (" " + li.dataset.sizes + " ").indexOf(" " + z + " ") < 0)); });
+      seen[k] = all.filter(function (li) { return !li.hidden; }).length;
+      put(document.querySelector('[data-count="' + k + '"]'), seen[k] < all.length ? seen[k] + " of " + all.length : String(all.length));
+      empty.hidden = seen[k] > 0;
+      put(empty, seen[k] ? "" : all.length ? "None match your filters. " + (all.length === 1 ? "1 scheme is" : all.length + " schemes are") + " hidden: clear the filters to see " + (all.length === 1 ? "it." : "them.") : empty.dataset.none);
+      document.querySelector('[data-group="' + k + '"]').hidden = !all.length && k !== "soon";
+    });
+    put(document.querySelector('[data-count="closed"]'), String(rows("closed").length));
+    filters.hidden = !many;  // one home needs no filters
+    filters.querySelector("[data-sort]").hidden = rows("open").length < 4;
+    filters.querySelector("[data-filters-clear]").hidden = !on;
+    if (say) put(document.querySelector("[data-said]"), seen.open + " accepting applications, " + seen.soon + " opening soon" + (c ? ", in " + c : "") + (z ? ", " + sizeName(z) : "") + ".");
   }
-  var FIT = { fits: "Fits your 35% budget", budget: "Rent is over 35% of income", income: "Over the income limit", size: "Sizes don't suit you", blocked: "Doesn't meet the rules" };
-  function fits() {  // the pills: how each scheme fits the answers saved by the checker
-    var hh = document.querySelector("[data-household]");
-    board.querySelectorAll("[data-scheme]").forEach(function (el) {
-      var pill = el.querySelector("[data-fit-pill]");
-      if (!me) { pill.hidden = true; delete el.dataset.fit; return; }
+  var FIT = { fits: "Rent is within 35% of your income", budget: "Rent is over 35% of your income", income: "Over the income limit", size: "Sizes may not suit you", blocked: "Outside the usual rules" };
+  var FITS = "That's the usual guide, not approval: the landlord decides.";
+  function fits() {  // how each scheme fits the answers saved by the checker: only while there's something to apply for
+    document.querySelectorAll("[data-list] [data-scheme]").forEach(function (el) {
+      var pill = el.querySelector("[data-fit-pill]"), state = el.dataset.state;
+      pill.hidden = !me || (state !== "accepting_applications" && state !== "opening_soon");
+      if (pill.hidden) return;
       var need = {};
       el.dataset.need.split(" ").forEach(function (p) { var kv = p.split(":"); if (kv[1]) need[kv[0]] = Math.min(need[kv[0]] || Infinity, +kv[1]); });
       var f = schemeFit(me, { cap: +el.dataset.cap, need: need });
-      el.dataset.fit = f.fit;
-      pill.hidden = false; pill.className = "crx-pill crx-pill-" + f.fit;
-      pill.textContent = FIT[f.fit];
-      pill.title = f.fit === "fits" ? f.sizes.join(", ").replace(/-/g, " ") + ": the rent is within 35% of your net income, and your income is within this scheme's limit."
-        : f.fit === "budget" ? "The rent of every home size that suits you is more than 35% of your net income. Some landlords accept that if you can show two years of paying as much."
+      pill.className = "crx-pill crx-pill-" + f.fit;
+      put(pill, FIT[f.fit]);
+      pill.title = f.fit === "fits" ? f.sizes.map(sizeName).join(", ") + ". " + FITS
+        : f.fit === "budget" ? "For every home size that suits you. Some landlords accept that if you can show two years of paying as much."
         : f.fit === "income" ? "Your net household income is over this scheme's " + eur.format(+el.dataset.cap) + " limit."
-        : f.fit === "size" ? "None of its home sizes suit your household under the LDA's guidelines." : "From your answers about property or housing support.";
+        : f.fit === "size" ? "None of its home sizes are in the LDA's guidelines for your household. Other landlords differ, so ask." : "From your answers about property or housing support.";
     });
-    if (!hh) return;
+    var hh = document.querySelector("[data-household]");
     hh.hidden = !me;
-    document.querySelector("[data-household-none]").hidden = !!me;
-    if (filters) { filters.querySelector("[data-qualify-row]").hidden = !me; if (!me) filters.elements.qualify.checked = false; }
-    if (!me) return;
-    var who = me.adults + (me.adults === 1 ? " adult" : " adults") + (me.children ? ", " + me.children + (me.children === 1 ? " child" : " children") : "");
-    hh.querySelector("[data-household-text]").textContent = me.blocked
-      ? "From your answers (property or housing support), you don't meet the main rules, so no scheme is marked as a fit."
-      : "Marked for your household: " + who + ", " + eur.format(me.net) + (me.estimated ? " estimated" : "") + " net income a year. " +
-        "The most rent that passes the 35% test is " + eur.format(me.maxRent) + " a month.";
+    if (me) put(hh.querySelector("[data-household-text]"), "Compared with your answers: " + me.adults + (me.adults === 1 ? " adult" : " adults") +
+      (me.children ? ", " + me.children + (me.children === 1 ? " child" : " children") : "") + ", " + eur.format(me.net) + (me.estimated ? " estimated" : "") + " net a year.");
   }
-  function draw(now) {  // the board: now is the left edge; each open scheme is a bar ending at its closing time
-    var end = now + 7 * DAY;
-    board.querySelectorAll("[data-scheme]").forEach(function (el) {
-      var o = +el.dataset.opens, c = +el.dataset.closes;
-      if (c > now) end = Math.max(end, c + DAY / 2); else if (o > now) end = Math.max(end, o + 7 * DAY);
-    });
-    end = Math.min(end, now + 35 * DAY);
-    // shortcut: day lines sit at midnight UTC, an hour before Irish midnight in summer; invisible at this scale
-    var span = end - now, first = Math.ceil(now / DAY) * DAY, days = span / DAY;
-    board.style.setProperty("--crx-day", 100 / days + "%");
-    board.style.setProperty("--crx-off", (first - now) / span * 100 + "%");
-    var label = new Intl.DateTimeFormat("en-IE", { weekday: "short", day: "numeric", timeZone: "Europe/Dublin" });
-    var step = days > 15 ? 7 : days > 9 ? 2 : 1, ticks = '<i style="left:0">Now</i>';
-    for (var t = first, k = 0; t < end; t += DAY, k++) {
-      var x = (t - now) / span * 100;
-      if (k % step === 0 && x > 9 && x < 94) ticks += '<i style="left:' + x + '%">' + label.format(t) + "</i>";
+  function answer(now) {
+    var facts = function (k) { return rows(k).map(function (el) { var d = el.dataset; return { name: d.name, opens: +d.opens, closes: +d.closes, opensLabel: d.opensLabel, closesLabel: d.closesLabel }; }); };
+    var text = answerText(facts("open"), facts("soon"), facts("closed"), now), box = document.querySelector("[data-answer]"), read = document.querySelector("[data-read]");
+    put(box.querySelector("strong"), text[0]); put(box.lastChild, " " + text[1]);
+    if (read) {
+      var at = +read.dataset.read, day = dayText(irishDay(at), now);
+      put(read, now - at > 2 * DAY ? "Our robot hasn't been able to read the official listing since " + day.replace(/^on /, "") + ", so a new scheme could be missing. Look at newstarterhomes.ie too."
+        : "Official listing read " + day + " at " + new Intl.DateTimeFormat("en-IE", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Europe/Dublin" }).format(at) + ".");
     }
-    board.querySelectorAll("[data-ticks]").forEach(function (el) { el.innerHTML = ticks; });
-    board.querySelectorAll("[data-scheme]").forEach(function (el, i) {
-      var c = +el.dataset.closes, b = /^(accepting|opening)/.test(el.dataset.state) ? barSpan(+el.dataset.opens, c, now, end) : null, bar = el.querySelector(".crx-bar");
-      el.dataset.urgency = !b ? "" : b.endless ? "none" : urgency(c - now);
-      if (b) { bar.style.left = b.left + "%"; bar.style.width = b.width + "%"; }
-      if (!drawn) el.style.setProperty("--i", i);
-    });
-    if (!drawn) { drawn = true; board.classList.add("is-drawn"); }
   }
-  function nextUp(now) {  // the hero countdown: the open scheme that closes soonest
-    var best = null;
-    document.querySelectorAll('[data-list="open"] [data-scheme]').forEach(function (el) {
-      var c = +el.dataset.closes;
-      if (c > now && (!best || c < +best.dataset.closes)) best = el;
-    });
-    nextBox.hidden = !best;
-    nextBox.closest("[data-hero]").classList.toggle("crx-solo", !best);
-    if (!best) return;
-    var a = best.querySelector("h3 a"), c = +best.dataset.closes;
-    nextBox.querySelector("[data-next-link]").textContent = a.textContent;
-    nextBox.querySelectorAll("[data-next-link], [data-next-view]").forEach(function (l) { l.href = a.href; });
-    nextBox.querySelector("[data-next-place]").textContent = best.querySelector("[data-place]").textContent + ", " +
-      best.querySelector(".crx-by").textContent.replace(/^Let by /, "by ");
-    nextBox.querySelector("[data-next-when]").textContent = "Closes " + best.dataset.closesLabel;
-    nextBox.dataset.urgency = urgency(c - now);
-    nextBox._closes = c; nextBox._row = best;
-    clock();
-  }
-  function clock() {
-    if (!nextBox._closes) return;
-    var ms = nextBox._closes - Date.now(), s = Math.max(0, Math.floor(ms / 1000)), pad = function (x) { return (x < 10 ? "0" : "") + x; };
-    var v = { d: Math.floor(s / 86400), h: pad(Math.floor(s % 86400 / 3600)), m: pad(Math.floor(s % 3600 / 60)), s: pad(s % 60) };
-    Object.keys(v).forEach(function (u) {
-      var box = nextBox.querySelector('[data-u="' + u + '"]'), b = box.querySelector("b"), txt = String(v[u]);
-      box.hidden = u === "d" && !v.d;
-      if (u === "d") nextBox.querySelector('[data-colon="d"]').hidden = !v.d;
-      box.querySelector("small").textContent = { d: v.d === 1 ? "day" : "days", h: "hours", m: "minutes", s: "seconds" }[u];
-      if (b.textContent !== txt) {
-        b.textContent = txt;
-        if (!reduce) { b.classList.remove("is-new"); void b.offsetWidth; b.classList.add("is-new"); }  // restart the roll
-      }
-    });
-    nextBox.querySelector(".crx-clock").classList.add("is-on");
-    if (ms < 0) tick();  // it has just closed: move it and count down to the next one
-  }
-  function remind() {  // "Remind me": a calendar file made in the browser for the scheme that closes next
-    var el = nextBox._row;
-    if (!el) return;
-    var a = el.querySelector("h3 a"), c = +el.dataset.closes, name = a.textContent;
-    var text = icsFor({ uid: el.dataset.slug + "-" + c + "@malavnaik.com", start: c - 3600000, end: c, now: Date.now(),
-      summary: "Cost Rental applications close: " + name,
-      description: name + ", " + el.querySelector("[data-place]").textContent + ". Applications close " + el.dataset.closesLabel +
-        " (Irish time). Apply only on the landlord's official page: " + el.dataset.apply + "\nDetails: " + a.href,
-      url: a.href });
-    var url = URL.createObjectURL(new Blob([text], { type: "text/calendar;charset=utf-8" })), link = document.createElement("a");
-    link.href = url; link.download = el.dataset.slug + "-closing-date.ics";
-    document.body.appendChild(link); link.click(); link.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
-    toast("Reminder downloaded. Open the file to add it to your calendar.");
+  function reminder(el) {  // a calendar file made in the browser: for the opening, or else the deadline. null when neither is ahead
+    var d = el.dataset, soon = d.state === "opening_soon", at = soon ? +d.opens : d.state === "accepting_applications" ? +d.closes : 0;
+    if (!at) return null;
+    var what = soon ? "open" : "close";
+    return { file: d.slug + (soon ? "-opening.ics" : "-closing-date.ics"), button: soon ? "Add opening to calendar" : "Add deadline to calendar", text: function () {
+      return icsFor({ uid: d.slug + "-" + at + "@malavnaik.com", start: soon ? at : at - 3600000, end: soon ? at + 3600000 : at, now: Date.now(),
+        summary: "Cost Rental applications " + what + ": " + d.name,
+        description: d.name + ", " + d.place + ". Applications " + what + " " + (soon ? d.opensLabel : d.closesLabel) +
+          " (Irish time). Apply only on the landlord's official page: " + d.apply + "\nDetails: " + location.origin + location.pathname,
+        url: location.origin + location.pathname });
+    } };
   }
   function tick() {
     var now = Date.now();
     document.querySelectorAll("[data-scheme]").forEach(function (el) {
-      var opens = +el.dataset.opens, closes = +el.dataset.closes, st = schemeStatus(opens, closes, el.dataset.fixed, now, +el.dataset.until);
-      var badge = el.querySelector("[data-badge]"), left = el.querySelector("[data-left]"), verb = el.querySelector("[data-verb]");
-      var over = st === "closed" || st === "fully_allocated", was = el.dataset.state;
-      el.dataset.state = st;
-      if (badge) { badge.textContent = STATUS[st]; badge.className = "cr-badge cr-" + st; }
-      if (left) left.textContent = st === "accepting_applications" && closes ? "Closes in " + timeLeft(closes - now)
-        : st === "opening_soon" ? "Opens in " + timeLeft(opens - now) : "";
-      if (verb) verb.textContent = over ? "Closed" : "Closes";
-      if (st !== was && st !== "accepting_applications") {  // it stopped accepting since the site was built: no more "Apply"
-        var box = board ? el : document, link = box.querySelector("[data-official]"), why = box.querySelector("[data-why]");
-        if (link) { link.href = el.dataset.source; link.className = board ? "" : "btn"; link.querySelector("[data-official-text]").textContent = "See the official page"; }
-        if (why && st === "verification_required") { why.textContent = why.dataset.text; why.hidden = false; }
+      var d = el.dataset, opens = +d.opens, closes = +d.closes, st = schemeStatus(opens, closes, d.fixed, now, +d.until), was = d.state;
+      var $ = function (n) { return el.querySelector("[data-" + n + "]"); }, open = st === "accepting_applications", over = st === "closed" || st === "fully_allocated";
+      d.state = st;
+      if (was !== st) {
+        put($("badge"), STATUS[st]); $("badge").className = "cr-badge cr-" + st;
+        var link = $("official");
+        link.href = open ? d.apply : d.source; link.className = open ? "btn btn-accent" : "btn";
+        put($("official-text"), open ? "Apply with " + d.provider : "See the official page");
+        put($("host-note"), open ? "Opens " + d.host : "");
+        if (st === "verification_required") { put($("why"), $("why").dataset.text); $("why").hidden = false; }
       }
-      var home = lists[{ accepting_applications: "open", opening_soon: "soon", verification_required: "check", temporarily_unavailable: "check" }[st] || "closed"];  // on /cost-rental/: move the row to its new list
+      var ahead = st === "opening_soon" ? opens : over ? 0 : closes, when = st === "opening_soon" ? "Opens " + whenText(opens, d.opensLabel, now)
+        : closes ? (over ? "Closed " : "Closes ") + (over && closes > now ? "early" : whenText(closes, d.closesLabel, now)) : over ? "Closed" : "No closing date given";
+      put($("when"), when);
+      put($("left"), ahead > now && ahead - now <= DAY && (open || st === "opening_soon") ? timeLeft(ahead - now) + (open ? " left" : " to go") : "");
+      put($("proof"), (d.robot ? (open ? "Confirmed on the official listing by our robot " : "Last checked by our robot ") : "Added by a person, last checked ") + dayText(d.checked, now));
+      var home = lists[LIST[st] || "closed"];  // on /cost-rental/: move the row to its new list
       if (home && el.parentNode !== home) home.insertBefore(el, over ? home.firstChild : null);
+      var ics = $("ics"), r = ics && reminder(el);
+      if (ics) { ics.hidden = !r; if (r) put(ics, r.button); }
     });
-    if (board) draw(now);
-    if (nextBox) nextUp(now);
-    filter();
+    if (board) { filter(); fits(); answer(now); }
   }
   if (board) {
-    fits();
-    var forget = document.querySelector("[data-household-clear]");
-    if (forget) forget.addEventListener("click", function () {
-      keep(KEY, null); saved = me = null; fits(); filter(true);
+    var pick = kept(FILTERS) || {};
+    ["county", "size", "sort"].forEach(function (n) {  // a remembered county that has nothing current isn't offered: show all
+      var el = filters.elements[n];
+      if (pick[n] && Array.prototype.some.call(el.options, function (o) { return o.value === pick[n]; })) el.value = pick[n];
+    });
+    var changed = function () {
+      var f = filters.elements;
+      keep(FILTERS, f.county.value || f.size.value || f.sort.value ? { county: f.county.value, size: f.size.value, sort: f.sort.value } : null);
+      filter(true);
+    };
+    filters.addEventListener("change", changed);
+    filters.addEventListener("submit", function (e) { e.preventDefault(); });
+    filters.querySelector("[data-filters-clear]").addEventListener("click", function () {
+      filters.elements.county.value = filters.elements.size.value = ""; changed(); filters.elements.county.focus();
+    });
+    document.querySelector("[data-household-clear]").addEventListener("click", function () {
+      keep(KEY, null); saved = me = null; fits();
       toast("Your answers are cleared from this browser.");
     });
-  }
-  if (filters) {
-    filters.hidden = false;
-    filters.querySelectorAll(".crx-chips").forEach(pills);
-    filters.addEventListener("change", function () { filter(true); });
-    var pick = function (name, value) {
-      var r = filters.querySelector('input[name="' + name + '"][value="' + value + '"]');
-      if (r) { r.checked = true; r.dispatchEvent(new Event("change", { bubbles: true })); go(board); }
-    };
-    if (me) commands.push({ k: "Cost Rental", t: "Show schemes I may qualify for", x: "fit budget eligible filter", run: function () {
-      filters.elements.qualify.checked = true; filters.dispatchEvent(new Event("change")); go(board); } });
-    commands.push({ k: "Cost Rental", t: "Show all schemes", x: "reset filters clear", run: function () {
-      pick("county", ""); pick("size", ""); if (filters.elements.qualify) filters.elements.qualify.checked = false; filter(true); } });
-    filters.querySelectorAll('input[name="county"]').forEach(function (r) {
-      if (r.value) commands.push({ k: "Cost Rental", t: "Show schemes in Co. " + r.value, x: "county filter", run: function () { pick("county", r.value); } });
+    Array.prototype.forEach.call(filters.elements.county.options, function (o) {
+      if (o.value) commands.push({ k: "Cost Rental", t: "Show schemes in Co. " + o.value, x: "county filter", run: function () { filters.elements.county.value = o.value; changed(); go(board); } });
     });
   }
-  if (nextBox) {
-    nextBox.querySelector("[data-ics]").addEventListener("click", remind);
-    commands.push({ k: "Cost Rental", t: "Remind me when the next scheme closes", x: "calendar ics reminder deadline", run: remind });
-  }
-  if (document.querySelector("[data-scheme]")) {
-    tick(); setInterval(tick, 60000);
-    if (nextBox && !reduce) setInterval(clock, 1000);  // with reduced motion the countdown moves once a minute
-  }
+  document.querySelectorAll("[data-ics]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var r = reminder(b.closest("[data-scheme]"));
+      if (!r) return;
+      var url = URL.createObjectURL(new Blob([r.text()], { type: "text/calendar;charset=utf-8" })), link = document.createElement("a");
+      link.href = url; link.download = r.file;
+      document.body.appendChild(link); link.click(); link.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+      toast("Reminder downloaded. Open the file to add it to your calendar.");
+    });
+  });
+  if (document.querySelector("[data-scheme]")) { tick(); setInterval(tick, 60000); }
 }

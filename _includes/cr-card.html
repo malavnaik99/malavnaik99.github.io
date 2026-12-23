@@ -1,25 +1,26 @@
-{%- comment -%} One Cost Rental scheme as a row of the closing-date board on /cost-rental/. include.d is the scheme (a
-_cost_rental document); its status, dates and rents come from _data/cost_rental_build.json (scripts/cost_rental.py
-export). assets/cost-rental.js draws the bar in [data-track], keeps the status, countdown and official link current, and
-fills [data-fit-pill] from the eligibility checker's saved answers (data-cap: the income limit; data-need: each home size's
-net income needed for the 35% test). data-until: when "accepting" stops being supported (closing time, or sooner when the last check gets too old). {%- endcomment -%}
+{%- comment -%} One Cost Rental scheme as a row of the home list on /cost-rental/. include.d is the scheme (a _cost_rental
+document); its status, dates and prices come from _data/cost_rental_build.json (scripts/cost_rental.py export).
+assets/cost-rental.js keeps the status, deadline and link current, and fills [data-fit-pill] from the eligibility checker's
+saved answers. {%- endcomment -%}
 {%- assign d = include.d -%}{%- assign B = site.data.cost_rental_build.schemes[d.slug] -%}{%- assign st = B.status -%}
-<li class="crx-row" data-scheme data-slug="{{ d.slug }}" data-cap="{{ B.cap }}" data-need="{% for r in B.rows %}{{ r.size }}:{{ r.min_net }} {% endfor %}" data-apply="{{ d.apply_url }}" data-source="{{ d.source_url }}" data-opens="{{ B.opens_ms }}" data-closes="{{ B.closes_ms }}" data-until="{{ B.until_ms }}" data-fixed="{{ d.status }}" data-county="{{ d.county }}" data-sizes="{{ B.rows | map: 'size' | uniq | join: ' ' }}" data-closes-label="{{ B.closes_label }}" style="view-transition-name:cr-{{ d.slug }}">
+<li class="crx-row" {% include cr-data.html d=d %}>
   <div class="crx-info">
-    <p class="cr-top"><span class="cr-badge cr-{{ st }}" data-badge>{{ B.status_label }}</span> <span class="crx-left" data-left></span></p>
+    <p class="cr-top"><span class="cr-badge cr-{{ st }}" data-badge>{{ B.status_label }}</span></p>
     <h3><a href="{{ d.url | relative_url }}">{{ d.name }}</a></h3>
-    <p class="crx-where"><span data-place>{{ d.place }}</span><br><span class="crx-by">Let by {{ d.provider }}</span></p>
+    <p>{{ d.place }}</p>
+    <p class="crx-dim">{{ d.provider }}</p>
   </div>
   <div class="crx-price">
-    <p class="crx-rent"><span class="crx-unit">From</span> <span class="crx-from">€{{ B.from }}</span> <span class="crx-unit">a month</span></p>
-    <ul class="crx-sizes" aria-label="Home sizes">{% assign labels = B.rows | map: "label" | uniq %}{% for l in labels %}<li>{{ l | capitalize }}</li>{% endfor %}</ul>
-    <span class="crx-pill" data-fit-pill hidden></span>
-    {%- if d.homes %}<p class="crx-homes">{{ d.homes }} home{% if d.homes != 1 %}s{% endif %}</p>{% endif %}
+    <p><b class="crx-rent">{{ B.price }}</b> a month</p>
+    <p>{% if d.homes == 1 %}One {{ B.rows[0].size }} home{% else %}{{ B.sizes | capitalize }}{% if d.homes %}, {{ d.homes }} homes{% endif %}{% endif %}</p>
+    {%- if d.available %}<p class="crx-dim">Available {% if d.available != "immediately" %}from {% endif %}{{ d.available }}</p>{% endif %}
   </div>
   <div class="crx-time">
-    <div class="crx-track" data-track aria-hidden="true"><span class="crx-bar"></span></div>
-    <p class="crx-when">{% if st == "opening_soon" and B.opens_label != "" %}Opens {{ B.opens_label }}<br>{% endif %}{% if B.closes_label != "" %}<span data-verb>{% if st == "closed" or st == "fully_allocated" %}Closed{% else %}Closes{% endif %}</span> {{ B.closes_label }}{% else %}The landlord gives no closing date{% endif %}</p>
+    <p class="crx-when" data-when>{% if st == "opening_soon" %}Opens on {{ B.opens_label }}{% elsif B.closes_label == "" %}No closing date given{% elsif st == "closed" or st == "fully_allocated" %}Closed on {{ B.closes_label }}{% else %}Closes on {{ B.closes_label }}{% endif %}</p>
+    <p class="crx-left" data-left></p>
+    <p class="crx-dim">{% include cr-proof.html d=d st=st %}</p>
+    <p class="crx-pill" data-fit-pill hidden></p>
     {% include cr-why.html d=d st=st class="crx-reason" %}
-    <p class="crx-proof"><a {% if st == "accepting_applications" %}class="btn small" {% endif %}data-official href="{% if st == "accepting_applications" %}{{ d.apply_url }}{% else %}{{ d.source_url }}{% endif %}"><span data-official-text>{% if st == "accepting_applications" %}Apply on the official page{% else %}See the official page{% endif %}</span><span class="sr-only">: {{ d.name }}, {{ d.provider }}</span></a> <span>Last checked <time datetime="{{ d.verified | date: '%Y-%m-%d' }}">{{ d.verified | date: "%-d %b %Y" }}</time></span></p>
   </div>
+  <p class="crx-act"><a class="btn{% if st == "accepting_applications" %} btn-accent{% endif %}" data-official href="{% if st == "accepting_applications" %}{{ d.apply_url }}{% else %}{{ d.source_url }}{% endif %}"><span data-official-text>{% if st == "accepting_applications" %}Apply with {{ d.provider }}{% else %}See the official page{% endif %}</span><span class="sr-only">: {{ d.name }}</span></a> <span class="crx-dim" data-host-note>{% if st == "accepting_applications" %}Opens {{ B.apply_host }}{% if B.general %}, where you look for {{ d.name }}{% endif %}{% endif %}</span></p>
 </li>

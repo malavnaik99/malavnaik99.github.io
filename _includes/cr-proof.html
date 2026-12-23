@@ -1,0 +1,3 @@
+{%- comment -%} Who last confirmed a scheme, and when. assets/cost-rental.js changes the date to "today" or "yesterday". {%- endcomment -%}
+{%- assign on = include.d.verified | date: "%-d %B %Y" -%}
+<span data-proof>{% if include.st == "accepting_applications" and include.d.auto %}Confirmed on the official listing by our robot on {{ on }}{% elsif include.d.auto %}Last checked by our robot on {{ on }}{% else %}Added by a person, last checked on {{ on }}{% endif %}</span>
