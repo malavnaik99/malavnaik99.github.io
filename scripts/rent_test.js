@@ -6,6 +6,8 @@
 //   5. search, compare, sharing, limit and error messages work, by keyboard too
 //   6. if the data file fails, or without JavaScript, Dublin's figure and all 26 counties are still there
 //   7. nothing sticks out sideways from 320 to 1440 px, in both themes, and the rent is on the first screen
+//   8. the comparison, the budget list, the chart slider and the CSV file match the data
+//   9. county, town and Dublin district pages fit every width
 // With a second address it also compares the same links there (e.g. the live site) and lists every figure that differs.
 // Usage: build the site, serve it (python3 -m http.server 4000 -d _site), then
 //   node scripts/rent_test.js http://localhost:4000 [https://malavnaik.com]
@@ -30,7 +32,7 @@ async function read(browser, site) {
       seen[q] = await page.evaluate(() => {
         const t = (id) => document.getElementById(id).textContent, note = document.getElementById("rentNote");
         const w = document.getElementById("rentWhen");  // the page before December 2026 had no rentWhen: its rentWhere held the period too
-        return { rent: t("rentNow"), where: t("rentWhere") + (w && !w.closest("[hidden]") ? ", " + w.textContent : ""), changes: (t("rentChanges").match(/€[\d,]+|\d+%/g) || []).sort().join(" "), finder: t("finderList"), count: t("finderCount"), url: location.search,
+        return { rent: t("rentNow"), where: t("rentWhere") + (w && !w.closest("[hidden]") ? ", " + w.textContent : ""), changes: (t("rentChanges").match(/€[\d,]+|\d+%/g) || []).sort().join(" "), url: location.search,
           note: note.hidden ? "" : note.textContent, link: note.querySelector("a") && note.querySelector("a").getAttribute("href"),
           afford: t("affordText"), meter: !document.getElementById("affordMeter").hidden };
       });
@@ -124,11 +126,54 @@ async function read(browser, site) {
   })));
   console.log("7. Six widths in both themes checked.");
 
+  // 8. Galway City against Cork and Leitrim, then every budget filter, worked out here from the data.
+  await page.goto(base + "/rent/?area=galway-city&beds=2&compare=cork,leitrim&budget=1500"); await page.waitForSelector("#place:enabled");
+  const now = (id, b) => D.rent[id][b][last], rows = await page.$$eval("#compareTable tr", (r) => r.map((x) => [...x.cells].map((c) => c.textContent)));
+  const [g2, c2, l2] = ["galway-city", "cork", "leitrim"].map((id) => now(id, "2")), pct = (a, b) => (a >= b ? "+" : "−") + Math.abs(Math.round((a / b - 1) * 100)) + "%";
+  ok(rows[1].slice(1).join() === [g2, c2, l2].map(e).join(), `compare, rents: ${rows[1]}`);
+  ok(rows[2][3] === `${l2 >= g2 ? "+" : "−"}${e(Math.abs(l2 - g2))} (${pct(l2, g2)})`, `compare, difference: ${rows[2]}`);
+  ok(rows[5][2] === Math.round(c2 / D.income.counties.Cork.take_home * 100) + "%", `compare, share of pay: ${rows[5]}`);
+  await page.goto(base + "/rent/?area=dublin&beds=all&compare=dublin-8"); await page.waitForSelector("#place:enabled");
+  const mixed = await page.$$eval("#compareTable tr", (r) => r.map((x) => [...x.cells].map((c) => c.textContent)));
+  ok((await page.isVisible("#compareNote")) && mixed[2][2] === "–" && !mixed[5][2].includes("%"), `different half-years should show no difference or old share: ${mixed[2]} ${mixed[5]}`);
+
+  const level = (p) => (p.level === "county" ? "county" : "place"), latest = (id, b) => { const s = D.rent[id][b] || [], i = s.findLastIndex((v) => v != null); return { v: s[i], i }; };
+  await page.goto(base + "/rent/?area=dublin&beds=2&budget=1400"); await page.waitForSelector("#place:enabled");
+  for (const [where, old] of [["", false], ["", true], ["*", false], ["Cork", false], ["Mayo", true]]) {
+    await page.selectOption("#fcounty", where); await page.setChecked("#fold", old);
+    while (await page.isVisible("#finderMore")) await page.click("#finderMore button");
+    const want = D.places.filter((p) => (where === "*" ? level(p) === "county" : level(p) === "place" && (!where || p.county === where))).map((p) => latest(p.id, "2")).filter((x) => x.i >= (old ? last - 4 : last) && x.v <= 1400).map((x) => x.v).sort((a, b) => b - a).map(e);
+    const listed = await page.$$eval("#finderList b", (b) => b.map((x) => x.textContent));
+    ok(listed.join() === want.join() && (await text("finderCount")).startsWith(want.length ? want.length + " " : "No "), `budget list ${where || "all"} ${old}: ${listed.length} shown, ${want.length} expected`);
+  }
+  await page.fill("#budget", "100"); ok((await text("finderCount")).includes("The lowest average is €"), "a budget nothing fits should name the lowest average");
+
+  await page.focus("#readAt"); await page.keyboard.press("Home");
+  ok((await text("readOut")).startsWith("January–June 2008: Co. Dublin €"), `arrow keys on the chart slider: ${await text("readOut")}`);
+  await page.goto(base + "/rent/?area=dun-laoghaire-dublin&beds=all&compare=leitrim"); await page.waitForSelector("#place:enabled");
+  const [file] = await Promise.all([page.waitForEvent("download"), page.click("#csvBtn")]), csv = require("fs").readFileSync(await file.path(), "utf8");
+  const L = csv.trim().split("\r\n"), n = ["dun-laoghaire-dublin", "leitrim"].map((id) => D.rent[id].all.filter((v) => v != null).length).reduce((a, b) => a + b);
+  ok(csv.startsWith("\ufeffPlace,") && L.length === n + 1 && L[L.length - 1].startsWith(`Leitrim,Leitrim,all,${P[last]},${now("leitrim", "all")},`), `CSV: ${L.length} lines, last "${L[L.length - 1]}"`);
+  console.log("8. Comparison, budget list, chart slider and CSV checked.");
+
+  // 9. Place pages.
+  await Promise.all([320, 390, 768, 1440].map(async (width) => {
+    const p = await browser.newPage({ viewport: { width, height: 900 } });
+    for (const id of ["galway", "newtownmountkennedy-wicklow", "temple-bar-dublin-2", "dublin-8", "dublin"]) {
+      await p.goto(`${base}/rent/${id}/`);
+      const over = await p.evaluate(() => [document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll(".rr *")].filter((x) => x.offsetParent && !x.closest(".rr-scroll") && x.getBoundingClientRect().right > innerWidth + 1).map((x) => x.className || x.tagName)].slice(0, 4));
+      ok(over[0] <= 0 && over.length === 1, `/rent/${id}/ at ${width}px sticks out: ${over}`);
+      ok((await p.locator("h1").count()) === 1 && (await p.locator(".rr-bar a").count()) === 3, `/rent/${id}/ lost its heading or bar`);
+    }
+    await p.close();
+  }));
+  console.log("9. Place pages checked.");
+
   if (other) {
     const there = await read(browser, other);
     let n = 0;
-    for (const q of LINKS) for (const k of ["rent", "where", "changes", "finder", "count", "url"]) if (there[q][k] !== seen[q][k]) { n++; console.log(`DIFFERS ${q} ${k}: "${there[q][k].slice(0, 90)}" there, "${seen[q][k].slice(0, 90)}" here`); }
-    console.log(`Compared with ${other}: ${n ? n + " figures differ (expected only after new data)" : "every figure, period, change, budget list and address is the same"}.`);
+    for (const q of LINKS) for (const k of ["rent", "where", "changes", "url"]) if (there[q][k] !== seen[q][k]) { n++; console.log(`DIFFERS ${q} ${k}: "${there[q][k].slice(0, 90)}" there, "${seen[q][k].slice(0, 90)}" here`); }
+    console.log(`Compared with ${other}: ${n ? n + " figures differ (expected only after new data)" : "every figure, period, change and address is the same"}.`);
   }
   await browser.close();
   console.log(failures ? `${failures} FAILED` : "All passed.");

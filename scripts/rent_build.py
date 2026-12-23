@@ -480,6 +480,8 @@ def county_page(c, out, meta, summ):
     return f"""---
 # Written by scripts/rent_build.py from data/rent/rents.json. Don't edit by hand: changes are overwritten on the next refresh.
 layout: default
+wide: true
+body_class: rr-page
 title: {fm(title)}
 description: {fm(desc)}
 rent_county: {fm(c)}
@@ -487,45 +489,58 @@ image: {{ path: /images/rent/og.png, width: 1200, height: 630, alt: "Irish Rent 
 dataset: {fm(dataset)}
 faq: {fm([{"q": q, "a": a} for q, a in faq])}
 ---
-<p class="eyebrow"><a href="/rent/">Irish Rent Reality Check</a> / {e(c)}</p>
+<div class="rr">
+{{% include rent-bar.html id="{cid}" %}}
+<p class="rr-crumbs"><a href="/ireland-guides/">Ireland Guides</a> / <a href="/rent/">Rent</a> / {e(c)}</p>
 <h1>Average rent in {e(c)} ({yr})</h1>
-<p class="lead" style="max-width:46rem">The average monthly rent for a new tenancy in County {e(c)} was <strong>€{now:,}</strong> in {period}{f", {ch1} on a year earlier" if ch1 else ""}.</p>
-<p class="small muted">{source}</p>
-<p style="max-width:46rem">{e(c)} is the {'most' if me['rank'] == 1 else ordinal(me['rank']) + ' most'} expensive of Ireland's 26 counties for new rents{f", and rents are {ch10} on ten years earlier" if ch10 else ""}. On typical pay in Co. {e(c)}, the average rent takes about {share}% of take-home pay.</p>
-<p><a class="btn btn-accent" href="/rent/?area={cid}">Explore {e(c)} in the rent tool</a></p>
+<div class="rr-pair">
+<div>
+<p class="rr-big">€{now:,}<small> a month</small></p>
+<p class="rr-tag">{period}, latest from the CSO</p>
+<p class="rr-actions"><a class="btn btn-accent" href="/rent/?area={cid}">Explore {e(c)} in the rent tool</a></p>
+</div>
+<div>
+<p>The average monthly rent for a new tenancy in County {e(c)} was <strong>€{now:,}</strong> in {period}{f", {ch1} on a year earlier" if ch1 else ""}.</p>
+<p>{e(c)} is the {'most' if me['rank'] == 1 else ordinal(me['rank']) + ' most'} expensive of Ireland's 26 counties for new rents{f", and rents are {ch10} on ten years earlier" if ch10 else ""}. On typical pay in Co. {e(c)}, the average rent takes about {share}% of take-home pay.</p>
+<p class="small">{source}</p>
+</div>
+</div>
 
-<section style="margin:1.5rem 0;max-width:46rem" aria-labelledby="glance-title">
+<section class="rr-part" aria-labelledby="glance-title">
   <h2 id="glance-title">Rent in {e(c)} at a glance</h2>
   {glance}
 </section>
 
-<section class="card" style="margin:1.5rem 0" aria-labelledby="beds-title">
-  <h2 id="beds-title">By number of bedrooms, {when(P[-1])}</h2>
-  <table><thead><tr><th scope="col">Bedrooms</th><th scope="col">Average monthly rent</th></tr></thead><tbody>{beds}</tbody></table>
-  <p class="small muted">– means the RTB published no average: too few new tenancies were registered.</p>
+<div class="rr-pair" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr))">
+<section class="rr-part" aria-labelledby="beds-title">
+  <h2 id="beds-title">By number of bedrooms</h2>
+  <p class="small">{when(P[-1])}</p>
+  <table class="num"><thead><tr><th scope="col">Bedrooms</th><th scope="col">Average monthly rent</th></tr></thead><tbody>{beds}</tbody></table>
+  <p class="small muted">– means the RTB published no average, usually because too few new tenancies were registered.</p>
 </section>
 {f'''
-<section class="card" style="margin:1.5rem 0" aria-labelledby="types-title">
-  <h2 id="types-title">By property type, {when(P[-1])}</h2>
-  <table><thead><tr><th scope="col">Property type</th><th scope="col">Average monthly rent</th></tr></thead><tbody>{type_rows}</tbody></table>
+<section class="rr-part" aria-labelledby="types-title">
+  <h2 id="types-title">By property type</h2>
+  <p class="small">{when(P[-1])}</p>
+  <table class="num"><thead><tr><th scope="col">Property type</th><th scope="col">Average monthly rent</th></tr></thead><tbody>{type_rows}</tbody></table>
   <p class="small muted">All bedroom counts. – means the RTB published no average for that type.</p>
 </section>
-''' if types else ''}
-<section class="card" style="margin:1.5rem 0" aria-labelledby="areas-title">
+''' if types else ''}</div>
+<section class="rr-part" aria-labelledby="areas-title">
   <h2 id="areas-title">Towns and areas in {e(c)}, all homes</h2>
-  <div style="overflow-x:auto"><table><thead><tr><th scope="col">Area</th><th scope="col">Average monthly rent</th><th scope="col">Half-year</th></tr></thead><tbody>{rows}</tbody></table></div>
+  <div class="rr-scroll"><table class="num"><thead><tr><th scope="col">Area</th><th scope="col">Average rent a month</th><th scope="col">Half-year</th></tr></thead><tbody>{rows}</tbody></table></div>
   <p class="small muted">Most expensive first. Areas without a published figure since {when(P[-5])} are left out.</p>
 </section>
 
-{f"""<section class="card" style="margin:1.5rem 0" aria-labelledby="districts-title">
+{f"""<section class="rr-part" aria-labelledby="districts-title">
   <h2 id="districts-title">Rent by Dublin postal district</h2>
   <p>{" · ".join(f'<a href="/rent/{d["id"]}/">{e(d["name"])}</a>' for d, _ in district_areas(out, place_pages(out)))}</p>
   <p class="small muted">Each district page lists the official figures for its neighbourhoods.</p>
 </section>
 """ if c == "Dublin" else ""}
-<section class="card" style="margin:1.5rem 0" aria-labelledby="pay-title">
+<section class="rr-part" aria-labelledby="pay-title">
   <h2 id="pay-title">Rent vs pay in {e(c)}</h2>
-  <table><tbody>
+  <table class="num" style="max-width:46rem"><tbody>
     <tr><th scope="row">Median weekly pay, before tax ({out["income"]["year"]})</th><td>€{inc["weekly"]:,.2f}</td></tr>
     <tr><th scope="row">Estimated take-home pay a month</th><td>€{inc["take_home"]:,}</td></tr>
     <tr><th scope="row">Average new rent a month</th><td>€{now:,}</td></tr>
@@ -535,25 +550,26 @@ faq: {fm([{"q": q, "a": a} for q, a in faq])}
   <p class="small muted">One person on the county's median pay, after income tax, USC and PRSI at {out["income"]["tax_year"]} rates (single PAYE employee). An estimate, not tax advice.</p>
 </section>
 
-<section class="card" style="margin:1.5rem 0" aria-labelledby="compare-title">
+<section class="rr-part" aria-labelledby="compare-title">
   <h2 id="compare-title">How {e(c)} compares</h2>
   <p>At €{now:,} a month, {e(c)}'s average new rent is {vs_mid} (€{med:,}: half of Ireland's 26 counties are dearer, half cheaper). The CSO's average-rent tables don't include a national figure, so this compares with the middle county instead. Neighbouring counties:</p>
-  <div style="overflow-x:auto"><table><thead><tr><th scope="col">County</th><th scope="col">Average monthly rent</th><th scope="col">Change on a year</th><th scope="col">Share of take-home pay</th></tr></thead><tbody>{cmp_rows}</tbody></table></div>
+  <div class="rr-scroll"><table class="num"><thead><tr><th scope="col">County</th><th scope="col">Average monthly rent</th><th scope="col">Change on a year</th><th scope="col">Share of take-home pay</th></tr></thead><tbody>{cmp_rows}</tbody></table></div>
   <p class="small muted">{when(P[-1])}. <a href="/rent/#counties-title">All 26 counties</a>.</p>
 </section>
 
 {embed_block(cid, f"Co. {c}", f"/rent/{cid}/")}
 
-<section style="margin:1.5rem 0" aria-labelledby="faq-title">
+<section class="rr-part" aria-labelledby="faq-title">
   <h2 id="faq-title">Frequently asked questions</h2>
   {"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in faq)}
 </section>
 
 {{% include youtube.html key="rent" %}}
 
-<p class="small muted">Averages for <strong>new</strong> tenancies registered with the RTB, not what every tenant pays, and not adjusted for inflation.
+<p class="small" style="margin-top:32px">Averages for <strong>new</strong> tenancies registered with the RTB, not what every tenant pays, and not adjusted for inflation.
 Take-home pay: median weekly earnings in Co. {e(c)} ({out["income"]["year"]}, €{inc["weekly"]:,.2f} before tax, CSO table DEA05), estimated after tax for one PAYE earner at {out["income"]["tax_year"]} rates.
 Sources: <a href="https://data.cso.ie/table/RIH02">CSO table RIH02</a> and <a href="https://data.cso.ie/table/DEA05">DEA05</a>, © CSO and RTB, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+</div>
 """
 
 
@@ -565,7 +581,7 @@ def embed_block(pid, label, url):
             f'<p style="font-size:13px">Rent data: <a href="https://malavnaik.com{url}">average rent in {label}</a> '
             f'(official RTB figures, via malavnaik.com)</p>')
     e = html.escape
-    return (f'<details class="card" style="margin:1.5rem 0">\n'
+    return (f'<details class="rr-part">\n'
             f'  <summary><strong>Add this rent box to your website (free)</strong></summary>\n'
             f'  <p>Paste this code into any web page (it works in WordPress, Wix, Squarespace and most site builders). '
             f'The box updates itself when new official figures come out.</p>\n'
@@ -741,6 +757,8 @@ def place_page(p, k, out, meta, summ, pages):
 # Written by scripts/rent_build.py from data/rent/rents.json. Don't edit by hand: changes are overwritten on the next refresh,
 # and the page is removed by itself if the RTB stops publishing a figure for this place.
 layout: default
+wide: true
+body_class: rr-page
 title: {fm(title)}
 description: {fm(desc)}
 rent_place: {fm(pid)}
@@ -748,41 +766,56 @@ image: {{ path: /images/rent/og.png, width: 1200, height: 630, alt: "Irish Rent 
 dataset: {fm(dataset)}
 faq: {fm([{"q": q, "a": a} for q, a in faq])}
 ---
-<p class="eyebrow"><a href="/rent/">Irish Rent Reality Check</a> / <a href="/rent/{slug(c)}/">{e(c)}</a> / {(f'<a href="/rent/{slug(dist.group(1))}/">{dist.group(1)}</a> / ' if dist_page else f"{dist.group(1)} / ") if dist else ""}{e(n)}</p>
+<div class="rr">
+{{% include rent-bar.html id="{pid}" %}}
+<p class="rr-crumbs"><a href="/ireland-guides/">Ireland Guides</a> / <a href="/rent/">Rent</a> / <a href="/rent/{slug(c)}/">{e(c)}</a> / {(f'<a href="/rent/{slug(dist.group(1))}/">{dist.group(1)}</a> / ' if dist_page else f"{dist.group(1)} / ") if dist else ""}{e(n)}</p>
 <h1>Average rent in {e(n)} ({yr})</h1>
-<p class="lead" style="max-width:46rem">The average monthly rent for a new tenancy in {e(n)} was <strong>€{now:,}</strong> in {period}{f", {ch1} on a year earlier" if ch1 else ""}.{e(latest_note)}</p>
-<p class="small muted">{source}</p>
-<p style="max-width:46rem">{f"That is {e(vs_county)}. " if vs_county else ""}{f'{e(n)} is {nth(rank, len(level), "most expensive", "cheapest")} of {len(level)} towns and areas in Co. {e(c)} with a figure for {period}' if rank else f"Rents in {e(n)} are"}{f"{',' if rank else ''} {'and rents are ' if rank else ''}{ch10} on ten years earlier" if ch10 else ""}. On typical pay in Co. {e(c)}, this rent takes about {share}% of take-home pay.</p>
-<p><a class="btn btn-accent" href="/rent/?area={pid}">Explore {e(n)} in the rent tool</a> <a class="btn" href="/rent/{slug(c)}/">All of Co. {e(c)}</a></p>
+<div class="rr-pair">
+<div>
+<p class="rr-big">€{now:,}<small> a month</small></p>
+<p class="rr-tag">{period}, {"latest from the CSO" if k == len(P) - 1 else "latest published"}</p>
+<p class="rr-actions"><a class="btn btn-accent" href="/rent/?area={pid}">Explore {e(n)} in the rent tool</a> <a class="btn" href="/rent/{slug(c)}/">All of Co. {e(c)}</a></p>
+</div>
+<div>
+<p>The average monthly rent for a new tenancy in {e(n)} was <strong>€{now:,}</strong> in {period}{f", {ch1} on a year earlier" if ch1 else ""}.{e(latest_note)}</p>
+<p>{f"That is {e(vs_county)}. " if vs_county else ""}{f'{e(n)} is {nth(rank, len(level), "most expensive", "cheapest")} of {len(level)} towns and areas in Co. {e(c)} with a figure for {period}' if rank else f"Rents in {e(n)} are"}{f"{',' if rank else ''} {'and rents are ' if rank else ''}{ch10} on ten years earlier" if ch10 else ""}. On typical pay in Co. {e(c)}, this rent takes about {share}% of take-home pay.</p>
+<p class="small">{source}</p>
+</div>
+</div>
 
-<section class="card" style="margin:1.5rem 0" aria-labelledby="beds-title">
-  <h2 id="beds-title">By number of bedrooms, {period}</h2>
-  <table><thead><tr><th scope="col">Bedrooms</th><th scope="col">Average monthly rent</th></tr></thead><tbody>{beds}</tbody></table>
-  <p class="small muted">– means the RTB published no average: too few new tenancies were registered.</p>
+<div class="rr-pair" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr))">
+<section class="rr-part" aria-labelledby="beds-title">
+  <h2 id="beds-title">By number of bedrooms</h2>
+  <p class="small">{period}</p>
+  <table class="num"><thead><tr><th scope="col">Bedrooms</th><th scope="col">Average monthly rent</th></tr></thead><tbody>{beds}</tbody></table>
+  <p class="small muted">– means the RTB published no average, usually because too few new tenancies were registered.</p>
 </section>
 
-<section class="card" style="margin:1.5rem 0" aria-labelledby="history-title">
+<section class="rr-part" aria-labelledby="history-title">
   <h2 id="history-title">Rent in {e(n)} over ten years</h2>
-  <table><thead><tr><th scope="col">Half-year</th><th scope="col">Average monthly rent, all homes</th></tr></thead><tbody>{history}</tbody></table>
-  <p class="small muted">The same half-year each year. Years with no published figure are left out.</p>
+  <p class="small">All homes, the same half-year each year</p>
+  <table class="num"><thead><tr><th scope="col">Half-year</th><th scope="col">Average monthly rent</th></tr></thead><tbody>{history}</tbody></table>
+  <p class="small muted">Years with no published figure are left out.</p>
 </section>
+</div>
 {f'''
-<section class="card" style="margin:1.5rem 0" aria-labelledby="near-title">
+<section class="rr-part" aria-labelledby="near-title">
   <h2 id="near-title">Areas in Co. {e(c)} with similar rents</h2>
-  <div style="overflow-x:auto"><table><thead><tr><th scope="col">Area</th><th scope="col">Average monthly rent</th><th scope="col">Half-year</th></tr></thead><tbody>{near_rows}</tbody></table></div>
+  <div class="rr-scroll"><table class="num"><thead><tr><th scope="col">Area</th><th scope="col">Average rent a month</th><th scope="col">Half-year</th></tr></thead><tbody>{near_rows}</tbody></table></div>
   <p class="small muted"><a href="/rent/{slug(c)}/#areas-title">Every town and area in Co. {e(c)}</a>.</p>
 </section>
 ''' if near_rows else ''}
 {embed_block(pid, n, f"/rent/{pid}/")}
 
-<section style="margin:1.5rem 0" aria-labelledby="faq-title">
+<section class="rr-part" aria-labelledby="faq-title">
   <h2 id="faq-title">Frequently asked questions</h2>
   {"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in faq)}
 </section>
 
-<p class="small muted">Averages for <strong>new</strong> tenancies registered with the RTB, not what every tenant pays, and not adjusted for inflation.
+<p class="small" style="margin-top:32px">Averages for <strong>new</strong> tenancies registered with the RTB, not what every tenant pays, and not adjusted for inflation.
 Take-home pay: median weekly earnings in Co. {e(c)} ({out["income"]["year"]}, CSO table DEA05), estimated after tax for one PAYE earner at {out["income"]["tax_year"]} rates.
 Sources: <a href="https://data.cso.ie/table/RIH02">CSO table RIH02</a> and <a href="https://data.cso.ie/table/DEA05">DEA05</a>, © CSO and RTB, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+</div>
 """
 
 
@@ -862,32 +895,45 @@ def district_page(p, areas, out, summ, districts):
     return f"""---
 # Written by scripts/rent_build.py from data/rent/rents.json. Don't edit by hand: changes are overwritten on the next refresh.
 layout: default
+wide: true
+body_class: rr-page
 title: {fm(title)}
 description: {fm(desc)}
 rent_district: {fm(pid)}
 image: {{ path: /images/rent/og.png, width: 1200, height: 630, alt: "Irish Rent Reality Check at malavnaik.com/rent" }}
 faq: {fm([{"q": q, "a": a} for q, a in faq])}
 ---
-<p class="eyebrow"><a href="/rent/">Irish Rent Reality Check</a> / <a href="/rent/dublin/">Dublin</a> / {e(n)}</p>
+<div class="rr">
+{{% include rent-bar.html id="{pid}" %}}
+<p class="rr-crumbs"><a href="/ireland-guides/">Ireland Guides</a> / <a href="/rent/">Rent</a> / <a href="/rent/dublin/">Dublin</a> / {e(n)}</p>
 <h1>Rent in {e(n)} ({yr})</h1>
-<p class="lead" style="max-width:46rem">{lead}</p>
-<p class="small muted">Data updated: <time datetime="{summ["data_updated_iso"]}">{summ["data_updated"]}</time> · Source: RTB via CSO (<a href="https://data.cso.ie/table/RIH02">RIH02</a>) · Licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
-<p style="max-width:46rem">{f"There is no single official {e(n)} average any more: the RTB's last one was {old}. Since then it publishes the neighbourhoods within the district, listed below. This page doesn't average them into one number, because the RTB doesn't say how many new tenancies each neighbourhood had. " if old else ""}For comparison, the average new rent across Co. Dublin was €{dub:,} in {period}.</p>
+<div class="rr-pair">
+<div>
+{f'<p class="rr-big range">€{lo:,}{f" to €{hi:,}" if lo != hi else ""}<small> a month</small></p><p class="rr-tag">Its neighbourhoods, {period}</p>' if cur else ""}
+<p class="rr-actions"><a class="btn btn-accent" href="/rent/?area={pid}">See {e(n)} in the rent tool</a> <a class="btn" href="/rent/dublin/">All of Co. Dublin</a></p>
+</div>
+<div>
+<p>{lead}</p>
+<p>{f"There is no single official {e(n)} average any more: the RTB's last one was {old}. Since then it publishes the neighbourhoods within the district, listed below. This page doesn't average them into one number, because the RTB doesn't say how many new tenancies each neighbourhood had. " if old else ""}For comparison, the average new rent across Co. Dublin was €{dub:,} in {period}.</p>
+<p class="small">Data updated: <time datetime="{summ["data_updated_iso"]}">{summ["data_updated"]}</time> · Source: RTB via CSO (<a href="https://data.cso.ie/table/RIH02">RIH02</a>) · Licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+</div>
+</div>
 
-<section class="card" style="margin:1.5rem 0" aria-labelledby="areas-title">
+<section class="rr-part" aria-labelledby="areas-title">
   <h2 id="areas-title">Neighbourhoods in {e(n)}</h2>
-  <div style="overflow-x:auto"><table><thead><tr><th scope="col">Neighbourhood</th><th scope="col">Average monthly rent</th><th scope="col">2 beds</th><th scope="col">Change on a year</th><th scope="col">Half-year</th></tr></thead><tbody>{rows}</tbody></table></div>
+  <div class="rr-scroll"><table class="num"><thead><tr><th scope="col">Neighbourhood</th><th scope="col">Average monthly rent</th><th scope="col">2 beds</th><th scope="col">Change on a year</th><th scope="col">Half-year</th></tr></thead><tbody>{rows}</tbody></table></div>
   <p class="small muted">All homes unless stated. Neighbourhoods with a figure for {period} come first, most expensive first. – means no published average.</p>
 </section>
 
-<section style="margin:1.5rem 0" aria-labelledby="faq-title">
+<section class="rr-part" aria-labelledby="faq-title">
   <h2 id="faq-title">Frequently asked questions</h2>
   {"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in faq)}
 </section>
 
-<p class="small">Other Dublin postal districts: {others}. <a href="/rent/dublin/">All of Co. Dublin</a>.</p>
+<p class="rr-part">Other Dublin postal districts: {others}. <a href="/rent/dublin/">All of Co. Dublin</a>.</p>
 <p class="small muted">Averages for <strong>new</strong> tenancies registered with the RTB, not what every tenant pays, and not adjusted for inflation.
 Source: <a href="https://data.cso.ie/table/RIH02">CSO table RIH02</a>, © CSO and RTB, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+</div>
 """
 
 

@@ -2104,7 +2104,32 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, summary:focus-visible
 
 /* Rent Reality Check (body_class: rr-page): the site's design with forest green instead of cobalt, inside the page only, so
    the header and footer keep the site's colours. --field: borders of things you type in or press (3:1 or more). --line-1..3:
-   chart lines, checked for colour blindness. The layout itself is in rent/index.html. */
+   chart lines, checked for colour blindness. Below: what the tool and the place pages (scripts/rent_build.py)
+   share. The tool's own layout is in rent/index.html. */
 .rr-page main { --accent: #1F5A40; --accent-hover: #17442F; --on-accent: #FFFFFF; --label: #1F5A40; --soft: #E3EADF; --tint: #E3EADF; --field: #857F73; --caution: #8A4B00; --caution-bg: #FBF0DC; --line-1: #0B6E3D; --line-2: #CF7200; --line-3: #5A5FD0; --focus: 3px solid #1F5A40; }
 :root[data-theme="dark"] .rr-page main { --accent: #7CCBA2; --accent-hover: #9ADDB9; --on-accent: #0A0B0D; --label: #7CCBA2; --soft: #1C2A24; --tint: #1C2A24; --field: #747B88; --caution: #F0B44C; --caution-bg: #2E2410; --line-1: #3FA877; --line-2: #C98500; --line-3: #8088E8; --focus: 3px solid #7CCBA2; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) .rr-page main { --accent: #7CCBA2; --accent-hover: #9ADDB9; --on-accent: #0A0B0D; --label: #7CCBA2; --soft: #1C2A24; --tint: #1C2A24; --field: #747B88; --caution: #F0B44C; --caution-bg: #2E2410; --line-1: #3FA877; --line-2: #C98500; --line-3: #8088E8; --focus: 3px solid #7CCBA2; } }
+.rr :is(.rr-big, td) { font-variant-numeric: tabular-nums; }
+.rr h1 { overflow-wrap: anywhere; font-size: clamp(2.35rem, 4.6vw, 3.5rem); line-height: 1; margin: 0 0 .3em; }
+.rr h2 { font-size: clamp(1.9rem, 3vw, 2.5rem); margin: 0 0 .4em; }
+.rr h3 { font: 600 1.125rem/1.35 var(--font); letter-spacing: 0; margin: 1.6rem 0 .4rem; }
+.rr p { max-width: 70ch; } .rr .small:not(.btn) { color: var(--muted); }
+.rr section { scroll-margin-top: calc(var(--header-h) + 68px); }
+.rr-bar { position: sticky; top: var(--header-h); z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); margin: -56px calc(50% - 50vw) 32px; padding: 0 max(var(--pad), calc(50vw - var(--max) / 2 + var(--pad))); display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; min-height: 52px; font-size: .9375rem; }
+.rr-bar b { font: 400 1.35rem/1.2 var(--font-serif); } .rr-bar span { color: var(--muted); }
+.rr-bar nav { margin-left: auto; display: flex; gap: 24px; } .rr-bar a { color: var(--text); text-decoration: none; font-weight: 500; display: flex; align-items: center; min-height: 44px; border-bottom: 2px solid transparent; }
+.rr-bar a:hover { border-color: var(--accent); }
+.rr summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 10px; font-size: .9375rem; font-weight: 500; list-style: none; } .rr summary::-webkit-details-marker { display: none; }
+:is(.rr, .rr :not(.faq)) > details > summary::before { content: "+"; width: 1ch; color: var(--accent); font-weight: 600; } :is(.rr, .rr :not(.faq)) > details[open] > summary::before { content: "−"; }
+.rr .rr-big { font: 600 clamp(3.5rem, 6vw, 4.5rem)/1.05 var(--font); letter-spacing: -.045em; margin: 4px 0 6px; overflow-wrap: anywhere; } .rr-big small { font-size: 1.0625rem; font-weight: 500; letter-spacing: 0; color: var(--muted); } .rr-snap.old .rr-big { font-size: 2.4rem; } .rr .rr-big.words { font-size: 2.2rem; letter-spacing: -.02em; }
+.rr-tag { display: inline-block; background: var(--tint); padding: 3px 10px; font-size: .875rem; font-weight: 600; } .old .rr-tag { background: var(--caution-bg); color: var(--caution); }
+.rr-part { border-top: 2px solid var(--text); padding-top: 28px; margin-top: 48px; }
+.rr table { display: table; width: 100%; font-size: .9375rem; } .rr th, .rr td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); text-align: left; background: none; } .rr .r { text-align: right; padding-right: 0; padding-left: 12px; } .rr th { font-size: .875rem; color: var(--muted); vertical-align: bottom; }
+.rr .rr-crumbs { font-size: .875rem; color: var(--muted); margin: 0 0 14px; }
+.rr-pair { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 40px; } .rr-pair .rr-big { margin-top: 0; } .rr .rr-big.range { font-size: clamp(2rem, 3.6vw, 2.75rem); } .rr-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0; }
+.rr .num td:nth-child(n+2), .rr .num th:nth-child(n+2) { text-align: right; } .rr .num td:last-child, .rr .num th:last-child { padding-right: 0; }
+@media (max-width: 880px) { .rr-scroll { overflow-x: auto; } .rr-pair { grid-template-columns: minmax(0, 1fr); } .rr-part { margin-top: 40px; } }
+@media (max-width: 640px) {
+  .rr-bar { position: static; min-height: 0; margin-bottom: 20px; gap: 0 12px; } .rr-bar nav { gap: 16px; } .rr-bar span, .rr-bar a[href="#explore"] { display: none; } .rr section { scroll-margin-top: calc(var(--header-h) + 12px); }
+  .rr .num { font-size: .875rem; } .rr .num :is(th, td) { padding-right: 8px; }
+}

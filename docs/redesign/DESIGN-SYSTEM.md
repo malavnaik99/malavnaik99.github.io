@@ -108,13 +108,14 @@ Classes prefixed `ab-`: `.ab-hero`, `.ab-build` (what I can build, on `.hm-list`
 
 Classes prefixed `ig-`: `.ig` (one group, on `.hm-list` with a dated `.hm-figure`) and `.ig-how` (how the data is kept current).
 
-## Rent (Release 2, Dec 2026)
+## Rent (Dec 2026)
 
-`body_class: rr-page` on /rent/: forest green instead of cobalt inside `main` only (header and footer keep the site's
+`body_class: rr-page` on /rent/ and its 382 place pages: forest green instead of cobalt inside `main` only (header and footer keep the site's
 colours). Extra colours there: `--tint` (sage panel), `--field` (borders of inputs, 3:1), `--caution` / `--caution-bg` (amber,
 only for "this figure has a catch"), `--line-1` to `--line-3` (chart lines, checked for colour blindness). Serif headings at
-28px and up, Inter below; figures in Inter with equal-width digits. Classes prefixed `rr-`; the layout is in `rent/index.html`,
-the behaviour in `assets/rent.js`. If the page ever looks wrong, removing the `body_class` line gives the site's normal colours.
+28px and up, Inter below; figures in Inter with equal-width digits. Classes prefixed `rr-`: what all these pages share is at the end of
+`assets/site.css`, the tool's own layout is in `rent/index.html` and its behaviour in `assets/rent.js`. The place pages are
+written by `scripts/rent_build.py`; their top bar is `_includes/rent-bar.html`. If the page ever looks wrong, removing the `body_class` line (for place pages: in the script, then `--pages-only`) gives the site's normal colours.
 
 ## Theme
 

@@ -1,29 +1,42 @@
 ---
 # Written by scripts/rent_build.py from data/rent/rents.json. Don't edit by hand: changes are overwritten on the next refresh.
 layout: default
+wide: true
+body_class: rr-page
 title: "Rent in Dublin 3 (2025): €1,631–€2,082/month"
 description: "Rent in Dublin 3: €1,631–€2,082 a month across 6 neighbourhoods (July–December 2025), from Clonliffe to Clontarf. Official RTB data."
 rent_district: "dublin-3"
 image: { path: /images/rent/og.png, width: 1200, height: 630, alt: "Irish Rent Reality Check at malavnaik.com/rent" }
 faq: [{"q": "What is the average rent in Dublin 3?", "a": "There is no single official figure for Dublin 3 since July–December 2021. In July–December 2025, the RTB's averages for new tenancies in its neighbourhoods ranged from €1,631 (Clonliffe) to €2,082 (Clontarf)."}, {"q": "Where is the cheapest rent in Dublin 3?", "a": "Clonliffe, at €1,631 a month on average for a new tenancy in July–December 2025, of the 6 neighbourhoods with a figure."}, {"q": "How much is a 2-bed to rent in Dublin 3?", "a": "Between €2,012 (Drumcondra) and €2,179 (Fairview) a month on average for a new 2-bedroom tenancy in July–December 2025, depending on the neighbourhood."}, {"q": "What was the last official Dublin 3 rent figure?", "a": "€1,641 a month for July–December 2021. Since then the RTB has published figures for the neighbourhoods within Dublin 3 instead."}]
 ---
-<p class="eyebrow"><a href="/rent/">Irish Rent Reality Check</a> / <a href="/rent/dublin/">Dublin</a> / Dublin 3</p>
+<div class="rr">
+{% include rent-bar.html id="dublin-3" %}
+<p class="rr-crumbs"><a href="/ireland-guides/">Ireland Guides</a> / <a href="/rent/">Rent</a> / <a href="/rent/dublin/">Dublin</a> / Dublin 3</p>
 <h1>Rent in Dublin 3 (2025)</h1>
-<p class="lead" style="max-width:46rem">In July–December 2025, the average monthly rent for a new tenancy in Dublin 3 ranged from <strong>€1,631</strong> in Clonliffe to <strong>€2,082</strong> in Clontarf, across the 6 neighbourhoods of Dublin 3 with a figure for that half-year.</p>
-<p class="small muted">Data updated: <time datetime="2026-05-14">14 May 2026</time> · Source: RTB via CSO (<a href="https://data.cso.ie/table/RIH02">RIH02</a>) · Licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
-<p style="max-width:46rem">There is no single official Dublin 3 average any more: the RTB's last one was €1,641 a month for July–December 2021. Since then it publishes the neighbourhoods within the district, listed below. This page doesn't average them into one number, because the RTB doesn't say how many new tenancies each neighbourhood had. For comparison, the average new rent across Co. Dublin was €2,162 in July–December 2025.</p>
+<div class="rr-pair">
+<div>
+<p class="rr-big range">€1,631 to €2,082<small> a month</small></p><p class="rr-tag">Its neighbourhoods, July–December 2025</p>
+<p class="rr-actions"><a class="btn btn-accent" href="/rent/?area=dublin-3">See Dublin 3 in the rent tool</a> <a class="btn" href="/rent/dublin/">All of Co. Dublin</a></p>
+</div>
+<div>
+<p>In July–December 2025, the average monthly rent for a new tenancy in Dublin 3 ranged from <strong>€1,631</strong> in Clonliffe to <strong>€2,082</strong> in Clontarf, across the 6 neighbourhoods of Dublin 3 with a figure for that half-year.</p>
+<p>There is no single official Dublin 3 average any more: the RTB's last one was €1,641 a month for July–December 2021. Since then it publishes the neighbourhoods within the district, listed below. This page doesn't average them into one number, because the RTB doesn't say how many new tenancies each neighbourhood had. For comparison, the average new rent across Co. Dublin was €2,162 in July–December 2025.</p>
+<p class="small">Data updated: <time datetime="2026-05-14">14 May 2026</time> · Source: RTB via CSO (<a href="https://data.cso.ie/table/RIH02">RIH02</a>) · Licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+</div>
+</div>
 
-<section class="card" style="margin:1.5rem 0" aria-labelledby="areas-title">
+<section class="rr-part" aria-labelledby="areas-title">
   <h2 id="areas-title">Neighbourhoods in Dublin 3</h2>
-  <div style="overflow-x:auto"><table><thead><tr><th scope="col">Neighbourhood</th><th scope="col">Average monthly rent</th><th scope="col">2 beds</th><th scope="col">Change on a year</th><th scope="col">Half-year</th></tr></thead><tbody><tr><td><a href="/rent/clontarf-dublin-3/">Clontarf</a></td><td>€2,082</td><td>€2,116</td><td>+5%</td><td>July–December 2025</td></tr><tr><td><a href="/rent/east-wall-dublin-3/">East Wall</a></td><td>€2,064</td><td>€2,080</td><td>+2%</td><td>July–December 2025</td></tr><tr><td><a href="/rent/fairview-dublin-3/">Fairview</a></td><td>€1,881</td><td>€2,179</td><td>+7%</td><td>July–December 2025</td></tr><tr><td><a href="/rent/north-strand-dublin-3/">North Strand</a></td><td>€1,872</td><td>–</td><td>+1%</td><td>July–December 2025</td></tr><tr><td><a href="/rent/drumcondra-dublin-3/">Drumcondra</a></td><td>€1,847</td><td>€2,012</td><td>+4%</td><td>July–December 2025</td></tr><tr><td><a href="/rent/clonliffe-dublin-3/">Clonliffe</a></td><td>€1,631</td><td>–</td><td>+5%</td><td>July–December 2025</td></tr><tr><td><a href="/rent/marino-dublin-3/">Marino</a></td><td>€2,340</td><td>–</td><td>+14%</td><td>July–December 2024</td></tr></tbody></table></div>
+  <div class="rr-scroll"><table class="num"><thead><tr><th scope="col">Neighbourhood</th><th scope="col">Average monthly rent</th><th scope="col">2 beds</th><th scope="col">Change on a year</th><th scope="col">Half-year</th></tr></thead><tbody><tr><td><a href="/rent/clontarf-dublin-3/">Clontarf</a></td><td>€2,082</td><td>€2,116</td><td>+5%</td><td>July–December 2025</td></tr><tr><td><a href="/rent/east-wall-dublin-3/">East Wall</a></td><td>€2,064</td><td>€2,080</td><td>+2%</td><td>July–December 2025</td></tr><tr><td><a href="/rent/fairview-dublin-3/">Fairview</a></td><td>€1,881</td><td>€2,179</td><td>+7%</td><td>July–December 2025</td></tr><tr><td><a href="/rent/north-strand-dublin-3/">North Strand</a></td><td>€1,872</td><td>–</td><td>+1%</td><td>July–December 2025</td></tr><tr><td><a href="/rent/drumcondra-dublin-3/">Drumcondra</a></td><td>€1,847</td><td>€2,012</td><td>+4%</td><td>July–December 2025</td></tr><tr><td><a href="/rent/clonliffe-dublin-3/">Clonliffe</a></td><td>€1,631</td><td>–</td><td>+5%</td><td>July–December 2025</td></tr><tr><td><a href="/rent/marino-dublin-3/">Marino</a></td><td>€2,340</td><td>–</td><td>+14%</td><td>July–December 2024</td></tr></tbody></table></div>
   <p class="small muted">All homes unless stated. Neighbourhoods with a figure for July–December 2025 come first, most expensive first. – means no published average.</p>
 </section>
 
-<section style="margin:1.5rem 0" aria-labelledby="faq-title">
+<section class="rr-part" aria-labelledby="faq-title">
   <h2 id="faq-title">Frequently asked questions</h2>
   <h3>What is the average rent in Dublin 3?</h3><p>There is no single official figure for Dublin 3 since July–December 2021. In July–December 2025, the RTB&#x27;s averages for new tenancies in its neighbourhoods ranged from €1,631 (Clonliffe) to €2,082 (Clontarf).</p><h3>Where is the cheapest rent in Dublin 3?</h3><p>Clonliffe, at €1,631 a month on average for a new tenancy in July–December 2025, of the 6 neighbourhoods with a figure.</p><h3>How much is a 2-bed to rent in Dublin 3?</h3><p>Between €2,012 (Drumcondra) and €2,179 (Fairview) a month on average for a new 2-bedroom tenancy in July–December 2025, depending on the neighbourhood.</p><h3>What was the last official Dublin 3 rent figure?</h3><p>€1,641 a month for July–December 2021. Since then the RTB has published figures for the neighbourhoods within Dublin 3 instead.</p>
 </section>
 
-<p class="small">Other Dublin postal districts: <a href="/rent/dublin-1/">Dublin 1</a> · <a href="/rent/dublin-2/">Dublin 2</a> · <strong>Dublin 3</strong> · <a href="/rent/dublin-4/">Dublin 4</a> · <a href="/rent/dublin-5/">Dublin 5</a> · <a href="/rent/dublin-6/">Dublin 6</a> · <a href="/rent/dublin-6w/">Dublin 6W</a> · <a href="/rent/dublin-7/">Dublin 7</a> · <a href="/rent/dublin-8/">Dublin 8</a> · <a href="/rent/dublin-9/">Dublin 9</a> · <a href="/rent/dublin-10/">Dublin 10</a> · <a href="/rent/dublin-11/">Dublin 11</a> · <a href="/rent/dublin-12/">Dublin 12</a> · <a href="/rent/dublin-13/">Dublin 13</a> · <a href="/rent/dublin-14/">Dublin 14</a> · <a href="/rent/dublin-15/">Dublin 15</a> · <a href="/rent/dublin-16/">Dublin 16</a> · <a href="/rent/dublin-17/">Dublin 17</a> · <a href="/rent/dublin-18/">Dublin 18</a> · <a href="/rent/dublin-20/">Dublin 20</a> · <a href="/rent/dublin-24/">Dublin 24</a>. <a href="/rent/dublin/">All of Co. Dublin</a>.</p>
+<p class="rr-part">Other Dublin postal districts: <a href="/rent/dublin-1/">Dublin 1</a> · <a href="/rent/dublin-2/">Dublin 2</a> · <strong>Dublin 3</strong> · <a href="/rent/dublin-4/">Dublin 4</a> · <a href="/rent/dublin-5/">Dublin 5</a> · <a href="/rent/dublin-6/">Dublin 6</a> · <a href="/rent/dublin-6w/">Dublin 6W</a> · <a href="/rent/dublin-7/">Dublin 7</a> · <a href="/rent/dublin-8/">Dublin 8</a> · <a href="/rent/dublin-9/">Dublin 9</a> · <a href="/rent/dublin-10/">Dublin 10</a> · <a href="/rent/dublin-11/">Dublin 11</a> · <a href="/rent/dublin-12/">Dublin 12</a> · <a href="/rent/dublin-13/">Dublin 13</a> · <a href="/rent/dublin-14/">Dublin 14</a> · <a href="/rent/dublin-15/">Dublin 15</a> · <a href="/rent/dublin-16/">Dublin 16</a> · <a href="/rent/dublin-17/">Dublin 17</a> · <a href="/rent/dublin-18/">Dublin 18</a> · <a href="/rent/dublin-20/">Dublin 20</a> · <a href="/rent/dublin-24/">Dublin 24</a>. <a href="/rent/dublin/">All of Co. Dublin</a>.</p>
 <p class="small muted">Averages for <strong>new</strong> tenancies registered with the RTB, not what every tenant pays, and not adjusted for inflation.
 Source: <a href="https://data.cso.ie/table/RIH02">CSO table RIH02</a>, © CSO and RTB, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+</div>

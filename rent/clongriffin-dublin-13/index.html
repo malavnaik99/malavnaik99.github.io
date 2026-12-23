@@ -2,6 +2,8 @@
 # Written by scripts/rent_build.py from data/rent/rents.json. Don't edit by hand: changes are overwritten on the next refresh,
 # and the page is removed by itself if the RTB stops publishing a figure for this place.
 layout: default
+wide: true
+body_class: rr-page
 title: "Rent in Clongriffin, Dublin 13: €1,970/month"
 description: "Average rent in Clongriffin, Dublin 13: €1,970 a month (July–December 2025), up €118 on a year. 1-bed €1,644, 2-bed €2,013, 3-bed €2,360. Official RTB data."
 rent_place: "clongriffin-dublin-13"
@@ -9,32 +11,46 @@ image: { path: /images/rent/og.png, width: 1200, height: 630, alt: "Irish Rent R
 dataset: {"name": "Average monthly rent of new tenancies in Clongriffin, Dublin 13, 2008–2025", "description": "The Residential Tenancies Board's average monthly rent for new tenancies in Clongriffin, Dublin 13, by number of bedrooms, every half-year since 2008, published by the CSO in table RIH02.", "url": "https://data.cso.ie/table/RIH02", "license": "https://creativecommons.org/licenses/by/4.0/", "place": "Clongriffin, Dublin 13, Ireland", "keywords": ["rent", "Clongriffin, Dublin 13", "Dublin", "Ireland", "RTB", "CSO"], "sources": ["https://data.cso.ie/table/RIH02"], "creator": "Residential Tenancies Board (RTB), published by the Central Statistics Office (CSO)"}
 faq: [{"q": "What is the average rent in Clongriffin, Dublin 13?", "a": "€1,970 a month for a new tenancy in July–December 2025, averaged over all homes (RTB figures published by the CSO)."}, {"q": "Is rent going up in Clongriffin, Dublin 13?", "a": "Yes: the average new rent is up €118 (6%) on a year earlier, and up €777 (65%) on ten years earlier."}, {"q": "How much is a 2-bed to rent in Clongriffin, Dublin 13?", "a": "About €2,013 a month on average for a new 2-bedroom tenancy in July–December 2025."}, {"q": "Is Clongriffin, Dublin 13 cheaper than the rest of Co. Dublin?", "a": "Yes. At €1,970 a month, the average new rent in Clongriffin, Dublin 13 is €192 below the Co. Dublin average of €2,162 (July–December 2025)."}]
 ---
-<p class="eyebrow"><a href="/rent/">Irish Rent Reality Check</a> / <a href="/rent/dublin/">Dublin</a> / <a href="/rent/dublin-13/">Dublin 13</a> / Clongriffin, Dublin 13</p>
+<div class="rr">
+{% include rent-bar.html id="clongriffin-dublin-13" %}
+<p class="rr-crumbs"><a href="/ireland-guides/">Ireland Guides</a> / <a href="/rent/">Rent</a> / <a href="/rent/dublin/">Dublin</a> / <a href="/rent/dublin-13/">Dublin 13</a> / Clongriffin, Dublin 13</p>
 <h1>Average rent in Clongriffin, Dublin 13 (2025)</h1>
-<p class="lead" style="max-width:46rem">The average monthly rent for a new tenancy in Clongriffin, Dublin 13 was <strong>€1,970</strong> in July–December 2025, up €118 (6%) on a year earlier.</p>
-<p class="small muted">Data updated: <time datetime="2026-05-14">14 May 2026</time> · figures for July–December 2025 · Source: RTB via CSO (<a href="https://data.cso.ie/table/RIH02">RIH02</a>) · Licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
-<p style="max-width:46rem">That is €192 below the Co. Dublin average of €2,162. Clongriffin, Dublin 13 is the 77th most expensive of 114 towns and areas in Co. Dublin with a figure for July–December 2025, and rents are up €777 (65%) on ten years earlier. On typical pay in Co. Dublin, this rent takes about 65% of take-home pay.</p>
-<p><a class="btn btn-accent" href="/rent/?area=clongriffin-dublin-13">Explore Clongriffin, Dublin 13 in the rent tool</a> <a class="btn" href="/rent/dublin/">All of Co. Dublin</a></p>
+<div class="rr-pair">
+<div>
+<p class="rr-big">€1,970<small> a month</small></p>
+<p class="rr-tag">July–December 2025, latest from the CSO</p>
+<p class="rr-actions"><a class="btn btn-accent" href="/rent/?area=clongriffin-dublin-13">Explore Clongriffin, Dublin 13 in the rent tool</a> <a class="btn" href="/rent/dublin/">All of Co. Dublin</a></p>
+</div>
+<div>
+<p>The average monthly rent for a new tenancy in Clongriffin, Dublin 13 was <strong>€1,970</strong> in July–December 2025, up €118 (6%) on a year earlier.</p>
+<p>That is €192 below the Co. Dublin average of €2,162. Clongriffin, Dublin 13 is the 77th most expensive of 114 towns and areas in Co. Dublin with a figure for July–December 2025, and rents are up €777 (65%) on ten years earlier. On typical pay in Co. Dublin, this rent takes about 65% of take-home pay.</p>
+<p class="small">Data updated: <time datetime="2026-05-14">14 May 2026</time> · figures for July–December 2025 · Source: RTB via CSO (<a href="https://data.cso.ie/table/RIH02">RIH02</a>) · Licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+</div>
+</div>
 
-<section class="card" style="margin:1.5rem 0" aria-labelledby="beds-title">
-  <h2 id="beds-title">By number of bedrooms, July–December 2025</h2>
-  <table><thead><tr><th scope="col">Bedrooms</th><th scope="col">Average monthly rent</th></tr></thead><tbody><tr><td>All homes</td><td>€1,970</td></tr><tr><td>1 bed</td><td>€1,644</td></tr><tr><td>2 beds</td><td>€2,013</td></tr><tr><td>3 beds</td><td>€2,360</td></tr><tr><td>4+ beds</td><td>–</td></tr></tbody></table>
-  <p class="small muted">– means the RTB published no average: too few new tenancies were registered.</p>
+<div class="rr-pair" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr))">
+<section class="rr-part" aria-labelledby="beds-title">
+  <h2 id="beds-title">By number of bedrooms</h2>
+  <p class="small">July–December 2025</p>
+  <table class="num"><thead><tr><th scope="col">Bedrooms</th><th scope="col">Average monthly rent</th></tr></thead><tbody><tr><td>All homes</td><td>€1,970</td></tr><tr><td>1 bed</td><td>€1,644</td></tr><tr><td>2 beds</td><td>€2,013</td></tr><tr><td>3 beds</td><td>€2,360</td></tr><tr><td>4+ beds</td><td>–</td></tr></tbody></table>
+  <p class="small muted">– means the RTB published no average, usually because too few new tenancies were registered.</p>
 </section>
 
-<section class="card" style="margin:1.5rem 0" aria-labelledby="history-title">
+<section class="rr-part" aria-labelledby="history-title">
   <h2 id="history-title">Rent in Clongriffin, Dublin 13 over ten years</h2>
-  <table><thead><tr><th scope="col">Half-year</th><th scope="col">Average monthly rent, all homes</th></tr></thead><tbody><tr><td>July–December 2025</td><td>€1,970</td></tr><tr><td>July–December 2024</td><td>€1,852</td></tr><tr><td>July–December 2023</td><td>€1,791</td></tr><tr><td>July–December 2022</td><td>€1,891</td></tr><tr><td>July–December 2021</td><td>€1,859</td></tr><tr><td>July–December 2020</td><td>€1,701</td></tr><tr><td>July–December 2019</td><td>€1,543</td></tr><tr><td>July–December 2018</td><td>€1,506</td></tr><tr><td>July–December 2017</td><td>€1,415</td></tr><tr><td>July–December 2016</td><td>€1,312</td></tr><tr><td>July–December 2015</td><td>€1,193</td></tr></tbody></table>
-  <p class="small muted">The same half-year each year. Years with no published figure are left out.</p>
+  <p class="small">All homes, the same half-year each year</p>
+  <table class="num"><thead><tr><th scope="col">Half-year</th><th scope="col">Average monthly rent</th></tr></thead><tbody><tr><td>July–December 2025</td><td>€1,970</td></tr><tr><td>July–December 2024</td><td>€1,852</td></tr><tr><td>July–December 2023</td><td>€1,791</td></tr><tr><td>July–December 2022</td><td>€1,891</td></tr><tr><td>July–December 2021</td><td>€1,859</td></tr><tr><td>July–December 2020</td><td>€1,701</td></tr><tr><td>July–December 2019</td><td>€1,543</td></tr><tr><td>July–December 2018</td><td>€1,506</td></tr><tr><td>July–December 2017</td><td>€1,415</td></tr><tr><td>July–December 2016</td><td>€1,312</td></tr><tr><td>July–December 2015</td><td>€1,193</td></tr></tbody></table>
+  <p class="small muted">Years with no published figure are left out.</p>
 </section>
+</div>
 
-<section class="card" style="margin:1.5rem 0" aria-labelledby="near-title">
+<section class="rr-part" aria-labelledby="near-title">
   <h2 id="near-title">Areas in Co. Dublin with similar rents</h2>
-  <div style="overflow-x:auto"><table><thead><tr><th scope="col">Area</th><th scope="col">Average monthly rent</th><th scope="col">Half-year</th></tr></thead><tbody><tr><td><a href="/rent/blanchardstown-dublin-15/">Blanchardstown, Dublin 15</a></td><td>€1,981</td><td>July–December 2025</td></tr><tr><td><a href="/rent/parnell-street-dublin-1/">Parnell Street, Dublin 1</a></td><td>€1,980</td><td>July–December 2025</td></tr><tr><td><a href="/rent/swords-dublin/">Swords, Dublin</a></td><td>€1,971</td><td>July–December 2025</td></tr><tr><td><a href="/rent/dolphins-barn-dublin-8/">Dolphins Barn, Dublin 8</a></td><td>€1,967</td><td>July–December 2024</td></tr><tr><td><a href="/rent/finglas-dublin-11/">Finglas, Dublin 11</a></td><td>€1,966</td><td>July–December 2025</td></tr><tr><td><a href="/rent/royal-canal-park-dublin-15/">Royal Canal Park, Dublin 15</a></td><td>€1,965</td><td>July–December 2025</td></tr><tr><td><a href="/rent/lusk-dublin/">Lusk, Dublin</a></td><td>€1,963</td><td>July–December 2025</td></tr><tr><td><a href="/rent/ballyfermot-dublin-10/">Ballyfermot, Dublin 10</a></td><td>€1,954</td><td>July–December 2025</td></tr></tbody></table></div>
+  <div class="rr-scroll"><table class="num"><thead><tr><th scope="col">Area</th><th scope="col">Average rent a month</th><th scope="col">Half-year</th></tr></thead><tbody><tr><td><a href="/rent/blanchardstown-dublin-15/">Blanchardstown, Dublin 15</a></td><td>€1,981</td><td>July–December 2025</td></tr><tr><td><a href="/rent/parnell-street-dublin-1/">Parnell Street, Dublin 1</a></td><td>€1,980</td><td>July–December 2025</td></tr><tr><td><a href="/rent/swords-dublin/">Swords, Dublin</a></td><td>€1,971</td><td>July–December 2025</td></tr><tr><td><a href="/rent/dolphins-barn-dublin-8/">Dolphins Barn, Dublin 8</a></td><td>€1,967</td><td>July–December 2024</td></tr><tr><td><a href="/rent/finglas-dublin-11/">Finglas, Dublin 11</a></td><td>€1,966</td><td>July–December 2025</td></tr><tr><td><a href="/rent/royal-canal-park-dublin-15/">Royal Canal Park, Dublin 15</a></td><td>€1,965</td><td>July–December 2025</td></tr><tr><td><a href="/rent/lusk-dublin/">Lusk, Dublin</a></td><td>€1,963</td><td>July–December 2025</td></tr><tr><td><a href="/rent/ballyfermot-dublin-10/">Ballyfermot, Dublin 10</a></td><td>€1,954</td><td>July–December 2025</td></tr></tbody></table></div>
   <p class="small muted"><a href="/rent/dublin/#areas-title">Every town and area in Co. Dublin</a>.</p>
 </section>
 
-<details class="card" style="margin:1.5rem 0">
+<details class="rr-part">
   <summary><strong>Add this rent box to your website (free)</strong></summary>
   <p>Paste this code into any web page (it works in WordPress, Wix, Squarespace and most site builders). The box updates itself when new official figures come out.</p>
   <iframe src="/rent/embed/?area=clongriffin-dublin-13" title="Preview: average rent in Clongriffin, Dublin 13" width="100%" height="250" style="border:0;max-width:420px" loading="lazy"></iframe>
@@ -44,11 +60,12 @@ faq: [{"q": "What is the average rent in Clongriffin, Dublin 13?", "a": "€1,97
   <p class="small muted">Free to use on any site, including commercial ones, as long as the link underneath stays. Figures © RTB and CSO, CC BY 4.0.</p>
 </details>
 
-<section style="margin:1.5rem 0" aria-labelledby="faq-title">
+<section class="rr-part" aria-labelledby="faq-title">
   <h2 id="faq-title">Frequently asked questions</h2>
   <h3>What is the average rent in Clongriffin, Dublin 13?</h3><p>€1,970 a month for a new tenancy in July–December 2025, averaged over all homes (RTB figures published by the CSO).</p><h3>Is rent going up in Clongriffin, Dublin 13?</h3><p>Yes: the average new rent is up €118 (6%) on a year earlier, and up €777 (65%) on ten years earlier.</p><h3>How much is a 2-bed to rent in Clongriffin, Dublin 13?</h3><p>About €2,013 a month on average for a new 2-bedroom tenancy in July–December 2025.</p><h3>Is Clongriffin, Dublin 13 cheaper than the rest of Co. Dublin?</h3><p>Yes. At €1,970 a month, the average new rent in Clongriffin, Dublin 13 is €192 below the Co. Dublin average of €2,162 (July–December 2025).</p>
 </section>
 
-<p class="small muted">Averages for <strong>new</strong> tenancies registered with the RTB, not what every tenant pays, and not adjusted for inflation.
+<p class="small" style="margin-top:32px">Averages for <strong>new</strong> tenancies registered with the RTB, not what every tenant pays, and not adjusted for inflation.
 Take-home pay: median weekly earnings in Co. Dublin (2025, CSO table DEA05), estimated after tax for one PAYE earner at 2026 rates.
 Sources: <a href="https://data.cso.ie/table/RIH02">CSO table RIH02</a> and <a href="https://data.cso.ie/table/DEA05">DEA05</a>, © CSO and RTB, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+</div>
