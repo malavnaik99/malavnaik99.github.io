@@ -14,6 +14,6 @@ closes: '2026-12-23T14:00:00+00:00'
 apply_url: https://tuathhousing.ie/cost-rental/
 source_url: https://newstarterhomes.ie/rent/semp/
 auto: true
-verified: 2026-12-22
+verified: 2026-12-23
 added: 2026-12-16
 ---
