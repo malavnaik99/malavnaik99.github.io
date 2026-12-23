@@ -72,10 +72,12 @@ Open the failed run (or the issue) and find the line starting `CHECK FAILED`, or
 ## Update the tax rates (once a year, after the Budget)
 
 The "Can you afford it?" estimate and the Cost Rental checker's "Gross salary" estimate use one year's income tax, USC
-and PRSI rates, kept in the `TAX` block near the top of `scripts/rent_build.py` (the checker also uses its married /
-civil partner band and credits). In January the workflow opens **Rent tool: update the tax rates**.
+and PRSI rates, kept near the top of `scripts/rent_build.py` with the date each set starts (`TAX_FROM`; the checker also uses
+the married / civil partner band and credits). The next refresh or deploy after a start date switches to the new set by itself,
+and the wording under "How this is worked out" follows. 2027 is already in, including the PRSI rise on 1 October 2027. If a new
+year has no rates yet, the workflow opens **Rent tool: update the tax rates**. You can do this any time after the Budget in October.
 
-1. Open Claude Code on this repo and say: *"Update the TAX block in scripts/rent_build.py to this year's Irish tax rates for a single PAYE employee and for married couples taxed jointly, verified on revenue.ie and gov.ie, update the self-tests (including node assets/cost-rental.js --test), and run them."*
+1. Open Claude Code on this repo and say: *"Add the next Irish tax year to TAX_FROM in scripts/rent_build.py, for a single PAYE employee and for married couples taxed jointly, with any PRSI change on its own date, verified on revenue.ie and gov.ie. Add a self-test for it and run the self-tests (including node assets/cost-rental.js --test)."*
 2. Check that it quotes the official pages for each rate, then let it commit and (with your OK) merge.
 3. Run **Actions → Rent tool refresh → Run workflow**. The issue closes itself.
 
@@ -105,6 +107,18 @@ Then GitHub → **Actions** → **Deploy site to Pages** → **Run workflow**.
 
 To stop the next weekly run putting the bad data back, pause the refresh first: **Actions → Rent tool refresh → ⋯ →
 Disable workflow**. Turn it back on with **Enable workflow** once the CSO has fixed its data.
+
+## Test the /rent/ page before publishing a change to it
+
+Ask Claude to do this; it is a check by hand, not part of the deploy. With the built site served locally:
+
+```bash
+node scripts/rent_test.js http://localhost:4000 https://malavnaik.com
+```
+
+It opens 40 saved links and checks that every figure matches `data/rent/rents.json`, that old figures say so and show no share
+of pay, and that personal pay never reaches the page address. The second address is optional: it compares the same links there
+and lists any figure that differs.
 
 ## Run it on your own computer (optional)
 

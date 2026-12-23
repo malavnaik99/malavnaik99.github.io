@@ -59,7 +59,7 @@ a { color: var(--accent); }
     $("where").textContent = p.level === "county" ? "Co. " + p.name : p.name;
     $("rent").innerHTML = "";
     $("rent").append(eur(s[k]), Object.assign(document.createElement("small"), { textContent: " a month" }));
-    var meta = $("meta"); meta.textContent = when(D.periods[k]);
+    var meta = $("meta"); meta.textContent = (k < s.length - 5 ? "Not current: last published for " : "") + when(D.periods[k]);  // over two years old, as in the rent tool
     if (k >= 2 && s[k - 2] != null) {
       var pct = Math.round((s[k] / s[k - 2] - 1) * 100), c = document.createElement("span");
       c.className = "chg " + (pct >= 0 ? "up" : "down");

@@ -116,7 +116,7 @@ Chart.js is the pinned copy in assets/vendor (same as /permits-2025/). All place
     <p class="muted" id="rentWhere">Co. Dublin, all homes, {{ R.latest_label }}</p>
     <ul class="rent-changes" id="rentChanges" aria-label="Change in average rent"></ul>
     <p class="small rent-note" id="rentNote" hidden></p>
-    <p class="small muted">Averages for <strong>new</strong> tenancies registered with the RTB, not what every tenant pays. Not adjusted for inflation.</p>
+    <p class="small muted">The RTB's plain average for <strong>new</strong> tenancies, not what every tenant pays. It moves when the mix of homes let changes, not only when rents do, so pick a number of bedrooms for a fairer comparison over time. Not adjusted for inflation.</p>
   </section>
 
   <section class="card" aria-labelledby="afford-title">
@@ -172,7 +172,7 @@ Chart.js is the pinned copy in assets/vendor (same as /permits-2025/). All place
 
 <section class="card rent-about" aria-labelledby="counties-title" style="margin-bottom:1rem">
   <h2 id="counties-title">Rent by county</h2>
-  <p class="small muted">Average monthly rent for new tenancies, all homes, {{ R.latest_label }}. Share of take-home pay: the rent as a share of estimated take-home pay on the county's median wage ({{ R.earnings_year }}). Select a column heading to sort.</p>
+  <p class="small muted">Average monthly rent for new tenancies, all homes, {{ R.latest_label }}: plain averages, not adjusted for the mix of homes, so not comparable with the national figure at the top. Share of take-home pay: the whole rent as a share of one person's estimated take-home pay on the county's median wage ({{ R.earnings_year }}). Select a column heading to sort.</p>
   <div style="overflow-x:auto"><table class="rent-sort" data-sortable>
     <thead><tr><th scope="col"><button type="button">County</button></th><th scope="col" class="r" aria-sort="descending"><button type="button">Average monthly rent</button></th><th scope="col" class="r"><button type="button">Change on a year</button></th><th scope="col" class="r"><button type="button">Share of take-home pay</button></th></tr></thead>
     <tbody>{% for c in R.counties %}
@@ -217,7 +217,8 @@ Chart.js is the pinned copy in assets/vendor (same as /permits-2025/). All place
 <script>
 (function () {
   var BEDS = { all: "all homes", "1": "1-bed homes", "2": "2-bed homes", "3": "3-bed homes", "4": "homes with 4+ beds" };
-  var MAX = 3;
+  var MAX = 3, OLD = 5;  // OLD: a figure more than this many half-years from the end is over two years old
+  var DISTRICT = /^Dublin \d+W?$/;  // the RTB stopped publishing these totals after 2021 (same rule as scripts/rent_build.py)
   var eur = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
   var $ = function (id) { return document.getElementById(id); };
   var D, byId = {}, chart, state = { area: "dublin", beds: "all", compare: [], budget: "" };
@@ -282,7 +283,7 @@ Chart.js is the pinned copy in assets/vendor (same as /permits-2025/). All place
     if (i < 0) {
       $("rentNow").textContent = "Not published";
       note.hidden = false;
-      note.textContent = "The RTB has never published an average for " + BEDS[state.beds] + " here: too few new tenancies were registered. Try “All homes” or a bigger area.";
+      note.textContent = "The RTB has never published an average for " + BEDS[state.beds] + " here, usually because too few new tenancies were registered. Try “All homes” or a bigger area.";
       return;
     }
     $("rentNow").innerHTML = "";
@@ -300,7 +301,13 @@ Chart.js is the pinned copy in assets/vendor (same as /permits-2025/). All place
       li.append(b, sp); ul.appendChild(li);
     });
     note.hidden = i === P.length - 1;
-    if (!note.hidden) note.textContent = "No average was published for " + when(P[P.length - 1]) + " here (too few new tenancies were registered), so this is the latest figure available, from " + when(P[i]) + ".";
+    if (note.hidden) return;
+    if (DISTRICT.test(p.name)) {
+      var a = document.createElement("a");
+      a.href = "/rent/" + p.id + "/"; a.textContent = "See the current figures for its neighbourhoods";
+      note.textContent = "Not a current figure. The RTB no longer publishes one average for all of " + p.name + ": its last was for " + when(P[i]) + ". ";
+      note.append(a, ".");
+    } else note.textContent = "No average was published for " + when(P[P.length - 1]) + " here, usually because too few new tenancies were registered, so this is the latest figure available, from " + when(P[i]) + ".";
   }
 
   // ---- Chart, chips and table ----
@@ -377,20 +384,21 @@ Chart.js is the pinned copy in assets/vendor (same as /permits-2025/). All place
     var mine = parseFloat($("myPay").value), pay = mine > 0 ? mine : inc.take_home, meter = $("affordMeter");
     $("affordHow").textContent = "Typical pay is the median weekly earnings of employees living in Co. " + c + " in " + D.income.year +
       " (€" + inc.weekly.toFixed(2) + " a week, before tax), from CSO table DEA05. Half of employees earn more and half less; part-time jobs are included. " +
-      "Take-home pay is our estimate for a single person paying tax through PAYE, at " + D.income.tax_year + " rates: income tax 20% up to €44,000 and 40% above, " +
-      "minus €4,000 of tax credits; USC 0.5%, 2%, 3% and 8% bands; PRSI 4.35%. Your own situation (pension, partner, credits) will differ.";
+      "Take-home pay is our estimate for a single person paying tax through PAYE, " + D.income.tax_text + " Your own situation (pension, partner, credits) will differ.";
     if (i < 0) { $("affordText").textContent = "No average rent is published for this choice, so there is nothing to compare."; meter.hidden = true; return; }
+    if (i < D.periods.length - OLD) { $("affordText").textContent = "The latest rent published here is from " + when(D.periods[i]) + ", too old to compare with today's pay."; meter.hidden = true; return; }
     var pct = Math.round(s[i] / pay * 100);
     meter.hidden = false;
     meter.classList.toggle("over", pct > 100);
     meter.firstChild.style.width = Math.min(pct, 100) + "%";
     $("affordText").textContent = eur.format(s[i]) + " is " + pct + "% of " + (mine > 0 ? "your take-home pay (" + eur.format(mine) + " a month)." :
-      "typical take-home pay in Co. " + c + " (about " + eur.format(inc.take_home) + " a month after tax, for one earner on the county's median pay).");
+      "typical take-home pay in Co. " + c + " (about " + eur.format(inc.take_home) + " a month after tax, for one person on the county's median pay, paying the whole rent).") +
+      (i < D.periods.length - 1 ? " The rent is from " + when(D.periods[i]) + "." : "");
   }
 
   // ---- "Where can I afford?": areas whose latest average fits the budget, most expensive first ----
   function renderFinder() {
-    var list = $("finderList"), budget = parseInt(state.budget, 10), P = D.periods, cutoff = P.length - 5;  // older than 2 years: left out
+    var list = $("finderList"), budget = parseInt(state.budget, 10), P = D.periods, cutoff = P.length - OLD;  // older than 2 years: left out
     list.innerHTML = "";
     if (!(budget > 0)) { $("finderCount").textContent = "Enter a budget to see the areas where the average new rent fits it."; return; }
     var fits = [], old = 0;
@@ -451,7 +459,7 @@ Chart.js is the pinned copy in assets/vendor (same as /permits-2025/). All place
     var c = rentShareImage({
       title: label(byId[state.area]) + ", " + BEDS[state.beds],
       big: i < 0 ? "Not published" : eur.format(s[i]) + " a month",
-      sub: i < 0 ? "Too few new tenancies were registered here" : "Average rent for a new tenancy, " + when(P[i]) + change,
+      sub: i < 0 ? "No average has been published here" : (i < P.length - OLD ? "Not current. Last published: " : "Average rent for a new tenancy, ") + when(P[i]) + change,
       lines: shown().map(function (id) { return { name: label(byId[id]), data: series(id) }; })
     });
     c.toBlob(function (blob) {

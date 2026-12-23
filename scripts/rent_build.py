@@ -70,9 +70,10 @@ NEIGHBOURS = {
 }
 RULE = 0.30  # "rent under 30% of take-home pay", a common budgeting rule of thumb, used for "what salary do I need"
 
-# ---- Tax rates for a single PAYE employee. UPDATE ONCE A YEAR after the Budget (the build warns in January). ----
-# Checked Nov 2026 on revenue.ie (USC standard rates, Budget 2026 summary) and gov.ie (PRSI Class A rates).
-TAX = {
+# ---- Tax rates for a single PAYE employee, by the date they start. ADD NEXT YEAR'S ONCE A YEAR after the Budget (the
+# build warns in January if they are missing). The build picks the set in force today, so rates can go in early. ----
+# 2026: checked Nov 2026 on revenue.ie (USC standard rates, Budget 2026 summary) and gov.ie (PRSI Class A rates).
+TAX_2026 = {
     "year": 2026,
     "band": 44_000, "low": 0.20, "high": 0.40,           # income tax: 20% up to the standard rate band, 40% above
     "credits": 4_000,                                     # personal tax credit €2,000 + employee (PAYE) credit €2,000
@@ -86,21 +87,43 @@ TAX = {
     "usc": [(12_012, 0.005), (28_700, 0.02), (70_044, 0.03), (None, 0.08)],  # (band ends at €, rate)
     "prsi": 0.0435,                                       # Class A employee rate from 1 October 2026
 }
+# 2027: Department of Finance, "Budget 2027: Tax Policy Changes", sections on income tax and USC, and Table 2 note 2 for PRSI
+# (assets.gov.ie/static/documents/c6792805/20261012_Budget_2027_Tax_Policy_Changes_Book.pdf); checked 23 December 2026.
+TAX_2027 = {**TAX_2026, "year": 2027, "band": 46_500, "credits": 4_250, "band_married": 55_500, "band_married_extra": 37_500,
+            "credit_personal": 2_125, "credit_married": 4_250, "credit_employee": 2_125,
+            "usc": [(12_012, 0.005), (30_300, 0.02), (70_044, 0.03), (None, 0.08)]}
+TAX_FROM = {"2026-01-01": TAX_2026, "2027-01-01": TAX_2027, "2027-10-01": {**TAX_2027, "prsi": 0.045}}
 
 
-def take_home_monthly(weekly):
-    """Estimated monthly take-home pay of a single PAYE employee earning `weekly` gross, at TAX rates."""
+def tax_on(day):
+    """The tax rates in force on an ISO date."""
+    return TAX_FROM[max(d for d in TAX_FROM if d <= day)]
+
+
+TAX = tax_on(datetime.date.today().isoformat())  # the deploy also exports this for the Cost Rental checker
+
+
+def tax_text(t):
+    """The rates in words, for "How this is worked out" on /rent/, so the words can't drift from the sums."""
+    pc = lambda r: f"{r * 100:g}%"
+    usc = [pc(r) for _, r in t["usc"]]
+    return (f"at {t['year']} rates: income tax {pc(t['low'])} up to €{t['band']:,} and {pc(t['high'])} above, minus €{t['credits']:,} of "
+            f"tax credits; USC {', '.join(usc[:-1])} and {usc[-1]} bands; PRSI {pc(t['prsi'])}.")
+
+
+def take_home_monthly(weekly, t=TAX):
+    """Estimated monthly take-home pay of a single PAYE employee earning `weekly` gross, at the rates in `t`."""
     # shortcut: skips the PRSI credit for €352–€424 a week; fine while every county median is far above it.
     check(weekly > 424, f"Weekly pay €{weekly} is in the PRSI-credit range; take_home_monthly() needs updating.")
     year = weekly * 52
-    tax = max(0, min(year, TAX["band"]) * TAX["low"] + max(0, year - TAX["band"]) * TAX["high"] - TAX["credits"])
+    tax = max(0, min(year, t["band"]) * t["low"] + max(0, year - t["band"]) * t["high"] - t["credits"])
     usc, start = 0, 0
-    if year > TAX["usc_exempt"]:
-        for end, rate in TAX["usc"]:
+    if year > t["usc_exempt"]:
+        for end, rate in t["usc"]:
             top = year if end is None else min(year, end)
             usc += max(0, top - start) * rate
             start = end or start
-    return (year - tax - usc - year * TAX["prsi"]) / 12
+    return (year - tax - usc - year * t["prsi"]) / 12
 
 
 def salary_needed(rent):
@@ -128,14 +151,14 @@ def earnings_by_county(table, previous_meta=None):
     check(not bad, f"Median weekly pay outside €300–€3,000: {bad}.")
     if datetime.date.today().year > TAX["year"]:
         # GitHub shows this as a yellow warning; the refresh workflow turns it into an issue.
-        print(f"::warning::The tax rates in scripts/rent_build.py are for {TAX['year']}. Update TAX for "
+        print(f"::warning::The tax rates in scripts/rent_build.py are for {TAX['year']}. Add TAX_{datetime.date.today().year} for "
               f"{datetime.date.today().year} (see docs/rent-tool-runbook.md).")
     rates = json.load(open(os.path.join(ROOT, "_data", "ireland_rates.json"), encoding="utf-8"))
     if datetime.date.today().year > rates["year"]:  # the Rent Tax Credit and minimum wage pages read this file
         print(f"::warning::_data/ireland_rates.json (Rent Tax Credit, minimum wage) is for {rates['year']}. Update it for "
               f"{datetime.date.today().year} from the official sources it links to (see MAINTENANCE.md).")
     counties = {c: {"weekly": round(pay[c], 2), "take_home": round(take_home_monthly(pay[c]))} for c in sorted(COUNTIES)}
-    return {"table": "DEA05", "year": year, "tax_year": TAX["year"], "counties": counties}
+    return {"table": "DEA05", "year": year, "tax_year": TAX["year"], "tax_text": tax_text(TAX), "counties": counties}
 
 
 class CheckFailed(Exception):
@@ -670,7 +693,7 @@ def place_page(p, k, out, meta, summ, pages):
     same = sorted(((q, j) for q, j in pages if q["county"] == c), key=lambda r: -rent[r[0]["id"]]["all"][r[1]])
     level = [q for q, j in same if j == k]  # rank only against areas with a figure for the same half-year
     rank = [q["id"] for q in level].index(pid) + 1 if k == len(P) - 1 else None
-    latest_note = "" if k == len(P) - 1 else f" This is the latest published figure: the RTB has published none for {n} since then (too few new tenancies)."
+    latest_note = "" if k == len(P) - 1 else f" This is the latest published figure: the RTB has published none for {n} since then (usually because too few new tenancies were registered)."
     source = (f'Data updated: <time datetime="{summ["data_updated_iso"]}">{summ["data_updated"]}</time> · figures for {period} · '
               f'Source: RTB via CSO (<a href="https://data.cso.ie/table/RIH02">RIH02</a>) · '
               f'Licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>')
@@ -938,9 +961,17 @@ def self_test():
     assert [(r["A"], r["B"], r["value"]) for r in rows] == [("X", "P", None), ("X", "Q", 5), ("Y", "P", 7), ("Y", "Q", None)]
     # Hand-worked: €848.06 a week = €44,099.12 a year. Tax 8,800 + 99.12×40% − 4,000 = 4,839.65.
     # USC 60.06 + 333.76 + 15,399.12×3% = 855.79. PRSI 1,918.31. Take-home 36,485.37 / 12 = 3,040.45.
-    assert round(take_home_monthly(848.06), 2) == 3040.45, take_home_monthly(848.06)
+    assert round(take_home_monthly(848.06, TAX_2026), 2) == 3040.45, take_home_monthly(848.06, TAX_2026)
     # €500 a week = €26,000: tax 5,200 − 4,000 = 1,200; USC 60.06 + 13,988×2% = 339.82; PRSI 1,131.
-    assert round(take_home_monthly(500), 2) == round((26000 - 1200 - 339.82 - 1131) / 12, 2)
+    assert round(take_home_monthly(500, TAX_2026), 2) == round((26000 - 1200 - 339.82 - 1131) / 12, 2)
+    # 2027, €35,000 a year: the Department of Finance's own Table 2 gives income tax €2,750 and USC €567. PRSI 1,522.50 at 4.35%.
+    assert round(take_home_monthly(35000 / 52, TAX_2027), 2) == round((35000 - 2750 - 566.82 - 1522.5) / 12, 2)
+    # 2027, the Dublin median again, now all under the band: tax 8,819.82 − 4,250; USC 60.06 + 365.76 + 413.97; PRSI 1,918.31.
+    assert abs(take_home_monthly(848.06, TAX_2027) - (44099.12 - 4569.82 - 839.79 - 1918.31) / 12) < 0.01
+    assert [tax_on(d)["year"] for d in ("2026-12-31", "2027-01-01", "2028-05-01")] == [2026, 2027, 2027]
+    assert (tax_on("2027-09-30")["prsi"], tax_on("2027-10-01")["prsi"]) == (0.0435, 0.045)
+    assert tax_text(TAX_2027) == ("at 2027 rates: income tax 20% up to €46,500 and 40% above, minus €4,250 of tax credits; "
+                                  "USC 0.5%, 2%, 3% and 8% bands; PRSI 4.35%.")
     assert [ordinal(n) for n in (1, 2, 3, 4, 11, 12, 13, 21, 22)] == ["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd"]
     assert change([100, None, 150], 2, 1) == "up €50 (50%)" and change([100, None, None, 150], 3, 1) is None
     assert set(NEIGHBOURS) == COUNTIES and all(c in NEIGHBOURS[n] for c in COUNTIES for n in NEIGHBOURS[c]), "NEIGHBOURS isn't two-way"
