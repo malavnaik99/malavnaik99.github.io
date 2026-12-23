@@ -56,7 +56,7 @@ jobs:
           ACCEPT_BIG_CHANGES: ${{ inputs.accept_big_changes }}
         run: python3 scripts/parking_build.py 2>&1 | tee build.log
       - name: TEMPORARY, trial run only - read the councils' own notes
-        if: github.ref_name != 'main'
+        if: always() && github.ref_name != 'main'
         continue-on-error: true
         run: python3 scripts/parking_build.py probe accessible-parking-spaces-dcc accessible-parking-bays-dlr accessible-parking-spaces-sdcc4 accessible_parking_spaces_fcc accessibleparkingbays kildare-accessible-parking accessible-parking-locations-fcc2
 

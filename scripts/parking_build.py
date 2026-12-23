@@ -389,6 +389,20 @@ def overpass(query):
     raise RuntimeError(f"OpenStreetMap's Overpass servers didn't answer after {TRIES} tries. Last error: {err[:200]}")
 
 
+def council(ds, publisher):
+    """(catalogue entry, records) of one council dataset, trying three times: their servers have bad minutes."""
+    for attempt in range(3):
+        try:
+            pkg = ckan(ds)
+            url = geojson_url(pkg)
+            return pkg, json.loads(text_of(get(url)))["features"] if url else None
+        except Exception as e:  # noqa: BLE001  (any failure: wait, try again, then say whose data it was)
+            print(f"{publisher}: try {attempt + 1} failed ({type(e).__name__}: {e})", flush=True)
+            if attempt == 2:
+                raise RuntimeError(f"{publisher}'s open data server didn't answer after 3 tries ({e}). Nothing to fix: run it again later") from e
+            time.sleep(60 * (attempt + 1))
+
+
 def ckan(dataset):
     return json.loads(get(f"https://data.gov.ie/api/3/action/package_show?id={dataset}"))["result"]
 
@@ -442,11 +456,9 @@ def build_official(old, today):
     out, sets = [], []
     old_sets = {d["id"]: (i, d) for i, d in enumerate(old.get("datasets", []))}
     for ds, publisher in OFFICIAL.items():
-        pkg = ckan(ds)
-        url = geojson_url(pkg)
-        if not url:
+        pkg, feats = council(ds, publisher)
+        if feats is None:
             raise RuntimeError(f"Dataset '{ds}' ({publisher}) no longer has a GeoJSON file on data.gov.ie")
-        feats = json.loads(text_of(get(url)))["features"]
         n = 0
         for f in feats:
             c = centre(f["geometry"]) if f.get("geometry") else None
