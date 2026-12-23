@@ -1,7 +1,9 @@
 // Free parking finder test in a real browser (run by hand after changes; needs Playwright + Chromium).
 //   node scripts/parking_finder_test.js http://localhost:4000      (a local build)   or   https://malavnaik.com
 // Checks what the finder promises: "Free" only with public access recorded, the "check who may park" group always apart,
-// gaps in the accessible bay data said out loud, no claim about empty spaces, and no errors or sideways scroll.
+// gaps in the accessible bay data said out loud, no claim about empty spaces, and no errors or sideways scroll;
+// a search always ends in a result, a choice or a suggestion; long beaches are linked to their car parks; and a car park
+// with opening hours never comes first for sunrise or sunset, and always carries a warning.
 const { chromium } = require("playwright");
 const BASE = (process.argv[2] || "http://localhost:4000").replace(/\/$/, "");
 let failed = 0;
@@ -31,7 +33,47 @@ async function open(browser, options, theme) {
   check(free.every((s) => !/^(no|unlimited)$/i.test(s.m || "")), "\"no\" and \"unlimited\" are never a time limit");
   check(!osm.spots.some((s) => /[a-z] ?@|\b(Mo|Tu|We|Th|Fr|Sa|Su)\b/.test(((s.f || "") + (s.h || "")).replace(/\u201c.*?\u201d/g, ""))), "no raw charge or hours codes outside quotes");
 
+  // car parks near long strands are linked to the beach, whose middle can be kilometres away
+  const km = (a, y, x) => 111.32 * Math.hypot(a.y - y, (a.x - x) * Math.cos(y * Math.PI / 180));
+  for (const [name, y, x] of [["Tramore", 52.158, -7.14], ["Banna", 52.337, -9.83], ["Inch", 52.14, -9.98], ["Lahinch", 52.935, -9.35]])
+    check(osm.spots.some((s) => s.v && s.v[0] === "beach" && km(s, y, x) < 2.5), `${name}: a car park with no charge is linked to the beach`);
+  check(osm.spots.every((s) => !s.v || s.v[2] <= 400), "no viewpoint or beach further than 400 m");
+
   await Promise.all([
+    (async () => { // search: what people type, with and without fadas
+      const p = await open(browser), status = () => p.textContent("[data-status]");
+      const finds = { "Dun Laoghaire": /Dún Laoghaire/, "Dún Laoghaire": /Dún Laoghaire/, "cork city": /near Cork\b/, "Limerick City": /near Limerick/, "Cliffs of Moher": /Cliffs of Moher/i,
+        "Inis Mor": /Inis Mór/, "Dublin": /near Dublin\b/, "Bray": /near Bray\b/, "Galway": /near Galway/, "Glendalough": /Glendalough/, "Howth": /near Howth/, "Tramore": /near Tramore/,
+        "Cork": /near Cork\b/, "Letterkenny": /near Letterkenny/, "Sandymount": /near Sandymount/, "Blackrock": /near Blackrock/, "Newcastle": /near Newcastle/, "Ballyduff": /near Ballyduff/ };
+      for (const q in finds) { await p.find(q); check(finds[q].test(await status()) && (await p.results()).length > 0, `search "${q}" finds it (${(await status()).slice(0, 90)})`); }
+      for (const q of ["dublin 8", "D08", "T12", "Grafton Street", "Belfast", "Newry", "xyzzy", "Letterkeny"]) {
+        await p.find(q);
+        check(/No place called .* not streets or Eircodes/.test(await status()), `search "${q}" says what the search knows (${(await status()).slice(0, 60)})`);
+      }
+      check(/Letterkenny/.test(await p.textContent("[data-choices]")), "a slip in the spelling gets a suggestion");
+      await p.find(""); check(/Type a town/.test(await status()), "an empty search says what to do");
+      await p.find("Blackrock");
+      const first = await status(), other = p.locator("[data-choices] button").first();
+      check(await p.locator("[data-choices] button").count() > 0, "Blackrock offers the other places with that name");
+      const name = await other.textContent(); await other.click();
+      check(await status() !== first && (await p.inputValue("#pk-place")) === name && await p.isHidden("[data-choices]"), "choosing another Blackrock moves there");
+      await p.fill("#pk-place", ""); await p.type("#pk-place", "dun la");
+      check(/Dún Laoghaire/.test((await p.$$eval("#pk-places option", (l) => l.map((o) => o.value))).join()), "suggestions while typing ignore fadas");
+      check(!p.errors.length, "search: no script errors: " + p.errors);
+    })(),
+    (async () => { // sunrise and sunset: opening hours never come first, and always carry a warning
+      const p = await open(browser);
+      const hours = osm.spots.filter((s) => s.v && s.h && !/^all day/.test(s.h) && /^(free|free-limited|check)$/.test(s.c));
+      check(hours.length > 0, "the data has car parks with a view and opening hours to test");
+      for (const mode of ["rise", "set"]) for (const town of ["Dublin", "Kilkenny", "Wexford", "Bray", "Cork"]) {
+        await p.find(town); await p.check(`input[value=${mode}]`, { force: true });
+        const r = await p.results();
+        const late = r.filter((x) => /Hours: (?!all day, every day|Mon to Sun(, public holidays)?, all day)/.test(x.text));
+        check(late.every((x) => /may be shut at sun(rise|set)/.test(x.text)), `${town} ${mode}: opening hours carry a warning`);
+        check(!r.length || !late.includes(r[0]), `${town} ${mode}: a car park that may be shut isn't first`);
+        check(!/Faces the/.test(r.map((x) => x.text).join()), `${town} ${mode}: no promise about the view`);
+      }
+    })(),
     (async () => { // groups, labels and words, in several towns
       const p = await open(browser);
       for (const town of ["Letterkenny", "Bray", "Dublin", "Galway", "Wexford"]) {

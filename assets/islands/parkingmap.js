@@ -7,7 +7,7 @@
 // "Near me" asks for the location only after a tap; it stays in the browser and is never sent or stored.
 // Every name from the data is set with textContent, never read as HTML.
 (function () {
-  var VENDOR = "/assets/vendor/leaflet-1.9.4/", SHOW = 25, MAX_KM = 25, SCENIC_KM = 40, BAYS_KM = 5;
+  var VENDOR = "/assets/vendor/leaflet-1.9.4/", SHOW = 25, MAX_KM = 25, SCENIC_KM = 40, FACING_KM = 15, BAYS_KM = 5;
   var ON = { "free": 1, "free-limited": 1, "check": 1 }; // the kinds with no charge: ticked at the start, and the only ones the sun modes use
   var OSM_TYPE = { n: "node", w: "way", r: "relation" };
   var APPLE = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent); // iPads report themselves as Macintosh
@@ -33,28 +33,60 @@
   function km(a, b, y, x) { var dy = a - y, dx = (b - x) * Math.cos(y * Math.PI / 180); return 111.32 * Math.sqrt(dy * dy + dx * dx); }
   function month(d) { return new Date(d.slice(0, 7) + "-15T12:00:00Z").toLocaleDateString("en-IE", { month: "short", year: "numeric", timeZone: "Europe/Dublin" }); }
   function dist(k) { return k < 1 ? Math.round(k * 1000 / 50) * 50 + " m" : k.toFixed(1) + " km"; }
-  var RANK = { city: 0, town: 1, suburb: 2, village: 3 };
+  var RANK = { city: 0, town: 1, suburb: 2, village: 3, island: 4, station: 5, beach: 6, sight: 7, viewpoint: 8 };
+  // A name the way people type it: no fadas, capitals or punctuation, "st" for "saint". Same as fold() in scripts/parking_build.py.
+  function fold(t) {
+    return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/['\u2019]/g, "").replace(/[^a-z0-9]+/g, " ").trim().replace(/\bsaint\b/g, "st");
+  }
   // Places that share a name ("Blackrock" in Dublin and in Cork) get the nearest other town as a hint: "Blackrock (near Cork)".
+  // Each place comes out as {name, y, x, kind, keys}: keys are the folded names it answers to, its Irish or English one included.
   // shortcut: two same-named places near the same town still look alike; add the county to places if people report it.
   function label(places) {
     var count = {}, towns = places.filter(function (p) { return p[3] === "city" || p[3] === "town"; });
     places.forEach(function (p) { count[p[0]] = (count[p[0]] || 0) + 1; });
     return places.map(function (p) {
-      if (count[p[0]] < 2) return p;
-      var best = null, bk = Infinity;
-      towns.forEach(function (t) { var k = km(t[1], t[2], p[1], p[2]); if (t[0] !== p[0] && k < bk) { bk = k; best = t; } });
-      return [p[0] + (best ? " (near " + best[0] + ")" : ""), p[1], p[2], p[3]];
+      var name = p[0], best = null, bk = Infinity;
+      if (count[name] > 1) {
+        towns.forEach(function (t) { var k = km(t[1], t[2], p[1], p[2]); if (t[0] !== name && k < bk) { bk = k; best = t; } });
+        if (best) name += " (near " + best[0] + ")";
+      }
+      return { name: name, y: p[1], x: p[2], kind: p[3], keys: [p[0]].concat(p[0].split("/"), (p[4] || "").split("/"), name).map(fold).filter(Boolean) };
     });
   }
-  function findPlace(places, q) {
-    q = q.trim().toLowerCase();
-    if (!q) return null;
-    var tests = [function (n) { return n === q; }, function (n) { return n.indexOf(q) === 0; }, function (n) { return n.indexOf(q) >= 0; }];
+  // The places that match what was typed, best first: the whole name, then its start, then a word's start inside it.
+  // "Cork city" and "Co. Kerry" style endings are ignored when nothing matches with them.
+  function findPlaces(places, q) {
+    q = fold(q);
+    if (!q) return [];
+    var tests = [function (n) { return n === q; }, function (n) { return n.indexOf(q) === 0; }, function (n) { return (" " + n).indexOf(" " + q) > 0; }];
     for (var t = 0; t < tests.length; t++) {
-      var hits = places.filter(function (p) { return tests[t](p[0].toLowerCase()); });
-      if (hits.length) { hits.sort(function (a, b) { return RANK[a[3]] - RANK[b[3]]; }); hits[0].others = hits.length - 1; return hits[0]; }
+      var hits = places.filter(function (p) { return p.keys.some(tests[t]); });
+      if (hits.length) return hits.sort(function (a, b) { return RANK[a.kind] - RANK[b.kind]; });
     }
-    return null;
+    var bare = q.replace(/ (city|town|village|beach|station)( centre| center)?$| (centre|center)$/, "");
+    return bare !== q ? findPlaces(places, bare) : [];
+  }
+  // For a search with no match: up to three places whose names are a slip or two away, or that share a word with it.
+  function closest(places, q) {
+    q = fold(q);
+    var words = q.split(" ").filter(function (w) { return w.length > 3; }), limit = q.length > 6 ? 2 : 1, seen = {};
+    return places.map(function (p) {
+      return { p: p, d: Math.min.apply(null, p.keys.map(function (k) {
+        return Math.abs(k.length - q.length) <= limit && slips(k, q) <= limit ? slips(k, q) : words.indexOf(k) >= 0 ? 3 : 9;
+      })) };
+    }).filter(function (r) { return r.d < 9 && !seen[r.p.name] && (seen[r.p.name] = 1); })
+      .sort(function (a, b) { return a.d - b.d || RANK[a.p.kind] - RANK[b.p.kind]; }).slice(0, 3).map(function (r) { return r.p; });
+  }
+  // How many letters have to be added, dropped or changed to turn one name into the other.
+  function slips(a, b) {
+    var row = [], i, j, left, up;
+    for (j = 0; j <= b.length; j++) row[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      left = i;
+      for (j = 1; j <= b.length; j++) { up = Math.min(row[j] + 1, left + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); row[j - 1] = left; left = up; }
+      row[b.length] = left;
+    }
+    return row[b.length];
   }
   // Which way a view looks, in words: the middle of its first recorded range ("west"), or "all round".
   function looks(ranges) {
@@ -68,8 +100,8 @@
     var labels, spots = [], places = [], sets = [], built = "", here = null, shown = [], map = null, layer = null, sun = null;
     box.innerHTML =
       '<form class="pk-search" role="search" novalidate>' +
-      '<label class="sr-only" for="pk-place">Town or area</label>' +
-      '<div class="pk-field">' + icon("search") + '<input id="pk-place" type="text" list="pk-places" autocomplete="off" placeholder="Town or area" disabled>' +
+      '<label class="sr-only" for="pk-place">Town, beach, station or sight</label>' +
+      '<div class="pk-field">' + icon("search") + '<input id="pk-place" type="text" list="pk-places" autocomplete="off" placeholder="Town, beach or sight" disabled>' +
       '<button class="btn btn-accent" type="submit" disabled>Find</button></div>' +
       '<datalist id="pk-places"></datalist>' +
       '<button class="btn pk-near" type="button" data-near disabled>' + icon("near") + '<span class="pk-near-text">Near me</span></button></form>' +
@@ -79,6 +111,7 @@
       '<label><input type="radio" name="pk-mode" value="set"><span>' + icon("set") + "Sunset</span></label></fieldset>" +
       '<div class="pk-sky" data-sky hidden></div>' +
       '<p class="pk-status" role="status" data-status>Loading the parking data…</p>' +
+      '<div class="pk-choices" role="group" aria-label="Other places that match" data-choices hidden></div>' +
       '<div class="pk-mapcol" data-mapbox><div class="pk-map-ask">' + icon("map") +
       '<p>The map comes from OpenStreetMap, which then sees your internet address and the area shown.</p>' +
       '<button class="btn" type="button" data-map disabled>' + icon("map") + 'Show the map</button></div></div>' +
@@ -88,7 +121,7 @@
     var form = box.querySelector("form"), input = box.querySelector("#pk-place"), cats = box.querySelector(".pk-cats");
     var status = box.querySelector("[data-status]"), list = box.querySelector("[data-list]"), skyBox = box.querySelector("[data-sky]");
     var mapBox = box.querySelector("[data-mapbox]"), mapBtn = box.querySelector("[data-map]"), near = box.querySelector("[data-near]");
-    var more = box.querySelector("[data-more]"), empty = box.querySelector("[data-empty]"), cover = box.querySelector("[data-cover]");
+    var more = box.querySelector("[data-more]"), empty = box.querySelector("[data-empty]"), cover = box.querySelector("[data-cover]"), choices = box.querySelector("[data-choices]");
 
     Promise.all([box.dataset.osm, box.dataset.official].map(function (u) {
       return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
@@ -97,8 +130,6 @@
       labels = osm.categories; labels.accessible = "Accessible parking bays (five council areas only; Disabled Person's Parking Permit)";
       places = label(osm.places); sets = off.datasets; built = osm.built ? new Date(osm.built).toLocaleDateString("en-IE", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Dublin" }) : "";
       spots = osm.spots.concat(off.spots);
-      var dl = box.querySelector("datalist");
-      places.forEach(function (p) { var o = document.createElement("option"); o.value = p[0]; dl.appendChild(o); });
       Object.keys(labels).forEach(function (c) {
         var lab = el("label", "pk-cat"), tick = el("input");
         tick.type = "checkbox"; tick.id = "pk-c-" + c; tick.value = c; tick.checked = !!ON[c];
@@ -106,7 +137,7 @@
         lab.appendChild(tick); lab.appendChild(document.createTextNode(" " + labels[c])); cats.appendChild(lab);
       });
       [].forEach.call(box.querySelectorAll("[disabled]"), function (e) { e.disabled = false; });
-      status.textContent = "Search a town or area, or tap Near me. Data updated " + built + ".";
+      status.textContent = "Search a town, beach, station or sight, or tap Near me. Data updated " + built + ".";
       var start = box.dataset.start;
       if (start) { var p = start.split(","); here = { y: +p[0], x: +p[1], name: p[2] }; }
       show();
@@ -114,16 +145,44 @@
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      var p = findPlace(places, input.value);
-      if (!p) { status.textContent = "No town or area called \"" + input.value.trim() + "\" in the list. Try a nearby town."; return; }
-      input.value = p[0]; here = { y: p[1], x: p[2], name: p[0] }; show();
-      if (p.others) status.textContent = "More than one place matches: showing " + p[0] + ". To choose another, start typing and pick it from the suggestions. " + status.textContent;
+      var typed = input.value.trim(), hits = findPlaces(places, typed);
+      choose([]);
+      if (!typed) { status.textContent = "Type a town, beach, station or sight first, or tap Near me."; return; }
+      if (hits.length) {
+        go(hits[0]);
+        // Others with the same name, never every place that only starts the same way.
+        choose(hits.filter(function (p, i) { return i && p.keys[0] === hits[0].keys[0]; }).slice(0, 5), "Showing " + hits[0].name + ". Did you mean:");
+        return;
+      }
+      var close = closest(places, typed);
+      status.textContent = "No place called \"" + typed + "\" in the list" + (close.length ? "." : ". Try the nearest town.") +
+        " It knows towns, beaches, stations and sights in the Republic of Ireland, not streets or Eircodes.";
+      choose(close, "Did you mean:");
+    });
+    function go(p) { input.value = p.name; here = { y: p.y, x: p.x, name: p.name }; show(); }
+    // Buttons for places the visitor may have meant. The one pressed goes, so focus moves back to the search box.
+    function choose(list, words) {
+      choices.textContent = ""; choices.hidden = !list.length;
+      if (!list.length) return;
+      choices.appendChild(el("span", null, words));
+      list.forEach(function (p) {
+        var b = el("button", "btn small", p.name); b.type = "button";
+        b.addEventListener("click", function () { choose([]); go(p); input.focus(); });
+        choices.appendChild(b);
+      });
+    }
+    // Suggestions while typing: the eight best matches, so the page never holds thousands of them.
+    input.addEventListener("input", function () {
+      var dl = box.querySelector("datalist");
+      dl.textContent = "";
+      if (fold(input.value).length < 2) return;
+      findPlaces(places, input.value).slice(0, 8).forEach(function (p) { var o = document.createElement("option"); o.value = p.name; dl.appendChild(o); });
     });
     near.addEventListener("click", function () {
       if (!navigator.geolocation) { status.textContent = "This browser can't share your location. Type a town instead."; return; }
       status.textContent = "Asking your browser for your location (it stays on this device)…";
       navigator.geolocation.getCurrentPosition(function (pos) {
-        here = { y: pos.coords.latitude, x: pos.coords.longitude, name: "you" }; show();
+        choose([]); here = { y: pos.coords.latitude, x: pos.coords.longitude, name: "you" }; show();
       }, function () { status.textContent = "Couldn't get your location. Type a town or area instead."; }, { timeout: 15000, maximumAge: 300000 });
     });
     [].forEach.call(box.querySelectorAll("[name=pk-mode]"), function (r) { r.addEventListener("change", function () { show(); }); });
@@ -180,9 +239,13 @@
       empty.hidden = true;
       var m = mode(), on = ticked(), az = m === "park" || !sun ? null : sun[m].az;
       var rows = spots.filter(function (s) { return m === "park" ? on[s.c] : s.v && ON[s.c]; })
-        .map(function (s) { return { s: s, k: km(s.y, s.x, here.y, here.x), f: az != null && !!s.v[3] && window.Sun.faces(az, s.v[3]) }; })
+        .map(function (s) {
+          var k = km(s.y, s.x, here.y, here.x), late = m !== "park" && !!s.h && !/^(all day, every day|Mon to Sun(, public holidays)?, all day)$/.test(s.h);
+          // late: it has opening hours, so it may be shut around sunrise or sunset. Those never come first.
+          return { s: s, k: k, late: late, sees: az != null && !!s.v[3] && window.Sun.faces(az, s.v[3]), f: false };
+        }).map(function (r) { r.f = r.sees && !r.late && r.k <= FACING_KM; return r; })
         .filter(function (r) { return r.k <= (m === "park" ? MAX_KM : SCENIC_KM); })
-        .sort(function (a, b) { return (b.f - a.f) || (a.k - b.k); });
+        .sort(function (a, b) { return (b.f - a.f) || (a.late - b.late) || (a.k - b.k); });
       // Two groups: what is recorded, then "check who may park". Each keeps room in the list however many the other has.
       var sure = rows.filter(function (r) { return r.s.c !== "check"; }), check = rows.filter(function (r) { return r.s.c === "check"; });
       check = check.slice(0, Math.max(10, SHOW - sure.length)); sure = sure.slice(0, SHOW - check.length);
@@ -202,8 +265,8 @@
       } else {
         var facing = shown.filter(function (r) { return r.f; }).length, ev = EVENT[m];
         status.textContent = shown.length + " car park" + (shown.length > 1 ? "s" : "") + " with no charge next to a viewpoint or beach, within " + SCENIC_KM + " km of " + place() + ". " +
-          (facing ? (facing > 1 ? "The " + facing + " whose views face" : "The one whose view faces") + " the " + ev + " (" + window.Sun.compass(sun[m].az) + ") come" + (facing > 1 ? "" : "s") + " first in " + (check.length && sure.length ? "each group" : "the list") + ", then the nearest."
-            : "None of their views is recorded as facing the " + ev + ", so check the view when you get there.");
+          (facing ? (facing > 1 ? "The " + facing + " whose recorded views take in" : "The one whose recorded view takes in") + " the " + ev + " (" + window.Sun.compass(sun[m].az) + ") come" + (facing > 1 ? "" : "s") + " first in " + (check.length && sure.length ? "each group" : "the list") + ", then the nearest."
+            : "None within " + FACING_KM + " km has a recorded view that takes in the " + ev + " and is always open, so check when you get there.");
       }
       if (map) draw();
     }
@@ -252,14 +315,15 @@
       var chips = el("p", "pk-chips");
       chips.appendChild(chip(SHORT[s.c], CHIP[s.c] || "plain"));
       if (s.q) chips.appendChild(chip("May be for customers or staff", "plain"));
+      if (r.late) chips.appendChild(chip("Has opening hours: may be shut at " + EVENT[m], "warn"));
       if (s.u) chips.appendChild(chip("Who may park isn't recorded", "plain"));
       if (s.m) chips.appendChild(chip("Longest stay " + s.m, "plain"));
       if (s.v) {
         chips.appendChild(chip((s.v[0] === "viewpoint" ? "Viewpoint" : "Beach") + " " + s.v[2] + " m away", "scenic"));
         if (s.v[3]) {
-          // in Sunrise/Sunset only the chosen event is named, so a sunrise list never says "Faces the sunset"
-          var faces = r.f ? EVENT[m] : m === "park" && window.Sun && sun ? (window.Sun.faces(sun.set.az, s.v[3]) ? "sunset" : window.Sun.faces(sun.rise.az, s.v[3]) ? "sunrise" : null) : null;
-          chips.appendChild(faces ? chip("Faces the " + faces, "sun") : chip("View faces " + looks(s.v[3]), "plain"));
+          // in Sunrise/Sunset only the chosen event is named, so a sunrise list never names the sunset
+          var faces = r.sees ? EVENT[m] : m === "park" && window.Sun && sun ? (window.Sun.faces(sun.set.az, s.v[3]) ? "sunset" : window.Sun.faces(sun.rise.az, s.v[3]) ? "sunrise" : null) : null;
+          chips.appendChild(faces ? chip("Recorded view takes in the " + faces, "sun") : chip("View faces " + looks(s.v[3]), "plain"));
         }
       }
       main.appendChild(chips);
@@ -315,14 +379,14 @@
       L.circleMarker([p.y, p.x], { radius: 5, color: ink, weight: 2, fillOpacity: 0 }).bindTooltip(here ? (here.name === "you" ? "You" : here.name) : "Athlone").addTo(layer);
       shown.forEach(function (r, i) {
         var s = r.s, free = (ON[s.c] && s.c !== "check") || s.c === "accessible";
-        var colour = r.f ? "#E8960C" : s.v && mode() !== "park" ? "#7A4422" : "#1452A6";
+        var colour = r.sees ? "#E8960C" : s.v && mode() !== "park" ? "#7A4422" : "#1452A6";
         var pop = el("div", "pk-pop");
         pop.appendChild(el("p", "pk-pop-name", (i + 1) + ". " + title(s)));
         pop.appendChild(el("p", "pk-pop-meta", SHORT[s.c] + ", " + dist(r.k) + " away"));
         if (s.v) pop.appendChild(el("p", "pk-pop-meta", (s.v[0] === "viewpoint" ? "Viewpoint" : "Beach") + (s.v[1] ? " (" + s.v[1] + ")" : "") + " " + s.v[2] + " m away"));
         pop.appendChild(directions(s));
         L.circleMarker([s.y, s.x], free ? { radius: 8, color: "#fff", weight: 2, fillColor: colour, fillOpacity: 1 }
-          : { radius: s.c === "check" ? 8 : 6, color: r.f ? colour : ink, weight: 2, fillColor: "#fff", fillOpacity: s.c === "check" ? .9 : 0, dashArray: s.c === "check" ? "4 3" : null })
+          : { radius: s.c === "check" ? 8 : 6, color: r.sees ? colour : ink, weight: 2, fillColor: "#fff", fillOpacity: s.c === "check" ? .9 : 0, dashArray: s.c === "check" ? "4 3" : null })
           .bindPopup(pop, { minWidth: 220, maxWidth: 280 }).addTo(layer);
         pts.push([s.y, s.x]);
       });
