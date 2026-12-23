@@ -39,7 +39,7 @@ Every view is saved in the address (?area=galway-city&beds=2&compare=cork,leitri
 Check a change with scripts/rent_test.js. Design: docs/redesign/DESIGN-SYSTEM.md, "Rent". .rr-js = needs JavaScript.
 {%- endcomment -%}
 <style>
-.rr :is(.rr-changes, .rr-three b, .rr-finds b, output) { font-variant-numeric: tabular-nums; }
+.rr :is(.rr-changes, .rr-three b, .rr-finds b) { font-variant-numeric: tabular-nums; }
 .rr h2.rr-where { font: 600 1.0625rem/1.4 var(--font); letter-spacing: 0; margin: 0; }
 html:not(.js) .rr-js, .rr-failed .rr-js { display: none; }
 .rr-explore { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 5fr) auto; gap: 12px 16px; align-items: start; background: var(--card); border: 1px solid var(--line); padding: 16px 20px 20px; margin: 24px 0 32px; }
@@ -50,7 +50,7 @@ html:not(.js) .rr-js, .rr-failed .rr-js { display: none; }
 .rr-error { color: var(--bad); font-size: .875rem; margin: 6px 0 0; }
 .rr-money { position: relative; } .rr-money::before { content: "€"; position: absolute; left: 12px; top: 0; line-height: 48px; color: var(--muted); } .rr .rr-money input { padding-left: 28px; }
 .rr-explore .btn { margin-top: 29px; }
-.rr-combo { position: relative; } .rr #place { scroll-margin-top: calc(var(--header-h) + 40px); }
+.rr-combo { position: relative; } .rr .rr-combo input { scroll-margin-top: 20px; }
 .rr-list { position: absolute; z-index: 9; left: 0; right: 0; top: 100%; margin: 4px 0 0; padding: 0; list-style: none; max-height: min(24rem, 50vh); overflow-y: auto; background: var(--card); border: 1px solid var(--field); box-shadow: 0 12px 28px rgba(0, 0, 0, .18); }
 .rr-list ul { list-style: none; margin: 0; padding: 0; } .rr-list .g, .rr-list .m { padding: 10px 14px 4px; font-size: .8125rem; font-weight: 600; color: var(--muted); }
 .rr-list .o { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding: 11px 14px; min-height: 44px; cursor: pointer; } .rr-list .o span { color: var(--muted); font-size: .875rem; }
@@ -109,7 +109,7 @@ html:not(.js) .rr-js, .rr-failed .rr-js { display: none; }
   <p class="lead">Official average rents for every county, town and Dublin neighbourhood.</p>
   <form class="rr-explore rr-js" id="rentPick">
     <div class="rr-find"><label for="place">County, town or area</label>
-      <div class="rr-combo"><input type="text" id="place" role="combobox" aria-expanded="false" aria-controls="placeList" aria-autocomplete="list" aria-describedby="placeError" autocomplete="off" spellcheck="false" placeholder="Loading places" disabled><div class="rr-list" id="placeList" role="listbox" aria-label="Places" hidden></div></div>
+      <div class="rr-combo"><input type="text" id="place" role="combobox" aria-expanded="false" aria-controls="placeList" aria-autocomplete="list" aria-describedby="placeError" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Loading places" disabled><div class="rr-list" id="placeList" role="listbox" aria-label="Places" hidden></div></div>
       <p class="rr-error" id="placeError" hidden></p>
       <details class="rr-browse"><summary>Browse by county</summary><div class="rr-two">
         <div><label for="county">County</label><select id="county"></select></div>
@@ -152,7 +152,7 @@ html:not(.js) .rr-js, .rr-failed .rr-js { display: none; }
     <div><label for="myPay">Your take-home pay a month, after tax</label><div class="rr-money"><input type="text" id="myPay" inputmode="numeric" placeholder="e.g. 2,800" autocomplete="off" aria-describedby="payError payHint"></div>
       <p class="rr-error" id="payError" hidden></p><p class="small" id="payHint" style="margin:6px 0 0">Stays on your device: never sent anywhere or saved in the page link.</p></div>
     <fieldset id="people"><legend>People sharing the rent equally</legend><div class="rr-seg"><label><input type="radio" name="people" value="1" checked><span>1</span></label><label><input type="radio" name="people" value="2"><span>2</span></label><label><input type="radio" name="people" value="3"><span>3</span></label><label><input type="radio" name="people" value="4"><span>4</span></label></div></fieldset>
-    <div><label for="limit">Most I want to spend on rent: <output id="limitOut" for="limit">30%</output> of pay</label><input type="range" id="limit" min="20" max="50" step="1" value="30" aria-describedby="limitHint"><p class="small" id="limitHint" style="margin:0">30% is a common budgeting rule of thumb, not an official limit.</p></div>
+    <div><label for="limit">Most I want to spend on rent: <span id="limitOut">30%</span> of pay</label><input type="range" id="limit" min="20" max="50" step="1" value="30" aria-describedby="limitHint"><p class="small" id="limitHint" style="margin:0">30% is a common budgeting rule of thumb, not an official limit.</p></div>
   </div>
   <div><p class="rr-tag" id="paySource" style="margin:0 0 10px"></p><p id="affordText"></p>
     <div id="affordMeter"><div class="rr-split" aria-hidden="true"><div><span id="barRent"></span><span id="barLeft"></span></div><i id="barMark"></i><em id="barLimit"></em></div>
@@ -196,7 +196,7 @@ html:not(.js) .rr-js, .rr-failed .rr-js { display: none; }
     <li><strong>The middle county</strong> (median) is {{ R.median_eur }} a month.</li>
   </ul>
   <div class="rr-js" style="max-width:20rem"><label for="countyFind">Find a county</label><input type="text" id="countyFind" autocomplete="off" spellcheck="false"></div>
-  <div class="rr-scroll"><table class="rent-sort" data-sortable>
+  <div class="rr-scroll"><table class="rent-sort" data-sortable aria-labelledby="counties-title">
     <thead><tr><th scope="col"><button type="button">County</button></th><th scope="col" class="r" aria-sort="descending"><button type="button">Average rent</button></th><th scope="col" class="r"><button type="button">Change on a year</button></th><th scope="col" class="r"><button type="button">Share of pay</button></th></tr></thead>
     <tbody>{% for c in R.counties %}
       <tr><td data-v="{{ c.name }}"><a href="{{ '/rent/' | append: c.id | append: '/' | relative_url }}">{{ c.name }}</a></td><td class="r" data-v="{{ c.rent }}"><i class="bar" style="width:{{ c.rent | times: 160 | divided_by: top.rent }}px"></i>{{ c.rent_eur }}</td><td class="r" data-v="{{ c.change_pct | default: -999 }}">{% if c.change_pct == nil %}–{% elsif c.change_pct >= 0 %}+{{ c.change_pct }}%{% else %}−{{ c.change_pct | abs }}%{% endif %}</td><td class="r" data-v="{{ c.share_pct }}">{{ c.share_pct }}%</td></tr>{% endfor %}
@@ -212,7 +212,7 @@ html:not(.js) .rr-js, .rr-failed .rr-js { display: none; }
   <p class="small">Data updated: <time datetime="{{ R.data_updated_iso }}">{{ R.data_updated }}</time> · latest figures: {{ R.latest_label }} · Source: RTB via CSO (<a href="https://data.cso.ie/table/RIH02">RIH02</a>), earnings CSO (<a href="https://data.cso.ie/table/DEA05">DEA05</a>) · Licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
   <h3>Which averages are these?</h3>
   <p>Two official averages appear on this page. Both come from new tenancies registered with the Residential Tenancies Board (RTB), but they are worked out differently, so don't compare one with the other.</p>
-  <div class="rr-scroll"><table style="max-width:56rem">
+  <div class="rr-scroll"><table style="max-width:56rem" aria-label="The two official averages">
     <thead><tr><th scope="col"></th><th scope="col">County and town rents</th><th scope="col">Average rent in Ireland</th></tr></thead>
     <tbody>
       <tr><th scope="row">What it is</th><td>Plain average of the rents registered</td><td>Average adjusted for the mix of homes let (“standardised”)</td></tr>
