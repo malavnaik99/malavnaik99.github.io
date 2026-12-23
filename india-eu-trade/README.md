@@ -49,7 +49,7 @@ Official places to watch:
   - `needs`: `buyer`, `supplier`, `agent`, `distributor`, `fair`, `market`.
   - `cost`: `free` (only if the source itself says it's free), `browse` (free to look through, no sign-up), `membership`, `paid`, or `check` (price not published).
   - `steps`: 1 to 4 short "how to use it" steps, using the names of the buttons and menus the site really has.
-  - `verified_on`: today's date. For a trade fair, `starts` and `ends` (`2027-01-12`) only if the fair's own site publishes the dates. Once `ends` has passed, the date stops showing and the weekly issue asks for the next edition.
+  - `verified_on`: today's date. For a trade fair, `starts` and `ends` (`2027-01-12`) only if the fair's own site publishes the dates. Once `ends` has passed, the date stops showing by itself, and the next re-check of the partner places asks for the new dates.
 - Only add official or well-established sources, and only facts you read on their own site. The page links out; it never copies contact lists.
 
 ## The rule for duty figures

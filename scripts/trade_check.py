@@ -40,7 +40,7 @@ def https(v):
 def check(d, today=None):
     """Return (errors, stale): errors stop the deploy, stale records only go in the weekly issue."""
     today = today or datetime.date.today()
-    errors, stale, due = [], [], {}
+    errors, stale, due, ended = [], [], {}, []
     limits = d["status"].get("recheck_days", {})
     if set(limits) != set(KINDS) or not all(isinstance(v, int) and v > REMIND_DAYS for v in limits.values()):
         errors.append(f"status.json › recheck_days: give a number of days (over {REMIND_DAYS}) for each of {sorted(KINDS)}")
@@ -178,7 +178,7 @@ def check(d, today=None):
             if not (DATE.match(str(s.get("starts"))) and DATE.match(str(s.get("ends"))) and s["starts"] <= s["ends"]):
                 errors.append(f"{w}: starts and ends must both be dates like 2027-01-12, in that order")
             elif datetime.date.fromisoformat(s["ends"]) < today:
-                stale.append(f"{w}: this fair ended on {s['ends']} (its date no longer shows). Put in the next edition's starts and ends from its own site")
+                ended.append(s["id"])  # its date has stopped showing by itself: it can wait for the next look at the sources
         dated(w, s, "sources")
     for r in src.get("roles", []):
         if r.get("id") not in ROLES:
@@ -197,7 +197,8 @@ def check(d, today=None):
     for kind, dates in due.items():
         note = datetime.date.fromisoformat(min(dates)) + datetime.timedelta(limits[kind] + 1)
         stale.append(f"**{KINDS[kind][0].upper() + KINDS[kind][1:]}**: {len(dates)} record(s), the oldest last checked on {min(dates)}. "
-                     f"The page starts showing \"may be out of date\" on them from {note}. Tell Claude: \"Re-check the India–EU guide: {KINDS[kind]}.\"")
+                     f"The page starts showing \"may be out of date\" on them from {note}. Tell Claude: \"Re-check the India–EU guide: {KINDS[kind]}.\""
+                     + (f" These fairs have ended, so look for the next edition's dates on their own sites: {', '.join(ended)}." if kind == "sources" and ended else ""))
 
     # Every change to a published fact gets a dated line in changes.json, so none happens silently.
     log, now = d["changes"].get("entries", []), facts_fingerprint(d)
@@ -382,14 +383,11 @@ def self_test():
     t = json.loads(json.dumps(good))
     wine = next(r for c in t["sectors"]["cards"] for r in c["rates"] if r["label"].startswith("Wine"))
     car = next(r for c in t["sectors"]["cards"] for r in c["rates"] if "quota" in r["duty_after"])
-    fair = next(x for x in t["sources"]["sources"] if x.get("ends"))
     del wine["year1"], car["limit"]
-    fair["starts"], fair["ends"] = "2026-01-10", "2026-01-12"
     t["status"]["milestones"][0]["date"] = "2099-01-01"
-    e2, stale2 = check(t)
+    e2, _ = check(t)
     for want in ("later than day one", "mentions a quota", "future date"):
         assert any(want in x for x in e2), f"self-test: the check missed '{want}'"
-    assert any("this fair ended" in x for x in stale2), "self-test: a past trade fair was missed"
     assert any("2020-01-01" in x and "places to find partners" in x for x in stale), "self-test: an old record wasn't put up for a re-check"
     # Re-checks: nothing is due today; each kind comes up on its own date, two weeks before the page shows its note.
     fresh = json.loads(json.dumps(good))
@@ -403,6 +401,10 @@ def self_test():
     due = lambda days: sum("record(s)" in x for x in check(fresh, day0 + datetime.timedelta(days))[1])
     first = sorted(v - REMIND_DAYS for v in good["status"]["recheck_days"].values())
     assert [due(first[0])] + [due(x + 1) for x in first] == [0, 1, 2, 3, 4], "self-test: re-checks aren't spread out as planned"
+    fair = next(x for x in fresh["sources"]["sources"] if x.get("ends"))
+    fair["starts"], fair["ends"] = "2026-01-10", "2026-01-12"
+    late = check(fresh, day0 + datetime.timedelta(good["status"]["recheck_days"]["sources"]))[1]
+    assert due(1) == 0 and any(fair["id"] in x and "have ended" in x for x in late), "self-test: a past trade fair should wait for the sources' re-check, and be named there"
     # A changed fact must be logged; a changed wording needn't be.
     t = json.loads(json.dumps(good))
     t["sectors"]["cards"][1]["summary"] += " More words."
