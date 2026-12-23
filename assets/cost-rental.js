@@ -112,13 +112,13 @@ function icsFor(e) {
 
 // A scheme's status in the visitor's browser, so a deadline flips on time between site rebuilds. The same rules as
 // status() in scripts/cost_rental.py; opens/closes are exact moments (ms) that the build worked out in Irish time.
-// until: the closing time or, when the official page gives none, a week after the last check.
+// until: when "accepting" stops being supported (review_at() there): the closing time, or sooner when the last check gets too old.
 var STATUS = { accepting_applications: "Accepting applications", opening_soon: "Opening soon", closed: "Closed", fully_allocated: "Fully allocated",
   verification_required: "Verification required", temporarily_unavailable: "Temporarily unavailable" };
 function schemeStatus(opens, closes, fixed, now, until) {
   if (fixed) return fixed === "verification_required" && closes && now > closes ? "closed" : fixed;
   if (opens && now < opens) return "opening_soon";
-  return now <= until ? "accepting_applications" : closes ? "closed" : "verification_required";
+  return closes && now > closes ? "closed" : now <= until ? "accepting_applications" : "verification_required";
 }
 
 function timeLeft(ms) {  // "2 days, 3 hours" · "3 hours, 5 minutes" · "25 minutes"
@@ -206,6 +206,11 @@ if (typeof module !== "undefined" && process.argv.indexOf("--test") > -1) {
   assert.ok(ics.indexOf("SUMMARY:Cost Rental applications close: Elm Court\\, Phase 2") > -1);
   assert.ok(ics.split("\r\n").every(function (l) { return Buffer.byteLength(l) <= 75; }));
   assert.ok(/^BEGIN:VCALENDAR\r\n[\s\S]*END:VCALENDAR\r\n$/.test(ics) && (ics.match(/BEGIN:VALARM/g) || []).length === 2);
+  // scheme status: the examples shared with scripts/cost_rental.py, so both always agree
+  require("../scripts/cost_rental_cases.json").forEach(function (c) {
+    var b = c.browser;
+    assert.strictEqual(schemeStatus(b[0], b[1], b[2], b[3], b[4]), c.status, c.name);
+  });
   // scheme status and countdown
   assert.strictEqual(schemeStatus(0, t0, "", t0, t0), "accepting_applications");                // "until 5pm" includes 5pm itself
   assert.strictEqual(schemeStatus(0, t0, "", t0 + 1, t0), "closed");

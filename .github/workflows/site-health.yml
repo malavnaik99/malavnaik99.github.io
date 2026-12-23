@@ -47,7 +47,7 @@ jobs:
           # leapcard.ie (a cookie test) and Revenue's ros.ie sign-in page answer robots with endless redirects, but open
           # fine in a browser; check them by hand when you re-check /living-in-ireland/first-30-days/ (see MAINTENANCE.md).
           # newstarterhomes.ie cuts this link checker off (connection reset) but lets the Cost Rental watcher in: the
-          # watcher reads its listing pages 3 times a day and opens an issue if it can't for 2 days (cost-rental.yml).
+          # watcher reads its listing pages several times a day and opens an issue if it can't for 2 days (cost-rental.yml).
           args: >-
             --no-progress --max-retries 3 --timeout 30 --max-concurrency 8
             --accept 200..=299,403,429,502,503,504,999
