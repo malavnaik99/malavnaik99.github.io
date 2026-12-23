@@ -17,9 +17,9 @@ DATA = ROOT / "_data/india_eu_trade"
 REMIND_DAYS = 14  # the issue asks this long before the page's own "may be out of date" note appears
 KINDS = {"status": "the deal's status and key numbers", "sources": "places to find partners and trade fairs",
          "in-eu": "duties and rules for Indian goods going into the EU", "eu-in": "duties and rules for EU goods going into India"}
-# Official sites that refuse automated visits (seen 23 Dec 2026). Their refusals are written in the run log but open no issue:
+# Official sites that refuse automated visits, the last two only from GitHub's servers (seen 23 Dec 2026). Their refusals are written in the run log but open no issue:
 # a person reads these pages when their facts come up for a re-check. A page that is gone (404) is still reported.
-ROBOT_BLOCKERS = ("www.consilium.europa.eu", "pib.gov.in", "commerce.gov.in")
+ROBOT_BLOCKERS = ("www.consilium.europa.eu", "pib.gov.in", "commerce.gov.in", "dgft.gov.in", "gjepc.org")
 ISSUE_TITLE = "India–EU trade guide: needs checking"
 UA = {"User-Agent": "Mozilla/5.0 (compatible; malavnaik.com link check; +https://malavnaik.com/india-eu-trade/)"}
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")

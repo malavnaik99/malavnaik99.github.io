@@ -83,7 +83,7 @@ The issue updates itself each week and closes itself when everything passes. Whe
 
 **The pages it watches** are listed under `watch` in `status.json`: the Commission's Q&A, its India page (with its latest news), the agreement's text (also when a document is replaced), the main factsheet, the chapter memo and the steel page.
 
-**What it can't see.** The Council's website, India's Press Information Bureau (PIB) and India's Commerce Department refuse robots. Their refusals are only noted (`ROBOT_BLOCKERS` in `scripts/trade_check.py`), so news that appears only there isn't noticed. A person reads those pages when their facts come up in part 5. India's own approval would most likely be announced on [PIB](https://www.pib.gov.in/) first.
+**What it can't see.** The Council's website, India's Press Information Bureau (PIB), Commerce Department and DGFT, and the gem council (GJEPC) refuse robots. Their refusals are only noted (`ROBOT_BLOCKERS` in `scripts/trade_check.py`), so news that appears only there isn't noticed. A person reads those pages when their facts come up in part 5. India's own approval would most likely be announced on [PIB](https://www.pib.gov.in/) first.
 
 **How long facts stay trusted** (`recheck_days` in `status.json`): the deal's status 90 days, places and fairs 120, duties and rules for Indian goods 150, for EU goods 180. The numbers differ so the work comes in small batches. The issue asks 14 days before the page starts showing "May be out of date".
 
