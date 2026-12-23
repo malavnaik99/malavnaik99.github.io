@@ -8,7 +8,7 @@ description: "Privacy notice for malavnaik.com: no cookies, no accounts and no f
 # Privacy
 
 <p class="lead">This site has no accounts, no sign-up forms and no cookies. The tools run in your browser, and what you type into them never leaves your device.</p>
-<p class="small muted">Updated 8 December 2026 · Run by {{ site.data.identity.name | default: "Malav Naik" }}, Dublin, Ireland · <a href="mailto:{{ site.data.identity.email }}">{{ site.data.identity.email }}</a></p>
+<p class="small muted">Updated 23 December 2026 · Run by {{ site.data.identity.name | default: "Malav Naik" }}, Dublin, Ireland · <a href="mailto:{{ site.data.identity.email }}">{{ site.data.identity.email }}</a></p>
 
 ## Visit counting
 
@@ -18,7 +18,7 @@ The site counts visits with [GoatCounter](https://www.goatcounter.com/), which u
 
 - **Cost Rental eligibility checker, rent calculators:** the sums happen in your browser. Your income, household details and answers are not sent to this site or anyone else.
 - **What the Cost Rental pages keep in your browser:** the checker remembers your answers in your own browser's storage, so they're still there when you come back, and the scheme list reads them there to mark which schemes fit you. Your apply-checklist ticks are kept the same way. "Clear my answers" or "Forget my answers" deletes them; so does clearing this site's data in your browser. "Copy link to this result" makes a link with your answers after "#", for you to keep or share. Browsers never send that part of a link to a website, and when the link is opened the page reads the answers and removes them from the address straight away. Anyone you send the link to can see those answers.
-- **Free parking map, "near me":** your location is used only after you tap the button and only inside your browser, to sort the list. It is never sent or stored. The map itself works without it.
+- **Free parking map, "near me":** your location is used only after you tap the button and only inside your browser, to sort the list. Your exact position is never sent or stored, and the finder works without it. If you also open the map, its pictures come from OpenStreetMap, which then sees your IP address and the area shown, so roughly where you are looking.
 
 ## Alerts
 

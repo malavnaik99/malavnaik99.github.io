@@ -63,11 +63,11 @@ CATEGORIES = {  # code: what the map calls it
     "permit": "Permit holders only",
     "park-ride": "Park & Ride",
 }
-# Names that suggest a car park isn't for the general public. It only ever lowers a claim: recorded public access wins.
+# Names that suggest a car park isn't for the general public. They only add a warning beside the label, never a claim.
 NOT_PUBLIC_NAME = re.compile(
     r"\b(tesco|lidl|aldi|supervalu|eurospar|dunnes|centra|spar|mace|woodie'?s|hardware|shopping|retail|business park|shops?|"
     r"hotel|inn|bar|pub|b&b|restaurant|golf|gaa|clubs?|gym|tennis|stadium|leisure centre|sports centre|staff|offices?|"
-    r"schools?|college|campus|scoil|hospital|clinic|mortuary|health centre|garda|apartments?|residents?|customers?|patrons?)\b", re.I)
+    r"schools?|college|campus|scoil|hospital|clinic|mortuary|health centre|nursing home|rfc|omniplex|mcdonald'?s|costa|undertakers|garda|apartments?|residents?|customers?|patrons?)\b", re.I)
 COACHES = re.compile(r"\b(coach|bus|truck|lorry|hgv)(es|s)?\b( (and|&) \w+)?( car)? park(ing)?\b", re.I)
 SCENIC_M = 400   # a viewpoint or beach this close (straight line, about a 5-minute walk) makes a free car park scenic
 FREE_KINDS = ("free", "free-limited", "check")  # what the sunrise and sunset lists use
@@ -122,7 +122,7 @@ def stay_text(v):
     if v in ("", "no", "none", "unlimited"):
         return None
     m = re.fullmatch(r"(\d+(?:\.\d+)?|one|two|three|four) ?(h|hrs?|hours?|m|mins?|minutes?|days?)?", v)
-    if not m:
+    if not m or not re.search(r"[1-9a-z]", m[1]):  # unreadable, or a limit of zero
         return recorded_as(v)
     n = float(NUMBER_WORDS.get(m[1], m[1]) if m[1] in NUMBER_WORDS else m[1])
     unit = "day" if (m[2] or "").startswith("d") else "hour" if (m[2] or "").startswith("h") else "minute"
@@ -301,8 +301,8 @@ def spot(el):
              "e": (el.get("timestamp") or "")[:7],  # the month somebody last edited it, which isn't the same as checked it
              "w": t.get("capacity:disabled") if t.get("capacity:disabled") not in (None, "no", "0", "unknown") else None}
     r.update({k: str(v)[:140] for k, v in extra.items() if v})
-    if cat == "check" and NOT_PUBLIC_NAME.search(t.get("name") or ""):
-        r["q"] = 1  # the name suggests customers or staff
+    if cat in FREE_KINDS and NOT_PUBLIC_NAME.search(t.get("name") or ""):
+        r["q"] = 1  # the name suggests customers or staff, whatever was recorded
     if cat == "conditional" and who(t) is None:
         r["u"] = 1  # nobody recorded who may park
     return r
@@ -614,6 +614,7 @@ def self_test():
     assert hours_text("Mo-We 07:00-19:00; Th,Fr 07:00-21:00; Su,PH off") == "Mon to Wed, 07:00 to 19:00; Thu, Fri, 07:00 to 21:00; Sun, public holidays, closed"
     assert hours_text("Apr-Sep 07:00-21:00; Dec 25 off") == "Apr to Sep, 07:00 to 21:00; Dec 25, closed" and hours_text("09:00-sunset") == "09:00 to sunset"
     assert [stay_text(v) for v in ("120", "Two hours", "90 minutes", "1 day", "no", "unlimited")] == ["2 hours", "2 hours", "1.5 hours", "1 day", None, None]
+    assert "check the sign" in stay_text("0") and stay_text("10") == "10 minutes"
     assert stay_text("load-unload") == "recorded as \u201cload-unload\u201d, check the sign"
     assert condition_text("(Mo-Sa 10:00-18:00 AND stay > 1 hour)") == "Mon to Sat, 10:00 to 18:00, for stays over 1 hour"
     # records
@@ -626,7 +627,8 @@ def self_test():
     at = {"type": "node", "id": 3, "lat": 53.3, "lon": -6.2}
     assert spot({**at, "tags": {"fee": "no", "name": "Ferrycarrig Hotel Car Park"}})["q"] == 1                # may be for customers
     assert "q" not in spot({**at, "tags": {"fee": "no", "name": "Barrack Street Car Park"}})
-    assert "q" not in spot({**at, "tags": {"fee": "no", "access": "yes", "name": "Leisure Centre Car Park"}})  # public access recorded
+    tesco = spot({**at, "tags": {"fee": "no", "access": "yes", "name": "Tesco Car Park"}})
+    assert tesco["c"] == "free" and tesco["q"] == 1                          # recorded as public, but still worth a warning
     assert clean_name("Tesco Car Park") == "Tesco Car Park"
     # council records: points, and areas reduced to their middle
     assert centre({"type": "Point", "coordinates": [-6.26, 53.35]}) == [-6.26, 53.35]
