@@ -15,7 +15,7 @@ UA = {"User-Agent": "Mozilla/5.0 (compatible; malavnaik-site-health/1.0; +https:
 MAINT = "https://github.com/malavnaik99/malavnaik99.github.io/blob/main/MAINTENANCE.md"
 # Public government data that lists the client as one employer among many; Malav chose to keep it (5 Nov 2026).
 # employers.json is built in each deploy and is not in the repo; he allowed the name there, and nowhere else, on 23 Dec 2026.
-CLIENT_SCAN_SKIP = {"data/permits/employers.json", "permits-issued-to-companies-2025.xlsx"}
+CLIENT_SCAN_SKIP = {"data/permits/employers.json"}
 # Fingerprints (SHA-256) of the employer's client's names, so this file never contains the names themselves.
 CLIENT_HASH_ANY_CASE = {
     "3d59f7548e1af2151b64135003ce63c0a484c26b9b8b166a7b1c1805ec34b00a",
