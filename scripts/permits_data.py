@@ -376,4 +376,4 @@ if __name__ == "__main__":
         try:
             employer_file() if "--employers" in sys.argv else main()
         except (ValueError, KeyError, StopIteration) as e:
-            sys.exit(f"DATA NOT REBUILT (the last good files are unchanged): {e!r}")
+            sys.exit(f"DATA NOT REBUILT (the last good files are unchanged): {e if isinstance(e, ValueError) else repr(e)}")
