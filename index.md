@@ -8,7 +8,7 @@ description: "Malav Naik, Data & GenAI Engineer in Dublin, Ireland: tested data 
 ---
 {%- comment -%}
   Home page (Phase 2, Dec 2026; why each section is where it is: docs/redesign/HOME-PAGE.md). Order: hero with the threshold
-  field → measured results → three main projects → three more → method → career → Labs → writing → own products → contact.
+  field → measured results → three main projects → three more → method → career → Labs → apps and games → writing → own products → contact.
   The bigger graphics are in _includes/home/; their numbers come from data files, so nothing here is typed twice.
   Keep: `<b>N</b> <span class="k">automatic data tests` (read by scripts/site_health.py), the ids #work #live-map
   #journey #toolkit (linked from elsewhere), and data-sky-root around the bike map (assets/islands/hero-map.js, sky.js).
@@ -150,6 +150,27 @@ description: "Malav Naik, Data & GenAI Engineer in Dublin, Ireland: tested data 
     <p class="hm-actions"><a class="btn btn-accent" href="{{ '/labs/rsa/' | relative_url }}">Play BREAK RSA</a> <a class="hm-plain" href="{{ '/labs/' | relative_url }}">All of Labs</a></p>
     <p class="hm-note">Labs also has a hands-on demo for each of the three main projects.</p>
   </div>
+</section>
+
+{%- comment -%} Android apps and games: words, pictures and Play links come from the same _projects/*.md files as /work/ (category: apps).
+  utm_medium=home in the Play link tells these installs apart from the Work page's. data-goatcounter-click: cookie-free click count. {%- endcomment %}
+{%- assign apps = site.projects | where: "category", "apps" | sort: "order" %}
+<section class="hm-sec hm-paper hm-apps" aria-labelledby="apps-title">
+  <div class="hm-apps-head">
+    <h2 id="apps-title">Beyond the data.</h2>
+    <div><p class="hm-apps-sub">Things I've built for people to play, explore and use.</p><p>Alongside my engineering work, I co-create mobile apps and games that solve everyday problems and make technology enjoyable.</p></div>
+  </div>
+  <ul>
+    {%- for p in apps %}{% assign slug = p.url | split: "/" | last %}{% assign name = p.title | split: ":" | first %}{% assign shot = p.screenshots | first %}
+    <li>
+      <div class="hm-shot"><img src="{{ shot.src | relative_url }}" alt="{{ shot.alt | escape }}" width="{{ shot.width }}" height="{{ shot.height }}" loading="lazy" decoding="async"></div>
+      <h3><img src="{{ p.icon | relative_url }}" alt="" width="40" height="40" loading="lazy" decoding="async">{{ name | escape }}</h3>
+      <p>{{ p.oneline }}</p>
+      <a href="{{ p.try_url | replace: 'utm_medium%3Dwork', 'utm_medium%3Dhome' | escape }}" data-goatcounter-click="home-app-{{ slug }}" data-goatcounter-title="Home page: {{ name | escape }} on Google Play">Get it on Google Play<span class="sr-only">: {{ name | escape }}</span></a>
+    </li>
+    {%- endfor %}
+  </ul>
+  <p class="hm-actions"><a class="btn" href="{{ '/work/' | relative_url }}?type=apps" data-goatcounter-click="home-apps-all" data-goatcounter-title="Home page: Explore all apps &amp; games">Explore all apps &amp; games <span aria-hidden="true">→</span></a></p>
 </section>
 
 {%- comment -%} The newest post from each of three series, so this never needs choosing by hand. {%- endcomment %}

@@ -122,6 +122,11 @@ const contrast = (a, b) => {
       const [url, id] = h.split("#"), res = await fetch(url), html = await res.text();
       check(res.ok && (!id || html.includes(`id="${id}"`)), `home page link works: ${h}`);
     }
+    // Apps and games: four cards, each a Google Play link marked as coming from the home page, and the button opens the Work page on its apps.
+    const plays = await pg.$$eval(".hm-apps li a", (a) => a.map((x) => x.href));
+    check(plays.length === 4 && new Set(plays).size === 4 && plays.every((h) => /^https:\/\/play\.google\.com\/store\/apps\/details\?id=[\w.]+&referrer=.*utm_medium%3Dhome/.test(h)), `apps section: four Google Play links (${plays.length})`);
+    await pg.click(".hm-apps .btn"); await pg.waitForSelector("[data-type-filter=apps][aria-pressed=true]");
+    check(await pg.locator(".wk-apps li:visible").count() === 4 && await pg.locator(".wk-main:visible").count() === 0, "apps section: the button opens the Work page showing only apps and games");
     // The map's files wait until the visitor is near it; the footer leaves contact details to the section above it, here only.
     const early = []; const p3 = await c.newPage(); p3.on("request", (r) => { if (/hero-map|sky|outlines|api\.github/.test(r.url())) early.push(r.url()); });
     await p3.goto(BASE + "/"); await p3.waitForTimeout(3500);

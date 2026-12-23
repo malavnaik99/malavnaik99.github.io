@@ -1953,14 +1953,29 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, summary:focus-visible
 .hm-labs > img { display: block; width: 100%; height: 100%; min-height: 460px; object-fit: cover; object-position: 28% 50%; }
 .hm-labs .hm-copy { padding: clamp(48px, 6vw, 88px) var(--hm-side) clamp(48px, 6vw, 88px) clamp(24px, 4vw, 64px); }
 
-/* 8. Writing */
+/* 8. Apps and games. Pictures are the small Play listing screenshots (narrowest 132px), so they show at 132px and are never stretched. */
+.hm-apps-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 20px 72px; align-items: end; margin-bottom: clamp(32px, 4vw, 48px); }
+.hm-apps-head p { max-width: 32rem; color: var(--sub); } .hm-page .hm-apps-sub { margin-bottom: 10px; font: 400 var(--step-2)/1.2 var(--font-serif); color: var(--text); text-wrap: balance; }
+.hm-apps ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-6) var(--space-5); }
+.hm-apps li { position: relative; display: flex; flex-direction: column; }
+.hm-shot { height: 264px; padding-top: 28px; overflow: hidden; background: var(--card); border: 1px solid var(--line); transition: border-color var(--dur) var(--ease); }
+.hm-shot img { display: block; width: 132px; height: 244px; margin: 0 auto; border-radius: 9px 9px 0 0; /* hides the white corners in the listing pictures */ object-fit: cover; object-position: top; transition: transform .3s var(--ease); }
+.hm-apps h3 { display: flex; align-items: center; gap: 12px; margin: 18px 0 8px; font-size: 1.75rem; } .hm-apps h3 img { flex: none; }
+.hm-apps li p { margin-bottom: 6px; font-size: .95rem; line-height: 1.55; color: var(--sub); }
+.hm-apps li a { display: inline-flex; align-items: center; align-self: start; min-height: var(--tap); margin-top: auto; font-size: .95rem; font-weight: 500; }
+.hm-apps li a::after { content: ""; position: absolute; inset: 0; } /* the whole card is the link */
+.hm-apps li a:focus-visible { outline: 0; } .hm-apps li a:focus-visible::after { outline: var(--focus); outline-offset: 6px; }
+@media (hover: hover) { .hm-apps li:hover .hm-shot { border-color: var(--line-strong); } .hm-apps li:hover .hm-shot img { transform: translateY(-6px); } .hm-apps li:hover a { text-decoration-thickness: 2px; } }
+.hm-page .hm-apps .hm-actions { margin-top: clamp(32px, 4vw, 48px); }
+
+/* 9. Writing */
 .hm-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 36px; }
 .hm-articles { display: grid; grid-template-columns: 6fr 3fr 3fr; border-top: 3px solid var(--text); }
 .hm-articles article { min-width: 0; padding: 22px 32px 8px 0; } .hm-articles article + article { padding-left: 32px; border-left: 1px solid var(--line); }
 .hm-articles h3 { margin: 10px 0 12px; font-size: 1.6rem; } .hm-articles article:first-child h3 { font-size: clamp(2.1rem, 3.6vw, 3.25rem); }
 .hm-articles time { white-space: nowrap; } .hm-articles article > p:last-child { font-size: .95rem; color: var(--sub); }
 
-/* 9. Own products, laid out like "Three more": Ireland Guides in the site's look, India–EU Trade in its own navy */
+/* 10. Own products, laid out like "Three more": Ireland Guides in the site's look, India–EU Trade in its own navy */
 .hm-tools { padding-top: 0; }
 .hm-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .hm-cards article { padding: 26px 28px; } .hm-cards h3 { font-size: 1.75rem; } .hm-page .hm-cards p { margin-top: 10px; font-size: .95rem; }
@@ -1969,7 +1984,7 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, summary:focus-visible
 .hm-trade > :not(img) { position: relative; } .hm-trade img { position: absolute; right: -14%; bottom: -14%; width: 84%; height: auto; opacity: .6; }
 .hm-page .hm-trade p { max-width: 15rem; color: #E8ECF2; } .hm-trade p a { display: inline-flex; align-items: center; min-height: var(--tap); color: inherit; }
 
-/* 10. Contact: the accent colour edge to edge, straight above the footer (which therefore leaves its own contact block out on this page) */
+/* 11. Contact: the accent colour edge to edge, straight above the footer (which therefore leaves its own contact block out on this page) */
 .hm-contact { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 36px 72px; align-items: end; padding-block: clamp(72px, 8vw, 112px); background: var(--accent); color: var(--on-accent); --focus: 3px solid var(--on-accent); }
 .hm-page .hm-contact h2 { font-size: clamp(2.9rem, 6.6vw, 6rem); line-height: .96; }
 .hm-contact > div { display: grid; gap: 18px; } .hm-contact p { font-size: 1.1rem; }
@@ -1997,6 +2012,7 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, summary:focus-visible
   .hm-method li { top: 0; } .hm-method li + li::before { display: none; }
   .hm-law .hm-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hm-labs > img { height: auto; min-height: 0; aspect-ratio: 16 / 9; }
+  .hm-apps-head { grid-template-columns: minmax(0, 1fr); } .hm-apps ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hm-articles article, .hm-articles article + article { padding: 20px 0; border-left: 0; } .hm-articles article + article { border-top: 1px solid var(--line); }
 }
 @media (max-width: 640px) {
@@ -2007,6 +2023,8 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, summary:focus-visible
   .hm-proof li { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 4px 16px; padding: 18px 0; } .hm-proof li + li { border-top: 1px solid var(--line); }
   .hm-proof b { font-size: 3.1rem; line-height: 1; } .hm-proof .k { align-self: center; } .hm-proof li > :not(b, .k) { grid-column: 1 / -1; }
   .hm-facts div { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 8px 0; }
+  .hm-apps ul { grid-template-columns: minmax(0, 1fr); } .hm-apps li { display: grid; grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 18px; }
+  .hm-shot { grid-row: 1 / 4; height: 178px; padding-top: 16px; } .hm-shot img { width: 88px; height: 168px; } .hm-apps h3 { margin-top: 0; font-size: 1.55rem; } .hm-apps li a { margin-top: 0; }
   .hm-groups { margin-inline: calc(-1 * var(--pad)); } .hm-groups li { grid-template-columns: 104px minmax(0, 1fr) 46px; min-height: 30px; font-size: .82rem; }
   .hm-flow { grid-template-columns: minmax(0, 1fr); row-gap: 0; border-left: 2px solid var(--accent); } .hm-flow li { padding: 0 0 14px 22px; border-top: 0; } .hm-flow li:last-child { padding-bottom: 0; } .hm-flow li::before { left: -7px; top: 6px; }
   .hm-law-head { margin-bottom: 28px; } .hm-law-body { margin-top: 28px; }
