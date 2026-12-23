@@ -12,7 +12,7 @@ import csv, datetime, hashlib, html, json, os, pathlib, re, sys, urllib.error, u
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://malavnaik.com"
 UA = {"User-Agent": "Mozilla/5.0 (compatible; malavnaik-site-health/1.0; +https://malavnaik.com)"}
-MAINT = "https://github.com/malavnaik99/malavnaik99.github.io/blob/main/MAINTENANCE.md"
+MAINT = f"https://github.com/{os.environ.get('GITHUB_REPOSITORY', 'malavnaik99/malavnaik99.github.io')}/blob/main/MAINTENANCE.md"
 # Public government data that lists the client as one employer among many; Malav chose to keep it (5 Nov 2026).
 # employers.json is built in each deploy and is not in the repo; he allowed the name there, and nowhere else, on 23 Dec 2026.
 CLIENT_SCAN_SKIP = {"data/permits/employers.json"}
@@ -340,6 +340,8 @@ def main(only=None):
     for name, fn, what, cause, fix in CHECKS:
         if only and name != only:
             continue
+        if name == "Broken links" and os.environ.get("GITHUB_EVENT_NAME") == "workflow_run":
+            continue  # after a publish the slow link check is left out (site-health.yml); an open issue about links stays open
         try:
             problems = fn()
         except Exception as e:  # a check that crashes counts as a failure, never a silent pass

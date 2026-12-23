@@ -33,6 +33,7 @@ jobs:
         run: echo "list=$(python3 scripts/site_health.py --print-pages)" >> "$GITHUB_OUTPUT"
 
       - name: Check every link on those pages (lychee)
+        if: github.event_name != 'workflow_run'  # weekly and by hand only: it takes most of the run's minutes
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8  # v2.9.0
         continue-on-error: true  # if the link checker can't even start, the next step still runs and reports it as an issue
         with:
