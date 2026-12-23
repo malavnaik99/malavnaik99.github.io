@@ -197,7 +197,7 @@ projects:
     checked: 2026-12-22
     metrics:
       permits: { value: "31,044", unit: permits, kind: dataset, definition: "Employment permits issued in Ireland in 2025." }
-      companies: { value: "8,330", unit: companies, kind: dataset, definition: "Companies that were issued at least one permit." }
+      companies: { value: "8,330", unit: employer names, kind: dataset, definition: "Names in the official employer list, each issued at least one permit. A group can appear under several names." }
       health: { value: "25.6%", unit: of permits, kind: dataset, definition: "Share that went to health and social work, the largest sector." }
       it: { value: "11.7%", unit: of permits, kind: dataset, definition: "Share that went to IT and communication. The first version guessed sectors from company names and wrongly showed 52.8% (and 22.2% for health).", also: ["52.8%", "22.2%"] }
 

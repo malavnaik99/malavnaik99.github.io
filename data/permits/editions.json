@@ -1,0 +1,756 @@
+[
+ {
+  "period": "2009-12",
+  "folder": "2009-12",
+  "page": "https://enterprise.gov.ie/en/Publications/Employment-Permit-Statistics-2009.html",
+  "published": "2009-12-31",
+  "saved": "2026-12-23",
+  "status": "saved",
+  "problems": [],
+  "files": [
+   {
+    "file": "permits-issued-by-nationality-2009.xls",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-issued-by-nationality-2009.xls",
+    "changed": "2015-06-18",
+    "bytes": 24576,
+    "sha256": "fcea2775fc8fd9d50900671924b8825ff7819fb33691c94158bef2965fcc7aa4"
+   },
+   {
+    "file": "permits-issued-by-sector-2009.xls",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-issued-by-sector-2009.xls",
+    "changed": "2015-06-18",
+    "bytes": 26112,
+    "sha256": "c1e9061daa22a061a2887a6c6945df86082eadd991d58c0c596679420ac8a39e"
+   },
+   {
+    "file": "permits-issued-by-county-2009.xls",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-issued-by-county-2009.xls",
+    "changed": "2015-06-18",
+    "bytes": 15872,
+    "sha256": "f5be7935fb1e5b272bbb3184596549ea11ec6f2cb3a43521a2974b3e0e6c0f8a"
+   },
+   {
+    "file": "companes-issued-with-permits-2009.xls",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/companes-issued-with-permits-2009.xls",
+    "changed": "2015-06-18",
+    "bytes": 393728,
+    "sha256": "68dbd696126e4e816d66d0d6d6bdbaf3ae3fb6fbfae755ea93a6932d2271f0ca"
+   }
+  ]
+ },
+ {
+  "period": "2010-12",
+  "folder": "2010-12",
+  "page": "https://enterprise.gov.ie/en/Publications/Employment-Permit-Statistics-2010.html",
+  "published": "2010-12-31",
+  "saved": "2026-12-23",
+  "status": "saved",
+  "problems": [],
+  "files": [
+   {
+    "file": "permits-issued-by-nationality-2010.xls",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-issued-by-nationality-2010.xls",
+    "changed": "2015-06-18",
+    "bytes": 23552,
+    "sha256": "60b7e8c4db183dc80393b4e91101ae679901b13d56e05e7751ec323e200d76a5"
+   },
+   {
+    "file": "permits-issued-by-sector-2010.xls",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-issued-by-sector-2010.xls",
+    "changed": "2015-06-18",
+    "bytes": 25600,
+    "sha256": "513e18ddda7e6fd6135ec3d372995e6d779dbce57bb6441fd944ddec9f01ddbf"
+   },
+   {
+    "file": "permits-issued-by-county-2010.xls",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-issued-by-county-2010.xls",
+    "changed": "2015-06-18",
+    "bytes": 17408,
+    "sha256": "a40d5a9142281499ab32d79ba4737c352a6bb767f3993ff8932cd1a891572c4e"
+   },
+   {
+    "file": "companies-issued-with-permits-2010.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/companies-issued-with-permits-2010.xlsx",
+    "changed": "2015-06-18",
+    "bytes": 106972,
+    "sha256": "e11e0fb0bc48a6b904c1ee8e7c8836734dddc2da0c96092ecd19ba102e5b3bf5"
+   }
+  ]
+ },
+ {
+  "period": "2011-12",
+  "folder": "2011-12",
+  "page": "https://enterprise.gov.ie/en/Publications/Employment-Permit-Statistics-2011.html",
+  "published": "2011-12-31",
+  "saved": "2026-12-23",
+  "status": "saved",
+  "problems": [],
+  "files": [
+   {
+    "file": "permits-issued-by-nationality-2011.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-issued-by-nationality-2011.xlsx",
+    "changed": "2015-06-18",
+    "bytes": 14657,
+    "sha256": "9222cee2faf7643850e4978ac3b80fec4e3f619386b90b3dcf7f7497dbbd469c"
+   },
+   {
+    "file": "permits-issued-by-sector-2011.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-issued-by-sector-2011.xlsx",
+    "changed": "2015-06-18",
+    "bytes": 15404,
+    "sha256": "60b49306956f832290573306331c61e178790b833cacf94358b35937eb8f46ca"
+   },
+   {
+    "file": "permits-issued-by-county-2011.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-issued-by-county-2011.xlsx",
+    "changed": "2015-06-18",
+    "bytes": 11385,
+    "sha256": "e890a5d6e1f302925c5183268793fbbf558f9da590eb40596ea33b881d3db53a"
+   },
+   {
+    "file": "companies-issued-with-permits-2011.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/companies-issued-with-permits-2011.xlsx",
+    "changed": "2015-06-18",
+    "bytes": 67446,
+    "sha256": "12a7ef5af8f29f85d45043e61cee14534de5bc60a3340f41964054d7c99dcbcc"
+   }
+  ]
+ },
+ {
+  "period": "2012-12",
+  "folder": "2012-12",
+  "page": "https://enterprise.gov.ie/en/Publications/Employment-Permit-Statistics-2012.html",
+  "published": "2012-12-31",
+  "saved": "2026-12-23",
+  "status": "saved",
+  "problems": [],
+  "files": [
+   {
+    "file": "permits-issued-by-nationality-2012.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-issued-by-nationality-2012.xlsx",
+    "changed": "2015-06-18",
+    "bytes": 12958,
+    "sha256": "e3febfaa93bc1de77a649d5f5ce3e6a1df5e0c9052e623602605a9cc250be023"
+   },
+   {
+    "file": "permits-issued-by-sector-2012.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-issued-by-sector-2012.xlsx",
+    "changed": "2015-06-18",
+    "bytes": 13941,
+    "sha256": "3d3451f1540a8c90081cb3bc629a2883d2c66f8de1b5b25d21115433e8d26303"
+   },
+   {
+    "file": "permits-issued-by-county-2012.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-issued-by-county-2012.xlsx",
+    "changed": "2015-06-18",
+    "bytes": 9899,
+    "sha256": "5674e818d0b4bc30dde3107a1dd91510e3486559c0a8ed8f29a8f52ae57a3eb3"
+   },
+   {
+    "file": "companies-issued-with-permits-2012.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/companies-issued-with-permits-2012.xlsx",
+    "changed": "2015-06-18",
+    "bytes": 60920,
+    "sha256": "a0fe39864c50252175a6c0a86339d1ea7592b11c2e5d1491055d0c053707254a"
+   }
+  ]
+ },
+ {
+  "period": "2013-12",
+  "folder": "2013-12",
+  "page": "https://enterprise.gov.ie/en/Publications/Employment-Permit-Statisitcs-2013.html",
+  "published": "2013-12-31",
+  "saved": "2026-12-23",
+  "status": "saved",
+  "problems": [],
+  "files": [
+   {
+    "file": "permits-issued-by-nationality-2013.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-issued-by-nationality-2013.xlsx",
+    "changed": "2015-06-18",
+    "bytes": 12652,
+    "sha256": "f1809d7de5afd09a97d7133f52b1088715e333e2213687d588d22189030f6a54"
+   },
+   {
+    "file": "permits-issued-by-sector-2013.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-issued-by-sector-2013.xlsx",
+    "changed": "2015-06-18",
+    "bytes": 13632,
+    "sha256": "8d9f2ea2d5f5e80d2410b4bbbc6166e23b4be04ef0a3a0a8ab54bcf2881fc031"
+   },
+   {
+    "file": "permits-issued-by-county-2013.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-issued-by-county-2013.xlsx",
+    "changed": "2015-06-18",
+    "bytes": 9672,
+    "sha256": "a74931db7d803d4902fbb6f3773b17f95bf053c7cbbe6a43817d05df3cdf6fbf"
+   },
+   {
+    "file": "companies-issued-with-permits-2013.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/companies-issued-with-permits-2013.xlsx",
+    "changed": "2015-06-18",
+    "bytes": 48538,
+    "sha256": "504ca56250d79ac3753432e7a2e6c23c4e60816f47340cdc817043ea99805561"
+   }
+  ]
+ },
+ {
+  "period": "2014-12",
+  "folder": "2014-12",
+  "page": "https://enterprise.gov.ie/en/Publications/Employment-Permit-Statistics-2014.html",
+  "published": "2014-12-31",
+  "saved": "2026-12-23",
+  "status": "saved",
+  "problems": [],
+  "files": [
+   {
+    "file": "permits-issued-by-nationality 2014.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-issued-by-nationality 2014.xlsx",
+    "changed": "2015-06-18",
+    "bytes": 13779,
+    "sha256": "d7ab5a1c4bf12596606936cc25e8a8f64ac4b7a35542c51d0301960a1ed0f623"
+   },
+   {
+    "file": "permits-issued-by-sector-2014.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-issued-by-sector-2014.xlsx",
+    "changed": "2015-06-18",
+    "bytes": 14881,
+    "sha256": "d7ef019ee9ba60528d0ab09b38cde4b3d0daa453437df9619c3fd13b0adf589d"
+   },
+   {
+    "file": "permits-issued-by-county-2014.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-issued-by-county-2014.xlsx",
+    "changed": "2015-06-18",
+    "bytes": 11303,
+    "sha256": "74859da79a62b32633132867f1dcbe2f09a5654e2f49143ce66f2050009f727c"
+   },
+   {
+    "file": "companies-issued-with-permits-2014.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/companies-issued-with-permits-2014.xlsx",
+    "changed": "2015-06-18",
+    "bytes": 52326,
+    "sha256": "9866ac4e4bde5c36e972f1774e79b488b246f4e787ec62a0ce33e567a936ad07"
+   }
+  ]
+ },
+ {
+  "period": "2015-12",
+  "folder": "2015-12",
+  "page": "https://enterprise.gov.ie/en/Publications/Employment-Permit-Statistics-2015.html",
+  "published": "2016-01-13",
+  "saved": "2026-12-23",
+  "status": "saved",
+  "problems": [],
+  "files": [
+   {
+    "file": "permits-issued-by-nationality-2015.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-issued-by-nationality-2015.xlsx",
+    "changed": "2016-01-14",
+    "bytes": 17007,
+    "sha256": "739f1797ee08c0f66fc738201c56e5e50739f7a50edbe166c94ab2b3b14904e1"
+   },
+   {
+    "file": "permits-issued-by-sector-2015.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-issued-by-sector-2015.xlsx",
+    "changed": "2016-01-14",
+    "bytes": 16919,
+    "sha256": "97093c07ed085c1b7c09b96ad49cb16d102eb97e3ab9c998a7efcdb3c2961bfb"
+   },
+   {
+    "file": "permits-issued-by-county-2015.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-issued-by-county-2015.xlsx",
+    "changed": "2016-01-14",
+    "bytes": 12726,
+    "sha256": "0a42ca36b4b41c5f0347577258cb57c293fff9bcb3edc48cdcf53412450135d2"
+   },
+   {
+    "file": "companies-issued-with-permits-2015.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/companies-issued-with-permits-2015.xlsx",
+    "changed": "2016-01-13",
+    "bytes": 60047,
+    "sha256": "e11a0206b964182e3aa7eda3672f23aa2f56dbda4a3b6182094d6cc87a8e6c08"
+   }
+  ]
+ },
+ {
+  "period": "2016-12",
+  "folder": "2016-12",
+  "page": "https://enterprise.gov.ie/en/Publications/Employment-Permit-Statistics-2016.html",
+  "published": "2017-01-04",
+  "saved": "2026-12-23",
+  "status": "saved",
+  "problems": [],
+  "files": [
+   {
+    "file": "permits-issued-by-nationality-2016.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-issued-by-nationality-2016.xlsx",
+    "changed": "2017-01-16",
+    "bytes": 17853,
+    "sha256": "01fb82fe1b9b61df830cc8ad5945efc0e3eb7952087c480c8e473529ef09972f"
+   },
+   {
+    "file": "permits-issued-by-sector-2016.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-issued-by-sector-2016.xlsx",
+    "changed": "2017-01-16",
+    "bytes": 18025,
+    "sha256": "1a50099fb71b7f1e6ca6cfe3161e722b700f52c33fcc105fbe5421b974162dac"
+   },
+   {
+    "file": "permits-issued-by-county-2016.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-issued-by-county-2016.xlsx",
+    "changed": "2017-01-16",
+    "bytes": 14978,
+    "sha256": "fbff31d9a7fb8a258c569176db21827e49f6e137aae9d8c748e14a45b34143ba"
+   },
+   {
+    "file": "companies-issued-with-permits-2016.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/companies-issued-with-permits-2016.xlsx",
+    "changed": "2017-02-07",
+    "bytes": 75622,
+    "sha256": "311ffcf25a3a26f10f135da80e74cc7af4ec7d22511c23751172928505d65026"
+   }
+  ]
+ },
+ {
+  "period": "2017-12",
+  "folder": "2017-12",
+  "page": "https://enterprise.gov.ie/en/Publications/Employment-Permit-Statistics-2017.html",
+  "published": "2018-01-02",
+  "saved": "2026-12-23",
+  "status": "saved",
+  "problems": [],
+  "files": [
+   {
+    "file": "permits-issued-by-nationality-2017.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-issued-by-nationality-2017.xlsx",
+    "changed": "2018-01-15",
+    "bytes": 16235,
+    "sha256": "2f083cdbe48bb81d04d3352d90ff91cd1c98f3bee853c3683d6093c5afcb5729"
+   },
+   {
+    "file": "permits-issued-by-county-2017.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-issued-by-county-2017.xlsx",
+    "changed": "2018-01-15",
+    "bytes": 12445,
+    "sha256": "d551fe9b0ee910c103ed5b116106514c79cab672aa7cd43d0e74b3c96d0e59de"
+   },
+   {
+    "file": "companies-issued-with-permits-2017.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/companies-issued-with-permits-2017.xlsx",
+    "changed": "2018-01-15",
+    "bytes": 77147,
+    "sha256": "e6873244be5ace653207df404331ba977c0a10db275907c45859f5f2f47c50b0"
+   },
+   {
+    "file": "permits-issued-by-sector-2017.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-issued-by-sector-2017.xlsx",
+    "changed": "2018-01-15",
+    "bytes": 15859,
+    "sha256": "c88804976dfead59a318786258ddc7a41da81d8ab48af757cb2ae356919276cd"
+   }
+  ]
+ },
+ {
+  "period": "2018-12",
+  "folder": "2018-12",
+  "page": "https://enterprise.gov.ie/en/Publications/Employment-Permit-Statistics-2018.html",
+  "published": "2019-01-16",
+  "saved": "2026-12-23",
+  "status": "saved",
+  "problems": [],
+  "files": [
+   {
+    "file": "permits-by-nationality-2018.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-by-nationality-2018.xlsx",
+    "changed": "2019-01-16",
+    "bytes": 17193,
+    "sha256": "307d0b1230724b69fbb28b6e6e60e0dc4063d206606726e7c67631e38bca450a"
+   },
+   {
+    "file": "permits-by-county-2018.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-by-county-2018.xlsx",
+    "changed": "2019-01-16",
+    "bytes": 13778,
+    "sha256": "6eb58ea9483f4c8b733f0856ba856255a304889f8d6fe9bab36e012b6fe266ff"
+   },
+   {
+    "file": "companies-issued-with-permits-2018.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/companies-issued-with-permits-2018.xlsx",
+    "changed": "2019-01-16",
+    "bytes": 125992,
+    "sha256": "5d2a6934a6f99c73729791b991ea6349aca6327056426a2a7f4582e612bfe3fe"
+   },
+   {
+    "file": "permits-by-sector-2018.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-by-sector-2018.xlsx",
+    "changed": "2019-01-16",
+    "bytes": 16765,
+    "sha256": "00a8c2037ce5e0bbeccc8bac00ef1162485a173a44d1fa698158e14fe119e323"
+   }
+  ]
+ },
+ {
+  "period": "2019-12",
+  "folder": "2019-12",
+  "page": "https://enterprise.gov.ie/en/Publications/Employment-Permit-Statistics-2019.html",
+  "published": "2020-01-03",
+  "saved": "2026-12-23",
+  "status": "saved",
+  "problems": [],
+  "files": [
+   {
+    "file": "permits-by-nationality-2019.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-by-nationality-2019.xlsx",
+    "changed": "2020-01-03",
+    "bytes": 21092,
+    "sha256": "b57b411979714bcc254463a8e22815aa4ff245621271c1557e06047b6fab8a00"
+   },
+   {
+    "file": "permits-by-county-2019.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-by-county-2019.xlsx",
+    "changed": "2020-01-03",
+    "bytes": 14160,
+    "sha256": "961c8fc31ee0475aa8fd17a4475e8ddb3ea7bd505795e0d2c5d227151cb9457f"
+   },
+   {
+    "file": "companies-issued-with-permits-2019.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/companies-issued-with-permits-2019.xlsx",
+    "changed": "2020-01-03",
+    "bytes": 133213,
+    "sha256": "a661476349c9a647e22026c4d22b86f35eb556428d8b22cd4bad82872d33b00c"
+   },
+   {
+    "file": "permits-by-sector-2019.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-by-sector-2019.xlsx",
+    "changed": "2020-01-03",
+    "bytes": 17566,
+    "sha256": "b5089d8dafc603b58e852a8a428ca471ae7b6054708e10d8964eeee4c14c7fb3"
+   }
+  ]
+ },
+ {
+  "period": "2020-12",
+  "folder": "2020-12",
+  "page": "https://enterprise.gov.ie/en/Publications/Employment-Permit-Statistics-2020.html",
+  "published": "2021-01-22",
+  "saved": "2026-12-23",
+  "status": "failed",
+  "problems": [
+   "employers: the rows add up to 16,400, but the total row says 16,419",
+   "employers: 16 rows have months that don't add up to their total"
+  ],
+  "files": [
+   {
+    "file": "permits-by-nationality-2020.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-by-nationality-2020.xlsx",
+    "changed": "2021-02-11",
+    "bytes": 14998,
+    "sha256": "2532b3de049e894950692500a73bfb8a359ca1b5b388600e5c7b67b667595c85",
+    "kind": "nationality"
+   },
+   {
+    "file": "permits-by-county-2020.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-by-county-2020.xlsx",
+    "changed": "2021-02-11",
+    "bytes": 12034,
+    "sha256": "1d1da1ff342293293efa9f7884dd4684313c4e533925da90b58749e87df84c46",
+    "kind": "county"
+   },
+   {
+    "file": "permits-issued-to-companies-2020.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-issued-to-companies-2020.xlsx",
+    "changed": "2021-02-11",
+    "bytes": 242048,
+    "sha256": "299e046010a3e07a8f67b8299b59fd82282c3c14cbd4c26197a80747260ce395",
+    "kind": "employers"
+   },
+   {
+    "file": "permits-by-sector-2020.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-by-sector-2020.xlsx",
+    "changed": "2021-02-11",
+    "bytes": 13643,
+    "sha256": "1a1d3e0e6af8ac7a47f7ce2e29c33991c2f2fbeda17a6ce757a9c6e01e052087",
+    "kind": "sector"
+   }
+  ],
+  "issued": 16419,
+  "refused": 956,
+  "employers": 3468
+ },
+ {
+  "period": "2021-12",
+  "folder": "2021-12",
+  "page": "https://enterprise.gov.ie/en/Publications/Employment-Permit-Statistics-2021.html",
+  "published": "2022-01-04",
+  "saved": "2026-12-23",
+  "status": "checked",
+  "problems": [],
+  "files": [
+   {
+    "file": "permits-by-nationality-2021.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-by-nationality-2021.xlsx",
+    "changed": "2022-01-05",
+    "bytes": 31830,
+    "sha256": "60da43f3936d86eba2eb50377956052369c9f8cf60ceae99c8dcbbd514dc5a71",
+    "kind": "nationality"
+   },
+   {
+    "file": "permits-by-county-2021.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-by-county-2021.xlsx",
+    "changed": "2022-01-05",
+    "bytes": 28937,
+    "sha256": "92400f78da5e99d53843000e9769c8959984a639e16ad972c537b0143b67bee5",
+    "kind": "county"
+   },
+   {
+    "file": "permits-issued-to-companies-2021.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-issued-to-companies-2021.xlsx",
+    "changed": "2022-01-05",
+    "bytes": 241226,
+    "sha256": "afd86fffc9381299c3b8f619aa6152cb729d665a6c7bd867b650fcc8003f1591",
+    "kind": "employers"
+   },
+   {
+    "file": "permits-by-sector-2021.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-by-sector-2021.xlsx",
+    "changed": "2022-01-05",
+    "bytes": 30464,
+    "sha256": "b81c3a971bb68459f8e6029b87ad2ef14a0bc694986869bcb90110285938446b",
+    "kind": "sector"
+   }
+  ],
+  "issued": 16275,
+  "refused": 957,
+  "employers": 3368
+ },
+ {
+  "period": "2022-12",
+  "folder": "2022-12",
+  "page": "https://enterprise.gov.ie/en/Publications/Employment-Permit-Statistics-2022.html",
+  "published": "2023-01-03",
+  "saved": "2026-12-23",
+  "status": "checked",
+  "problems": [],
+  "files": [
+   {
+    "file": "permits-by-nationality-2022.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-by-nationality-2022.xlsx",
+    "changed": "2023-01-03",
+    "bytes": 31174,
+    "sha256": "c9635cc37a396e1e59b366ee07819994a87fbc0ff986020876df99cb300ae9a6",
+    "kind": "nationality"
+   },
+   {
+    "file": "permits-by-county-2022.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-by-county-2022.xlsx",
+    "changed": "2023-01-03",
+    "bytes": 27566,
+    "sha256": "7ab6192c9622b7e338fc33cfcad6e07690854a59592ebc7e0f6f803ddcdc40e3",
+    "kind": "county"
+   },
+   {
+    "file": "permits-issued-to-companies-2022.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-issued-to-companies-2022.xlsx",
+    "changed": "2023-01-03",
+    "bytes": 448254,
+    "sha256": "d9980c0d567966abd5fea8da3e49b531ed102f03b9891766281a1618ec4310b6",
+    "kind": "employers"
+   },
+   {
+    "file": "permits-by-sector-2022.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-by-sector-2022.xlsx",
+    "changed": "2023-01-03",
+    "bytes": 29140,
+    "sha256": "6217a44daa7e75aa389fa3252d185da39802adcf6a229d3fcc092596f3d9aeea",
+    "kind": "sector"
+   }
+  ],
+  "issued": 39955,
+  "refused": 3476,
+  "employers": 6625
+ },
+ {
+  "period": "2023-12",
+  "folder": "2023-12",
+  "page": "https://enterprise.gov.ie/en/publications/employment-permit-statistics-2023.html",
+  "published": "2024-01-02",
+  "saved": "2026-12-23",
+  "status": "checked",
+  "problems": [],
+  "files": [
+   {
+    "file": "permits-by-nationality-2023.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-by-nationality-2023.xlsx",
+    "changed": "2024-01-02",
+    "bytes": 25719,
+    "sha256": "c55ef7a9194523e1ab307b7dd6968c79dfa4dc7213c41955419fdfe18fbb88ea",
+    "kind": "nationality"
+   },
+   {
+    "file": "permits-issued-to-companies-2023.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-issued-to-companies-2023.xlsx",
+    "changed": "2024-01-02",
+    "bytes": 448250,
+    "sha256": "c031ca83fdd7d4b7958a95a18df9e1a5cb64f953e890e174c2240429aae049aa",
+    "kind": "employers"
+   },
+   {
+    "file": "permits-by-county-2023.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-by-county-2023.xlsx",
+    "changed": "2024-01-02",
+    "bytes": 22525,
+    "sha256": "5f27cb2b2675d2ab63f6ab96d20b670af09c92e1d8aadedc8399ae1dc237c622",
+    "kind": "county"
+   },
+   {
+    "file": "permits-by-sector-2023.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-by-sector-2023.xlsx",
+    "changed": "2024-01-02",
+    "bytes": 24092,
+    "sha256": "02f7bfd80907fb2d2fe1e14b26070c37de5b55587c318924752514b302da06f8",
+    "kind": "sector"
+   }
+  ],
+  "issued": 30981,
+  "refused": 1575,
+  "employers": 6752
+ },
+ {
+  "period": "2024-12",
+  "folder": "2024-12",
+  "page": "https://enterprise.gov.ie/en/publications/employment-permit-statistics-2024.html",
+  "published": "2025-01-02",
+  "saved": "2026-12-23",
+  "status": "checked",
+  "problems": [],
+  "files": [
+   {
+    "file": "permits-by-nationality-2024.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-by-nationality-2024.xlsx",
+    "changed": "2025-01-02",
+    "bytes": 21818,
+    "sha256": "b299e66f3d48abe23527314c49e4095d408bc5e43cd86a6e2a1a665c29577223",
+    "kind": "nationality"
+   },
+   {
+    "file": "permits-issued-to-companies-2024.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-issued-to-companies-2024.xlsx",
+    "changed": "2025-01-02",
+    "bytes": 525780,
+    "sha256": "6ffba7b67a44c1998f0f3cfa50a5d263244139aca722ddc4d817408ce494b59c",
+    "kind": "employers"
+   },
+   {
+    "file": "permits-by-county-2024.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-by-county-2024.xlsx",
+    "changed": "2025-01-02",
+    "bytes": 18496,
+    "sha256": "95f9e3dfde3dd8734a66d816b7b86f1f80b409fd766f1237f0927de74944e58e",
+    "kind": "county"
+   },
+   {
+    "file": "permits-by-sector-2024.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-by-sector-2024.xlsx",
+    "changed": "2025-01-02",
+    "bytes": 20225,
+    "sha256": "6b626058fb06be6c78dd6bb72ed98d7795b01f49b0d96f7a74bbf54b8f344f28",
+    "kind": "sector"
+   }
+  ],
+  "issued": 39390,
+  "refused": 2456,
+  "employers": 8058
+ },
+ {
+  "period": "2025-12",
+  "folder": "2025-12",
+  "page": "https://enterprise.gov.ie/en/publications/employment-permit-statistics-2025.html",
+  "published": "2026-01-02",
+  "saved": "2026-12-23",
+  "status": "checked",
+  "problems": [],
+  "files": [
+   {
+    "file": "permits-by-nationality-2025.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-by-nationality-2025.xlsx",
+    "changed": "2026-01-02",
+    "bytes": 21223,
+    "sha256": "bc86a543dfd49e5c879f2275403d8aecdbe6e77c20ea575f5e0b8dc394b120e1",
+    "kind": "nationality"
+   },
+   {
+    "file": "permits-issued-to-companies-2025.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-issued-to-companies-2025.xlsx",
+    "changed": "2026-01-02",
+    "bytes": 542910,
+    "sha256": "e44867719bd3bf9a0627c3698873877755446a4770e55f32574dfd7e2a1a3750",
+    "kind": "employers"
+   },
+   {
+    "file": "permits-by-county-2025.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-by-county-2025.xlsx",
+    "changed": "2026-01-02",
+    "bytes": 18277,
+    "sha256": "4233fd4cfed1a9ffa088dec60bd77f2905b808189b395fc32cb72d04ee62d128",
+    "kind": "county"
+   },
+   {
+    "file": "permits-by-sector-2025.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/permits-by-sector-2025.xlsx",
+    "changed": "2026-01-02",
+    "bytes": 20158,
+    "sha256": "362002e62a1c34aec37de9ccb9b289fb3dd4f40dc43018855b7caf85f9bfa376",
+    "kind": "sector"
+   }
+  ],
+  "issued": 31044,
+  "refused": 3432,
+  "employers": 8330
+ },
+ {
+  "period": "2026-11",
+  "folder": "2026-11",
+  "page": "https://enterprise.gov.ie/en/publications/employment-permit-statistics-2026.html",
+  "published": "2026-12-02",
+  "saved": "2026-12-23",
+  "status": "checked",
+  "problems": [],
+  "files": [
+   {
+    "file": "employment-permits-by-nationality-2026.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/employment-permits-by-nationality-2026.xlsx",
+    "changed": "2026-12-02",
+    "bytes": 21026,
+    "sha256": "cecabdd16c99d7a34658e1a0d62467015b18871a6ef8512fe07765a74da918e2",
+    "kind": "nationality"
+   },
+   {
+    "file": "employment-permits-issued-to-companies-2026.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/employment-permits-issued-to-companies-2026.xlsx",
+    "changed": "2026-12-02",
+    "bytes": 553822,
+    "sha256": "b42e43f376697662d0227013e2662617f8d8216dcbc533549fd87e75bd7f55e4",
+    "kind": "employers"
+   },
+   {
+    "file": "employment-permits-by-county-2026.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/employment-permits-by-county-2026.xlsx",
+    "changed": "2026-12-02",
+    "bytes": 18505,
+    "sha256": "110b798b0a11d3d75bf8f83044dddd020ef5bdc90c3bc9ee4a897834e8be0f53",
+    "kind": "county"
+   },
+   {
+    "file": "employment-permits-by-sector-2026.xlsx",
+    "url": "https://enterprise.gov.ie/en/publications/publication-files/employment-permits-by-sector-2026.xlsx",
+    "changed": "2026-12-02",
+    "bytes": 20045,
+    "sha256": "34325556006d1db0d4eabbcc02eda6cb88156b8e882603341bb7550b80ae9894",
+    "kind": "sector"
+   }
+  ],
+  "issued": 36794,
+  "refused": 4093,
+  "employers": 9096
+ }
+]

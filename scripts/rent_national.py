@@ -43,8 +43,9 @@ def links(page):
     return out
 
 
-def sheet_rows(xlsx, name):
-    """The rows of one sheet as lists of cell values (strings or numbers), read with the standard library."""
+def sheet_rows(xlsx, name=None, cols="ABCDE"):
+    """The rows of one sheet (the first, if no name) as lists of cell values (strings or numbers), read with the standard
+    library. Also used by scripts/permits_build.py."""
     z = zipfile.ZipFile(io.BytesIO(xlsx))
     shared = []
     if "xl/sharedStrings.xml" in z.namelist():
@@ -52,6 +53,8 @@ def sheet_rows(xlsx, name):
             shared.append("".join(t.text or "" for t in si.iter("{%s}t" % NS["m"])))
     rels = {r.get("Id"): r.get("Target") for r in ET.fromstring(z.read("xl/_rels/workbook.xml.rels"))}
     sheets = {s.get("name").strip(): rels[s.get(RID)] for s in ET.fromstring(z.read("xl/workbook.xml")).find("m:sheets", NS)}
+    if name is None:
+        name = next(iter(sheets))
     if name not in sheets:
         raise ValueError(f"the spreadsheet has no sheet '{name}' (it has {sorted(sheets)})")
     target = sheets[name].lstrip("/")
@@ -69,7 +72,7 @@ def sheet_rows(xlsx, name):
                 cells[col] = shared[int(v.text)]
             else:
                 cells[col] = float(v.text) if c.get("t") != "str" else v.text
-        rows.append([cells.get(k) for k in "ABCDE"])
+        rows.append([cells.get(k) for k in cols])
     return rows
 
 
