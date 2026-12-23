@@ -152,6 +152,7 @@ def check(d, today=None):
 
     src = d["sources"]
     ids = [s.get("id") for s in src.get("sources", [])]
+    role_needs = {r.get("id"): set(r.get("needs", [])) for r in src.get("roles", [])}
     for dup in {i for i in ids if ids.count(i) > 1}:
         errors.append(f"sources.json: id {dup!r} is used twice")
     for s in src.get("sources", []):
@@ -162,18 +163,29 @@ def check(d, today=None):
         for k in ("url", "source_url"):
             if not https(s.get(k)):
                 errors.append(f"{w}: {k} must be an https:// link")
-        if not s.get("roles") or set(s["roles"]) - ROLES:
-            errors.append(f"{w}: roles must be from {sorted(ROLES)}")
-        if not s.get("needs") or set(s["needs"]) - NEEDS:
-            errors.append(f"{w}: needs must be from {sorted(NEEDS)}")
+        seen = []
+        for b in s.get("for") or [{}]:
+            if not b.get("roles") or set(b["roles"]) - ROLES or not b.get("needs"):
+                errors.append(f"{w}: every \"for\" block needs roles (from {sorted(ROLES)}) and needs")
+                continue
+            seen += b["roles"]
+            for r in b["roles"]:
+                if set(b["needs"]) - role_needs.get(r, set()):
+                    errors.append(f"{w}: {r} can't have the need {sorted(set(b['needs']) - role_needs.get(r, set()))} (see its \"needs\" under \"roles\")")
+            if not 1 <= len(b.get("steps", [])) <= 4:
+                errors.append(f"{w}: give each kind of visitor 1 to 4 \"how to use it\" steps")
+        if len(seen) != len(set(seen)):
+            errors.append(f"{w}: the same visitor is in two \"for\" blocks")
+        if s.get("type") not in {x["id"] for x in src.get("types", [])}:
+            errors.append(f"{w}: type must be one of the ids in sources.json \"types\"")
+        if not s.get("access"):
+            errors.append(f"{w}: missing access (one sentence: what a visitor can do without paying or registering)")
         if not s.get("sectors") or set(s["sectors"]) - sector_ids - {"all"}:
             errors.append(f"{w}: sectors must be \"all\" or ids from sectors.json")
         if s.get("cost") not in COSTS:
             errors.append(f"{w}: cost must be one of {sorted(COSTS)}")
         if s.get("group") not in {g["id"] for g in src.get("groups", [])}:
             errors.append(f"{w}: group must be one of the ids in sources.json \"groups\"")
-        if not 1 <= len(s.get("steps", [])) <= 4:
-            errors.append(f"{w}: give 1 to 4 \"how to use it\" steps")
         if s.get("starts") or s.get("ends"):
             if not (DATE.match(str(s.get("starts"))) and DATE.match(str(s.get("ends"))) and s["starts"] <= s["ends"]):
                 errors.append(f"{w}: starts and ends must both be dates like 2027-01-12, in that order")
@@ -181,6 +193,8 @@ def check(d, today=None):
                 ended.append(s["id"])  # its date has stopped showing by itself: it can wait for the next look at the sources
         dated(w, s, "sources")
     for r in src.get("roles", []):
+        if not r.get("needs") or set(r["needs"]) - NEEDS:
+            errors.append(f"sources.json › roles › {r.get('id')}: needs must be from {sorted(NEEDS)}")
         if r.get("id") not in ROLES:
             errors.append(f"sources.json › roles: unknown role {r.get('id')!r}")
         for b in r.get("benefits", []):
@@ -375,10 +389,12 @@ def self_test():
     bad["sectors"]["cards"][1]["rates"][0]["after_pct"] = 50
     s = bad["sources"]["sources"][0]
     s["url"], s["cost"], s["verified_on"], s["group"] = "http://insecure.example", "cheap", "2020-01-01", "misc"
+    buyer = next(b for x in bad["sources"]["sources"] for b in x["for"] if b["roles"] == ["eu-buyer"])
+    buyer["needs"], buyer["steps"] = ["buyer"], []
     bad["sources"]["sources"].append(dict(good["sources"]["sources"][1]))
     e, stale = check(bad, today=datetime.date(2026, 12, 23))
     text = "\n".join(e)
-    for want in ("state must be", "after_pct must be", "url must be an https", "cost must be", "group must be", "used twice"):
+    for want in ("state must be", "after_pct must be", "url must be an https", "cost must be", "group must be", "used twice", "eu-buyer can't have the need", "1 to 4"):
         assert want in text, f"self-test: the check missed '{want}'"
     t = json.loads(json.dumps(good))
     wine = next(r for c in t["sectors"]["cards"] for r in c["rates"] if r["label"].startswith("Wine"))

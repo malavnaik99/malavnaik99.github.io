@@ -1,6 +1,6 @@
 // Re-takes the screenshots of the India–EU guide shown on its case study (/projects/india-eu-trade/), light theme:
 //   phone (360 px wide, 424×749 WebP; also the "Screens" tab on /work/): images/projects/india-eu-trade/india-eu-trade-{1,2,3}.webp
-//     1. the top of the guide   2. the EU → India machinery card   3. the Lead Finder's results
+//     1. the top of the guide   2. the EU → India machinery card   3. the Partner Finder's results
 //   desktop (1440×900 window, 1200×750 WebP, plus a 600×375 copy named …-600.webp): images/projects/india-eu-trade/desktop-{guide,journeys,sectors,finder}.webp
 // Run it after a change that alters what these show, then check their alt text and captions in _projects/india-eu-trade.md
 // (screenshots: and case_shots:).
@@ -18,11 +18,11 @@ const DESK = { viewport: { width: 1440, height: 900 }, size: [1200, 750] };
 const SHOTS = [
   { dev: PHONE, name: "india-eu-trade-1", url: "/india-eu-trade/", at: null },
   { dev: PHONE, name: "india-eu-trade-2", url: "/india-eu-trade/export-to-india/", at: '.tr-card[data-sector="machinery"]' },
-  { dev: PHONE, name: "india-eu-trade-3", url: "/india-eu-trade/?role=in-exporter&sector=textiles&need=buyer", at: "#tr-results" },
+  { dev: PHONE, name: "india-eu-trade-3", url: "/india-eu-trade/?role=eu-buyer&sector=textiles&need=supplier", at: "#tr-results" },
   { dev: DESK, name: "desktop-guide", url: "/india-eu-trade/", at: null },
   { dev: DESK, name: "desktop-journeys", url: "/india-eu-trade/", at: "#journeys" },
   { dev: DESK, name: "desktop-sectors", url: "/india-eu-trade/", at: "#sectors" },
-  { dev: DESK, name: "desktop-finder", url: "/india-eu-trade/?role=in-exporter&sector=textiles&need=buyer", at: '[data-step="need"]' },
+  { dev: DESK, name: "desktop-finder", url: "/india-eu-trade/?role=eu-buyer&sector=textiles&need=supplier", at: '[data-step="need"]' },
 ];
 
 (async () => {

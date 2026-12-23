@@ -159,9 +159,9 @@ projects:
     source: "`_data/india_eu_trade/sources.json`"
     checked: 2026-12-22
     metrics:
-      sources: { value: "27", unit: sources, kind: dataset, definition: "Places to find partners or trade fairs in the Lead Finder, each with its steps and link." }
-      sectors: { value: "11", unit: sectors, kind: design, definition: "Sectors a visitor can pick in the Lead Finder." }
-      choices: { value: "336", unit: combinations, kind: test, definition: "Every combination of picks in the Lead Finder, tested before every publish.", method: "`scripts/trade_finder_test.js`", source: "`scripts/trade_finder_test.js`" }
+      sources: { value: "33", unit: sources, kind: dataset, definition: "Places to find partners or trade fairs in the Partner Finder, each with its steps and link." }
+      sectors: { value: "11", unit: sectors, kind: design, definition: "Sectors a visitor can pick in the Partner Finder." }
+      choices: { value: "240", unit: combinations, kind: test, definition: "Every combination of picks in the Partner Finder, tested before every publish.", method: "`scripts/trade_finder_test.js`", source: "`scripts/trade_finder_test.js`" }
       duties: { value: "44%", unit: import duty, kind: dataset, evidence: official, definition: "The duty rates quoted on this page are the official ones in the guide's data, each with its source there.", source: "`_data/india_eu_trade/sectors.json`", also: ["0%", "11%", "12%", "20%", "22%", "75%"] }
       lighthouse: { value: "98", unit: of 100, kind: result, evidence: rerun, definition: "Google Lighthouse mobile scores of the live guide: performance 98, accessibility 100, best practices 96, SEO 100.", period: 18 December 2026, method: "Lighthouse 12.8, lowest of two runs", source: "`india-eu-trade/README.md`", also: ["96", "100"] }
 

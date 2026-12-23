@@ -11,9 +11,8 @@
 {%- endcomment -%}
 {%- assign T = site.data.india_eu_trade -%}
 {%- assign n_sources = T.sources.sources.size -%}{%- assign n_sectors = T.sectors.sectors.size -%}{%- assign n_roles = T.sources.roles.size -%}
-{%- assign fairs = T.sources.sources | where_exp: "s", "s.needs.first == 'fair'" -%}{%- assign n_leads = n_sources | minus: fairs.size -%}
-{%- comment -%} 4 types × (11 sectors + "any") × (6 needs + "anything") {%- endcomment -%}
-{%- assign combos = T.sources.needs.size | plus: 1 | times: n_sectors | plus: T.sources.needs.size | plus: 1 | times: n_roles -%}
+{%- assign fairs = T.sources.sources | where: "group", "fair" -%}{%- assign n_leads = n_sources | minus: fairs.size -%}
+{%- include trade/combos.html -%}
 {%- assign applies = T.status.milestones | where: "id", "applies" | first -%}{%- assign signed = T.status.milestones | where: "id", "signed" | first -%}
 {%- assign lh = page.lighthouse -%}{%- assign js_kb = site.data.trade_build.js_kb -%}{%- assign js_gz = site.data.trade_build.js_gz_kb -%}
 {%- assign hero = page.case_shots | first -%}
@@ -31,7 +30,7 @@
     </ul>
     <p class="cs-cta">
       <a class="btn btn-accent" href="{{ page.demo_url | relative_url }}">Open the live guide</a>
-      <a class="btn" href="{{ '/india-eu-trade/#finder' | relative_url }}">Try the Lead Finder</a>
+      <a class="btn" href="{{ '/india-eu-trade/#finder' | relative_url }}">Try the Partner Finder</a>
       <a class="btn" href="{{ page.code_url }}">Code on GitHub</a>
     </p>
   </div>
@@ -47,7 +46,7 @@
     <li><b>{{ n_sources }}</b><span>resources: {{ n_leads }} partner-discovery resources plus {{ fairs.size }} trade fairs, each with steps</span></li>
     <li><b>{{ n_sectors }}</b><span>sectors, with duty changes in both directions</span></li>
     <li><b>{{ n_roles }}</b><span>audience pages, one for each type of trader</span></li>
-    <li><b>{{ combos }}</b><span>Lead Finder choices, all tested on every deploy</span></li>
+    <li><b>{{ combos }}</b><span>Partner Finder choices, all tested on every deploy</span></li>
     {% if js_kb %}<li><b>{{ js_kb }} KB</b><span>of JavaScript, no framework ({{ js_gz }} KB downloaded, compressed), measured on every deploy</span></li>{% endif %}
     <li><b>{{ lh.performance }}</b><span>Lighthouse performance on mobile, measured on the live guide; accessibility {{ lh.accessibility }}, best practices {{ lh.best_practices }}, SEO {{ lh.seo }} ({{ lh.date | date: "%-d %b %Y" }})</span></li>
   </ul>
@@ -90,7 +89,7 @@
       <li><b>Duties by sector</b><span>{{ T.sectors.cards.size }} cards across {{ n_sectors }} sectors, both directions: the duty today, after, phasing, quotas and exclusions.</span></li>
       <li><b>Four audience journeys</b><span>One page per type of trader, each with its own duties, checklist and questions.</span></li>
       <li><b>Official resources</b><span>{{ n_sources }} resources with numbered steps: {{ n_leads }} partner-discovery resources plus {{ fairs.size }} trade fairs.</span></li>
-      <li><b>Lead discovery</b><span>A 3-tap Lead Finder that ranks the best 3 to 5 places to start.</span></li>
+      <li><b>Partner discovery</b><span>A 3-tap Partner Finder that shows only the places that fit you, and says why.</span></li>
     </ul>
     <h3>Live from the guide</h3>
     <p>These two cards aren't pictures: they're built from the same data file as the guide, so they always show its current figures.</p>
@@ -104,21 +103,21 @@
 <section class="cs-sec" aria-labelledby="cs-finder-h">
   <p class="cs-num">04</p>
   <div>
-    <h2 id="cs-finder-h">The Lead Finder</h2>
+    <h2 id="cs-finder-h">The Partner Finder</h2>
     <ol class="cs-steps">
       <li><b>Select audience</b><span>{{ n_roles }} types of trader</span></li>
       <li><b>Select industry</b><span>{{ n_sectors }} sectors, or any</span></li>
-      <li><b>Select requirement</b><span>{{ T.sources.needs.size }} needs, or anything</span></li>
-      <li class="cs-steps-out"><b>Discover resources</b><span>the best 3 to 5 of {{ n_sources }}, each with numbered steps</span></li>
+      <li><b>Select requirement</b><span>only the needs that make sense for that trader</span></li>
+      <li class="cs-steps-out"><b>Discover resources</b><span>the ones that fit, out of {{ n_sources }}, each with numbered steps</span></li>
     </ol>
     {%- assign fshot = page.case_shots | last %}
     <figure class="cs-wide-shot"><img src="{{ fshot.src | replace: '.webp', '-600.webp' | relative_url }}" srcset="{{ fshot.src | replace: '.webp', '-600.webp' | relative_url }} 600w, {{ fshot.src | relative_url }} 1200w" sizes="(min-width: 960px) 832px, calc(100vw - 48px)" width="{{ fshot.width }}" height="{{ fshot.height }}" alt="{{ fshot.alt }}" loading="lazy" decoding="async"><figcaption>{{ fshot.caption }}</figcaption></figure>
     <h3>How it ranks, in plain words</h3>
     <ul class="cs-rules">
-      <li>Only sources for your type of trader are ever shown.</li>
-      <li>Sources made for your sector and your need come first; general ones fill in after them.</li>
-      <li>Trade fairs come first only when you ask for them, or when they're the only sources made for your sector.</li>
-      <li>If fewer than 3 match exactly, the closest broader matches are added, and marked as broader.</li>
+      <li>Only sources for your type of trader are ever shown, with steps written for you.</li>
+      <li>A source made for another sector never shows. Yours come first, then ones that cover every sector.</li>
+      <li>Every result says why it's there, who runs it and what you can do without paying.</li>
+      <li>If only one place fits, it shows one. If none does, it says so. The first version always showed at least three, which put a pharma fair in front of a leather importer.</li>
     </ul>
     <p>Choices are kept in the page address, so results can be shared, bookmarked or saved as a PDF, and the Back button works. Nothing is stored and nothing is sent anywhere. Try it:</p>
     <ul class="cs-try">
@@ -137,9 +136,9 @@
     <ol class="cs-pipe" aria-label="From official source to published page">
       <li><span class="cs-pipe-k">Source</span><b>Official pages</b><span>The agreement's text and tariff schedules; European Commission press releases, Q&amp;A and factsheets; India's Ministry of Commerce factsheet and FAQ.</span></li>
       <li><span class="cs-pipe-k">Data</span><b>5 JSON files</b><span>status, sectors, sources, questions, and a log of every changed fact. Every record has its source link and checked date.</span></li>
-      <li class="cs-pipe-gate"><span class="cs-pipe-k">Validate</span><b>Checks on every deploy</b><span>Python checks fields, figures and dates, and that no final duty lacks its timing; Node tests all {{ combos }} Lead Finder choices. A failure stops the deploy.</span></li>
+      <li class="cs-pipe-gate"><span class="cs-pipe-k">Validate</span><b>Checks on every deploy</b><span>Python checks fields, figures and dates, and that no final duty lacks its timing; Node tests all {{ combos }} Partner Finder choices. A failure stops the deploy.</span></li>
       <li><span class="cs-pipe-k">Publish</span><b>Jekyll → static HTML</b><span>Built by GitHub Actions and served by GitHub Pages: plain pages whose content reads without JavaScript.</span></li>
-      <li><span class="cs-pipe-k">Use</span><b>Guide and Lead Finder</b><span>{{ n_roles | plus: 1 }} pages, a few KB of JavaScript that ranks sources in the browser, PDF and share links.</span></li>
+      <li><span class="cs-pipe-k">Use</span><b>Guide and Partner Finder</b><span>{{ n_roles | plus: 1 }} pages, a few KB of JavaScript that ranks sources in the browser, PDF and share links.</span></li>
     </ol>
     <div class="cs-loop">
       <p class="cs-pipe-k">Every week</p>
@@ -153,11 +152,11 @@
   <div>
     <h2 id="cs-quality-h">Engineering quality</h2>
     <ul class="cs-quality">
-      <li><b>{{ combos }} / {{ combos }}</b><span>Lead Finder choices tested on every deploy (<code>scripts/trade_finder_test.js</code>), plus a browser test of the real pages.</span></li>
+      <li><b>{{ combos }} / {{ combos }}</b><span>Partner Finder choices tested on every deploy (<code>scripts/trade_finder_test.js</code>), plus a browser test of the real pages.</span></li>
       <li><b>{{ lh.performance }} · {{ lh.accessibility }} · {{ lh.best_practices }} · {{ lh.seo }}</b><span>Lighthouse on mobile, the live guide, {{ lh.date | date: "%-d %b %Y" }}: performance, accessibility, best practices, SEO.</span></li>
       <li><b>Weekly</b><span>automatic check of every source link, {{ T.status.watch.size }} watched official pages and every date, reported as one self-closing GitHub issue.</span></li>
       <li><b>Keyboard &amp; screen reader</b><span>Real buttons with pressed states, visible focus, labelled sources, and live results that are announced.</span></li>
-      <li><b>Content without JavaScript</b><span>Status, figures, every duty card in both directions, all {{ n_sources }} resources and the questions are in the page itself. The Lead Finder picker, sector filter, direction switch, sharing and PDF need JavaScript.</span></li>
+      <li><b>Content without JavaScript</b><span>Status, figures, every duty card in both directions, all {{ n_sources }} resources and the questions are in the page itself. The Partner Finder picker, sector filter, direction switch, sharing and PDF need JavaScript.</span></li>
       <li><b>No tracking</b><span>No cookies, no sign-up, nothing stored: choices live in the page address.</span></li>
     </ul>
   </div>
@@ -191,7 +190,7 @@
   <p>The guide is free and needs no sign-up. The deal {% if applies.state == "done" %}now applies{% else %}isn't in force yet ({{ applies.expected }}){% endif %}.</p>
   <p class="cs-cta">
     <a class="btn btn-accent" href="{{ page.demo_url | relative_url }}">Explore the live guide</a>
-    <a class="btn" href="{{ '/india-eu-trade/#finder' | relative_url }}">Try the Lead Finder</a>
+    <a class="btn" href="{{ '/india-eu-trade/#finder' | relative_url }}">Try the Partner Finder</a>
     <a class="btn" href="{{ '/work/' | relative_url }}">See more of my work</a>
   </p>
 </section>

@@ -165,7 +165,7 @@ def trade_images(identity):
     assert signed["state"] == "done", "the overview image says 'Signed': update it if the deal's status changes"
     when = f"<em>Not yet in force</em> ({applies['expected']})." if applies["state"] != "done" else "<em>In force.</em>"
     day = datetime.date.fromisoformat(signed["date"])
-    made = [("/india-eu-trade/",) + card("trade-overview", "India–EU Trade Deal: Simple Guide & Lead Finder",
+    made = [("/india-eu-trade/",) + card("trade-overview", "India–EU Trade Deal: Simple Guide & Partner Finder",
                                          f"What changes for each sector, and where to find buyers and suppliers. {when}",
                                          {"value": "Signed", "label": f"{day.day} {day:%b %Y}, not yet in force" if applies["state"] != "done" else f"{day.day} {day:%b %Y}"}, [], identity)]
     into = {"in-eu": "going into the EU", "eu-in": "going into India"}

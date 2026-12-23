@@ -1186,7 +1186,7 @@ html:not(.js) :is(.crx-tools, .crx-presets) { display: none; }
 
 /* ---------- India–EU trade guide (/india-eu-trade/, _includes/trade/) and its case study (/projects/india-eu-trade/) ----------
    Uses the site's design system and both themes (Jan 2027 unification; docs/redesign/DESIGN-BRIEF.md). Its own colours are
-   only these: EU = cobalt blue, India = amber, as on the map; the ink sections (hero, Lead Finder, next steps) use --band.
+   only these: EU = cobalt blue, India = amber, as on the map; the ink sections (hero, Partner Finder, next steps) use --band.
    Amber #B88B50 is for fills and lines only; amber text is #8A6430 on ivory (4.7:1) and #D9B47E on ink (8:1). */
 body.tr-page { --tr-eu: #1F4E8C; --tr-in: #8A6430; --tr-amber: #B88B50; --tr-navy: var(--band); --tr-rule: var(--text); --tr-paper: var(--paper2); }
 :root[data-theme="dark"] body.tr-page { --tr-eu: #7C97FF; --tr-in: #D9B47E; }
@@ -1323,7 +1323,7 @@ body.tr-page { --tr-eu: #1F4E8C; --tr-in: #8A6430; --tr-amber: #B88B50; --tr-nav
 .tr-bars em { font: 700 .72rem/1 var(--font); font-style: normal; color: var(--live); }
 .tr-norate { margin: .2rem 0 .4rem; padding: .5rem .7rem; border-radius: 0; background: var(--glass); color: var(--muted); }
 
-/* Lead Finder */
+/* Partner Finder */
 .tr-finder { position: relative; border: 1px solid var(--line); border-top: 3px solid var(--text); border-radius: 0; background: var(--card); padding: 1.4rem 1.5rem 1.5rem; margin: 0 0 1.5rem; }
 .tr-finder-note { margin: 0 0 1.2rem; padding: 0 0 1rem; border-bottom: 1px solid var(--line); font-size: .88rem; color: var(--sub); }
 .tr-finder-note b { color: var(--text); }
@@ -1340,6 +1340,7 @@ body.tr-page { --tr-eu: #1F4E8C; --tr-in: #8A6430; --tr-amber: #B88B50; --tr-nav
 .tr-jump { position: sticky; bottom: 12px; z-index: 5; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 52px; margin: .4rem 0 1rem; border-radius: 0; background: var(--accent); color: var(--on-accent); font: 700 1rem/1.2 var(--font); text-decoration: none; box-shadow: 0 10px 30px -10px rgba(11,19,36,.5); }
 .tr-jump[hidden] { display: none; }
 .tr-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: .5rem .9rem; border-radius: 0; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: 600 .9rem/1.2 var(--font); cursor: pointer; text-align: left; transition: background-color .18s, border-color .18s, color .18s; }
+.tr-chip[hidden] { display: none !important; }
 .tr-chip small { display: block; font-weight: 400; font-size: .75rem; color: var(--muted); }
 .tr-chip:has(small) { flex-direction: column; align-items: flex-start; gap: 1px; }
 .tr-chip .tr-ico { width: 18px; height: 18px; }
@@ -1371,10 +1372,14 @@ body.tr-page { --tr-eu: #1F4E8C; --tr-in: #8A6430; --tr-amber: #B88B50; --tr-nav
 .tr-src-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; color: var(--muted); }
 .tr-src-foot .btn { min-height: 44px; }
 .tr-url { font-family: var(--font-mono); font-size: .75rem; word-break: break-all; }
+.tr-tags { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.tr-access b { color: var(--text); }
+.tr-why { font-weight: 600; color: var(--live); }
+.tr-results .tr-for { display: none; } .tr-src [data-for] + [data-for] { margin-top: .6rem; }
 .tr-for { margin: 0 0 .3rem !important; color: var(--muted); font-size: .8rem !important; }
 .tr-best { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
 .tr-best .tr-src-head::before { content: "Best match"; width: 100%; order: -1; font: 700 .68rem/1.5 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--live); }
-.tr-broader { border-style: dashed; } .tr-broader .tr-src-head::after { content: "Broader match"; font: 600 .7rem/1.5 var(--font); color: var(--muted); width: 100%; order: -1; }
+.tr-broader { border-style: dashed; } .tr-broader .tr-src-head::after { content: "General starting point"; font: 600 .7rem/1.5 var(--font); color: var(--muted); width: 100%; order: -1; }
 .tr-lists-h { margin: 2.6rem 0 .3rem; }
 .tr-lists-sub { margin: 0 0 .8rem; color: var(--muted); }
 .tr-role-list { border-top: 1px solid var(--line); padding: .3rem 0; }
@@ -1443,10 +1448,10 @@ body.tr-page { --tr-eu: #1F4E8C; --tr-in: #8A6430; --tr-amber: #B88B50; --tr-nav
   .tr-results .tr-src { animation: none; }
   html.tr-printing .tr > *:not(#finder), html.tr-printing #finder > *:not(.tr-finder) { display: none !important; }
   html.tr-printing .tr-finder { border: 0; padding: 0; }
-  html.tr-printing .tr-finder::before { content: "India–EU Lead Finder: your best places to start"; display: block; font: 400 16pt/1.2 var(--font-serif); margin: 0 0 6pt; }
+  html.tr-printing .tr-finder::before { content: "India–EU Partner Finder: your best places to start"; display: block; font: 400 16pt/1.2 var(--font-serif); margin: 0 0 6pt; }
 }
 
-/* ---------- Redesign layer (Dec 2026): navy product header and hero, agreement status card, Lead Finder band, duty chart,
+/* ---------- Redesign layer (Dec 2026): navy product header and hero, agreement status card, Partner Finder band, duty chart,
    sector overview table, resources by kind. Square corners, rules instead of shadows. */
 .tr .btn { border-radius: 0; border: 1.5px solid var(--text); font-weight: 500; }
 .tr :is(a, button, summary):focus-visible { outline: 3px solid var(--tr-amber); outline-offset: 2px; }
@@ -1488,7 +1493,7 @@ body.tr-page { --tr-eu: #1F4E8C; --tr-in: #8A6430; --tr-amber: #B88B50; --tr-nav
 .tr-st-more dt { font-weight: 600; color: var(--text); margin-top: 8px; } .tr-st-more dd { margin: 0; }
 .tr-st-note { margin: 12px 0 0; color: var(--muted); font: 400 .75rem/1.5 var(--font-mono); }
 
-/* on-page navigation: product nav with the Lead Finder button */
+/* on-page navigation: product nav with the Partner Finder button */
 .tr-page .tr-onpage { border-radius: 0; background: var(--bg); border-bottom: 1px solid var(--text); top: var(--header-h); padding: 6px 0; gap: 2px; }
 .tr-page .tr-onpage a { border-radius: 0; color: var(--text); }
 .tr-page .tr-onpage .tr-onpage-lf { margin-left: auto; padding: 0 1rem; font-weight: 600; color: var(--on-accent); }
@@ -1512,7 +1517,7 @@ body.tr-page { --tr-eu: #1F4E8C; --tr-in: #8A6430; --tr-amber: #B88B50; --tr-nav
 .tr-roles:not(.tr-roles-one) .tr-role-dir { font: 400 clamp(1.4rem, 2.4vw, 2rem)/1 var(--font-serif); letter-spacing: 0; text-transform: none; margin-bottom: 10px; }
 .tr-role h3, .tr-role h4 { font: 400 1.75rem/1.15 var(--font-serif); }
 
-/* Lead Finder: a navy band, the picker on paper */
+/* Partner Finder: a navy band, the picker on paper */
 #finder.tr-part { --text: #F4F1EA; --sub: #C9D3E6; --muted: #9AA6B8; width: 100vw; margin-left: calc(50% - 50vw); background: var(--tr-navy); color: var(--text); border-top: 0;
   padding: clamp(48px, 7vw, 88px) max(var(--pad), calc(50vw - 640px + var(--pad))); margin-top: 3rem; }
 #finder h2 { color: #fff; } #finder .tr-kicker { color: var(--stone); } #finder .tr-kicker::after { background: var(--stone); }
@@ -1570,7 +1575,7 @@ body.tr-page { --tr-eu: #1F4E8C; --tr-in: #8A6430; --tr-amber: #B88B50; --tr-nav
   #finder.tr-part { padding-left: var(--pad); padding-right: var(--pad); }
 }
 
-/* Lead Finder on phones: one step at a time (data-cur set by assets/india-eu-trade.js). Wider screens show every step. */
+/* Partner Finder on phones: one step at a time (data-cur set by assets/india-eu-trade.js). Wider screens show every step. */
 .tr-phone-nav, .tr-next-step { display: none; }
 .tr-finder { scroll-margin-top: 130px; }
 @media (max-width: 640px) {

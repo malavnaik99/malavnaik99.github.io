@@ -23,7 +23,7 @@ A rate that isn't reached on day one always shows its first-year duty or its tim
   <p class="tr-norate small">No single rate describes this sector, so check your exact product below.</p>
   {%- endif %}
   {%- if c.note %}<p class="tr-card-note small">{{ c.note | markdownify | remove: "<p>" | remove: "</p>" | strip }}</p>{% endif %}
-  {%- if c.sector != "all" and include.leads != false %}<p class="tr-card-lead"><a href="?sector={{ c.sector }}#finder" data-tr-lead="{{ c.sector }}">Find leads for {{ sec.name }} <span aria-hidden="true">→</span></a></p>{% endif %}
+  {%- if c.sector != "all" and include.leads != false %}<p class="tr-card-lead"><a href="?sector={{ c.sector }}#finder" data-tr-lead="{{ c.sector }}">Find partners for {{ sec.name }} <span aria-hidden="true">→</span></a></p>{% endif %}
   {%- assign look = site.data.india_eu_trade.sectors.lookup %}
   <p class="tr-look small"><b>Check your exact product:</b> <a href="{{ look.today.url }}">{{ look.today.name }}</a> · <a href="{{ look.years.url }}">{{ look.years.name }}</a> · <a href="{{ look.treaty.url }}">{{ look.treaty.name }}</a></p>
   <p class="tr-card-foot small">{% if c.rates.size == 0 and c.timing != "" %}<span>When: {{ c.timing }}</span> · {% endif %}<a href="{{ c.source_url }}">Official source</a> · {% include trade/fresh.html d=c.verified_on k=c.direction %}</p>

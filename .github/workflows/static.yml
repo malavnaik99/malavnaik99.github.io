@@ -62,7 +62,7 @@ jobs:
         run: |
           python3 scripts/parking_build.py --self-test
           node assets/sun.js --test
-      - name: Check the India–EU trade guide's data (every record has its source, link and date) and its Lead Finder (all 336 choices)
+      - name: Check the India–EU trade guide's data (every record has its source, link and date) and its Partner Finder (every choice)
         run: |
           python3 scripts/trade_check.py --self-test
           python3 scripts/trade_check.py

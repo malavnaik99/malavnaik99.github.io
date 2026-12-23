@@ -1,14 +1,14 @@
 {%- comment -%} Every source, with steps, in the page itself (works without JavaScript, and search engines read it), sorted by what kind
 of place it is ("group" in sources.json, in the order of its "groups" list). include.role: only that role's sources; otherwise all,
-each once. The Lead Finder also reads its results from these cards (.tr-role-list .tr-src). The heading gives the total. {%- endcomment -%}
+each once. The Partner Finder also reads its results from these cards (.tr-role-list .tr-src). The heading gives the total. {%- endcomment -%}
 {%- assign S = site.data.india_eu_trade.sources -%}
-{%- if include.role %}{% assign mine = S.sources | where_exp: "s", "s.roles contains include.role" %}{% else %}{% assign mine = S.sources %}{% endif %}
-<p class="tr-lists-sub">{{ mine.size }} {% if include.role %}places for you{% else %}places{% endif %}, each with steps, a cost note, an official link and the date it was checked. The Lead Finder above picks the best 3 to 5.</p>
+{%- if include.role %}{% assign mine = "" | split: "" %}{% for s in S.sources %}{% for b in s.for %}{% if b.roles contains include.role %}{% assign mine = mine | push: s %}{% endif %}{% endfor %}{% endfor %}{% else %}{% assign mine = S.sources %}{% endif %}
+<p class="tr-lists-sub">{{ mine.size }} {% if include.role %}places for you{% else %}places{% endif %}, each with steps, what it costs to use, a link and the date it was checked. The Partner Finder above picks the ones that fit you.</p>
 <div class="tr-groups">
 {%- for g in S.groups %}{% assign these = mine | where: "group", g.id %}{% if these.size == 0 %}{% continue %}{% endif %}
 <details class="tr-role-list" open>
   <summary><h3>{{ g.name }} <span class="tr-count">{{ these.size }}</span></h3></summary>
-  <ul class="tr-list">{% for s in these %}{% include trade/source.html s=s %}{% endfor %}</ul>
+  <ul class="tr-list">{% for s in these %}{% include trade/source.html s=s role=include.role %}{% endfor %}</ul>
 </details>
 {%- endfor %}
 </div>

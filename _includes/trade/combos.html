@@ -1,0 +1,4 @@
+{%- comment -%} How many answers the Partner Finder can give: for each kind of visitor, (sectors + "any") × (their needs + "anything").
+{% include trade/combos.html %} sets `combos`; prints nothing. {%- endcomment -%}
+{%- assign cs = site.data.india_eu_trade.sectors.sectors.size | plus: 1 -%}{%- assign combos = 0 -%}
+{%- for r in site.data.india_eu_trade.sources.roles %}{% assign cn = r.needs.size | plus: 1 | times: cs %}{% assign combos = combos | plus: cn %}{% endfor -%}

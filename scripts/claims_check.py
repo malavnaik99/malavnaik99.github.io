@@ -142,12 +142,14 @@ def recounts():
     dsa = json.loads((ROOT / "assets/data/dsa-examples.json").read_text())["examples"]
     hits = {m: sum(any(a["article"] in e["expected"] for a in e[m]) for e in dsa) for m in ("keyword", "vector")}
     groups = json.loads((ROOT / "_data/moderation_groups.json").read_text())
-    trade = json.loads((ROOT / "_data/india_eu_trade/sources.json").read_text())["sources"]
+    trade = json.loads((ROOT / "_data/india_eu_trade/sources.json").read_text())
+    sectors = len(json.loads((ROOT / "_data/india_eu_trade/sectors.json").read_text())["sectors"])
     return [("moderation-classifier", "rocauc", f"{sweep['roc_auc']:.3f}"), ("moderation-classifier", "test", f"{sweep['test_rows']:,}"),
             ("moderation-classifier", "false_flags", f"{groups['all']['model']}%"),
             ("moderation-classifier", "worst_group", f"{max(g['model'] for g in groups['groups']) / groups['all']['model']:.1f}×"),
             ("ask-the-dsa", "top3", f"{hits['vector'] / len(dsa):.0%}"), ("ask-the-dsa", "questions", str(len(dsa))),
-            ("india-eu-trade", "sources", str(len(trade)))]
+            ("india-eu-trade", "sources", str(len(trade["sources"]))),
+            ("india-eu-trade", "choices", str(sum((len(r["needs"]) + 1) * (sectors + 1) for r in trade["roles"])))]
 
 
 def page_problems(C, files):
