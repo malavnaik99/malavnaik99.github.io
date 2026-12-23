@@ -1,3 +1,6 @@
-{%- comment -%} "Checked" date for one record, plus an amber note when it's over 90 days old (the page is rebuilt on every deploy). {% include trade/fresh.html d=record.verified_on %} {%- endcomment -%}
+{%- comment -%} The day a person last checked one record's facts, plus an amber note once it's older than status.json "recheck_days" allows
+(the page is rebuilt on every deploy). include.k: the kind of record: sources, in-eu or eu-in; without it, status.
+{% include trade/fresh.html d=record.verified_on k="sources" %} {%- endcomment -%}
+{%- assign tr_k = include.k | default: "status" -%}{%- assign tr_max = site.data.india_eu_trade.status.recheck_days[tr_k] | default: 90 -%}
 {%- assign tr_then = include.d | date: "%s" | plus: 0 -%}{%- assign tr_now = site.time | date: "%s" | plus: 0 -%}{%- assign tr_days = tr_now | minus: tr_then | divided_by: 86400 -%}
-<span class="tr-checked">Checked {{ include.d | date: "%-d %b %Y" }}</span>{% if tr_days > 90 %} <span class="tr-stale">May be out of date: last checked over 90 days ago</span>{% endif %}
+<span class="tr-checked">Facts checked {{ include.d | date: "%-d %b %Y" }}</span>{% if tr_days > tr_max %} <span class="tr-stale">May be out of date: last checked over {{ tr_max }} days ago</span>{% endif %}

@@ -36,7 +36,7 @@
         <p class="tr-card-top"><span class="tr-sec">Left out of the deal</span> <span class="tr-badge tr-badge-out">Not covered</span></p>
         <h4>{% if dir == "in-eu" %}Indian goods the EU keeps its duty on{% else %}EU goods India keeps its duty on{% endif %}</h4>
         <p>{{ ex.text }} Today's duties stay.</p>
-        <p class="tr-card-foot small"><a href="{{ ex.source_url }}">Official source</a> · {% include trade/fresh.html d=ex.verified_on %}</p>
+        <p class="tr-card-foot small"><a href="{{ ex.source_url }}">Official source</a> · {% include trade/fresh.html d=ex.verified_on k=dir %}</p>
       </li>{% endif %}
     </ul>
   </section>

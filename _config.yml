@@ -23,7 +23,7 @@ exclude:
   - share-kits/   # monthly Reddit and email drafts (scripts/share_kit.py), never published
   - assets/fonts/README.md   # notes for maintainers; GitHub Pages would otherwise publish it as a page at /assets/fonts/
   - india-eu-trade/README.md   # how to update the India–EU trade guide; not a page
-  - data/permits/   # saved copies of the official employment permit workbooks (scripts/permits_build.py); not used by a page yet
+  - data/permits/raw/   # saved copies of the official employment permit workbooks (scripts/permits_build.py)
 collections:
   projects:
     output: true

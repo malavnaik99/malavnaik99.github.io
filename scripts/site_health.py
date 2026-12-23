@@ -1,6 +1,6 @@
 """Weekly health check for malavnaik.com (run by .github/workflows/site-health.yml).
 
-Runs nine checks. For each failing check it opens one GitHub Issue titled "Site health: <check>" (or updates the
+Runs ten checks. For each failing check it opens one GitHub Issue titled "Site health: <check>" (or updates the
 one already open); when the check passes again it closes that issue. Without GITHUB_TOKEN it only prints results.
 
     python3 scripts/site_health.py                    # all checks
@@ -14,7 +14,8 @@ SITE = "https://malavnaik.com"
 UA = {"User-Agent": "Mozilla/5.0 (compatible; malavnaik-site-health/1.0; +https://malavnaik.com)"}
 MAINT = "https://github.com/malavnaik99/malavnaik99.github.io/blob/main/MAINTENANCE.md"
 # Public government data that lists the client as one employer among many; Malav chose to keep it (5 Nov 2026).
-CLIENT_SCAN_SKIP = {"permits-2025/index.html", "permits-issued-to-companies-2025.xlsx"}
+# employers.json is built in each deploy and is not in the repo; he allowed the name there, and nowhere else, on 23 Dec 2026.
+CLIENT_SCAN_SKIP = {"data/permits/employers.json", "permits-issued-to-companies-2025.xlsx"}
 # Fingerprints (SHA-256) of the employer's client's names, so this file never contains the names themselves.
 CLIENT_HASH_ANY_CASE = {
     "3d59f7548e1af2151b64135003ce63c0a484c26b9b8b166a7b1c1805ec34b00a",
@@ -219,6 +220,27 @@ def check_sky():
     return [] if age <= 2 else [f"The newest bike data was made at {made}, {age:.1f} hours ago; it should be under 2 hours."]
 
 
+def permit_problems(period, shown, today):
+    """period: the last month in _data/permits.json ("2026-11"); shown: the same on the live page, or None."""
+    y, m = map(int, period.split("-"))
+    month_after = datetime.date(y + m // 12, m % 12 + 1, 1)
+    out = []
+    if (today - month_after).days > 45:  # new workbooks usually come in the first days of the next month
+        out.append(f"The newest employment permit figures cover {period}, and that month ended {(today - month_after).days} days ago.")
+    if shown != period:
+        out.append(f"/employment-permits/ shows figures to {shown or 'an unknown month'}, but the saved figures go to {period}.")
+    return out
+
+
+def check_permits():
+    """/employment-permits/ must be up to date: the monthly job ran, and what it saved reached the live page."""
+    status, _, _, page = fetch(SITE + "/employment-permits/")
+    if status != 200:
+        return [f"/employment-permits/ answered {status} instead of 200 (OK)."]
+    shown = re.search(r'"built":"(\d{4}-\d\d)"', page)
+    return permit_problems(json.loads((ROOT / "_data/permits.json").read_text())["to"], shown and shown.group(1), datetime.date.today())
+
+
 def check_pipeline_tests():
     """The home page's "N automatic data tests" must match the pipeline's run log (read at each deploy)."""
     sys.path.insert(0, str(ROOT / "scripts"))
@@ -258,6 +280,10 @@ CHECKS = [
      "The `CNAME` file, which tells GitHub Pages to serve the site at malavnaik.com, is missing or changed.",
      "Someone edited or deleted it, or GitHub → Settings → Pages had its custom domain changed (GitHub rewrites this file).",
      "1. GitHub → **Settings → Pages** → *Custom domain*: type `malavnaik.com` → **Save**. GitHub recreates the file.\n2. Re-run this check. Don't change Cloudflare settings without asking Claude first."),
+    ("Employment permit figures are old", check_permits,
+     "The figures on /employment-permits/ are out of date. What the page shows is still correct for the period it names.",
+     "The Department published late, GitHub skipped all four monthly runs, a new edition failed a check, or the deploy after it didn't run.",
+     "1. Is there also an open issue \"Employment permits: monthly save failed\"? Follow that one first.\n2. Look at the Department's page: https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/statistics/. If its newest file covers the same month as ours, it's late: do nothing, this issue closes itself.\n3. Otherwise: **Actions → Employment permits save → Run workflow**.\n4. If the list below says the live page is behind the saved figures: **Actions → Deploy site to Pages → Run workflow**."),
     ("Bike sky data is old", check_sky,
      "The live bike data behind the home page sky is more than two hours old, so visitors see the saved snapshot instead.",
      "The Dublin bikes pipeline (malavnaik99/dublin-data-pipeline) stopped running or stopped publishing its small \"latest\" file.",
@@ -367,6 +393,10 @@ def self_test():
     assert repeated_photos({"a.md": 'image: "/images/malav-naik-x.jpg"\n![x](/images/malav-naik-x.jpg)', "b.md": "/images/malav-naik-y.jpg"}) == []
     assert repeated_photos({"a.md": "/images/malav-naik-x.jpg", "b.md": "/images/malav-naik-x.jpg"}) == ["malav-naik-x.jpg is on 2 posts: a.md, b.md"]
     assert check_cname() == [] and (ROOT / "backlinks/tracker.csv").exists()
+    day = datetime.date
+    assert permit_problems("2026-11", "2026-11", day(2027, 1, 15)) == [] and len(permit_problems("2026-11", "2026-11", day(2027, 1, 16))) == 1
+    assert permit_problems("2026-12", "2026-12", day(2027, 2, 15)) == [] and "unknown" in permit_problems("2026-12", None, day(2027, 1, 5))[0]
+    assert "shows figures to 2026-11" in permit_problems("2026-12", "2026-11", day(2027, 1, 5))[0]
     assert any(n == "Bike sky data is old" for n, *_ in CHECKS) and any(n == "Data test count out of date" for n, *_ in CHECKS)
     print("Self-test passed.")
 

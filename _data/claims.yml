@@ -189,17 +189,19 @@ projects:
       taps: { value: "1 tap", unit: per reply, kind: design, definition: "What it takes to send a drafted reply. Without that tap, nothing is sent." }
 
   permits-2025:
-    name: Employment Permits 2025 dashboard
+    name: Employment permits in Ireland
     evidence: official
-    period: January to December 2025
-    method: "Copied from the Department's files; both add up to the same total"
-    source: "[Permits by sector 2025](https://enterprise.gov.ie/en/publications/publication-files/permits-by-sector-2025.xlsx) and `permits-issued-to-companies-2025.xlsx`, Department of Enterprise"
-    checked: 2026-12-22
+    period: 2009 to November 2026
+    method: "Counted by the scripts that build the page, from the Department's own workbooks"
+    source: "The saved workbooks listed in `data/permits/editions.json`, from the [Department of Enterprise](https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/statistics/)"
+    checked: 2026-12-23
     metrics:
-      permits: { value: "31,044", unit: permits, kind: dataset, definition: "Employment permits issued in Ireland in 2025." }
-      companies: { value: "8,330", unit: employer names, kind: dataset, definition: "Names in the official employer list, each issued at least one permit. A group can appear under several names." }
-      health: { value: "25.6%", unit: of permits, kind: dataset, definition: "Share that went to health and social work, the largest sector." }
-      it: { value: "11.7%", unit: of permits, kind: dataset, definition: "Share that went to IT and communication. The first version guessed sectors from company names and wrongly showed 52.8% (and 22.2% for health).", also: ["52.8%", "22.2%"] }
+      workbooks: { value: "72", unit: workbooks, kind: dataset, definition: "Official workbooks saved on 23 December 2026: four a year, from 2009 to the edition covering January to November 2026." }
+      names: { value: "23,430", unit: employer names, kind: dataset, period: "2020 to November 2026", definition: "Different names in the official employer files since 2020. A group can use several names, so there are fewer employers than names." }
+      missing: { value: "1,525", unit: permits, kind: dataset, period: "2019", definition: "The difference between the total printed in the 2019 employer file (16,383) and the sum of its rows (14,858). The file has no section for August.", also: ["16,383", "14,858"] }
+      permits: { value: "31,044", unit: permits, kind: dataset, period: "January to December 2025", definition: "Employment permits issued in Ireland in 2025." }
+      health: { value: "25.6%", unit: of permits, kind: dataset, period: "January to December 2025", definition: "Share that went to health and social work, the largest sector." }
+      it: { value: "11.7%", unit: of permits, kind: dataset, period: "January to December 2025", definition: "Share that went to IT and communication. The first version guessed sectors from company names and wrongly showed 52.8% (and 22.2% for health).", also: ["52.8%", "22.2%"] }
 
   through-the-hatch:
     name: Through the Hatch

@@ -1,5 +1,5 @@
 {
-  "_help": "The India–EU deal's progress. To move a step on, change its \"state\" to \"done\" and fill in \"date\" (YYYY-MM-DD), then update \"source_url\" and \"verified_on\". Steps with \"bar\": true also show in the status bar at the top of the page. Guide: india-eu-trade/README.md \"in_force\" is the last legal step; \"applies\" is when duties change. A step is only \"done\" with a past date (never put a target in \"date\"; targets go in \"expected\"). \"differs\": official figures that disagree, shown with both sources. \"watch\": official pages the monthly check re-reads; if one's text changes (e.g. after the Parliament vote) the monthly issue says so (steps: india-eu-trade/README.md). \"figures\": the key numbers near the top of the guide. Each says what kind of number it is (\"kind\"), so trade values, shares of trade and projections are never mixed up.",
+  "_help": "The India–EU deal's progress. To move a step on, change its \"state\" to \"done\" and fill in \"date\" (YYYY-MM-DD), then update \"source_url\" and \"verified_on\". Steps with \"bar\": true also show in the status bar at the top of the page. Guide: india-eu-trade/README.md \"in_force\" is the last legal step; \"applies\" is when duties change. A step is only \"done\" with a past date (never put a target in \"date\"; targets go in \"expected\"). \"differs\": official figures that disagree, shown with both sources. \"watch\": official pages the weekly check re-reads; when one's text changes, the weekly issue says so and what to \"look_for\" (\"until\": ignore everything from this heading on; \"links\": also notice replaced documents). \"recheck_days\": how long each kind of fact stays trusted before the page shows \"may be out of date\" (the weekly issue asks 14 days earlier): status and key numbers; places and fairs; duties and rules for Indian goods; the same for EU goods. The four numbers differ on purpose, so the work comes in small batches. \"figures\": the key numbers near the top of the guide. Each says what kind of number it is (\"kind\"), so trade values, shares of trade and projections are never mixed up.",
   "milestones": [
     {
       "id": "concluded",
@@ -109,11 +109,49 @@
   ],
   "watch": [
     {
-      "name": "European Commission Q&A on the EU–India trade agreement (next steps and target date)",
+      "name": "Commission Q&A on the deal",
       "page": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185",
       "api": "https://ec.europa.eu/commission/presscorner/api/documents?reference=QANDA/26/185&language=en",
+      "look_for": "the next steps and the target date at the end of the page, and any changed duty",
       "fingerprint": "b8ff7f36b5eec10f",
-      "verified_on": "2026-12-18"
+      "verified_on": "2026-12-23"
+    },
+    {
+      "name": "Commission's India page, with its latest news",
+      "page": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india_en",
+      "look_for": "the European Parliament's vote, a start date, or new trade measures on Indian goods",
+      "fingerprint": "e11e7e31fc5a9269",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "name": "The agreement's text and tariff schedules",
+      "page": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/text-agreements_en",
+      "links": true,
+      "look_for": "replaced documents or a new note about their legal status: duties or origin rules may have changed",
+      "fingerprint": "ac516b9b736f3622",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "name": "Commission factsheet, main benefits",
+      "page": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/factsheet-eu-india-free-trade-agreement-main-benefits_en",
+      "look_for": "changed duties or timing, and whether it still disagrees with the Q&A on olive oil and processed food",
+      "fingerprint": "906c29fb7906b7f5",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "name": "Commission chapter-by-chapter memo",
+      "page": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/memo-eu-india-free-trade-agreement-chapter-chapter-summary_en",
+      "look_for": "changes to proof of origin, coverage figures or product standards",
+      "fingerprint": "b4f681f03cd2dd82",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "name": "EU steel quotas",
+      "page": "https://policy.trade.ec.europa.eu/enforcement-and-protection/protecting-eu-steelmaking_en",
+      "until": "Latest news",
+      "look_for": "the 50% duty, the quotas or special terms for India",
+      "fingerprint": "4675aa2de8c9c9c5",
+      "verified_on": "2026-12-23"
     }
   ],
   "figures": [
@@ -224,5 +262,11 @@
         "why": "Different products. Most are at 33% in the schedule."
       }
     ]
+  },
+  "recheck_days": {
+    "status": 90,
+    "sources": 120,
+    "in-eu": 150,
+    "eu-in": 180
   }
 }
