@@ -24,7 +24,7 @@ const now = P.years[P.years.length - 1], n = now.months.length;
   const text = (p, s) => p.$eval(s, (e) => e.textContent.replace(/\s+/g, " ").trim());
 
   const figures = async () => {
-    const p = await open({ javaScriptEnabled: false }); await go(p);
+    const p = await open({ javaScriptEnabled: false }); await go(p); await p.waitForLoadState("load");  // on a real connection the stylesheet arrives after the HTML
     const find = await text(p, ".pm-find");
     ok(find.startsWith(num(sum(now.months)) + " permits") && P.same_months.against.slice(0, 2).every((a) => find.includes(String(a.year)) && find.includes(Math.abs(a.change_pct) + "%")), "the finding matches the data: " + find);
     const years = await p.$$eval(".pm-years tbody tr", (t) => t.map((r) => [...r.cells].map((c) => c.textContent.trim())));
