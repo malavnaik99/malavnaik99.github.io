@@ -43,7 +43,7 @@ async function open(browser, options, theme) {
     (async () => { // search: what people type, with and without fadas
       const p = await open(browser), status = () => p.textContent("[data-status]");
       const finds = { "Dun Laoghaire": /Dún Laoghaire/, "Dún Laoghaire": /Dún Laoghaire/, "cork city": /near Cork\b/, "Limerick City": /near Limerick/, "Cliffs of Moher": /Cliffs of Moher/i,
-        "Inis Mor": /Inis Mór/, "Dublin": /near Dublin\b/, "Bray": /near Bray\b/, "Galway": /near Galway/, "Glendalough": /Glendalough/, "Howth": /near Howth/, "Tramore": /near Tramore/,
+        "Inis Mor": /near Árainn/, "Dublin Zoo": /Dublin Zoo/, "phoenix park": /Phoenix Park/, "Croke Park": /Croke Park/, "Dublin": /near Dublin\b/, "Bray": /near Bray\b/, "Galway": /near Galway/, "Glendalough": /Glendalough/, "Howth": /near Howth/, "Tramore": /near Tramore/,
         "Cork": /near Cork\b/, "Letterkenny": /near Letterkenny/, "Sandymount": /near Sandymount/, "Blackrock": /near Blackrock/, "Newcastle": /near Newcastle/, "Ballyduff": /near Ballyduff/ };
       for (const q in finds) { await p.find(q); check(finds[q].test(await status()) && !/No place called/.test(await status()) && (await p.results()).length > 0, `search "${q}" finds it (${(await status()).slice(0, 90)})`); }
       for (const q of ["dublin 8", "D08", "T12", "Grafton Street", "Belfast", "Newry", "xyzzy", "Letterkeny"]) {
@@ -96,9 +96,19 @@ async function open(browser, options, theme) {
       await p.check("#pk-c-accessible");
       for (const [town, covered] of [["Dublin", true], ["Cork", false], ["Letterkenny", false], ["Limerick", false]]) {
         await p.find(town);
+        await p.waitForFunction(() => !/^Loading/.test(document.querySelector("[data-cover]").textContent));
         const t = await p.textContent("[data-cover]");
         check(/no accessible bay data near/.test(t) === !covered && /Fingal, Galway City/.test(t), `${town}: coverage note is right (${t.slice(0, 60)})`);
       }
+    })(),
+    (async () => { // the council file loads only when asked for, and its failure stops nothing else
+      const p = await open(browser), asked = [];
+      p.on("request", (r) => { if (/official\.json/.test(r.url())) asked.push(r.url()); });
+      await p.route("**/official.json", (r) => r.abort());
+      await p.find("Bray"); check(!asked.length, "the council file waits until accessible bays are chosen");
+      await p.click(".pk-more summary"); await p.click("#pk-c-accessible");
+      await p.waitForFunction(() => /could not be loaded/.test(document.querySelector("[data-cover]").textContent));
+      await p.find("Howth"); check((await p.results()).length > 0 && !(await p.isChecked("#pk-c-accessible")), "without the council file, everything else still works");
     })(),
     (async () => { // the map: what is shared is said first, on a phone too
       const p = await open(browser);

@@ -321,12 +321,16 @@ def fold(name):
     return re.sub(r"\bsaint\b", "st", re.sub(r"[^a-z0-9]+", " ", re.sub(r"['\u2019]", "", plain)).strip())
 
 
+SIGHTS = ("attraction", "zoo", "theme_park", "museum")
+
+
 def landmark(el):
     """[name, lat, lon, kind, other names] for a place people search for by name, or None."""
     t = el.get("tags", {})
     kind = (t.get("place") if t.get("place") in TOWNS else "island" if t.get("place") == "island" else
             "station" if t.get("railway") == "station" else "beach" if t.get("natural") == "beach" else
-            "viewpoint" if t.get("tourism") == "viewpoint" else "sight" if t.get("tourism") == "attraction" else None)
+            "viewpoint" if t.get("tourism") == "viewpoint" else
+            "sight" if t.get("tourism") in SIGHTS or t.get("leisure") in ("park", "stadium") and t.get("wikidata") else None)
     if not kind or t.get("attraction") or t.get("zoo") or (kind == "station" and t.get("usage") == "tourism"):  # zoo animals and rides
         return None
     if kind == "viewpoint" or kind == "beach":
@@ -339,7 +343,9 @@ def landmark(el):
         return None
     if kind == "station" and "station" not in fold(name):
         name += " station"
-    other = {clean_name(t.get(k)) for k in ("name:en", "name:ga", "alt_name") if t.get(k)}
+    other = {clean_name(t.get(k)) for k in ("name:en", "name:ga", "alt_name", "loc_name") if t.get(k)}
+    if kind == "island" and name == "\u00c1rainn":
+        other.add("Inis M\u00f3r")  # the biggest Aran island: OpenStreetMap has only its other two names
     other = sorted(o for o in other if o and fold(o) not in fold(name))
     return [name, round(lat, 4), round(lon, 4), kind] + ([" / ".join(other)] if other else [])
 
@@ -516,7 +522,8 @@ def build_osm():
     # One request, not one per kind: the server often refuses a second request right after a big one.
     q = ('[out:json][timeout:360];area["ISO3166-1"="IE"][admin_level=2]->.a;'
          f'(nwr["amenity"="parking"](area.a);node["place"~"^({"|".join(TOWNS)})$"](area.a);'
-         'nwr["tourism"="viewpoint"](area.a);nwr["tourism"="attraction"]["name"](area.a);'
+         f'nwr["tourism"="viewpoint"](area.a);nwr["tourism"~"^({"|".join(SIGHTS)})$"]["name"](area.a);'
+         'nwr["leisure"~"^(park|stadium)$"]["name"]["wikidata"](area.a);'
          'nwr["railway"="station"]["name"](area.a);nwr["place"="island"]["name"](area.a););out center meta;'
          'nwr["natural"="beach"](area.a);out geom;')  # beaches with their outlines
     parking, named, views = split(overpass(q)["elements"])
@@ -766,6 +773,9 @@ def self_test():
     found = search_list([at(1, 53.0, place="village", name="Inch", **{"name:ga": "An Inse"}), at(2, 53.001, tourism="attraction", name="Inch"),
                          at(3, 52.0, natural="beach", name="Inch"), at(4, 53.0, railway="station", name="Bray"),
                          at(5, 53.0, tourism="attraction", name="Red Panda", attraction="animal"), at(6, 53.0, tourism="viewpoint")])
+    zoo = [at(1, 53.0, tourism="zoo", name="Dublin Zoo"), at(2, 53.1, leisure="park", name="Phoenix Park", wikidata="Q1"),
+           at(3, 53.2, leisure="park", name="Small Green"), at(4, 53.3, place="island", name="\u00c1rainn")]
+    assert [p[0] for p in search_list(zoo)] == ["\u00c1rainn", "Dublin Zoo", "Phoenix Park"] and search_list(zoo)[0][4] == "Inis M\u00f3r"
     assert found == [["Inch", 53.0, -9.0, "village", "An Inse"], ["Bray station", 53.0, -9.0, "station"], ["Inch", 52.0, -9.0, "beach"]]
     # which way a viewpoint looks: only what OpenStreetMap records, never guessed
     assert view_dirs("W") == [[225, 315]] and view_dirs("270") == [[225, 315]] and view_dirs("n") == [[315, 45]]

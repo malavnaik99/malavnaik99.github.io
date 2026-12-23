@@ -123,17 +123,15 @@
     var mapBox = box.querySelector("[data-mapbox]"), mapBtn = box.querySelector("[data-map]"), near = box.querySelector("[data-near]");
     var more = box.querySelector("[data-more]"), empty = box.querySelector("[data-empty]"), cover = box.querySelector("[data-cover]"), choices = box.querySelector("[data-choices]");
 
-    Promise.all([box.dataset.osm, box.dataset.official].map(function (u) {
-      return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
-    })).then(function (r) {
-      var osm = r[0], off = r[1];
+    function load(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+    load(box.dataset.osm).then(function (osm) {
       labels = osm.categories; labels.accessible = "Accessible parking bays (five council areas only; Disabled Person's Parking Permit)";
-      places = label(osm.places); sets = off.datasets; built = osm.built ? new Date(osm.built).toLocaleDateString("en-IE", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Dublin" }) : "";
-      spots = osm.spots.concat(off.spots);
+      places = label(osm.places); built = osm.built ? new Date(osm.built).toLocaleDateString("en-IE", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Dublin" }) : "";
+      spots = osm.spots;
       Object.keys(labels).forEach(function (c) {
         var lab = el("label", "pk-cat"), tick = el("input");
         tick.type = "checkbox"; tick.id = "pk-c-" + c; tick.value = c; tick.checked = !!ON[c];
-        tick.addEventListener("change", function () { if (here) show(); });
+        tick.addEventListener("change", function () { if (c === "accessible" && tick.checked && !sets.length) bays(tick); else if (here) show(); });
         lab.appendChild(tick); lab.appendChild(document.createTextNode(" " + labels[c])); cats.appendChild(lab);
       });
       [].forEach.call(box.querySelectorAll("[disabled]"), function (e) { e.disabled = false; });
@@ -142,6 +140,16 @@
       if (start) { var p = start.split(","); here = { y: +p[0], x: +p[1], name: p[2] }; }
       show();
     }).catch(function () { status.textContent = "The parking data could not be loaded. Please try again later."; });
+
+    // The council bays load the first time they're ticked: most visitors never need them, and if they fail the rest still works.
+    function bays(tick) {
+      tick.disabled = true; cover.hidden = false; cover.textContent = "Loading the council data…";
+      load(box.dataset.official).then(function (off) {
+        sets = off.datasets; spots = spots.concat(off.spots);
+        if (here) show(); else coverage(true);
+      }).catch(function () { tick.checked = false; cover.textContent = "The council data on accessible bays could not be loaded. Everything else still works. Tick the box to try again."; })
+        .then(function () { tick.disabled = false; });
+    }
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -284,7 +292,7 @@
     function coverage(on) {
       cover.hidden = !on;
       if (!on) return;
-      var near = spots.some(function (s) { return s.c === "accessible" && km(s.y, s.x, here.y, here.x) <= BAYS_KM; });
+      var near = !here || spots.some(function (s) { return s.c === "accessible" && km(s.y, s.x, here.y, here.x) <= BAYS_KM; });
       cover.textContent = (near ? "" : "We have no accessible bay data near " + place() + ". That doesn't mean there are no bays. ") +
         "The bays here cover only these council areas: " + sets.map(function (d) { return d.publisher.replace(/ (County |City )?Council$/, function (x) { return / City /.test(x) ? " City" : ""; }); }).join(", ") + ".";
     }
