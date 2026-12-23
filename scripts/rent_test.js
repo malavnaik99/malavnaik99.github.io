@@ -8,6 +8,7 @@
 //   7. nothing sticks out sideways from 320 to 1440 px, in both themes, and the rent is on the first screen
 //   8. the comparison, the budget list, the chart slider and the CSV file match the data
 //   9. county, town and Dublin district pages fit every width
+//  10. suggestions stay visible above a phone keyboard, section links don't hide headings, every control has a name
 // With a second address it also compares the same links there (e.g. the live site) and lists every figure that differs.
 // Usage: build the site, serve it (python3 -m http.server 4000 -d _site), then
 //   node scripts/rent_test.js http://localhost:4000 [https://malavnaik.com]
@@ -168,6 +169,24 @@ async function read(browser, site) {
     await p.close();
   }));
   console.log("9. Place pages checked.");
+
+  // 10. On a phone with the keyboard open, suggestions are visible; links to a section don't hide its heading; names for screen readers.
+  const c10 = await browser.newContext({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true }), p10 = await c10.newPage();
+  await p10.goto(base + "/rent/"); await p10.waitForSelector("#place:enabled"); await p10.tap("#place"); await p10.setViewportSize({ width: 390, height: 345 }); await p10.keyboard.type("gal");
+  const seenOpts = await p10.$$eval("#placeList .o", (o) => o.filter((x) => x.getBoundingClientRect().bottom <= innerHeight).length);
+  ok(seenOpts >= 2, `only ${seenOpts} suggestions are visible above a phone keyboard`);
+  await c10.close();
+  for (const [width, link] of [[1440, "/rent/#counties-title"], [1440, "/rent/galway/#areas-title"], [390, "/rent/#methodology"]]) {
+    const p = await browser.newPage({ viewport: { width, height: 800 } }); await p.goto(base + link); await p.waitForTimeout(1500);
+    const gap = await p.evaluate(() => { const h = document.querySelector(location.hash); if (!h) return 0; const b = document.querySelector(".rr-bar"), top = (getComputedStyle(b).position === "sticky" ? b : document.querySelector(".site-header")).getBoundingClientRect().bottom; return h.getBoundingClientRect().top - top; });
+    ok(gap >= 0 && gap < 60, `${link} at ${width}px lands ${Math.round(gap)}px from the bar`);
+    await p.close();
+  }
+  await page.goto(base + "/rent/"); await page.waitForSelector("#place:enabled");
+  const cdp = await page.context().newCDPSession(page), { nodes } = await cdp.send("Accessibility.getFullAXTree"), named = (role) => nodes.filter((x) => !x.ignored && x.role.value === role).map((x) => x.name.value);
+  ok(named("slider").includes("Most I want to spend on rent: 30% of pay"), `slider names: ${named("slider")}`);
+  for (const role of ["table", "slider", "combobox", "textbox", "checkbox", "radio", "button"]) ok(named(role).every(Boolean), `a ${role} has no name for screen readers`);
+  console.log("10. Phone keyboard, section links and screen-reader names checked.");
 
   if (other) {
     const there = await read(browser, other);

@@ -6,7 +6,7 @@ Plain-English guide to the two Ireland Living products. Quick fixes are in `MAIN
 ## Cost Rental (/cost-rental/)
 
 ### How it works
-1. **The watcher** (`.github/workflows/cost-rental.yml`, 06:17, 12:17 and 18:17 UTC) reads every official page in
+1. **The watcher** (`.github/workflows/cost-rental.yml`, set for six times a day; GitHub skips or delays some runs) reads every official page in
    `_data/cost_rental.yml`. Its memory of each page is kept in GitHub's Actions cache, never in the repo (some landlords'
    terms forbid copying their pages).
 2. **The national listing publishes by itself** (since 8 Dec 2026, Malav's choice; off switch: `auto_publish: false` in
@@ -21,9 +21,12 @@ Plain-English guide to the two Ireland Living products. Quick fixes are in `MAIN
      homes, landlord or link is copied over, with a line under "Changes" on its page. "Applications Closed" on the listing
      marks it closed. A page taken down marks it `verification_required`, because gone isn't proof of closed. If nothing
      changed, only its "Last checked" day moves on, once a day.
-   - **Already on the site:** a scheme is skipped if its listing page is any file's `source_url` or `apply_url`, if an
-     open scheme has the same name, or if its "Apply Now" link is a file's `source_url`. Hand-made files (no `auto: true`)
-     are never changed by the robot.
+   - **Already on the site:** a scheme is skipped if a file that isn't closed has its listing page as `source_url` or
+     `apply_url`, or has the same name and the same rents or closing date. Same name but different facts opens the issue
+     above: it may be a second round.
+   - **Open again:** when the listing shows a closed scheme as open, the robot reopens its own file (new `added` date, a line
+     under "Changes"). Beside a hand-made file it adds a new one, but only with a later closing date; otherwise the issue
+     above says so. Hand-made files are changed in one way only: "last checked" moves on (see the end of "The six statuses").
    - **To correct a robot's file by hand:** edit it and delete its `auto: true` line, or the robot puts its facts back.
      Adding a field it doesn't manage (`rent_place`, `note`, `allocation_plan`, `council`) is fine either way.
    - Not covered: the "coming soon" page and schemes advertised only on a landlord's own site (LDA, councils, housing
@@ -68,18 +71,28 @@ Facts only, no copied text. Required: `title`, `description`, `name`, `place`, `
 ### The six statuses
 | Status | When |
 |---|---|
-| `accepting_applications` | The official page said so when checked, and its closing date is ahead or, if it gives none, the last check is under 7 days old (`REVIEW_DAYS`) |
+| `accepting_applications` | The official page said so at the last check, that check was after any opening date, any closing date is ahead, and the check is recent (`TRUST_DAYS`): the robot's that day and the next, a person's 7 days |
 | `opening_soon` | `opens` is ahead |
 | `closed` | `closes` has passed, or `status: closed` |
 | `fully_allocated` | `status:` only, when the landlord says so |
-| `verification_required` | No closing date and not checked for 7 days, or taken off the official listing |
+| `verification_required` | Anything else: the last check is too old, nobody has confirmed that it opened, or it was taken off the official listing |
 | `temporarily_unavailable` | `status:` only, when the landlord pauses it |
 
-`status()` in `scripts/cost_rental.py` and `schemeStatus()` in `assets/cost-rental.js` hold the same rules: change both. Every
+`status()` in `scripts/cost_rental.py` and `schemeStatus()` in `assets/cost-rental.js` hold the same rules: change both. `scripts/cost_rental_cases.json` lists examples
+that both must pass before every deploy. Every
 number on the pages comes from that one result, and the deploy stops if a built page disagrees (`check-pages`). Until 22 Dec 2026
 a scheme with no closing date counted as open for ever, and Waterfall Heights showed as open for 4 days after it closed.
 
-**A scheme you added by hand** has its own official page read three times a day too: a change opens "(scheme) page changed".
+**A scheme you added by hand** has its own official page read on every run too. A change opens "(scheme) page changed"; then only a
+person can confirm it. If the page still reads as it did when a person last checked it, that counts as a check, and
+`verified` moves on by itself once a day (`still_the_same()`).
+
+**The rules** (limits, who can apply, documents) are watched too: the Housing Agency's questions and answers, section 31 of the
+Act (it lists each new regulation) and the landlords' pages. A change opens an issue; the rules themselves are changed by hand,
+in `_data/ireland_rates.json` and the pages.
+
+**The RSS feed** (`feed_items()`): a new entry when a scheme is listed, reopens, opens or changes its closing date. Titles start
+with the status. Closed schemes leave after 30 days.
 
 ### Alerts
 - Sent for: a scheme newly listed (within 3 days of `added`), a scheme that has just opened (if it was listed before it

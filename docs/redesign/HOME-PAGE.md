@@ -12,9 +12,10 @@ The page proves its own headline: every number on it is measured, and links to h
 | 5 | Method | Six steps, each a check | Managers |
 | 6 | Career | Three jobs and the MSc, newest first; own projects in a separate strip below | Recruiters |
 | 7 | Labs | BREAK RSA; the project demos are linked from each project (nothing heavy loads here) | Peers |
-| 8 | Writing | Newest post from each of three series | Peers |
-| 9 | Independent products | Ireland Guides and India–EU Trade in one compact row | Users |
-| 10 | Contact | One question, email, LinkedIn, résumé. The only contact block on this page | Recruiters |
+| 8 | Apps and games | "Beyond the data.": four Android apps, each card a Google Play link, and one button to /work/?type=apps. After the engineering work on purpose, so it adds to it and never leads | Users, recruiters |
+| 9 | Writing | Newest post from each of three series | Peers |
+| 10 | Independent products | Ireland Guides and India–EU Trade in one compact row | Users |
+| 11 | Contact | One question, email, LinkedIn, résumé. The only contact block on this page | Recruiters |
 
 Phase 2.1 (22 Dec 2026) put the method before the career, gave the three projects the same labels, moved own projects
 out of the career list, merged the two products and made the footer compact.

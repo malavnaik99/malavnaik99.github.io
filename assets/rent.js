@@ -261,7 +261,7 @@
     var mine = money($("myPay"), 100000), pay = mine || inc.take_home, box = $("affordMeter"), text = $("affordText");
     var people = +document.querySelector('input[name="people"]:checked').value, limit = +$("limit").value;
     error($("myPay"), "payError", mine !== mine ? "Enter a monthly amount above €0, in numbers, such as 2,800." : "");
-    $("limitOut").textContent = limit + "%";
+    $("limitOut").textContent = limit + "%"; $("limit").setAttribute("aria-valuetext", limit + "%");
     $("paySource").textContent = mine ? "Your own pay" : "Our estimate from Co. " + c + " pay";
     $("affordHow").textContent = "Typical pay is the median weekly earnings of employees living in Co. " + c + " in " + D.income.year +
       " (€" + inc.weekly.toFixed(2) + " a week, before tax), from CSO table DEA05. Half of employees earn more and half less; part-time jobs are included. " +

@@ -12,7 +12,7 @@ description: "Privacy notice for malavnaik.com: no cookies, no accounts and no f
 
 ## Visit counting
 
-The site counts visits with [GoatCounter](https://www.goatcounter.com/), which uses no cookies. It records which pages are visited and how people arrived, so I can see what's useful. GoatCounter says the IP address and browser details it uses to tell one visit from the next are kept only in memory for a few hours and "never stored to the database or disk". There is no advertising or tracking across other sites.
+The site counts visits with [GoatCounter](https://www.goatcounter.com/), which uses no cookies. It records which pages are visited, how people arrived, and how often the app links on the home page are clicked, so I can see what's useful. GoatCounter says the IP address and browser details it uses to tell one visit from the next are kept only in memory for a few hours and "never stored to the database or disk". There is no advertising or tracking across other sites.
 
 ## The tools
 
