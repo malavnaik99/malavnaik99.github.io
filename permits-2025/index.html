@@ -7,13 +7,15 @@ wide: true
 {%- comment -%} Months and employers: permits-issued-to-companies-2025.xlsx (in this repo). Sectors: permits-by-sector-2025.xlsx on enterprise.gov.ie; never guess a sector from a company name. Chart.js is a pinned copy in assets/vendor. {%- endcomment -%}
 <p class="eyebrow"><a href="{{ '/work/' | relative_url }}">Work</a> / <a href="{{ '/projects/permits-2025/' | relative_url }}">Case study</a></p>
 <h1>Employment permits issued to companies in Ireland, 2025</h1>
-<p class="lead" style="max-width:46rem">Which sectors and employers sponsor work permits, and when hiring peaks. Built from two files the <a href="https://enterprise.gov.ie/en/publications/employment-permit-statistics-2025.html">Department of Enterprise publishes</a>: permits by company (<a href="{{ '/permits-issued-to-companies-2025.xlsx' | relative_url }}">spreadsheet</a>) and <a href="https://enterprise.gov.ie/en/publications/publication-files/permits-by-sector-2025.xlsx">permits by sector</a>.</p>
+<p class="lead" style="max-width:46rem">Which sectors and employers were issued work permits in 2025, month by month. Built from two files the <a href="https://enterprise.gov.ie/en/publications/employment-permit-statistics-2025.html">Department of Enterprise publishes</a>: permits by company (<a href="{{ '/permits-issued-to-companies-2025.xlsx' | relative_url }}">spreadsheet</a>) and <a href="https://enterprise.gov.ie/en/publications/publication-files/permits-by-sector-2025.xlsx">permits by sector</a>.</p>
+<p style="max-width:46rem"><b>These are past permits, not job openings.</b> An employer on this page may not be hiring now or able to support your application. The figures count permits, not people.</p>
+<p class="small muted" style="max-width:46rem">Figures: January to December 2025, published by the Department on 2 January 2026. Newer figures are in its <a href="https://enterprise.gov.ie/en/publications/employment-permit-statistics-2026.html">2026 files</a>.</p>
 <p class="small muted" style="max-width:46rem"><b>Corrected 22 December 2026:</b> the sectors here used to be guessed from company names and showed technology at 52.8%. They now come from the official sector file, where information and communication is 11.7%.</p>
 
 <ul class="permit-kpis" aria-label="Key figures">
   <li class="card"><span class="k">Total permits</span><span class="num">31,044</span><span class="small muted">January to December 2025</span></li>
   <li class="card"><span class="k">Top sector</span><span class="num">Health</span><span class="small muted">Health and social work, 25.6% of all permits</span></li>
-  <li class="card"><span class="k">Peak month</span><span class="num">January</span><span class="small muted">3,798 permits</span></li>
+  <li class="card"><span class="k">Employer names</span><span class="num">8,330</span><span class="small muted">In the official list, each issued at least one permit</span></li>
   <li class="card"><span class="k">Top employer</span><span class="num">Google Ireland</span><span class="small muted">368 permits</span></li>
 </ul>
 
@@ -21,6 +23,7 @@ wide: true
   <section class="card" aria-labelledby="month-title">
     <h2 id="month-title">Permits issued per month</h2>
     <div class="chart-box"><canvas id="velocityChart" role="img" aria-label="Bar chart of permits issued per month in 2025: January 3,798, February 2,994, March 3,191, April 1,668, May 1,820, June 1,684, July 2,180, August 2,661, September 2,627, October 3,092, November 2,889, December 2,440."></canvas></div>
+    <p class="small muted">The month is when the Department issued the permit, not when someone was hired. The low months from April coincide with its <a href="https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/latest-updates/">new application system</a>, launched on 28 April 2025.</p>
   </section>
   <section class="card" aria-labelledby="sector-title">
     <h2 id="sector-title">Permits by sector</h2>
@@ -32,9 +35,9 @@ wide: true
   <div class="permit-table-head">
     <div>
       <h2 id="employers-title">The 25 employers with the most permits</h2>
-      <p class="small muted">Each legal company is counted on its own, so a group such as Amazon appears more than once. All 8,330 companies are in the spreadsheet above.</p>
+      <p class="small muted">Each name is counted on its own, so a group such as Amazon appears more than once. All 8,330 names, including hospitals and individuals, are in the <a href="{{ '/permits-issued-to-companies-2025.xlsx' | relative_url }}">full spreadsheet</a>.</p>
     </div>
-    <label class="permit-filter"><span class="small muted">Filter by company</span><input type="search" id="dbSearch" autocomplete="off"></label>
+    <label class="permit-filter"><span class="small muted">Filter these 25</span><input type="search" id="dbSearch" autocomplete="off"></label>
   </div>
   <table tabindex="0" aria-labelledby="employers-title">
     <thead><tr><th scope="col">Company</th><th scope="col">Compared with the top employer</th><th scope="col" class="r">Permits</th></tr></thead>
@@ -97,7 +100,7 @@ document.addEventListener("DOMContentLoaded", function () {
       tr.children[2].textContent = c.total;
       body.appendChild(tr);
     });
-    status.textContent = f ? shown + " of " + data.companies.length + " employers match." : "";
+    status.textContent = !f ? "" : shown ? shown + " of these " + data.companies.length + " employers match." : "None of these " + data.companies.length + " match. The employer may still be in the full spreadsheet, under its legal name.";
   }
   document.getElementById("dbSearch").addEventListener("input", function (e) { renderTable(e.target.value); });
   renderTable("");
