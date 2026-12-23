@@ -86,8 +86,8 @@ Facts only, no copied text. Required: `title`, `description`, `name`, `place`, `
   35%), and the notes on the home list.
 - **To change one:** read the landlord's page, change the facts in our own words, and set `checked` to that day. Never copy text.
   `python3 scripts/cost_rental.py check` finds mistakes, and runs before every deploy.
-- **A landlord whose page refuses robots** (Tuath): `checked` stays `null`, and the site says nobody has checked its list. Once
-  Malav sends a screenshot, fill it in and set `checked`.
+- **A landlord whose page refuses robots** (Tuath): Malav looks and sends a screenshot or the saved page. `how` says where the
+  facts came from when it wasn't the page itself. With `checked` as `null`, the site says nobody has checked that landlord.
 - After three months the robot opens "landlord rules need reading again".
 
 ### The eligibility checker

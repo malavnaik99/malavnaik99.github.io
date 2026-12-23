@@ -9,7 +9,7 @@ faq:
   - q: "Does applying early help?"
     a: "Usually not. Each scheme is advertised for at least 7 days and, if more people apply than there are homes, the landlord normally picks applicants by an independently verifiable lottery. The exception is a scheme with an approved allocation plan, which can go by the date or time you apply or give some applicants priority. The advert must include the plan, so read it."
   - q: "What happens if I'm picked in the lottery?"
-    a: "Being picked isn't an offer. The landlord then asks for your documents to check you meet the rules and can afford the rent. Circle gives you 48 hours to upload them; the LDA, Oaklee and South Dublin County Council give you 72. After that, the place goes to the next person. Clúid and Respond want your documents before the lottery."
+    a: "Being picked isn't an offer. The landlord then asks for your documents to check you meet the rules and can afford the rent. Circle gives you 48 hours to upload them; the LDA, Oaklee and South Dublin County Council give you 72. After that, the place goes to the next person. Clúid, Respond and Tuath want your documents before the lottery."
   - q: "Can I apply for more than one home size?"
     a: "Usually not. The Housing Agency says only one application per household is permitted for each development, and applying more than once may get you disqualified. The LDA and Clúid are different: they allow one application per household for each home type that suits you. Check the scheme's own rules."
   - q: "Is there a Cost Rental waiting list?"
@@ -47,6 +47,9 @@ sources:
   - name: "Fingal County Council: Cost Rental Housing"
     url: https://www.fingal.ie/Housing/CostRental
     note: "documents while applications are open, home sizes"
+  - name: "Tuath Housing: Cost Rental FAQs"
+    url: https://tuathhousing.ie/cost-rental/cost-rental-faqs/
+    note: "documents needed with the application, visa stamps"
   - name: "Respond: Cost Rental"
     url: https://www.respond.ie/cost-rental/
     note: "documents uploaded before the lottery, six months' bank statements"
@@ -71,7 +74,7 @@ sources:
 4. **Documents and the lottery.** If there are more applicants than homes, applicants are normally picked at random by an independently verifiable lottery, shortly after applications close. The order differs by landlord:
    - **The LDA and Oaklee** run the lottery first, then give the people picked **72 hours** to upload their documents.
    - **Circle** does the same but gives only **48 hours**.
-   - **Clúid** wants every document when you register, or you're left out of the lottery.
+   - **Clúid** and **Tuath** want every document when you apply. Without them you can't go on, or you're left out of the lottery.
    - **Respond** asks eligible applicants to upload documents *before* a deadline to be entered into the lottery.
    - Either way, being picked is not an offer.
 5. **Checks.** The landlord checks your income, household and that you can afford the rent.
