@@ -125,6 +125,13 @@ figures at the right. In the year columns the months every year shares are solid
 fairly. In the tables the bar is now and the thin tick is the year before. On phones the bar runs along the row's lower edge (`--w`).
 Every sentence with a figure is written from `_data/permits.json`, so nothing needs editing when new figures arrive.
 
+## Free Parking (Dec 2026)
+
+`body_class: pk-page` on /free-parking/ and /free-parking/dublin/. Layout: search, modes, filters, then the list; the map opens beside it
+(5 parts list, 7 parts map) from 960px, and takes its place on a phone. Shared tokens, square corners, plus four road-sign colours on
+`.pk-app` (`--pk-blue`, `--pk-brown`, `--pk-sun`, `--pk-yellow`). Each kind of parking has a mark and words (P, clock, ?, €, bag, card), and
+map markers differ by shape: square = free, diamond = check who may park, circle = viewpoint or beach. Classes prefixed `pk-`.
+
 ## Theme
 
 - One controller: the first script in `_layouts/default.html` picks the saved choice (localStorage `theme`),

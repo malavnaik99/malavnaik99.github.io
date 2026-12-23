@@ -5,6 +5,7 @@ seo_title: "Free Parking in Ireland: Free Car Parks"
 breadcrumb: "Free parking"
 description: "Find free car parks near any town in Ireland, see what is recorded about each one and get directions. Also car parks with no charge next to viewpoints and beaches for watching the sunrise or sunset, with today's times. Free, no sign-up, updated weekly."
 wide: true
+body_class: pk-page
 image: /assets/free-parking/og.png
 image_alt: "Free Parking Ireland logo, a blue parking sign with a setting sun, and the line: free car parks near you, and free spots to watch the sunrise or sunset"
 app:
@@ -52,7 +53,7 @@ sources:
 ---
 {%- assign P = site.data.parking_summary -%}
 <p class="eyebrow"><a href="{{ '/ireland-guides/' | relative_url }}">Ireland Guides</a> / Free parking</p>
-{% include parking-finder.html title="Free Parking Ireland" tagline="Free car parks near you, and free spots to watch the sunrise or sunset." %}
+{% include parking-finder.html title="Free Parking Ireland" tagline="Free car parks near where you're going, and what is known about each one." %}
 <div class="prose">
 <h2 id="about">What this app does</h2>
 <p>Search any town, beach, station or well-known sight in the Republic of Ireland, or tap Near me, to see the nearest free car parks, what is recorded about each one, and directions in Google Maps or Apple Maps.{% if P %} {% assign sure = P.counts.free | plus: P.counts.free-limited %}It knows {% include num.html n=sure %} car parks marked free with public access recorded ({% include num.html n=P.counts.free-limited %} of them with a time limit), and {% include num.html n=P.counts.check %} more with no charge where nobody recorded who may park. It also has {% include num.html n=P.accessible %} places with accessible bays in five council areas.{% endif %}</p>
