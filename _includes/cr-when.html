@@ -1,0 +1,5 @@
+{%- comment -%} One scheme's deadline: how soon ([data-due], filled in the browser because it changes every day), the date, and the time left on the last day. Used by cr-card.html and scheme.html; kept current by assets/cost-rental.js. {%- endcomment -%}
+{%- assign B = include.B -%}{%- assign st = include.st -%}
+<p class="crx-due" data-due></p>
+<p class="crx-when" data-when>{% if st == "opening_soon" %}Opens on {{ B.opens_label }}{% elsif B.closes_label == "" %}{% if st == "closed" or st == "fully_allocated" %}Closed{% else %}Closing date not announced{% endif %}{% elsif st == "closed" or st == "fully_allocated" %}Closed on {{ B.closes_label }}{% else %}Closes on {{ B.closes_label }}{% endif %}</p>
+<p class="crx-left" data-left></p>
