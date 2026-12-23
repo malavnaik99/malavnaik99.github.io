@@ -171,7 +171,8 @@ code, kbd, pre, .mono { font-family: var(--font-mono); }
 /* The header folds into "Menu" below 881px: five menu items plus the buttons need about 860px on one line. */
 @media (min-width: 881px) and (max-width: 900px) { .search-label { display: none; } .search-btn { padding: 0; } }
 @media (max-width: 880px) {
-  .brand { margin-right: auto; } .site-header .container { gap: 8px; } .menu-btn, .lang-btn { padding: 0 10px; }
+  .brand { flex: 1 1 0; min-width: 0; max-width: max-content; margin-right: auto; } .brand-name { white-space: nowrap; overflow: hidden; }  /* never wraps to a second line while the fonts load, which moved the whole page */
+  .site-header .container { gap: 8px; } .menu-btn, .lang-btn { padding: 0 10px; }
   .js .menu-btn { display: inline-flex; order: 4; }
   .js .site-nav { order: 5; flex-basis: 100%; display: none; flex-direction: column; align-items: stretch; padding-bottom: .75rem; } .js .site-nav.open { display: flex; }
   .site-nav ul { flex-wrap: wrap; margin: 0; } .js .site-nav ul { flex-direction: column; }
