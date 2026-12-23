@@ -48,6 +48,7 @@ RULES = ROOT / "_data/ireland_rates.json"  # income limits and the 35% test, eac
 BUILD = ROOT / "_data/cost_rental_build.json"
 ALERTS_LOG = ROOT / "docs/ireland-living/alerts-log.json"  # every alert ever sent: what makes each one go out once
 SETTINGS = ROOT / "_data/cost_rental.yml"
+READ = ROOT / "_data/cost_rental_read.json"  # when the robot first read the listing on the latest day it could: the page says so
 LISTING = "https://newstarterhomes.ie/rent/"  # the Housing Agency's national listing: its schemes are published automatically
 SCHEMES = ROOT / "_cost_rental"
 CACHE = ROOT / ".cache/cost-rental"
@@ -60,7 +61,7 @@ SIZES = ("studio", "1-bed", "2-bed", "3-bed", "4-bed")
 REQUIRED = ("title", "description", "name", "place", "county", "provider", "rents", "apply_url", "source_url", "verified",
             "added")
 OPTIONAL = ("opens", "closes", "homes", "rent_place", "allocation_plan", "note", "status", "history", "rents_from",
-            "council", "auto", "seo_title", "status_note")
+            "council", "auto", "seo_title", "status_note", "available", "ber")
 LABELS = {"accepting_applications": "Accepting applications", "opening_soon": "Opening soon", "closed": "Closed",
           "fully_allocated": "Fully allocated", "verification_required": "Verification required",
           "temporarily_unavailable": "Temporarily unavailable"}  # every status a scheme can have, as the pages show it
@@ -71,6 +72,9 @@ CASES = Path(__file__).resolve().parent / "cost_rental_cases.json"  # status exa
 TITLE_MAX = 60 - len(" | Malav Naik")  # the site adds " | Malav Naik"; Google cuts titles off after about 60 characters
 RESERVED = {"eligibility", "how-to-apply", "feed", "index"}  # page names already used under /cost-rental/
 WHEN = re.compile(r"^\d{4}-\d\d-\d\d(T\d\d:\d\d(:\d\d)?[+-]\d\d:\d\d)?$")  # a date, or a date and Irish time with offset
+MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
+AVAILABLE = re.compile(rf"\bavailable (?:to let )?(?:from |in |at )?(immediately|(?:(?:early|mid|late)[ -]|the end of )?(?:{MONTHS})(?: 20\d\d)?)\b")
+BER = re.compile(r"[A-G][1-3]?")
 LINK_RE = re.compile(r"<a\b([^>]*)>(.*?)</a>", re.S | re.I)
 HREF = re.compile(r"""\bhref=["']([^"'#]+)["']""", re.I)
 LABEL = re.compile(r"""\baria-label=["']([^"']+)["']""", re.I)
@@ -208,6 +212,10 @@ def problems_in(slug, s, today=None):
         out.append(f"'status' can only be {', '.join(STATUSES)} (accepting and closed normally come from the dates)")
     if s.get("homes") is not None and (not isinstance(s["homes"], int) or s["homes"] < 1):
         out.append("'homes' must be the number of homes, a whole number")
+    if s.get("available") and not AVAILABLE.fullmatch(f"available {s['available']}"):
+        out.append("'available' must read like: immediately, early January, from late February 2027")
+    if s.get("ber") and not BER.fullmatch(str(s["ber"])):
+        out.append("'ber' must be a rating like A2")
     return out
 
 
@@ -287,9 +295,34 @@ def euro(n):
     return f"{int(n):,}" if n == int(n) else f"{n:,.2f}"
 
 
+def price(s, rent=None):
+    """"€1,612.31" for one rent; "From €1,024" when homes differ or the landlord gives starting prices."""
+    rents = set(s["rents"].values())
+    return ("From " if s.get("rents_from") or len(rents) > 1 else "") + f"€{euro(min(rents))}"
+
+
+def answer(schemes, out, lists):
+    """The page's first sentence and the next, as (bold, plain). answerText() in assets/cost-rental.js says the same, with
+    "today" and "tomorrow"."""
+    n = len(lists["open"])
+    first = lambda slugs, k: next((x for x in slugs if out[x][k + "_ms"]), None)  # noqa: E731
+    if not n:
+        nxt, last = first(lists["soon"], "opens"), first(lists["closed"], "closes")
+        return ["No scheme we know of is taking applications right now.",
+                f"{schemes[nxt]['name']} opens on {out[nxt]['opens_label']}." if nxt
+                else f"{schemes[last]['name']} was the last to close, on {out[last]['closes_label']}." if last else ""]
+    nxt = first(lists["open"], "closes")
+    if n == 1:
+        return ["1 scheme is taking applications.", f"It closes on {out[nxt]['closes_label']}." if nxt else "The landlord gives no closing date."]
+    return [f"{n} schemes are taking applications.", f"The next to close is {schemes[nxt]['name']}, on {out[nxt]['closes_label']}." if nxt else ""]
+
+
 def page_data(schemes, rules, now):
     cap = {True: rules["cap_dublin"], False: rules["cap_elsewhere"]}
     out, order = {}, {k: [] for k in LABELS}
+    links_to = {}  # apply link → the developments it serves: more than one means it's the landlord's general page
+    for s in schemes.values():
+        links_to.setdefault(s["apply_url"], set()).add(norm(s["name"]))
     for slug, s in schemes.items():
         dublin = s["county"] == "Dublin"  # County Dublin is exactly the four Dublin council areas of the €66,000 limit
         rows = []
@@ -310,7 +343,8 @@ def page_data(schemes, rules, now):
         st = status(s, now)
         order[st].append(slug)
         out[slug] = {
-            "status": st, "status_label": LABELS[st], "why": why(s), "until_ms": int(review_at(s).timestamp() * 1000), "dublin": dublin, "cap": cap[dublin], "rows": rows, "from": euro(min(s["rents"].values())),
+            "status": st, "status_label": LABELS[st], "why": why(s), "until_ms": int(review_at(s).timestamp() * 1000), "dublin": dublin, "cap": cap[dublin], "rows": rows, "price": price(s), "least": min(s["rents"].values()),
+            "apply_host": urllib.parse.urlsplit(s["apply_url"]).netloc.removeprefix("www."), "general": len(links_to[s["apply_url"]]) > 1,
             "sizes": ", ".join(r["label"] for r in rows),
             "opens_label": label(s["opens"]) if s.get("opens") else "",
             "closes_label": label(s["closes"], True) if s.get("closes") else "",
@@ -322,12 +356,16 @@ def page_data(schemes, rules, now):
     order["accepting_applications"].sort(key=lambda x: out[x]["closes_ms"] or 9e15)   # closing soonest first; no date given: last
     order["opening_soon"].sort(key=lambda x: out[x]["opens_ms"])
     order["closed"].sort(key=lambda x: -out[x]["closes_ms"])        # most recently closed first
-    lists = {"open": order["accepting_applications"], "soon": order["opening_soon"],  # the four lists on /cost-rental/
-             "check": order["verification_required"] + order["temporarily_unavailable"],
+    lists = {"open": order["accepting_applications"], "soon": order["opening_soon"],  # the lists on /cost-rental/
+             "check": order["verification_required"], "paused": order["temporarily_unavailable"],
              "closed": sorted(order["closed"] + order["fully_allocated"], key=lambda x: -out[x]["closes_ms"])}
+    current = [x for k in lists if k != "closed" for x in lists[k]]
+    read = json.loads(READ.read_text(encoding="utf-8"))["listing"] if READ.exists() else ""
     return {"built": now.isoformat(), "schemes": out, "order": order, "lists": lists, "total": len(out),
-            "feed": feed_items(schemes, out, now),
-            "counties": sorted({s["county"] for s in schemes.values()})}
+            "feed": feed_items(schemes, out, now), "answer": answer(schemes, out, lists),
+            "read_ms": int(dt.datetime.fromisoformat(read).timestamp() * 1000) if read else 0, "read_label": label(read) if read else "",
+            "counties": sorted({schemes[x]["county"] for x in current}),  # only what can be filtered: not the closed ones
+            "sizes": [z for z in SIZES if any(z in schemes[x]["rents"] for x in current)]}
 
 
 def feed_items(schemes, out, now):
@@ -349,7 +387,7 @@ def feed_items(schemes, out, now):
             if b["status"] == "accepting_applications" and opened > s["added"]:
                 news.append((opened, f"#opened-{opened}", " (now open)"))
         items += [{"slug": slug, "date": str(day), "id": mark,
-                   "title": f"{b['status_label']}: {s['name']}, {s['place']}, {b['sizes']} from €{b['from']} a month{what}"}
+                   "title": f"{b['status_label']}: {s['name']}, {s['place']}, {b['sizes']}, {b['price'][:1].lower() + b['price'][1:]} a month{what}"}
                   for day, mark, what in news]
     return sorted(items, key=lambda i: i["date"], reverse=True)
 
@@ -362,29 +400,25 @@ def export():
 
 
 def page_problems(html, data):
-    """Does the built /cost-rental/ page agree with the data? Counts, cards, messages and links, in plain English."""
-    out, total = [], 0
-    said = {k: int(n) for k, n in re.findall(r'data-total="(\w+)">(\d+)<', html)}
+    """Does the built /cost-rental/ page agree with the data? The answer, counts, cards and links, in plain English."""
+    out = []
+    said = {k: int(n) for k, n in re.findall(r'data-count="(\w+)">(\d+)<', html)}
     for key, slugs in data["lists"].items():
         cards = re.findall(r'data-slug="([^"]+)"', html.split(f'data-list="{key}"', 1)[-1].split("data-list=", 1)[0])
-        total += len(cards)
         if cards != slugs:
             out.append(f"list '{key}': the page shows {cards}, but the scheme files say {slugs}")
         if said.get(key) != len(slugs):
-            out.append(f"total '{key}': the page says {said.get(key)}, but there are {len(slugs)} schemes")
-        empty = re.search(rf'data-empty="{key}"[^>]*>([^<]*)<', html)
-        if empty and bool(empty.group(1).strip()) == bool(slugs):
-            out.append(f"list '{key}' has {len(slugs)} schemes, but its \"none\" message is {'there too' if slugs else 'missing'}")
-    if said.get("all") != total:
-        out.append(f"total 'all': the page says {said.get('all')}, but it lists {total} schemes")
+            out.append(f"count '{key}': the page says {said.get(key)}, but there are {len(slugs)} schemes")
+    answer = re.search(r"data-answer>(.*?)</p>", html, re.S)
+    text = re.sub(r"\s+", " ", htmllib.unescape(re.sub(r"<[^>]+>", "", answer.group(1)))).strip() if answer else ""
+    if text != " ".join(data["answer"]).strip():
+        out.append(f"the answer at the top says {text!r}, but the scheme files say {' '.join(data['answer'])!r}")
     for slug in data["schemes"]:
         card = html.split(f'data-slug="{slug}"', 1)[-1].split("data-slug=", 1)[0]
         if not re.search(r'data-official href="https://[^/"]+\.ie[/"]', card):
             out.append(f"{slug}: its card has no link to the official .ie page")
-        if data["schemes"][slug]["status_label"] not in card or "Last checked" not in card:
+        if data["schemes"][slug]["status_label"] not in card or "data-proof" not in card:
             out.append(f"{slug}: its card doesn't show its status and the day it was last checked")
-    if re.search(r'data-u="\w">\s*<b>\s*\d', html):
-        out.append("the countdown has a number in the page's code: it would show wrongly until the script runs")
     return out
 
 
@@ -540,6 +574,10 @@ def watch():
             try:
                 got, not_published = publish(body, now, live)
                 written += got
+                if not READ.exists() or dt.datetime.fromisoformat(json.loads(READ.read_text(encoding="utf-8"))["listing"]).astimezone(IRL).date() < now.astimezone(IRL).date():
+                    if live:  # once a day, so the page can say when it was last read
+                        READ.write_text(json.dumps({"listing": now.astimezone(IRL).isoformat(timespec="minutes")}) + "\n", encoding="utf-8")
+                    written.append(READ)
             except ValueError as e:
                 not_published = [f"The listing itself ({url}): {e}"]
         elif old_hash and new_hash != old_hash and snap.exists():
@@ -569,8 +607,9 @@ def watch():
         st.update(hash=new_hash, ok_at=now.isoformat())
         snap.write_text(text, encoding="utf-8")
     if written and live:
-        commit(written, f"Cost Rental: {len(written)} scheme{'s' if len(written) > 1 else ''} published, updated or "
-               "checked again on the official page")
+        n = len([w for w in written if w != READ])
+        commit(written, f"Cost Rental: {n} scheme{'s' if n > 1 else ''} published, updated or checked again on the official page"
+               if n else "Cost Rental: official listing read, nothing new")
     since = dt.datetime.fromisoformat(state.get("_rebuild_checked", now.isoformat()))
     rebuild = rebuild_due(load_schemes(), since, now) or bool(written)
     state["_rebuild_checked"] = now.isoformat()
@@ -661,7 +700,7 @@ HEAD_RE = re.compile(r"(?i)^(property type|number of homes|size|ber|cost rent|.*
 EURO_RE = re.compile(r"€\s?(\d{1,3}(?:,\d{3})+|\d+)(\.\d\d)?")
 WORDS = {"one": "1", "two": "2", "three": "3", "four": "4"}
 TRACKED = {"place": "location", "provider": "landlord", "rents": "rents", "rents_from": "rents", "homes": "number of homes",
-           "closes": "closing date", "apply_url": "link to apply"}  # what an update may change, in plain words
+           "closes": "closing date", "apply_url": "link to apply", "available": "move-in date", "ber": "energy rating"}  # what an update may change, in plain words
 
 
 def text_lines(html):
@@ -765,19 +804,26 @@ def scheme_from(html, url, today):
             closes = dt.datetime.strptime(closes, "%d %B %Y at %H:%M").replace(tzinfo=IRL).isoformat()
         except ValueError:
             raise ValueError(f"can't read the closing date '{closes}'") from None
+    moves = {m.group(1) for m in AVAILABLE.finditer(re.sub(r"\s+", " ", " ".join(lines)))}
+    ber_col = next((i for i, h in enumerate(heads) if h.startswith("ber")), None)
+    bers = {r[ber_col].strip() for r in rows} if ber_col is not None else set()
     apply = next((u for u in link_urls(html, url, "Apply Now")
                   if u.startswith("https://") and urllib.parse.urlsplit(u).netloc.endswith(".ie")), url)
     name = full.split(",")[0].strip()          # "Kilcarbery Grange, Clondalkin, Dublin 22" → "Kilcarbery Grange"
     town = place.rsplit(", Co. ", 1)[0].split(", ")[-1]
     s = {"title": short_title(name, town),
          "description": (f"{homes or 'New'} Cost Rental home{'' if homes == 1 else 's'} at {name}, {place}, let by "
-                         f"{provider}, from €{euro(min(rents.values()))} a month."
+                         f"{provider}, {'from ' if len({x for v in every.values() for x in v}) > 1 else 'at '}€{euro(min(rents.values()))} a month."
                          + (f" Closing date: {label(closes)}." if closes else "")),
          "name": name, "place": place, "county": county.group(1), "provider": provider}
     s.update({"homes": homes} if homes else {})
     s["rents"] = {k: rents[k] for k in SIZES if k in rents}
     s.update({"rents_from": True} if any(len(v) > 1 for v in every.values()) else {})
     s.update({"closes": closes} if closes else {})
+    s.update({"available": moves.pop()} if len(moves) == 1 else {})  # two different dates: say neither
+    s.update({"ber": bers.pop()} if len(bers) == 1 and all(BER.fullmatch(b) for b in bers) else {})
+    if any("allocation plan" in x.lower() for x in lines):
+        s["allocation_plan"] = "The official listing says an allocation plan applies: some applicants may get priority. Read it before you apply."
     s.update(apply_url=apply, source_url=url, auto=True, verified=today, added=today)
     return s
 
@@ -983,7 +1029,7 @@ def message(event, s, b, url):
     where = "a Dublin council area" if b["dublin"] else "outside Dublin"
     return (f"{head}: {s['name']}, {s['place']}\n\n"
             f"Landlord: {s['provider']}\n"
-            f"{b['sizes'][:1].upper()}{b['sizes'][1:]} from €{b['from']} a month{homes}\n"
+            f"{b['sizes'][:1].upper()}{b['sizes'][1:]}, {b['price'][:1].lower() + b['price'][1:]} a month{homes}\n"
             f"Income limit: €{b['cap']:,} net household income a year ({where})\n"
             f"{when_line}\n\n"
             f"Rents, the income you need and the official link to apply: {url}\n"
@@ -1150,7 +1196,7 @@ def self_test():
     x = d["schemes"]["x"]
     assert x["status"] == "accepting_applications" and x["cap"] == 66000 and d["lists"]["open"] == ["x"]
     assert [r["min_net"] for r in x["rows"]] == [35109, 47829, 54858]           # LDA's band for €1,395: from €47,829
-    assert x["from"] == "1,024" and x["rows"][1]["rent"] == "1,395" and not x["rows"][2]["over_cap"]
+    assert x["price"] == "From €1,024" and x["rows"][1]["rent"] == "1,395" and not x["rows"][2]["over_cap"]
     y = page_data({"y": {**good, "council": "Cork City Council", "county": "Cork", "rents": {"3-bed": 1739}}}, rules,
                   dt.datetime(2026, 12, 8, tzinfo=utc))["schemes"]["y"]
     assert y["cap"] == 59000 and y["rows"][0]["min_net"] == 59623 and y["rows"][0]["over_cap"]
@@ -1235,9 +1281,25 @@ def self_test():
     warn = "<p>Nobody has confirmed since 1 June</p>"
     assert warning_problems("x", warn, "accepting_applications") and not warning_problems("x", warn, "verification_required")
     assert not warning_problems("x", '<p data-text="Nobody has confirmed since 1 June" hidden></p>', "accepting_applications")
-    none = {"lists": {}, "schemes": {}}
-    assert len(page_problems('<dd data-total="all">0</dd><span data-u="d"><b>0</b>', none)) == 1
-    assert page_problems('<dd data-total="all">0</dd><span data-u="d"><b>&nbsp;</b>', none) == []
+    none = {"lists": {"open": []}, "schemes": {}, "answer": ["No scheme is open.", ""]}
+    assert page_problems('<p data-answer><strong>No scheme is open.</strong> </p><b data-count="open">0</b>', none) == []
+    assert len(page_problems('<p data-answer><strong>1 scheme is open.</strong> </p><b data-count="open">1</b>', none)) == 2
+    # the answer at the top, and prices that say "from" only when homes differ
+    say = lambda now, **k: " ".join(page_data(k, rules, now)["answer"])  # noqa: E731
+    assert say(t(8, 9), x=good) == "1 scheme is taking applications. It closes on Wednesday 9 December 2026 at 12:00."
+    assert say(t(10, 9), x=good) == "No scheme we know of is taking applications right now. The Crossings was the last to close, on Wednesday 9 December 2026 at 12:00."
+    assert say(t(8, 9), x=no_close, y={**good, "name": "Elm"}) == "2 schemes are taking applications. The next to close is Elm, on Wednesday 9 December 2026 at 12:00."
+    assert say(t(7, 9), x=soon) == "No scheme we know of is taking applications right now. The Crossings opens on Tuesday 8 December 2026 at 14:00."
+    assert price(good) == "From €1,024" and price({"rents": {"2-bed": 1612.31}}) == "€1,612.31" and price({"rents": {"2-bed": 900}, "rents_from": True}) == "From €900"
+    two_, d = {"x": good, "y": {**good, "name": "Elm"}}, None
+    assert page_data(two_, rules, t(8, 9))["schemes"]["x"]["general"] and not page_data({"x": good}, rules, t(8, 9))["schemes"]["x"]["general"]
+    # move-in dates, as the listing words them (real sentences, Dec 2026)
+    said = lambda x: (AVAILABLE.search(x) or [None, None])[1]  # noqa: E731
+    assert said("This home is expected to become available to let from early January.") == "early January"
+    assert said("This home is available from late February 2027") == "late February 2027" and said("available from mid-January") == "mid-January"
+    assert said("is expected to become available at the end of December.") == "the end of December" and said("available to let immediately") == "immediately"
+    assert said("These apartments are available for rent") is None
+    assert not bad(available="mid-January", ber="A2") and bad(available="soon") and bad(ber="Z")
     html = '<a href="/homes/new-scheme">New Scheme</a> <a class=x href=\'/about\'>About us</a> <a href=\'/x/y\'>New</a>'
     assert links_for(html, "https://lda.ie/homes/", added) == ["https://lda.ie/homes/new-scheme"]
     card = '<a href="/x/new-scheme-relets" class="cover" aria-label="New Scheme, Lucan"></a>'
@@ -1287,7 +1349,7 @@ def self_test_publish():
     assert s == {"title": "Elm Court, Lucan: Cost Rental homes", "description": "3 Cost Rental homes at Elm Court, Lucan, "
                  "Co. Dublin, let by Elm Housing, from €1,200 a month. Closing date: Wednesday 9 June 2027 at 12:00.",
                  "name": "Elm Court", "place": "Lucan, Co. Dublin", "county": "Dublin", "provider": "Elm Housing",
-                 "homes": 3, "rents": {"1-bed": 1200, "2-bed": 1450.5}, "closes": "2027-06-09T12:00:00+01:00",
+                 "homes": 3, "rents": {"1-bed": 1200, "2-bed": 1450.5}, "closes": "2027-06-09T12:00:00+01:00", "ber": "A2",
                  "apply_url": "https://www.elmhousing.ie/apply/", "source_url": elm, "auto": True, "verified": day,
                  "added": day}, s                                                   # June: Irish summer time (+01:00)
     assert problems_in("elm-court", s, day) == [] and front_matter_of(scheme_text(s)) == s

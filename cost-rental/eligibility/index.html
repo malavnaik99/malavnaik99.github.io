@@ -52,9 +52,9 @@ The checker is assets/cost-rental.js (self-tested in the deploy). It runs in the
 answers stay in this browser (localStorage), so /cost-rental/ can mark which schemes fit; "Copy link" puts them after "#".
 {%- endcomment -%}
 {%- assign C = site.data.ireland_rates.cost_rental -%}
+{% include cr-bar.html on="check" %}
 <div class="crx crx-checkpage">
 <div class="crx-head">
-  <p class="eyebrow"><a href="{{ '/ireland-guides/' | relative_url }}">Ireland Guides</a> / <a href="{{ '/cost-rental/' | relative_url }}">Cost Rental</a> / Eligibility</p>
   <h1>Cost Rental eligibility checker</h1>
   <p class="lead">Cost Rental homes (now also called "Starter Homes for Renters") are rented at least 25% below market rent to households under an income limit. Check where you stand in two minutes: this works out your <strong>net</strong> household income the way the rules count it.</p>
   <p class="crx-note" role="note"><strong>An independent guide, not an official decision.</strong> The landlord of each scheme (a council, the Land Development Agency or a housing body) decides who is eligible. Always read the scheme's own rules before you apply. Nothing you type here is sent anywhere: your answers stay in this browser, so the scheme list can mark what fits you, until you clear them. <span class="crx-checked">Rules checked <time datetime="{{ C.source_caps.checked }}">{{ C.source_caps.checked | date: "%-d %B %Y" }}</time> against the official regulations.</span></p>

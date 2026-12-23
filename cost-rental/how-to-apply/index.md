@@ -47,7 +47,7 @@ sources:
     url: https://www.sdcc.ie/en/services/housing/cost-rental-homes/
     note: "the deposit, assessment at the point of entry"
 ---
-<p class="eyebrow"><a href="{{ '/ireland-guides/' | relative_url }}">Ireland Guides</a> / <a href="{{ '/cost-rental/' | relative_url }}">Cost Rental</a> / How to apply</p>
+{% include cr-bar.html on="apply" %}
 
 # How to apply for Cost Rental
 

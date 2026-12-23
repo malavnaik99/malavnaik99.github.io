@@ -162,7 +162,7 @@ projects:
       sources: { value: "27", unit: sources, kind: dataset, definition: "Places to find partners or trade fairs in the Lead Finder, each with its steps and link." }
       sectors: { value: "11", unit: sectors, kind: design, definition: "Sectors a visitor can pick in the Lead Finder." }
       choices: { value: "336", unit: combinations, kind: test, definition: "Every combination of picks in the Lead Finder, tested before every publish.", method: "`scripts/trade_finder_test.js`", source: "`scripts/trade_finder_test.js`" }
-      duties: { value: "44%", unit: import duty, kind: dataset, evidence: official, definition: "The duty rates quoted on this page are the official ones in the guide's data, each with its source there.", source: "`_data/india_eu_trade/sectors.json`", also: ["0%", "11%", "12%", "22%"] }
+      duties: { value: "44%", unit: import duty, kind: dataset, evidence: official, definition: "The duty rates quoted on this page are the official ones in the guide's data, each with its source there.", source: "`_data/india_eu_trade/sectors.json`", also: ["0%", "11%", "12%", "20%", "22%", "75%"] }
       lighthouse: { value: "98", unit: of 100, kind: result, evidence: rerun, definition: "Google Lighthouse mobile scores of the live guide: performance 98, accessibility 100, best practices 96, SEO 100.", period: 18 December 2026, method: "Lighthouse 12.8, lowest of two runs", source: "`india-eu-trade/README.md`", also: ["96", "100"] }
 
   blog-automation-bot:
@@ -197,7 +197,7 @@ projects:
     checked: 2026-12-22
     metrics:
       permits: { value: "31,044", unit: permits, kind: dataset, definition: "Employment permits issued in Ireland in 2025." }
-      companies: { value: "8,330", unit: companies, kind: dataset, definition: "Companies that were issued at least one permit." }
+      companies: { value: "8,330", unit: employer names, kind: dataset, definition: "Names in the official employer list, each issued at least one permit. A group can appear under several names." }
       health: { value: "25.6%", unit: of permits, kind: dataset, definition: "Share that went to health and social work, the largest sector." }
       it: { value: "11.7%", unit: of permits, kind: dataset, definition: "Share that went to IT and communication. The first version guessed sectors from company names and wrongly showed 52.8% (and 22.2% for health).", also: ["52.8%", "22.2%"] }
 

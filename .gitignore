@@ -29,3 +29,6 @@ _data/trade_build.json
 .cache/
 __pycache__/
 share-kits/.issue.md
+
+# Built from data/permits/raw when needed (scripts/permits_data.py): names thousands of employers, some of them private people
+data/permits/employers.json

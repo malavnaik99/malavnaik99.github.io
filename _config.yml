@@ -23,6 +23,7 @@ exclude:
   - share-kits/   # monthly Reddit and email drafts (scripts/share_kit.py), never published
   - assets/fonts/README.md   # notes for maintainers; GitHub Pages would otherwise publish it as a page at /assets/fonts/
   - india-eu-trade/README.md   # how to update the India–EU trade guide; not a page
+  - data/permits/   # saved copies of the official employment permit workbooks (scripts/permits_build.py); not used by a page yet
 collections:
   projects:
     output: true
@@ -40,7 +41,7 @@ defaults:
   - scope: { path: "", type: projects }
     values: { layout: project }
   - scope: { path: "", type: cost_rental }
-    values: { layout: scheme }
+    values: { layout: scheme, wide: true }
 twitter:
   username: malavnaik99
   card: summary_large_image

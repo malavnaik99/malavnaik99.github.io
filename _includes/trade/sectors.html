@@ -14,22 +14,23 @@
   </div>
   {%- endunless %}
   {%- unless applies.state == "done" %}
-  <p class="tr-notice"><b>Not in force yet.</b> The "after" rates are what was negotiated. Today's duties still apply until the deal starts to apply ({{ applies.expected }}).</p>
+  <p class="tr-notice"><b>Not in force yet.</b> Everything after "today" is what was negotiated. Today's duties still apply until the deal starts to apply ({{ applies.expected }}).</p>
   {%- endunless %}
   <div class="tr-filter no-js-hide" role="group" aria-label="Show one sector">
     <button type="button" class="tr-fchip" data-fsec="" aria-pressed="true">All sectors</button>{% for s in T.sectors.sectors %}<button type="button" class="tr-fchip" data-fsec="{{ s.id }}" aria-pressed="false">{% include trade/icon.html name=s.id %}{{ s.name }}</button>{% endfor %}
   </div>
   <details class="tr-legend">
     <summary><span aria-hidden="true">ⓘ</span> How to read the cards</summary>
-    <p class="tr-kinds small"><span class="tr-kind tr-kind-today">Today</span> the duty paid now · <span class="tr-kind tr-kind-after">After</span> the negotiated duty once the deal applies · <span class="tr-kind tr-kind-phased">Phased</span> the cut comes in steps over the years shown · <span class="tr-kind tr-kind-quota">Quota</span> the lower duty only up to a set amount · <span class="tr-kind tr-kind-out">Not covered</span> left out; today's duty stays</p>
-    <p class="tr-bar-legend small">Bars: the grey bar is the duty today, the coloured bar the duty once the deal applies, on the same scale within a card. The figures are always written out under the bars.</p>
+    <p class="tr-kinds small"><span class="tr-kind tr-kind-today">Today</span> the duty paid now · <b>Year 1</b> from the day the deal starts to apply to 31 December; each later cut comes on 1 January · <span class="tr-kind tr-kind-after">After</span> the final negotiated duty, reached in the year shown · <span class="tr-kind tr-kind-phased">Phased</span> the cut comes in steps over the years shown · <span class="tr-kind tr-kind-quota">Quota</span> the lower duty only up to a set amount · <span class="tr-kind tr-kind-out">Not covered</span> left out; today's duty stays</p>
+    <p class="tr-bar-legend small">Bars: today, then year 1 where every product follows the same steps, then the final duty, on the same scale within a card. The figures are always written out under the bars. Shares of tariff lines without a government figure are this guide's own count of the treaty's schedules.</p>
   </details>
   {%- assign dirs = "in-eu,eu-in" | split: "," %}{% if first == "eu-in" %}{% assign dirs = "eu-in,in-eu" | split: "," %}{% endif %}{% if include.only %}{% assign dirs = first | split: "," %}{% endif %}
   {%- for dir in dirs %}
   <section class="tr-dir-panel" data-panel="{{ dir }}" aria-labelledby="tr-dir-{{ dir }}">
     <h3 id="tr-dir-{{ dir }}">{% if dir == "in-eu" %}Indian goods going into the EU <span class="muted">(the EU's duty)</span>{% else %}EU goods going into India <span class="muted">(India's duty)</span>{% endif %}</h3>
-    <ul class="tr-cards">{% assign cards = T.sectors.cards | where: "direction", dir %}{% for c in cards %}
-      {% include trade/card.html c=c applies=applies %}{% endfor %}
+    {% if dir == "in-eu" %}{% assign gsp = T.sectors.gsp %}<p class="tr-gsp small">{{ gsp.text }} <a class="tr-src-link" href="{{ gsp.source_url }}">source</a></p>
+    {% endif %}<ul class="tr-cards">{% assign cards = T.sectors.cards | where: "direction", dir %}{% for c in cards %}
+      {% include trade/card.html c=c %}{% endfor %}
       {%- assign ex = T.sectors.excluded | where: "direction", dir | first %}{% if ex %}
       <li class="tr-card tr-card-out card">
         <p class="tr-card-top"><span class="tr-sec">Left out of the deal</span> <span class="tr-badge tr-badge-out">Not covered</span></p>
@@ -42,5 +43,5 @@
   {%- endfor %}
   {%- if include.only %}<p class="small">Looking for the other direction? <a href="{{ '/india-eu-trade/' | relative_url }}#sectors">See duties both ways on the full guide</a>.</p>{% endif %}
   <p class="tr-filter-none small" hidden>There is no separate card for this sector in this direction yet: the "All" card covers it.</p>
-  <p class="small muted">Sectors with no card here have no figure in the official factsheets yet; the "All" card covers them. Check your exact product in <a href="https://trade.ec.europa.eu/access-to-markets/en/my-trade-assistant">Access2Markets</a>.</p>
+  <p class="small muted">{{ T.sectors.lookup.note }}</p>
 </div>

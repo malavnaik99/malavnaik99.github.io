@@ -1,0 +1,316 @@
+{
+ "about": "Every place where scripts/permits_data.py changes an official label, and every known fault in the official workbooks. A sector label that is not here stops the build, so a reworded sector is never split in two by accident. A nationality that is not here keeps its official name.",
+ "nationality_rule": "Joined only when both labels name the same country (another spelling, an adjective, or an old name). Kept apart on purpose: Congo and DR Congo; Serbia and Montenegro; Yugoslavia; Republic of China, which may mean Taiwan or be a slip for China.",
+ "sectors": [
+  {
+   "key": "A",
+   "name": "Agriculture, forestry and fishing",
+   "official": [
+    "A - Agriculture, Forestry & Fishing"
+   ]
+  },
+  {
+   "key": "B",
+   "name": "Mining and quarrying",
+   "official": [
+    "B - Mining & Quarrying"
+   ]
+  },
+  {
+   "key": "C-food",
+   "name": "Manufacturing: food, drink and tobacco",
+   "official": [
+    "C - Manufacture of Food, Drink & Tobacco"
+   ]
+  },
+  {
+   "key": "C-chemicals",
+   "name": "Manufacturing: chemicals and pharmaceuticals",
+   "official": [
+    "C - Manufacture of Chemicals & Pharmaceuticals"
+   ]
+  },
+  {
+   "key": "C-computers",
+   "name": "Manufacturing: computers, electronics and optical",
+   "official": [
+    "C - Manufacture of Computers, Electronics & Optica",
+    "C - Manufacture of Computers, Electronics & Optical Equipment"
+   ]
+  },
+  {
+   "key": "C-medical",
+   "name": "Manufacturing: medical devices",
+   "official": [
+    "C - Manufacture of Medical Devices"
+   ]
+  },
+  {
+   "key": "C-other",
+   "name": "Manufacturing: all other",
+   "official": [
+    "C - All Other Manufacturing"
+   ]
+  },
+  {
+   "key": "D",
+   "name": "Electricity, gas and air conditioning",
+   "official": [
+    "D - Electricity & Gas & Air Conditioning Supply"
+   ]
+  },
+  {
+   "key": "E",
+   "name": "Water, sewerage and waste",
+   "official": [
+    "E - Water Supply - Sewerage Waste Management & Rem",
+    "E - Water Supply - Sewerage Waste Management & Remedial Activities",
+    "E - Water Supply Waste Management & Remedial Activ"
+   ]
+  },
+  {
+   "key": "F",
+   "name": "Construction",
+   "official": [
+    "F - Construction"
+   ]
+  },
+  {
+   "key": "G",
+   "name": "Wholesale and retail",
+   "official": [
+    "G - Wholesale & Retail Trade"
+   ]
+  },
+  {
+   "key": "H",
+   "name": "Transport and storage",
+   "official": [
+    "H - Transport & Storage"
+   ]
+  },
+  {
+   "key": "I",
+   "name": "Hotels, restaurants and food services",
+   "official": [
+    "I - Accommodation & Food Services activities",
+    "I - Accommodation & Food Services Activities"
+   ]
+  },
+  {
+   "key": "J",
+   "name": "Information and communication",
+   "official": [
+    "J - Information & Communication Activities"
+   ]
+  },
+  {
+   "key": "K",
+   "name": "Finance and insurance",
+   "official": [
+    "K - Financial & insurance Activities",
+    "K - Financial & Insurance Activities"
+   ]
+  },
+  {
+   "key": "L",
+   "name": "Real estate",
+   "official": [
+    "L - Real Estate Activities"
+   ]
+  },
+  {
+   "key": "M-head",
+   "name": "Head offices and management consultancy",
+   "official": [
+    "M - Professional, Scientific&Technical Activities",
+    "M - Professional, Scientific & Technical Activities of Head Offices, Management Consultancy Services"
+   ]
+  },
+  {
+   "key": "M-other",
+   "name": "Other professional, scientific and technical",
+   "official": [
+    "M - All other Professional, Scientific & Technical",
+    "M - All other Professional, Scientific & Technical Activities"
+   ]
+  },
+  {
+   "key": "N",
+   "name": "Administrative and support services",
+   "official": [
+    "N - Administrative & Support Service Activities"
+   ]
+  },
+  {
+   "key": "O",
+   "name": "Public administration and defence",
+   "official": [
+    "O - Public Administration & Defence"
+   ]
+  },
+  {
+   "key": "P",
+   "name": "Education",
+   "official": [
+    "P - Education"
+   ]
+  },
+  {
+   "key": "Q",
+   "name": "Health and social work",
+   "official": [
+    "Q - Health & Social Work Activities"
+   ]
+  },
+  {
+   "key": "R",
+   "name": "Arts, entertainment and recreation",
+   "official": [
+    "R - Arts , Entertainment and Recreation",
+    "R - Arts, Entertainment and Recreation"
+   ]
+  },
+  {
+   "key": "S",
+   "name": "Other services",
+   "official": [
+    "S - Other Service activities",
+    "S - Other Service Activities"
+   ]
+  },
+  {
+   "key": "T",
+   "name": "Households as employers",
+   "official": [
+    "T - Domestic- Activities of Households as Employer",
+    "T - Domestic - Activities of Households as Employers"
+   ]
+  },
+  {
+   "key": "none",
+   "name": "Not stated",
+   "official": [
+    "No Sector Entered"
+   ]
+  }
+ ],
+ "nationalities": {
+  "Bosnia and Herzegovina": [
+   "Bosnia Herzegovina"
+  ],
+  "Brazil": [
+   "Brazilian"
+  ],
+  "China": [
+   "Chinese"
+  ],
+  "DR Congo": [
+   "Congo, The Democratic Republic of the"
+  ],
+  "Eswatini": [
+   "Swaziland"
+  ],
+  "India": [
+   "Indian"
+  ],
+  "Iran": [
+   "Iran, Islamic Republic of"
+  ],
+  "Ivory Coast": [
+   "Cote d'Ivoire"
+  ],
+  "Kosovo": [
+   "Kosova"
+  ],
+  "Kyrgyzstan": [
+   "Kyrgyz Republic"
+  ],
+  "Laos": [
+   "Lao People's Democratic Republic"
+  ],
+  "Libya": [
+   "Libyan Arab Jamahiriya"
+  ],
+  "Malaysia": [
+   "Malaysian"
+  ],
+  "Moldova": [
+   "Moldova, Republic of"
+  ],
+  "Myanmar": [
+   "Myanmar (Formerly Burma)"
+  ],
+  "North Korea": [
+   "Korea, Democratic People's Republic of"
+  ],
+  "North Macedonia": [
+   "Macedonia (FYR)",
+   "Macedonia, The Former Yugoslav Republic of"
+  ],
+  "Palestine": [
+   "Palestinian Territory,Occupied"
+  ],
+  "Paraguay": [
+   "Paraquay"
+  ],
+  "Russia": [
+   "Russian Federation"
+  ],
+  "Saint Vincent and the Grenadines": [
+   "St Vincent and the Grenadines"
+  ],
+  "Serbia": [
+   "Republic of Serbia"
+  ],
+  "South Korea": [
+   "Korea (Republic of (South))",
+   "Korea, Republic of"
+  ],
+  "Syria": [
+   "Syrian Arab Republic"
+  ],
+  "Tanzania": [
+   "Tanzania, United Republic of"
+  ],
+  "Trinidad and Tobago": [
+   "Trinidad & Tobago"
+  ],
+  "Türkiye": [
+   "Turkey"
+  ],
+  "United States of America": [
+   "United States"
+  ],
+  "Vietnam": [
+   "Viet Nam"
+  ],
+  "Not stated": [
+   "(Not Categorized)",
+   "No Country Entered"
+  ]
+ },
+ "notes": {
+  "2020": [
+   "In the employer workbook, 16 rows have a yearly total that doesn't match their months. The months are used, so employers add up to 16,421 and the other workbooks to 16,419."
+  ],
+  "2019": [
+   "The employer workbook has no section for August (about 1,530 permits), so employers start in 2020.",
+   "The months add up to 5 more than the yearly total."
+  ],
+  "2017": [
+   "The months add up to 13 fewer than the yearly total."
+  ],
+  "2016": [
+   "The January total is printed as 49; its rows add up to 492, which is used.",
+   "The months add up to 10 more than the yearly total."
+  ],
+  "2015": [
+   "The months add up to 10 more than the yearly total."
+  ],
+  "2014": [
+   "The months add up to 3 more than the yearly total.",
+   "October has only 7 permits in the workbook, against 821 in September. It is shown as published."
+  ]
+ }
+}

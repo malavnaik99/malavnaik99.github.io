@@ -1,0 +1,96 @@
+# Saves each month's official employment permit workbooks. What to do when it breaks: docs/permits-runbook.md.
+#
+# The Department overwrites its workbooks every month, so an edition that isn't saved is gone for good.
+# 1. Finds the workbooks of the two newest years, and saves any new edition in data/permits/raw/ (scripts/permits_build.py).
+# 2. Checks them. If a check fails, the workbooks are still saved, this run goes red (GitHub emails you) and the issue
+#    "Employment permits: monthly save failed" explains why. It closes itself after the next good run.
+# 3. If they pass, rebuilds the tidy figures in data/permits/ from every saved edition (scripts/permits_data.py).
+# 4. Changes nothing on the website, so it doesn't start a deploy.
+name: Employment permits save
+
+on:
+  schedule:
+    # New workbooks usually appear in the first days of a month. Four tries, because GitHub skips some scheduled runs.
+    - cron: "37 10 3,5,8,12 * *"
+  workflow_dispatch:   # the "Run workflow" button
+    inputs:
+      accept:
+        description: "The issue lists unusual figures and I have confirmed they are real"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # commit the saved workbooks
+  issues: write     # open / close the alert issue
+
+concurrency:
+  group: permits-refresh
+  cancel-in-progress: false
+
+env:
+  FAIL_TITLE: "Employment permits: monthly save failed"
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+
+      - name: Check the scripts themselves
+        run: |
+          python3 scripts/permits_build.py --self-test
+          python3 scripts/permits_data.py --self-test
+
+      - name: Find, save and check the newest workbooks
+        shell: bash
+        env:
+          ACCEPT: ${{ inputs.accept && '--accept' || '' }}
+        run: python3 scripts/permits_build.py $ACCEPT 2>&1 | tee build.log
+
+      - name: Rebuild the tidy figures
+        shell: bash
+        run: python3 scripts/permits_data.py 2>&1 | tee -a build.log
+
+      - name: Keep what was saved, even if a check failed
+        if: always()
+        shell: bash
+        run: |
+          { echo "## Employment permits save"; echo '```'; cat build.log 2>/dev/null || echo "The run stopped before the download step."; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          if [ -z "$(git status --porcelain data/permits)" ]; then echo "Nothing new to keep."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/permits
+          git commit -m "Employment permits: saved the newest official workbooks"
+          git pull --rebase origin main   # another automatic update may have landed meanwhile
+          git push origin HEAD:main
+
+      - name: Close the failure issue after a good run
+        shell: bash
+        run: |
+          for n in $(gh issue list --state open --search "in:title \"$FAIL_TITLE\"" --json number,title --jq ".[] | select(.title == \"$FAIL_TITLE\") | .number"); do
+            gh issue close "$n" --comment "Fixed: the save ran successfully on $(date -u +%Y-%m-%d) ($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
+          done
+
+      - name: Report the failure as an issue
+        if: failure()
+        shell: bash
+        run: |
+          { echo "**What happened:** the monthly save of the official employment permit workbooks had a problem on $(date -u +%Y-%m-%d). **The website is fine:** this job never changes a page. Workbooks that could be downloaded are saved in \`data/permits/raw/\`, unless the message below says otherwise."
+            echo
+            echo "**The reason, from the run:**"
+            echo '```'
+            tail -n 20 build.log 2>/dev/null || echo "(no log: the run stopped before the download step; open the run link below)"
+            echo '```'
+            echo "**What to do:**"
+            echo "- *could not be downloaded*: usually the Department's site was down. Wait for the next try (3rd, 5th, 8th or 12th), or press **Actions → Employment permits save → Run workflow**. If it is still failing on the 12th, tell Claude Code: \"The employment permits save can't reach the Department, see this issue.\""
+            echo "- *unusual*: the figures add up but changed more than expected. Compare them with the Department's page (https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/statistics/). If they are the same there, press **Run workflow** and tick the box."
+            echo "- *new sector wording*: the Department renamed a sector. Tell Claude Code: \"Add the new sector name to data/permits/labels.json, see this issue.\""
+            echo "- anything else: the Department changed its workbooks or made a mistake in them. Paste this issue to Claude Code: \"Fix scripts/permits_build.py for the new workbooks.\""
+            echo
+            echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. This issue closes itself after the next successful run."
+          } > issue.md
+          n=$(gh issue list --state open --search "in:title \"$FAIL_TITLE\"" --json number,title --jq "map(select(.title == \"$FAIL_TITLE\")) | .[0].number // empty")
+          if [ -n "$n" ]; then gh issue comment "$n" --body-file issue.md; else gh issue create --title "$FAIL_TITLE" --body-file issue.md; fi
