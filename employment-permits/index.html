@@ -46,30 +46,77 @@ faq:
 {%- capture short1 %}{% if S.months == 12 %}{{ y1.year }}{% elsif S.months == 1 %}Jan {{ y1.year }}{% else %}Jan–{{ m_end | slice: 0, 3 }} {{ y1.year }}{% endif %}{% endcapture -%}
 {%- assign p2 = P.years | where: "year", y1.year | first %}{% assign p3 = P.years | where: "year", y2.year | first -%}
 {%- assign all = now.months | concat: p2.months | concat: p3.months | sort %}{% assign top = all | last | divided_by: 1000 | plus: 1 -%}
+{%- assign prev_months = S.months | minus: 1 %}{% assign month_now = now.months | last %}{% assign month_then = p2.months[prev_months] %}{% assign month_pct = month_now | times: 100.0 | divided_by: month_then | minus: 100 | round: 1 -%}
+{%- assign s1 = P.sectors[0] %}{% assign s1_pct = s1.now | times: 100.0 | divided_by: S.issued | round: 1 %}{% assign s1_was = s1.before | times: 100.0 | divided_by: y1.issued | round: 1 -%}
+{%- capture same_as %}{% if S.months == 12 %}{{ y1.year }}{% elsif S.months == 1 %}January {{ y1.year }}{% else %}the same months of {{ y1.year }}{% endif %}{% endcapture -%}
 <div class="pm">
-<div class="pm-first">
-<div class="pm-head">
-  <h1>Employment permits in Ireland</h1>
-  <p class="pm-find"><b>{% include num.html n=S.issued %}</b> permits were issued {{ span }}. That is
-    {% for a in S.against limit: 2 %}{% if a.change_pct == 0 %}the same as{% else %}{{ a.change_pct | abs }}% {% if a.change_pct > 0 %}more{% else %}fewer{% endif %} than{% endif %} {% if S.months == 12 %}in {% elsif S.months == 1 %}in January {% else %}in the same months of {% endif %}{{ a.year }}{% unless forloop.last %} and {% endunless %}{% endfor %}.</p>
-  <p class="small muted">Official figures to the end of {{ m_end }} {{ now.year }}, published on {{ P.published | date: "%-d %B %Y" }} by the <a href="{{ P.source }}">Department of Enterprise, Tourism and Employment</a>.</p>
-</div>
+<nav class="pm-nav" aria-label="On this page"><ul>
+  <li><a href="#overview">Overview</a></li><li><a href="#employers">Employers</a></li><li><a href="#years">Yearly trends</a></li><li><a href="#sectors">Sectors</a></li><li><a href="#counties">Counties</a></li><li><a href="#nationalities">Nationalities</a></li><li><a href="#changes">Corrections</a></li><li><a href="#method">Methodology</a></li><li><a href="#downloads">Downloads</a></li>
+</ul></nav>
 
-<section class="pm-search" aria-labelledby="employers">
-  <h2 id="employers">Look up an employer</h2>
+<div class="pm-hero">
+<section class="pm-head" id="overview" aria-labelledby="h-overview">
+    <h1 id="h-overview">Employment permits in Ireland</h1>
+    <p class="pm-lede">Look up any employer issued a permit since 2020, and see where permits have gone since {{ P.years[0].year }}. One checked record, made from the official files.</p>
+    <p class="small muted">Figures to the end of {{ m_end }} {{ now.year }}, published on {{ P.published | date: "%-d %B %Y" }} by the <a href="{{ P.source }}">Department of Enterprise, Tourism and Employment</a>.</p>
+</section>
+
+<section class="pm-search hm-ink" id="employers" aria-labelledby="h-employers">
+  <div class="pm-ask">
+    <h2 id="h-employers">Look up an employer</h2>
+    <p id="pm-warn" class="pm-warn"><b>Past permits, not job openings.</b> They don't show that an employer is hiring now or will support your application.</p>
+  </div>
   <div class="no-js-hide">
-    <label for="pm-q">Part of the employer's name</label>
-    <input type="search" id="pm-q" autocomplete="off" spellcheck="false" aria-describedby="pm-warn">
+    <label for="pm-q">Any part of the employer's name</label>
+    <div class="pm-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="pm-q" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-describedby="pm-warn"></div>
   </div>
   <noscript><p>The search needs JavaScript. Every name is also in the <a href="{{ P.source }}">Department's employer workbooks</a>.</p></noscript>
-  <p id="pm-warn" class="pm-warn"><b>Past permits, not job openings.</b> They don't show that an employer is hiring now or will support your application.</p>
-  <p id="pm-say" class="small muted" role="status"></p>
+  <p id="pm-say" class="pm-say" role="status"></p>
+  <div id="pm-cols" class="pm-row pm-cols" aria-hidden="true" hidden></div>
   <ul id="pm-results" class="pm-results"></ul>
   <p class="pm-more no-js-hide"><button type="button" class="btn small" id="pm-next" hidden>Show 25 more</button> <button type="button" class="btn small" id="pm-top">Show the 25 with the most permits</button></p>
 </section>
 
-<section class="pm-trend" aria-labelledby="trend">
-  <h2 id="trend">Month by month</h2>
+<ul class="pm-kpis" aria-label="Key figures">
+  <li><b>{% include num.html n=S.issued %}</b> <span>permits issued {{ span }}</span> <span class="small muted">{% if y1.change_pct == 0 %}The same as{% else %}{{ y1.change_pct | abs }}% {% if y1.change_pct > 0 %}more{% else %}fewer{% endif %} than{% endif %} in {{ same_as }}</span></li>
+  <li><b>{% include num.html n=month_now %}</b> <span>issued in {{ m_end }}, the latest month</span> <span class="small muted">{% if month_pct == 0 %}The same as{% else %}{{ month_pct | abs }}% {% if month_pct > 0 %}more{% else %}fewer{% endif %} than{% endif %} in {{ m_end }} {{ y1.year }}</span></li>
+  <li><b>{% include num.html n=now.employers %}</b> <span>employers issued at least one permit {% if S.months == 12 %}in{% else %}so far in{% endif %} {{ now.year }}</span> <span class="small muted">{% include num.html n=p2.employers %} in all of {{ y1.year }}</span></li>
+  <li><b>{{ s1_pct }}%</b> <span>of permits went to the largest sector, {{ s1.name | downcase }}</span> <span class="small muted">{{ s1_was }}% in {{ same_as }}</span></li>
+</ul>
+</div>
+
+{% assign most = 0 %}{% for y in P.years %}{% if y.issued > most %}{% assign most = y.issued %}{% endif %}{% endfor -%}
+<section class="pm-part" id="years" aria-labelledby="h-years">
+  <div class="pm-say-so">
+    <h2 id="h-years">Every year since {{ P.years[0].year }}</h2>
+    <p class="pm-find"><b>{% include num.html n=S.issued %}</b> permits were issued {{ span }}. That is
+    {% for a in S.against limit: 2 %}{% if a.change_pct == 0 %}the same as{% else %}{{ a.change_pct | abs }}% {% if a.change_pct > 0 %}more{% else %}fewer{% endif %} than{% endif %} {% if S.months == 12 %}in {% elsif S.months == 1 %}in January {% else %}in the same months of {% endif %}{{ a.year }}{% unless forloop.last %} and {% endunless %}{% endfor %}.</p>
+    <p class="small muted">The Department stopped publishing renewals separately after 2019, and doesn't say whether later figures include them.</p>
+  </div>
+  <div>
+    {% if S.months < 12 %}<p class="pm-legend" aria-hidden="true"><span class="a">{% if S.months == 1 %}January{% else %}January to {{ m_end }}{% endif %}</span><span class="z">Rest of the year</span></p>{% endif %}
+    <div class="pm-yearbars" role="img" aria-label="Bar chart of permits issued each year from {{ P.years[0].year }} to {{ now.year }}. The figures are in the table below it.">
+      {% for y in P.years %}{% if y.year == now.year %}{% assign part = y.issued %}{% else %}{% assign f = S.against | where: "year", y.year | first %}{% assign part = f.issued | at_most: y.issued %}{% endif -%}
+      <div{% if y.year == now.year %} class="now"{% endif %} style="--v:{{ y.issued | times: 100.0 | divided_by: most | round: 1 }};--p:{{ part | times: 100.0 | divided_by: y.issued | round: 1 }}%"><span>{{ y.year }}</span><i></i><b>{% include num.html n=y.issued %}</b></div>
+      {% endfor %}
+    </div>
+    <details><summary>Show the years as a table, with refusals and renewals</summary>
+  <table class="pm-t pm-years"><thead><tr><th scope="col">Year</th><th class="pm-bar" aria-hidden="true"></th><th scope="col" class="r">Issued</th><th scope="col" class="r">Of these, renewals</th><th scope="col" class="r">Refused</th></tr></thead><tbody>
+  {% for y in P.years reversed %}<tr><th scope="row">{{ y.year }}{% if y.to_month < 12 %} <span class="muted">to {{ M[m_i] | slice: 0, 3 }}</span>{% endif %}</th><td class="pm-bar" aria-hidden="true"><i{% if y.to_month < 12 %} class="part"{% endif %} style="width:{{ y.issued | times: 100.0 | divided_by: most | round: 1 }}%"></i></td><td class="r">{% include num.html n=y.issued %}</td><td class="r">{% if y.renewal %}{% include num.html n=y.renewal %}{% else %}<span class="muted">–<span class="sr-only">not published</span></span>{% endif %}</td><td class="r">{% include num.html n=y.refused %}</td></tr>
+  {% endfor %}</tbody></table>
+      <p class="small muted">Refused is the number refused in the same period. It isn't anyone's chance of being refused.</p>
+    </details>
+  </div>
+</section>
+
+<section class="pm-part" id="trend" aria-labelledby="h-trend">
+  <div class="pm-say-so">
+    <h2 id="h-trend">Month by month</h2>
+      <div id="pm-same" role="status"><p>{% if S.months == 12 %}Full years{% elsif S.months == 1 %}January of each year{% else %}January to {{ m_end }} of each year{% endif %}</p>
+        <ul><li><span>{{ now.year }}</span> <b>{% include num.html n=S.issued %}</b></li>{% for a in S.against limit: 2 %}<li><span>{{ a.year }}</span> <b>{% include num.html n=a.issued %}</b> <span class="small muted">{{ now.year }} is {% if a.change_pct == 0 %}the same{% else %}{{ a.change_pct | abs }}% {% if a.change_pct > 0 %}higher{% else %}lower{% endif %}{% endif %}</span></li>{% endfor %}</ul></div>
+    <p class="small muted">A month is when the Department issued the permit, not when someone was hired. The low months of 2025 coincide with its <a href="https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/latest-updates/">new application system</a>.</p>
+  </div>
+  <div>
   <form class="pm-pick" id="pm-pick" hidden>
     <label>Show <select name="a">{% for y in P.years reversed %}<option>{{ y.year }}</option>{% endfor %}</select></label>
     <label>against <select name="b">{% for y in P.years reversed %}<option{% if y.year == y1.year %} selected{% endif %}>{{ y.year }}</option>{% endfor %}</select></label>
@@ -88,56 +135,58 @@ faq:
     </div>
     <p class="pm-x" aria-hidden="true">{% for m in M %}<span>{{ m | slice: 0, 3 }}</span>{% endfor %}</p>
     </div>
-    <figcaption>
-      <div id="pm-same" role="status"><p>{% if S.months == 12 %}Full years{% elsif S.months == 1 %}January of each year{% else %}January to {{ m_end }} of each year{% endif %}</p>
-        <ul><li><span>{{ now.year }}</span> <b>{% include num.html n=S.issued %}</b></li>{% for a in S.against limit: 2 %}<li><span>{{ a.year }}</span> <b>{% include num.html n=a.issued %}</b> <span class="small muted">{{ now.year }} is {% if a.change_pct == 0 %}the same{% else %}{{ a.change_pct | abs }}% {% if a.change_pct > 0 %}higher{% else %}lower{% endif %}{% endif %}</span></li>{% endfor %}</ul></div>
-      <p class="small muted">A month is when the Department issued the permit, not when someone was hired. The low months of 2025 coincide with its <a href="https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/latest-updates/">new application system</a>.</p>
-    </figcaption>
   </figure>
+  <p id="pm-read" class="pm-read small muted" aria-hidden="true"></p>
   <details><summary>Show the months as a table</summary>
     <table class="pm-months"><thead><tr><th scope="col">Month</th>{% for y in lines reversed %}<th scope="col" class="r">{{ y.year }}</th>{% endfor %}</tr></thead>
     <tbody id="pm-months">{% for m in M %}{% assign i = forloop.index0 %}<tr><th scope="row">{{ m }}</th>{% for y in lines reversed %}{% assign v = y.months[i] %}<td class="r">{% if v %}{% include num.html n=v %}{% else %}<span class="muted">not yet</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
   </details>
+  </div>
 </section>
-</div>
 
-<nav class="pm-nav" aria-label="On this page"><ul>
-  <li><a href="#years">Every year</a></li><li><a href="#sectors">Sectors</a></li><li><a href="#counties">Counties</a></li><li><a href="#nationalities">Nationalities</a></li><li><a href="#changes">Corrections</a></li><li><a href="#method">Method and faults</a></li><li><a href="#downloads">Downloads</a></li>
-</ul></nav>
-
-{% assign most = 0 %}{% for y in P.years %}{% if y.issued > most %}{% assign most = y.issued %}{% endif %}{% endfor %}
-<section class="pm-part" aria-labelledby="years">
-  <h2 id="years">Every year since {{ P.years[0].year }}</h2>
-  <table class="pm-t pm-years"><thead><tr><th scope="col">Year</th><th class="pm-bar" aria-hidden="true"></th><th scope="col" class="r">Issued</th><th scope="col" class="r">Of these, renewals</th><th scope="col" class="r">Refused</th></tr></thead><tbody>
-  {% for y in P.years reversed %}<tr><th scope="row">{{ y.year }}{% if y.to_month < 12 %} <span class="muted">to {{ M[m_i] | slice: 0, 3 }}</span>{% endif %}</th><td class="pm-bar" aria-hidden="true"><i{% if y.to_month < 12 %} class="part"{% endif %} style="width:{{ y.issued | times: 100.0 | divided_by: most | round: 1 }}%"></i></td><td class="r">{% include num.html n=y.issued %}</td><td class="r">{% if y.renewal %}{% include num.html n=y.renewal %}{% else %}<span class="muted">–<span class="sr-only">not published</span></span>{% endif %}</td><td class="r">{% include num.html n=y.refused %}</td></tr>
+{% assign most = 0 %}{% for s in P.sectors %}{% if s.now > most %}{% assign most = s.now %}{% endif %}{% if s.before > most %}{% assign most = s.before %}{% endif %}{% endfor -%}
+<section class="pm-part" id="sectors" aria-labelledby="h-sectors">
+  <div class="pm-say-so">
+    <h2 id="h-sectors">Sectors</h2>
+    <p class="pm-find">{{ s1.name }} was issued {{ s1_pct }}% of all permits {{ span }}, followed by {{ P.sectors[1].name | downcase }}.</p>
+    <p class="small muted">These are the Department's own sectors, with shorter names. Before 2020 it used a different set, so there is no longer trend. A percentage is shown only where the earlier figure is 100 or more.</p>
+    <p class="small muted pm-mini-note">The small charts show {% if S.months == 12 %}each full year{% elsif S.months == 1 %}each January{% else %}January to {{ m_end }} of each year{% endif %} since 2020, each on its own scale.</p>
+  </div>
+  <div>
+  <p class="pm-legend" aria-hidden="true"><span class="b">{{ short }}</span><span class="t">{{ short1 }}</span></p>
+  <table class="pm-t pm-sect" data-short="12" id="pm-sectors"><thead><tr><th scope="col">Sector</th><th class="pm-bar" aria-hidden="true"></th><th scope="col" class="r">{{ short }}</th><th scope="col" class="r">{{ short1 }}</th><th scope="col" class="r">Change</th><th class="pm-mini" aria-hidden="true">Since 2020</th></tr></thead><tbody>
+  {% for s in P.sectors %}{% assign w = s.now | times: 100.0 | divided_by: most | round: 1 -%}
+  {% assign sums = "" | split: "" %}{% assign hi = 1 %}{% for y in s.months %}{% assign t = 0 %}{% for v in y[1] limit: S.months %}{% assign t = t | plus: v %}{% endfor %}{% assign sums = sums | push: t %}{% if t > hi %}{% assign hi = t %}{% endif %}{% endfor -%}
+  <tr style="--w:{{ w }}%"><th scope="row">{{ s.name }}</th><td class="pm-bar" aria-hidden="true"><span><i style="width:{{ w }}%"></i><u style="left:{{ s.before | times: 100.0 | divided_by: most | round: 1 }}%"></u></span></td><td class="r">{% include num.html n=s.now %}</td><td class="r">{% include num.html n=s.before %}</td><td class="r ch">{{ s.change }}</td><td class="pm-mini" aria-hidden="true"><svg viewBox="0 0 {{ sums.size | times: 10 | minus: 3 }} 24">{% for t in sums %}{% assign h = t | times: 23.0 | divided_by: hi | plus: 1 | round: 1 %}<path{% if forloop.last %} class="now"{% endif %} d="M{{ forloop.index0 | times: 10 }} 24v-{{ h }}h7v{{ h }}z"/>{% endfor %}</svg></td></tr>
   {% endfor %}</tbody></table>
-  <p class="small muted">The Department stopped publishing renewals separately after 2019, and doesn't say whether later figures include them. Refused is the number refused in the same period. It isn't anyone's chance of being refused.</p>
+  </div>
 </section>
 
-{% assign most = P.sectors[0].now %}
-<section class="pm-part" aria-labelledby="sectors">
-  <h2 id="sectors">Sectors</h2>
-  <table class="pm-t"><thead><tr><th scope="col">Sector</th><th class="pm-bar" aria-hidden="true"></th><th scope="col" class="r">{{ short }}</th>{% if y1 %}<th scope="col" class="r">{{ short1 }}</th><th scope="col" class="r">Change</th>{% endif %}</tr></thead><tbody>
-  {% for s in P.sectors %}<tr><th scope="row">{{ s.name }}</th><td class="pm-bar" aria-hidden="true"><i style="width:{{ s.now | times: 100.0 | divided_by: most | round: 1 }}%"></i></td><td class="r">{% include num.html n=s.now %}</td><td class="r">{% include num.html n=s.before %}</td><td class="r ch">{{ s.change }}</td></tr>
-  {% endfor %}</tbody></table>
-  <p class="small muted">{% if S.months < 12 %}The same {% if S.months == 1 %}month{% else %}months{% endif %} of both years. {% endif %}These are the Department's own sectors, with shorter names. Before 2020 it used a different set, so there is no longer trend. A percentage is shown only where the earlier figure is 100 or more.</p>
-</section>
-
-<div class="pm-two">
-{% assign parts = "counties,nationalities" | split: "," %}{% for t in parts %}{% assign R = P[t] %}{% assign most = R[0].issued | last %}
-<section class="pm-part" aria-labelledby="{{ t }}">
-  <h2 id="{{ t }}">{{ t | capitalize }}</h2>
+{% assign parts = "counties,nationalities" | split: "," %}{% for t in parts %}{% assign R = P[t] %}{% assign r1 = R[0] %}{% assign most = r1.share %}{% for r in R %}{% if r.share_before > most %}{% assign most = r.share_before %}{% endif %}{% endfor -%}
+<section class="pm-part" id="{{ t }}" aria-labelledby="h-{{ t }}">
+  <div class="pm-say-so">
+    <h2 id="h-{{ t }}">{{ t | capitalize }}</h2>
+    {% if t == "counties" %}<p class="pm-find">{{ r1.name }} accounts for {{ r1.share }}% of permits {{ span }}, {% if r1.share == r1.share_before %}the same as{% elsif r1.share > r1.share_before %}up from {{ r1.share_before }}%{% else %}down from {{ r1.share_before }}%{% endif %} in {{ y1.year }}.</p>
+    <p class="small muted">The Department doesn't say whether the county is the place of work or the employer's address.</p>
+    {% else %}{% assign n1 = R[0].issued | last %}{% assign n2 = R[1].issued | last %}{% assign n3 = R[2].issued | last %}<p class="pm-find">{{ R[0].name }}, {% if R[1].name == "Philippines" %}the {% endif %}{{ R[1].name }} and {% if R[2].name == "Philippines" %}the {% endif %}{{ R[2].name }} account for {{ n1 | plus: n2 | plus: n3 | times: 100.0 | divided_by: S.issued | round: 1 }}% of permits {{ span }}.</p>
+    <p class="small muted">Spellings of the same country are joined, such as Kosova and Kosovo. <a href="/data/permits/labels.json">See the list</a>.</p>{% endif %}
+    <p class="small muted">Bars show each one's share of its year, which compares fairly even when the current year isn't finished.</p>
+  </div>
+  <div>
+  <p class="pm-legend" aria-hidden="true"><span class="b">Share, {{ short }}</span><span class="t">Share in {{ y1.year }}</span></p>
   <table class="pm-t" data-short="12" id="pm-{{ t }}"><thead><tr><th scope="col">{% if t == "counties" %}County{% else %}Nationality{% endif %}</th><th class="pm-bar" aria-hidden="true"></th><th scope="col" class="r">{{ short }}</th><th scope="col" class="r">Share</th><th scope="col" class="r">Share in {{ y1.year }}</th></tr></thead><tbody>
-  {% for r in R %}{% assign n = r.issued | last %}{% if n > 0 %}<tr><th scope="row">{{ r.name }}</th><td class="pm-bar" aria-hidden="true"><i style="width:{{ n | times: 100.0 | divided_by: most | round: 1 }}%"></i></td><td class="r">{% include num.html n=n %}</td><td class="r">{% if r.share < 0.1 %}under 0.1%{% else %}{{ r.share }}%{% endif %}</td><td class="r">{% if r.issued[-2] == 0 %}none{% elsif r.share_before < 0.1 %}under 0.1%{% else %}{{ r.share_before }}%{% endif %}</td></tr>
+  {% for r in R %}{% assign n = r.issued | last %}{% if n > 0 %}{% assign w = r.share | times: 100.0 | divided_by: most | round: 1 %}<tr style="--w:{{ w }}%"><th scope="row">{{ r.name }}</th><td class="pm-bar" aria-hidden="true"><span><i style="width:{{ w }}%"></i>{% if r.issued[-2] > 0 %}<u style="left:{{ r.share_before | times: 100.0 | divided_by: most | round: 1 }}%"></u>{% endif %}</span></td><td class="r">{% include num.html n=n %}</td><td class="r">{% if r.share < 0.1 %}under 0.1%{% else %}{{ r.share }}%{% endif %}</td><td class="r">{% if r.issued[-2] == 0 %}none{% elsif r.share_before < 0.1 %}under 0.1%{% else %}{{ r.share_before }}%{% endif %}</td></tr>
   {% endif %}{% endfor %}</tbody></table>
-  <p class="small muted">{% if t == "counties" %}The Department doesn't say whether the county is the place of work or the employer's address.{% else %}Spellings of the same country are joined, such as Kosova and Kosovo. <a href="/data/permits/labels.json">See the list</a>.{% endif %} Shares compare fairly even when the current year isn't finished.</p>
+  </div>
 </section>
 {% endfor %}
-</div>
 
-<section class="pm-part" aria-labelledby="changes">
-  <h2 id="changes">Figures the Department has changed</h2>
-  <p>The Department replaces its files every month and corrects earlier months without a notice. Since 23 December 2026 this site keeps every edition and lists the differences here.</p>
+<section class="pm-part" id="changes" aria-labelledby="h-changes">
+  <div class="pm-say-so">
+    <h2 id="h-changes">Figures the Department has changed</h2>
+    <p>The Department replaces its files every month and corrects earlier months without a notice. Since 23 December 2026 this site keeps every edition and lists the differences here.</p>
+  </div>
+  <div>
   {% if P.revisions.size == 0 %}<p><b>No differences recorded yet.</b> The first comparison comes with the next edition.</p>{% else %}
   <table class="pm-t"><thead><tr><th scope="col">Published</th><th scope="col">Month</th><th scope="col" class="r">Before</th><th scope="col" class="r">After</th></tr></thead><tbody>
   {% for r in P.revisions reversed %}{% assign d = r.published | date: "%-d %b %Y" %}{% if r.total.size == 0 %}<tr><th scope="row">{{ d }}</th><td colspan="3">No earlier month changed{% if r.employers_changed > 0 %} in total, but {{ r.employers_changed }} employers' figures did{% endif %}.</td></tr>{% endif %}{% for c in r.total %}{% assign i = c[0] | minus: 1 %}{% assign was = c[1] %}{% assign is = c[2] %}<tr><th scope="row">{{ d }}</th><td>{{ M[i] }} {{ r.to | slice: 0, 4 }}</td><td class="r">{% include num.html n=was %}</td><td class="r">{% include num.html n=is %}</td></tr>{% endfor %}
@@ -151,35 +200,52 @@ faq:
       <tr><th scope="row">January–June</th><td><a href="https://www.agriland.ie/farming-news/over-1300-work-permits-issued-for-agri-sector-in-first-half-of-2026/">25 July</a></td><td class="r">19,044</td><td class="r">19,155</td></tr>
     </tbody></table>
   </details>
-</section>
-
-<section class="pm-part" aria-labelledby="method">
-  <h2 id="method">Method and known faults</h2>
-  <div class="pm-two">
-  <div><h3>How the page is made</h3><ul>
-    <li>The Department publishes four workbooks a year: employers, sectors, nationalities and counties. A program checks for new ones each month.</li>
-    <li>New figures are used only if every row and column adds up and all four workbooks agree. Otherwise the last good figures stay.</li>
-    <li>Years are compared over the same months only.</li>
-    <li>Employers are joined only when names differ in spaces or capitals. Others that look alike are shown as similar, because they can be different companies.</li>
-    <li>If you are listed by your own name and want it out of this search, <a href="{{ '/contact/' | relative_url }}">write to me</a>.</li>
-  </ul></div>
-  <div><h3>Faults in the official files</h3><ul>
-    <li><b>2009 and 2010</b> The workbooks disagree with each other, so this page starts in 2011.</li>
-    {% for y in P.years %}{% for n in y.notes %}<li><b>{{ y.year }}</b> {{ n }}</li>
-    {% endfor %}{% endfor %}</ul></div>
   </div>
 </section>
 
-<section class="pm-part" aria-labelledby="downloads">
-  <h2 id="downloads">Downloads</h2>
+<section class="pm-part" id="method" aria-labelledby="h-method">
+  <div class="pm-say-so">
+    <h2 id="h-method">Method and known faults</h2>
+    <p>New figures are used only if every row and column adds up and all four workbooks agree. Otherwise the last good figures stay.</p>
+  </div>
+  <div>
+    <dl class="hm-facts pm-facts">
+      <div><dt>Source</dt><dd><a href="{{ P.source }}">Department of Enterprise, Tourism and Employment</a>, four workbooks a year</dd></div>
+      <div><dt>Period covered</dt><dd>January {{ P.years[0].year }} to {{ m_end }} {{ now.year }}. Sectors and employers start in 2020.</dd></div>
+      <div><dt>Last published</dt><dd>{{ P.published | date: "%-d %B %Y" }} by the Department, saved here on {{ P.saved | date: "%-d %B %Y" }}</dd></div>
+      <div><dt>Next check</dt><dd>A program looks for new files on the 3rd, 5th, 8th and 12th of each month</dd></div>
+      <div><dt>Not in the files</dt><dd>Permit types, jobs, salaries and each employer's sector</dd></div>
+    </dl>
+    <h3>How the page is made</h3>
+    <ul>
+    <li>The Department publishes four workbooks a year: employers, sectors, nationalities and counties. A program checks for new ones each month.</li>
+    <li>Years are compared over the same months only.</li>
+    <li>Employers are joined only when names differ in spaces or capitals. Others that look alike are shown as similar, because they can be different companies.</li>
+    <li>If you are listed by your own name and want it out of this search, <a href="{{ '/contact/' | relative_url }}">write to me</a>.</li>
+    </ul>
+    <h3>Faults in the official files</h3>
+    <dl class="hm-facts pm-facts">
+      <div><dt>2009 and 2010</dt><dd>The workbooks disagree with each other, so this page starts in 2011.</dd></div>
+      {% for y in P.years %}{% if y.notes.size > 0 %}<div><dt>{{ y.year }}</dt>{% for n in y.notes %}<dd>{{ n }}</dd>{% endfor %}</div>
+      {% endif %}{% endfor %}</dl>
+  </div>
+</section>
+
+<section class="pm-part" id="downloads" aria-labelledby="h-downloads">
+  <div class="pm-say-so">
+    <h2 id="h-downloads">Downloads</h2>
+    <p>Every row has the Department's own label and the edition it came from.</p>
+  </div>
+  <div>
   <ul class="pm-files">
-    <li><a href="/data/permits/totals.csv" download>Totals by year and month</a> <span class="muted">CSV</span></li>
-    <li><a href="/data/permits/sectors.csv" download>Sectors by month, since 2020</a> <span class="muted">CSV</span></li>
-    <li><a href="/data/permits/counties.csv" download>Counties by year</a> <span class="muted">CSV</span></li>
-    <li><a href="/data/permits/nationalities.csv" download>Nationalities by year</a> <span class="muted">CSV</span></li>
-    <li><a href="{{ P.source }}">Employers: the Department's own workbooks</a></li>
+    <li><a href="/data/permits/totals.csv" download>Totals by year and month</a> <span class="muted">Issued, refused, new, renewed and withdrawn, since {{ P.years[0].year }}. CSV</span></li>
+    <li><a href="/data/permits/sectors.csv" download>Sectors by month</a> <span class="muted">Issued, since 2020. CSV</span></li>
+    <li><a href="/data/permits/counties.csv" download>Counties by year</a> <span class="muted">Issued and refused, since {{ P.years[0].year }}. CSV</span></li>
+    <li><a href="/data/permits/nationalities.csv" download>Nationalities by year</a> <span class="muted">Issued and refused, since {{ P.years[0].year }}. CSV</span></li>
+    <li><a href="{{ P.source }}">Employers</a> <span class="muted">The Department's own workbooks, on its site</span></li>
   </ul>
-  <p class="small muted">Every row has the Department's own label and the edition it came from. Source: Department of Enterprise, Tourism and Employment, reused under its <a href="https://enterprise.gov.ie/en/re-use-of-public-service-info/">public sector information terms</a>. This is not an official site. <a href="{{ '/projects/permits-2025/' | relative_url }}">How I built it</a>.</p>
+  <p class="small muted">Source: Department of Enterprise, Tourism and Employment, reused under its <a href="https://enterprise.gov.ie/en/re-use-of-public-service-info/">public sector information terms</a>. This is not an official site. <a href="{{ '/projects/permits-2025/' | relative_url }}">How I built it</a>.</p>
+  </div>
 </section>
 {% include faq.html %}
 </div>
