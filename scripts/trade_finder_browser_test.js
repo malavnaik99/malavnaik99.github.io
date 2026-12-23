@@ -86,6 +86,7 @@ const fail = (m) => { failures++; console.log("FAIL: " + m); };
   }
   // "Find partners for …" on a sector card keeps the visitor type and sets the sector.
   await page.goto(base + "/india-eu-trade/?role=in-exporter#sectors");
+  await page.click('[data-panel="in-eu"] .tr-duty[data-sector="textiles"] summary');
   await page.click('[data-tr-lead="textiles"]');
   if (!page.url().includes("role=in-exporter") || !page.url().includes("sector=textiles")) fail("sector card link lost the choices: " + page.url());
   // Keyboard only: Tab to a chip and press Enter.
@@ -95,12 +96,31 @@ const fail = (m) => { failures++; console.log("FAIL: " + m); };
   if ((await page.getAttribute('.tr-chip[data-k=role][data-v=eu-buyer]', "aria-pressed")) !== "true") fail("a chip can't be chosen with the keyboard");
   console.log("2. Address, Back button, role pages, sector links and keyboard checked.");
 
+  // Yearly steps: each path on the page shows the data's own figures, in both layouts (columns when wide, rows on a phone).
+  const cards = SEC.cards.filter((c) => c.sector !== "all"), paths = cards.flatMap((c) => c.rates.filter((r) => r.path).map((r) => ({ at: `[data-panel="${c.direction}"] [data-sector="${c.sector}"] .tr-path[aria-label^="${r.label}"]`, r })));
+  for (const width of [1280, 360]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(base + "/india-eu-trade/");
+    for (const { at, r } of paths) {
+      const got = await page.$eval(at, (e) => [...e.querySelectorAll("b")].map((b) => parseFloat(b.textContent)));
+      const want = [r.today_pct, ...r.path.filter((v, i) => v !== r.path[i + 1])];
+      if (got.join() !== want.join()) fail(`${r.label}: the page's yearly steps are ${got}, the data says ${want}`);
+    }
+    await page.$$eval("details.tr-duty, .tr-duty details", (els) => els.forEach((e) => { e.open = true; }));
+    const clash = await page.$$eval(".tr-path-box", (els) => els.filter((e) => e.offsetHeight && [...e.querySelectorAll("b, span")].some((b) => { const x = b.getBoundingClientRect(), y = e.getBoundingClientRect(); return x.top < y.top - 1 || x.right > y.right + 1 || b.scrollWidth > b.clientWidth + 1; })).length);
+    if (clash) fail(`${clash} yearly charts have labels outside their box at ${width}px`);
+  }
+  await page.setViewportSize({ width: 1280, height: 720 });
+  console.log(`   ${paths.length} products' yearly steps match the data at 1280 and 360px.`);
+
   // 3. JavaScript off: all sources listed (main page), both directions of duties shown.
   const nojs = await browser.newContext({ javaScriptEnabled: false });
   const p2 = await nojs.newPage();
   await p2.goto(base + "/india-eu-trade/");
   const listed = await p2.$$eval(".tr-role-list .tr-src", (els) => new Set(els.map((e) => e.dataset.id)).size);
   if (listed !== S.sources.length) fail(`without JavaScript ${listed} of ${S.sources.length} sources are listed`);
+  await p2.click('[data-panel="eu-in"] .tr-duty[data-sector="food"] summary'); // sector rows open without JavaScript
+  if (!(await p2.isVisible('[data-panel="eu-in"] .tr-duty[data-sector="food"] .tr-path'))) fail("without JavaScript a sector row doesn't open to its yearly steps");
   const panels = await p2.$$eval("[data-panel]", (els) => els.filter((e) => !e.hidden && e.offsetHeight > 0).length);
   if (panels !== 2) fail(`without JavaScript ${panels} of 2 duty directions show`);
   await nojs.close();

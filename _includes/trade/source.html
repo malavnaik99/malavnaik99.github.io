@@ -12,11 +12,12 @@ and the Partner Finder shows the ones for whoever was picked. {%- endcomment -%}
   </div>
   <p>{{ s.what }}{% if s.starts %}{% assign ends = s.ends | date: "%Y%m%d" | plus: 0 %}{% assign now = site.time | date: "%Y%m%d" | plus: 0 %}{% assign m1 = s.starts | date: "%b" %}{% assign m2 = s.ends | date: "%b" %}{% if ends >= now %} <b class="tr-when">Next: {{ s.starts | date: "%-d" }}{% if m1 == m2 %}–{% else %} {{ m1 }} – {% endif %}{{ s.ends | date: "%-d %b %Y" }}</b>{% endif %}{% endif %}</p>
   <p class="tr-access small"><b>Access:</b> {{ s.access }}</p>
+  <details class="tr-use" open><summary>How to use it</summary>
   {%- for b in s.for %}
   <div data-for="{{ b.roles | join: ' ' }}" data-needs="{{ b.needs | join: ' ' }}"{% if include.role %}{% unless b.roles contains include.role %} hidden{% endunless %}{% endif %}>
     <p class="tr-for small">For: {% for rid in b.roles %}{% assign rr = SD.roles | where: "id", rid | first %}{{ rr.name }}{% unless forloop.last %}, {% endunless %}{% endfor %}</p>
     <ol class="tr-howto">{% for step in b.steps %}<li>{{ step }}</li>{% endfor %}</ol>
   </div>
-  {%- endfor %}
+  {%- endfor %}</details>
   <p class="tr-src-foot small"><a class="btn small" href="{{ s.url }}" rel="noopener">Open <span aria-hidden="true">↗</span><span class="sr-only">{{ s.name }}</span></a> <span class="tr-url">{{ s.url | remove_first: "https://" | remove_first: "www." }}</span> <span>{% include trade/fresh.html d=s.verified_on k="sources" %}</span></p>
 </li>

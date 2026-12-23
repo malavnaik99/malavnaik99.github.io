@@ -15,8 +15,8 @@
   <ol class="tr-steps">{% for m in ms %}
     <li class="tr-st-{{ m.state }}{% if m.id == here.id %} tr-st-here{% endif %}"><span class="tr-st-when">{% if m.state == "done" %}<span aria-hidden="true">✓ </span>Done{% if m.date != "" %} · {{ m.date | date: "%-d %b %Y" }}{% endif %}{% else %}<span class="sr-only">Not yet: </span>{{ m.expected }}{% endif %}</span><b>{{ m.name }}</b> <a class="tr-st-src" href="{{ m.source_url }}">Source<span class="sr-only">: {{ m.name }}</span></a>{% if m.id == here.id %}<span class="tr-here">You are here</span>{% endif %}</li>{% endfor %}
   </ol>
-  <details class="tr-st-more"><summary>What each step means</summary>
-    <dl>{% for m in ms %}<dt>{{ m.name }}</dt><dd>{{ m.note }} {% include trade/fresh.html d=m.verified_on %}</dd>{% endfor %}</dl>
+  <details class="tr-st-more"><summary>All {{ ms.size }} steps, and what each means</summary>
+    <dl>{% for m in ms %}<dt>{{ m.name }} <span class="muted">({% if m.state == "done" %}done{% if m.date != "" %} {{ m.date | date: "%-d %b %Y" }}{% endif %}{% else %}{{ m.expected | default: "not yet" }}{% endif %})</span></dt><dd>{{ m.note }} <a class="tr-src-link" href="{{ m.source_url }}">source</a> · {% include trade/fresh.html d=m.verified_on %}</dd>{% endfor %}</dl>
   </details>
   <p class="tr-st-note">Last verified {{ oldest.verified_on | date: "%-d %b %Y" }} on official EU and Indian government pages. Between checks, a weekly automatic job opens every link and watches {{ T.status.watch.size }} official pages for changes; a person confirms the facts.</p>
 </div>

@@ -23,7 +23,7 @@ stats:
   - { claim: choices, label: "picker combinations tested" }
 screenshots:
   - { src: /images/projects/india-eu-trade/india-eu-trade-1.webp, caption: "On a phone: the guide's opening screen.", width: 212, height: 374, alt: "India–EU Trade Deal guide on a phone: the heading India–EU Trade Deal: a new era of trade opportunities, a short summary saying the deal is signed but not in force yet, and the buttons Open the Partner Finder and What changes for my sector." }
-  - { src: /images/projects/india-eu-trade/india-eu-trade-2.webp, caption: "What changes for each sector: the duty today, the final duty, and when it's reached, with links to check it.", width: 212, height: 374, alt: "A sector card marked Negotiated, not in force, with duty bars: India's duty on EU machinery up to 44% to 0%, aircraft up to 11% to 0%, iron and steel up to 22% to 0%, for almost all products, each marked Phased and reached between day one and year 11." }
+  - { src: /images/projects/india-eu-trade/india-eu-trade-2.webp, caption: "The duty year by year: what importers of EU wine pay in India today, in year 1, and in each year until the final rate.", width: 212, height: 374, alt: "The food and drink row, open on a phone: wine worth €10 or more a bottle falls from 150% today to 75% in year 1 and 20% from year 8, with a bar and a figure for every year in between." }
   - { src: /images/projects/india-eu-trade/india-eu-trade-3.webp, caption: "The Partner Finder: three taps give the places that fit, why each is shown and how to use it.", width: 212, height: 374, alt: "The Partner Finder on a phone with Suppliers picked: 4 places to start for an EU buyer of textiles and clothing, the first being AEPC, the apparel export council, marked Best match, with the reason it is shown." }
 try_url: "/india-eu-trade/"
 demo_url: "/india-eu-trade/"   # the "See it live" button on this page
@@ -32,7 +32,7 @@ try_label: "Open the guide"
 case_shots:
   - { src: /images/projects/india-eu-trade/desktop-guide.webp, caption: "The guide's opening screen.", width: 1200, height: 750, alt: "The India–EU Trade Deal guide on a desktop: a serif heading, the two main buttons, a map joining Brussels and New Delhi, and the top of the deal status panel: signed 16 Dec 2026, not in force yet." }
   - { src: /images/projects/india-eu-trade/desktop-journeys.webp, caption: "Four journeys, one for each side of the trade, each with sourced benefits.", width: 1200, height: 750, alt: "Which way are you trading? Four columns for Indian exporters, Indian importers, EU buyers or importers and EU exporters, each with three sourced benefits and a link to its own guide." }
-  - { src: /images/projects/india-eu-trade/desktop-sectors.webp, caption: "Duties by sector: today's duty, the final negotiated one, and the year it's reached.", width: 1200, height: 750, alt: "A chart headed Today's duty, the negotiated one, and when: a line for each product group from today's duty down to the final one, with the year it's reached on the right, for example textiles and clothing up to 12% today, 0% from day one." }
+  - { src: /images/projects/india-eu-trade/desktop-sectors.webp, caption: "Duties by sector: one worked example, then a row per sector that opens to every product, limit and source.", width: 1200, height: 750, alt: "A section headed Your duty, year by year: a column chart of India's duty on EU wine falling from 150% today to 75% in year 1 and 20% from year 8, then a list of sectors, starting with textiles and clothing, up to 12% today and 0% from day one." }
   - { src: /images/projects/india-eu-trade/desktop-finder.webp, caption: "The Partner Finder after three taps: who runs each place, why it is shown, what is free, and numbered steps.", width: 1200, height: 750, alt: "The Partner Finder's last step with Suppliers chosen, for an EU buyer of textiles and clothing: 4 places to start, the apparel export council AEPC marked Best match, each with the reason it is shown, an access note, numbered steps and an Open button." }
 # Case study page design: _includes/trade/case-study.html (its counts come from the data files; only these two are typed in)
 wide: true
@@ -44,8 +44,8 @@ schema_app: { name: "India–EU Partner Finder", url: /india-eu-trade/ }   # the
 tech: [JavaScript, Inline SVG, Jekyll, Python, GitHub Actions]
 stack:   # "Technology" on the case study: what each part does here
   - { name: "Jekyll", role: "Builds every page from the data files; hosted free on GitHub Pages." }
-  - { name: "HTML & CSS", role: "Semantic, responsive pages and the duty bars; the design is scoped to these pages only." }
-  - { name: "JavaScript", role: "No framework: the sector filter and the Partner Finder's ranking, progress, sharing and PDF." }
+  - { name: "HTML & CSS", role: "Semantic, responsive pages and the yearly duty charts; the design is scoped to these pages only." }
+  - { name: "JavaScript", role: "No framework: the direction switch and the Partner Finder's ranking, progress, sharing and PDF." }
   - { name: "SVG", role: "The India ⇄ EU picture and the icons, drawn by hand, no image requests." }
   - { name: "Python", role: "Checks the data on every deploy, makes the share images, runs the weekly check of links and official pages." }
   - { name: "GitHub Actions", role: "Builds, tests and deploys; files one plain-English issue when something needs fixing." }

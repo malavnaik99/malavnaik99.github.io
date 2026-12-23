@@ -19,13 +19,13 @@
     </ul>
   </div>
   {%- assign df = T.status.differs %}
-  <h3 id="differs">Where official figures differ</h3>
+  <details class="tr-30s" id="differs"><summary>Where official figures differ ({{ df.rows.size }})</summary>
   <table class="tr-matrix tr-differs">
     <thead><tr><th scope="col">What</th><th scope="col">One source</th><th scope="col">Another source</th><th scope="col">Why</th></tr></thead>
     <tbody>{% for r in df.rows %}
       <tr><th scope="row">{{ r.what }}</th><td data-k="One source"><b>{{ r.a.says }}</b> <a class="tr-src-link" href="{{ r.a.source_url }}">{{ r.a.who }}</a></td><td data-k="Another source"><b>{{ r.b.says }}</b> <a class="tr-src-link" href="{{ r.b.source_url }}">{{ r.b.who }}</a></td><td data-k="Why">{{ r.why }}</td></tr>{% endfor %}
     </tbody>
-  </table>
+  </table></details>
   <details class="tr-30s tr-log"><summary>What has changed on this guide</summary>
     <dl>{% for x in T.changes.entries %}<dt>{{ x.date | date: "%-d %b %Y" }}</dt><dd>{{ x.what }}</dd>{% endfor %}</dl>
   </details>

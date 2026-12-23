@@ -3,9 +3,9 @@
   Text that differs per page (h1, lede, intro) comes from the page's front matter; every fact comes from _data/india_eu_trade/.
   page.trade_role (or include.role): the visitor type a role page is for. It preselects the Partner Finder, shows only that
   direction of duties, the role's "Get ready" checklist and its own FAQ questions (faq.html), so each role page is its own page.
-  Order (Dec 2026 redesign, docs/redesign/DESIGN-BRIEF.md): navy hero with the corridor map and the agreement status →
-  the key figures → (main page) the four journeys / (role page) get ready → Partner Finder → duties by sector (chart and
-  overview on the main page, then the sector cards) → how to claim the lower duty and what stays at 0% (claim.html) → resources by kind → how it's checked → questions → next steps.
+  Order: navy hero with the corridor map and the agreement status → the key figures → (main page) the four journeys / (role page) get ready →
+  duties by sector, year by year → how to claim the lower duty and what stays at 0% (claim.html) → Partner Finder → resources by kind → how it's checked → questions → next steps.
+  Phones get a shorter version of the status, the figures and the journeys (site.css); everything left out there is one tap away.
   Section ids (#journeys #finder #understand #timeline #sectors #claim #resources #trust #faq) are linked from other pages: keep them.
 {%- endcomment -%}
 {%- assign T = site.data.india_eu_trade -%}{%- assign applies = T.status.milestones | where: "id", "applies" | first -%}{%- assign rid = include.role | default: page.trade_role -%}{%- assign role = nil -%}{%- if rid -%}{%- assign role = T.sources.roles | where: "id", rid | first -%}{%- endif -%}
@@ -23,7 +23,7 @@
   {% include trade/statusbar.html %}
 </section>
 
-<nav class="tr-onpage noprint" aria-label="On this page">{% unless role %}<a href="#journeys">Your direction</a>{% endunless %}<a href="#understand">In numbers</a><a href="#sectors">Duties by sector</a><a href="#claim">Claim it</a><a href="#resources">Resources</a><a href="#trust">Sources &amp; method</a><a href="#faq">Questions</a><a class="tr-onpage-lf" href="#finder">Partner Finder</a></nav>
+<nav class="tr-onpage noprint" aria-label="On this page">{% unless role %}<a href="#journeys">Your direction</a>{% endunless %}<a href="#sectors">Duties by sector</a><a href="#claim">Claim it</a><a href="#finder">Partner Finder</a><a href="#resources">Resources</a><a href="#trust">Sources &amp; method</a><a href="#faq">Questions</a></nav>
 
 <section class="tr-part tr-numbers" id="understand" aria-labelledby="understand-h">
   <h2 id="understand-h" class="sr-only">The deal in numbers</h2>
@@ -45,28 +45,21 @@
 </section>
 {% endif %}
 
+<section class="tr-part" id="sectors" aria-labelledby="sectors-h">
+  <p class="tr-kicker">{% if role %}01{% else %}02{% endif %} · Duties by sector</p>
+  <h2 id="sectors-h">Your duty, year by year</h2>
+  <p class="tr-part-lede">Duty is the tax paid when goods cross the border. These are the highest rates in each group; many products pay less. Open a sector for every product, the cut in each year, its limits and the sources.</p>
+  {% include trade/sectors.html dir=role.direction only=role %}
+</section>
+
+{% if role %}{% include trade/claim.html dir=role.direction n="02" %}{% else %}{% include trade/claim.html n="03" %}{% endif %}
+
 <section class="tr-part" id="finder" aria-labelledby="finder-h">
-  <p class="tr-kicker">{% if role %}01{% else %}02{% endif %} · Partner Finder · no sign-up</p>
+  <p class="tr-kicker">{% if role %}03{% else %}04{% endif %} · Partner Finder · no sign-up</p>
   <h2 id="finder-h">Three choices. Places that fit you.</h2>
   <p class="tr-part-lede">Who you are, your sector, what you need: you get the places that fit, who runs them, what they cost and how to use them. If we know only one good place, you see one.</p>
   {% include trade/finder.html role=rid %}
 </section>
-
-<section class="tr-part" id="sectors" aria-labelledby="sectors-h">
-  <p class="tr-kicker">{% if role %}02{% else %}03{% endif %} · Duties by sector</p>
-  <h2 id="sectors-h">Today's duty, the negotiated one, and when.</h2>
-  <p class="tr-part-lede">Duty is the tax paid on goods when they cross the border. It isn't the whole cost: import VAT in the EU, or import GST (IGST) in India, comes on top. The figures are the highest rates in each group. Many cuts come in yearly steps, some only within a quota or above a set price, and some products are left out.</p>
-  {% unless role %}<figure class="tr-chart">
-    {% include art.html name="tariffs" w=960 h=1158 m=true alt="Dot chart: today's highest duty, the year 1 duty where every product follows the same steps, the final duty and the year it's reached, for each product group. EU duties on Indian goods fall to 0%, for textiles, leather and toys from day one. India's duty on EU wine falls from 150% to 75% in year 1 and 20 or 30% in year 8; spirits to 40% in year 8, Scotch whisky and gin in year 11; beer from 110% to 50% in year 11; petrol cars from 110% to 30–35% in year 1 and 10% in year 5, within a quota. The same figures are in the table and cards below." %}
-    <figcaption>Sources: the agreement's tariff schedules, the European Commission and the Government of India; each card below links its own. Quotas and price limits are on the cards.</figcaption>
-  </figure>
-  <h3>Sector overview</h3>
-  {% include trade/matrix.html %}
-  <h3>Every sector, with notes and sources</h3>{% endunless %}
-  {% include trade/sectors.html dir=role.direction only=role %}
-</section>
-
-{% if role %}{% include trade/claim.html dir=role.direction n="03" %}{% else %}{% include trade/claim.html n="04" %}{% endif %}
 
 <section class="tr-part" id="resources" aria-labelledby="resources-h">
   <p class="tr-kicker">{% if role %}04{% else %}05{% endif %} · Resources</p>

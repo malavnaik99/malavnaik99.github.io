@@ -118,10 +118,16 @@ def check(d, today=None):
             rw, full = f"{w} › {r.get('label')}", str(r.get("full_from", ""))
             if not WHEN.match(full) or not r.get("phasing"):
                 errors.append(f"{rw}: needs phasing (words) and full_from: \"day one\", \"year 8\" or \"day one to year 11\" (found {full!r})")
-            elif full != "day one" and not full.startswith("day one") and not (r.get("year1") and isinstance(r.get("year1_pct"), (int, float))):
-                errors.append(f"{rw}: the final duty comes later than day one, so year1 (words) and year1_pct (number) are needed")
-            if isinstance(r.get("year1_pct"), (int, float)) and not (r.get("after_pct") or 0) <= r["year1_pct"] <= (r.get("today_pct") or 0):
-                errors.append(f"{rw}: year1_pct must be between after_pct and today_pct")
+            elif not full.startswith("day one") and not (r.get("year1") and r.get("path")):
+                errors.append(f"{rw}: the final duty comes later than day one, so year1 (words) and path (the duty in every year) are needed")
+            if r.get("path"):
+                path, last = r["path"], int(re.findall(r"\d+", full)[-1]) if re.search(r"\d", full) else 1
+                if not all(isinstance(x, (int, float)) for x in path) or [r.get("today_pct") or 0] + path != sorted([r.get("today_pct") or 0] + path, reverse=True):
+                    errors.append(f"{rw}: path must be numbers that never go up, starting at or below today_pct")
+                elif len(path) != last or path[-1] != r.get("after_pct"):
+                    errors.append(f"{rw}: path must have one number for each year up to year {last} and end on after_pct")
+                elif f"{path[0]:g}%" not in str(r.get("year1")):
+                    errors.append(f"{rw}: year1 must mention the first number in path ({path[0]:g}%)")
             if "quota" in str(r.get("duty_after")) and not r.get("limit"):
                 errors.append(f"{rw}: duty_after mentions a quota, so \"limit\" must say how big it is")
             tp, ap = r.get("today_pct"), r.get("after_pct")
@@ -232,7 +238,7 @@ def facts_fingerprint(d):
     st, sec = d["status"], d["sectors"]
     keep = lambda x, *ks: [x.get(k) for k in ks]
     facts = [[keep(m, "id", "state", "date", "expected") for m in st.get("milestones", [])], [keep(f, "value", "label") for f in st.get("figures", [])],
-             [[c.get("direction"), c.get("sector"), [keep(r, "label", "duty_today", "year1", "duty_after", "full_from", "limit") for r in c.get("rates", [])]] for c in sec.get("cards", [])],
+             [[c.get("direction"), c.get("sector"), [keep(r, "label", "duty_today", "year1", "path", "duty_after", "full_from", "limit") for r in c.get("rates", [])]] for c in sec.get("cards", [])],
              [keep(x, "direction", "text") for x in sec.get("excluded", [])]]
     return hashlib.sha256(json.dumps(facts, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:16]
 
@@ -400,9 +406,12 @@ def self_test():
     wine = next(r for c in t["sectors"]["cards"] for r in c["rates"] if r["label"].startswith("Wine"))
     car = next(r for c in t["sectors"]["cards"] for r in c["rates"] if "quota" in r["duty_after"])
     del wine["year1"], car["limit"]
+    beer, spirits = (next(r for c in t["sectors"]["cards"] for r in c["rates"] if r["label"] == x) for x in ("Beer", "Spirits"))
+    beer["path"].pop()
+    spirits["path"][2] = 90
     t["status"]["milestones"][0]["date"] = "2099-01-01"
     e2, _ = check(t)
-    for want in ("later than day one", "mentions a quota", "future date"):
+    for want in ("later than day one", "mentions a quota", "future date", "one number for each year", "never go up"):
         assert any(want in x for x in e2), f"self-test: the check missed '{want}'"
     assert any("2020-01-01" in x and "places to find partners" in x for x in stale), "self-test: an old record wasn't put up for a re-check"
     # Re-checks: nothing is due today; each kind comes up on its own date, two weeks before the page shows its note.

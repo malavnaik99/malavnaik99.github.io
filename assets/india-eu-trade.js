@@ -33,31 +33,17 @@ if (typeof document !== "undefined") (function () {
   var $ = function (s, el) { return (el || document).querySelector(s); };
   var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
 
-  // ---------- Sector cards: India → EU / EU → India ----------
+  // ---------- Duties: India → EU / EU → India ----------
   var sectors = $("[data-tr-sectors]");
   function showDir(dir) {
     if (!sectors || !$('[data-panel="' + dir + '"]', sectors)) return; // role pages show one direction only
     $$("[data-dir]", sectors).forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.dir === dir)); });
     $$("[data-panel]", sectors).forEach(function (p) { p.hidden = p.dataset.panel !== dir; });
-    if (fsec) filterSec(fsec); // keep the chosen sector when the direction changes (the switch, or a Partner Finder visitor type)
-  }
-  // One sector at a time: its card(s) plus the "All" card stay; with no card of its own, a note says the "All" card covers it.
-  var fsec = "";
-  function filterSec(id) {
-    fsec = id;
-    $$("[data-fsec]", sectors).forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.fsec === id)); });
-    var mine = 0;
-    $$(".tr-cards > li", sectors).forEach(function (li) {
-      var sec = li.dataset.sector || "out", show = !id || sec === "all" || sec === id;
-      li.hidden = !show;
-      if (id && sec === id && !li.closest("[hidden]")) mine++;
-    });
-    $(".tr-filter-none", sectors).hidden = !id || mine > 0;
+    sectors.dataset.ready = "1";
   }
   if (sectors) {
     showDir(sectors.dataset.first);
     $$("[data-dir]", sectors).forEach(function (b) { b.addEventListener("click", function () { showDir(b.dataset.dir); }); });
-    $$("[data-fsec]", sectors).forEach(function (b) { b.addEventListener("click", function () { filterSec(b.dataset.fsec); }); });
   }
 
   // ---------- Partner Finder ----------
@@ -132,6 +118,7 @@ if (typeof document !== "undefined") (function () {
       c.insertBefore(why, $(".tr-src-head", c).nextSibling);
       if (!exact) c.classList.add("tr-broader");
       else if (i === 0 && exact > 1 && (own || !st.sector)) c.classList.add("tr-best");
+      if (i && phone()) $(".tr-use", c).open = false; // phones: the first result's steps show, the others open on tap
       list.appendChild(c);
     });
     tools.hidden = false;

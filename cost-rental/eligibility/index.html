@@ -74,6 +74,7 @@ On phones it asks one question at a time. Home sizes and rent limits by landlord
   <form class="crx-form" data-cost-rental data-at="1"
         data-rules='{"cap_dublin":{{ C.cap_dublin }},"cap_elsewhere":{{ C.cap_elsewhere }},"afford_pct":{{ C.afford_pct }}}'
         data-tax='{{ site.data.tax | jsonify }}' data-lowest='{{ site.data.cost_rental_build.lowest | jsonify }}'>
+   <div class="crx-ask">
    <div class="crx-steps">
     <fieldset class="crx-step is-now"><legend><span class="crx-num">1</span> Where is the home you want to apply for?</legend>
       <div class="crx-tiles">
@@ -153,6 +154,30 @@ On phones it asks one question at a time. Home sizes and rent limits by landlord
       <p class="crx-tools"><button type="button" class="crx-link" data-again>Change my answers</button> <button type="button" class="crx-link" data-copy>Copy link to this result</button> <button type="button" class="crx-link" data-clear>Clear my answers</button></p>
     </div>
    </div>
+
+   {%- assign K = site.data.cost_rental_build %}{% assign now_open = K.lists.open | concat: K.lists.soon %}
+   </div>
+   <section class="crx-parts" data-parts aria-labelledby="parts" hidden>
+    <h2 id="parts">How your answers compare, rule by rule</h2>
+    <div>
+     <div><h3>General Cost Rental rules</h3>
+      <ul class="crx-rules">
+        <li data-rule="income">Income limit <b></b></li><li data-rule="living">Living in Ireland <b></b></li><li data-rule="owns">No property owned <b></b></li><li data-rule="support">No housing support <b></b></li>
+      </ul></div>
+     <div><h3>Home size</h3><p>The Housing Agency's examples decide the usual sizes in your result. Each landlord has its own guide, and some look at children's ages too.</p></div>
+     <div><h3>Affordable rent</h3><p>{{ C.afford_pct }}% of your net income is a guide, not law. Some landlords treat it as a limit, and others go higher.</p></div>
+     <div><h3>Each landlord's own rules</h3><p>Not checked here: visa stamps, documents, how many times you can apply, and who gets priority. <a href="{{ '/cost-rental/how-to-apply/' | relative_url }}">See each landlord's rules</a>.</p></div>
+    </div>
+   </section>
+   <section class="crx-matches" data-matches aria-labelledby="matches" hidden>
+    <h2 id="matches">Homes open now or soon, against your answers</h2>
+    <ul>
+      {%- for slug in now_open %}{% assign d = site.cost_rental | where: "slug", slug | first %}
+      <li {% include cr-data.html d=d %}><p><a href="{{ d.url | relative_url }}">{{ d.name }}</a>, {{ d.place }}<br><span class="crx-dim">{{ d.provider }}</span></p><p><b>{{ K.schemes[slug].price }}</b> a month, {{ K.schemes[slug].sizes }}<br><span class="crx-dim" data-when></span></p><p class="crx-pill" data-fit-pill></p></li>{% endfor %}
+    </ul>
+    <p data-no-matches data-none="No scheme we know of is taking applications right now, or has given an opening date." hidden></p>
+    <p class="crx-dim">A guide from your answers and each landlord's published rules. The landlord decides. <a href="{{ '/cost-rental/' | relative_url }}#homes">See every home</a></p>
+   </section>
   </form>
 </section>
 

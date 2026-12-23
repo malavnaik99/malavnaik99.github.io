@@ -86,16 +86,16 @@
     <p>{{ page.approach }}</p>
     <ul class="cs-pillars">
       <li><b>Where the deal stands</b><span>A status strip and timeline: signed {{ signed.date | date: "%-d %b %Y" }}, what's still needed, and the EU's target, worded the Commission's way.</span></li>
-      <li><b>Duties by sector</b><span>{{ T.sectors.cards.size }} cards across {{ n_sectors }} sectors, both directions: the duty today, after, phasing, quotas and exclusions.</span></li>
+      <li><b>Duties by sector</b><span>{{ n_sectors }} sectors, both directions: the duty today, the final one, quotas and exclusions, and the duty in every year for products whose cut comes in steps.</span></li>
       <li><b>Four audience journeys</b><span>One page per type of trader, each with its own duties, checklist and questions.</span></li>
       <li><b>Official resources</b><span>{{ n_sources }} resources with numbered steps: {{ n_leads }} partner-discovery resources plus {{ fairs.size }} trade fairs.</span></li>
       <li><b>Partner discovery</b><span>A 3-tap Partner Finder that shows only the places that fit you, and says why.</span></li>
     </ul>
     <h3>Live from the guide</h3>
-    <p>These two cards aren't pictures: they're built from the same data file as the guide, so they always show its current figures.</p>
-    <ul class="tr-cards cs-cards">
-      {%- assign c1 = T.sectors.cards | where: "direction", "in-eu" | where: "sector", "textiles" | first %}{% include trade/card.html c=c1 leads=false %}
-      {%- assign c2 = T.sectors.cards | where: "direction", "eu-in" | where: "sector", "machinery" | first %}{% include trade/card.html c=c2 leads=false %}
+    <p>These two sectors aren't pictures: they're built from the same data file as the guide, so they always show its current figures.</p>
+    <ul class="tr-duties cs-cards">
+      {%- assign c1 = T.sectors.cards | where: "direction", "in-eu" | where: "sector", "textiles" | first %}{% include trade/card.html c=c1 leads=false open=true %}
+      {%- assign c2 = T.sectors.cards | where: "direction", "eu-in" | where: "sector", "machinery" | first %}{% include trade/card.html c=c2 leads=false open=true %}
     </ul>
   </div>
 </section>
@@ -156,7 +156,7 @@
       <li><b>{{ lh.performance }} · {{ lh.accessibility }} · {{ lh.best_practices }} · {{ lh.seo }}</b><span>Lighthouse on mobile, the live guide, {{ lh.date | date: "%-d %b %Y" }}: performance, accessibility, best practices, SEO.</span></li>
       <li><b>Weekly</b><span>automatic check of every source link, {{ T.status.watch.size }} watched official pages and every date, reported as one self-closing GitHub issue.</span></li>
       <li><b>Keyboard &amp; screen reader</b><span>Real buttons with pressed states, visible focus, labelled sources, and live results that are announced.</span></li>
-      <li><b>Content without JavaScript</b><span>Status, figures, every duty card in both directions, all {{ n_sources }} resources and the questions are in the page itself. The Partner Finder picker, sector filter, direction switch, sharing and PDF need JavaScript.</span></li>
+      <li><b>Content without JavaScript</b><span>Status, figures, every duty in both directions, all {{ n_sources }} resources and the questions are in the page itself. The Partner Finder picker, direction switch, sharing and PDF need JavaScript.</span></li>
       <li><b>No tracking</b><span>No cookies, no sign-up, nothing stored: choices live in the page address.</span></li>
     </ul>
   </div>
