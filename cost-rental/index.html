@@ -1,28 +1,34 @@
 ---
 layout: default
 wide: true
-title: "Cost Rental homes open now in Ireland"
-seo_title: "Cost Rental Ireland: Homes Open Now"
+title: "Cost Rental homes in Ireland"
+seo_title: "Cost Rental Ireland: Homes and Closing Dates"
 breadcrumb: "Cost Rental"
-description: "Cost Rental (Starter Homes for Renters) schemes taking applications in Ireland, with rents, closing dates, the income you need and the official link to apply. Each one taken from the official listing or the landlord's own page. Free alerts."
+description: "Which Cost Rental (Starter Homes for Renters) schemes in Ireland are taking applications, with rents, closing dates, the income you need and the official link to apply. Each one taken from the official listing or the landlord's own page. Free alerts."
 faq:
   - q: "What is Cost Rental?"
     a: "Cost Rental homes are let by councils, the Land Development Agency and housing bodies at rents based on the cost of building and running them, which must be at least 25% below the local market rent. They're for households that earn too much for social housing: a combined net income of up to €66,000 a year for a home in the four Dublin council areas, or €59,000 elsewhere."
   - q: "How do I find Cost Rental homes that are open now?"
     a: "Each landlord advertises its own schemes; there is no waiting list. This page lists the schemes taking applications that we know of, with the closing date, taken from each one's official page. The Housing Agency's newstarterhomes.ie lists them nationally too."
   - q: "Is Cost Rental first come, first served?"
-    a: "No. Each scheme is advertised for at least 7 days, and if more people apply than there are homes, the landlord picks applicants by an independently verifiable lottery. Applying on the last day counts the same as the first, as long as it's before the closing time."
+    a: "Usually not. Each scheme is advertised for at least 7 days and, if more people apply than there are homes, the landlord normally picks applicants by an independently verifiable lottery. The exception is a scheme with an approved allocation plan, which can go by the date or time you apply or give some applicants priority. The advert must include the plan, so read it."
   - q: "Are Starter Homes for Renters the same as Cost Rental?"
     a: "Yes. The Government now groups Cost Rental homes under the name \"Starter Homes for Renters\". The rules and income limits are the same."
   - q: "How do I get told about new schemes?"
-    a: "Use the free alerts linked on this page, such as the RSS feed, which works in any feed reader with no sign-up. New schemes on the Housing Agency's official listing are added automatically, usually within 12 hours. You don't need to be first to apply, because places are given by lottery."
+    a: "Use the free alerts linked on this page, such as the RSS feed, which works in any feed reader with no sign-up. New schemes on the Housing Agency's official listing are added automatically, usually within a day. You rarely need to be first to apply, because places are normally given by lottery."
 sources:
   - name: "S.I. No. 374/2023: Cost Rental eligibility regulations"
     url: https://www.irishstatutebook.ie/eli/2023/si/374/made/en/print
     note: "the €66,000 and €59,000 income limits"
   - name: "S.I. No. 755/2021: Cost Rental letting and eligibility regulations"
     url: https://www.irishstatutebook.ie/eli/2021/si/755/made/en/print
-    note: "the 7-day advert and the lottery"
+    note: "the 7-day advert, the lottery and suitable home sizes"
+  - name: "Affordable Housing Act 2021, section 31A (as revised by the Law Reform Commission)"
+    url: https://revisedacts.lawreform.ie/eli/2021/act/25/revised/en/html
+    note: "allocation plans, which can go by the time of application"
+  - name: "New Starter Homes (the Housing Agency): Cost Rental questions and answers"
+    url: https://newstarterhomes.ie/cost-rental/faq/
+    note: "living in Ireland, property, housing support and the 35% guide"
   - name: "New Starter Homes (the Housing Agency)"
     url: https://newstarterhomes.ie/rent/
     note: "the national listing of Cost Rental homes"
@@ -43,7 +49,7 @@ scheme fits the household the visitor entered in the eligibility checker (kept i
 <div class="crx-hero{% if nxt == "" %} crx-solo{% endif %}" data-hero>
   <div>
     <p class="eyebrow"><a href="{{ '/ireland-guides/' | relative_url }}">Ireland Guides</a> / Cost Rental</p>
-    <h1>Cost Rental homes open now</h1>
+    <h1>Cost Rental homes in Ireland</h1>
     <p class="lead">Cost Rental homes, now also called "Starter Homes for Renters", are let at least 25% below the local market rent to households with a net income of up to €{% include num.html n=C.cap_dublin %} a year in Dublin or €{% include num.html n=C.cap_elsewhere %} elsewhere. Here are the schemes we know of, and whether each is still taking applications, with the facts taken from the official listing or the landlord's own page.</p>
     <p class="actions"><a class="btn btn-accent" href="{{ '/cost-rental/eligibility/' | relative_url }}">Check if you qualify</a> <a class="btn" href="{{ '/cost-rental/how-to-apply/' | relative_url }}">How to apply</a></p>
   </div>
@@ -52,7 +58,8 @@ scheme fits the household the visitor entered in the eligibility checker (kept i
     <h2 id="crx-next-h">Closes next</h2>
     <a class="crx-next-name" data-next-link href="{{ n.url | relative_url }}">{{ n.name }}</a>
     <p class="crx-next-place" data-next-place>{{ n.place }}, by {{ n.provider }}</p>
-    <p class="crx-clock" role="timer" aria-hidden="true"><span data-u="d"><b>0</b> <small>days</small></span><i data-colon="d">:</i><span data-u="h"><b>00</b> <small>hours</small></span><i>:</i><span data-u="m"><b>00</b> <small>minutes</small></span><i data-colon="s">:</i><span data-u="s"><b>00</b> <small>seconds</small></span></p>
+    {%- comment -%} Empty and invisible until assets/cost-rental.js fills it in, so a slow script never shows a countdown of zero. {%- endcomment %}
+    <p class="crx-clock" role="timer" aria-hidden="true"><span data-u="d"><b>&nbsp;</b> <small>&nbsp;</small></span><i data-colon="d"></i><span data-u="h"><b>&nbsp;</b> <small>&nbsp;</small></span><i></i><span data-u="m"><b>&nbsp;</b> <small>&nbsp;</small></span><i data-colon="s"></i><span data-u="s"><b>&nbsp;</b> <small>&nbsp;</small></span></p>
     <p class="crx-next-when" data-next-when>Closes {{ NB.closes_label }}</p>
     <p class="crx-next-acts"><a class="btn" data-next-view href="{{ n.url | relative_url }}">View scheme →</a> <button type="button" class="btn crx-ghost" data-ics title="Download a calendar file with reminders a day and an hour before it closes">Remind me (.ics)</button></p>
   </aside>
@@ -112,10 +119,10 @@ scheme fits the household the visitor entered in the eligibility checker (kept i
 <div class="prose">
 <h2 id="what">What is Cost Rental?</h2>
 <p>Rents are set to cover what the homes cost to build, finance and run, not for profit, and must be at least 25% below comparable market rents. Tenancies are long-term and secure, and rents can only rise each year in line with inflation. You apply to each scheme separately: there's no waiting list.</p>
-<p>To qualify, your household's combined <strong>net</strong> income (after tax, USC, PRSI and pension contributions) must be no more than the limit for where the <strong>home</strong> is, you can't own a property or get social housing support (including HAP), and your household must suit the size of the home. Landlords such as the LDA also check the rent is no more than {{ C.afford_pct }}% of your net income. The <a href="{{ '/cost-rental/eligibility/' | relative_url }}">eligibility checker</a> works it all out for you.</p>
+<p>By law, your household's combined <strong>net</strong> income (after tax, USC, PRSI and pension contributions) must be no more than the limit for where the <strong>home</strong> is, and the home must suit your household's size. Landlords also ask that <strong>everyone who would live there already lives in Ireland when you apply</strong>, and that you don't own a property or get social housing support (including HAP). They usually want the rent to be around {{ C.afford_pct }}% of your net income or less, though some accept more if you can show two years of paying as much. The <a href="{{ '/cost-rental/eligibility/' | relative_url }}">eligibility checker</a> works it all out for you.</p>
 
 <h2 id="where">Where this comes from</h2>
-<p>There's no official data feed. Three times a day, a robot reads the Housing Agency's national listing (the first link below) and adds each new scheme here, with its rents, closing date, landlord and link to apply. It only does so when those facts all agree with each other on the official page; anything unclear is left for a person to check. It also reads the landlords' own pages and flags any change, so schemes listed only there are added by hand, and one could be missed. Each scheme says where its facts come from and when.</p>
+<p>There's no official data feed. Every day, a robot reads the Housing Agency's national listing (the first link below) and adds each new scheme here, with its rents, closing date, landlord and link to apply. It only does so when those facts all agree with each other on the official page; anything unclear is left for a person to check. It also reads the landlords' own pages and flags any change, so schemes listed only there are added by hand, and one could be missed. Each scheme says where its facts come from and when.</p>
 <h3>What each status means</h3>
 <ul>
 <li><strong>Accepting applications:</strong> the official page says so, and either its closing date hasn't passed or, if it gives none, it was checked in the last 7 days.</li>

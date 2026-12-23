@@ -5,7 +5,7 @@ seo_title: "Ireland Guides: Rent, Dublin Bikes & More"
 breadcrumb: "Ireland Guides"
 permalink: /ireland-guides/
 wide: true
-description: "Free guides to living in Ireland: Cost Rental homes open now, rents in every county, the Rent Tax Credit, free parking, Dublin Bikes and your first 30 days."
+description: "Free guides to living in Ireland: Cost Rental homes, rents in every county, the Rent Tax Credit, free parking, Dublin Bikes and your first 30 days."
 # Share preview (LinkedIn, X, messaging apps), made by scripts/make_og_images.py
 image: { path: /images/og/ireland-guides.png, width: 1200, height: 630, alt: "Ireland Guides: Rent, housing, parking, bikes and your first month, from official and open data. By Malav Naik, malavnaik.com" }
 # A guide is listed only once its page exists, so nothing here links to a page that isn't built yet.
@@ -15,8 +15,8 @@ groups:
     guides:
       - url: /cost-rental/
         fig: cost
-        name: "Cost Rental homes open now"
-        text: "Cost Rental (Starter Homes for Renters) schemes taking applications, with rents, closing dates and the official link to apply, checked against the official listing or the landlord's own page."
+        name: "Cost Rental homes in Ireland"
+        text: "Which Cost Rental (Starter Homes for Renters) schemes are taking applications, with rents, closing dates and the official link to apply, checked against the official listing or the landlord's own page."
         links:
           - { url: /cost-rental/eligibility/, label: "Cost Rental eligibility checker" }
           - { url: /cost-rental/how-to-apply/, label: "How to apply for Cost Rental" }
@@ -84,7 +84,7 @@ groups:
 <section class="ig" aria-labelledby="ig-how">
   <h2 id="ig-how">How the data is kept current</h2>
   <ul class="ig-how">
-    <li><b>Cost Rental</b> three checks a day of the official pages</li>
+    <li><b>Cost Rental</b> a daily check of the official pages</li>
     <li><b>Rents</b> a weekly check for new official figures</li>
     <li><b>Free parking</b> a weekly refresh from OpenStreetMap</li>
     <li><b>Dublin Bikes</b> a reading every 15 minutes, and new statistics each month</li>

@@ -169,7 +169,7 @@ description: "Malav Naik, Data & GenAI Engineer in Dublin, Ireland: tested data 
   <div class="hm-cards">
     <article class="hm-guides">
       <h3><a href="{{ '/ireland-guides/' | relative_url }}">Ireland Guides</a></h3>
-      <p>Rents in every county, Cost Rental homes open now, free parking and Dublin Bikes, from official and open data.</p>
+      <p>Rents in every county, Cost Rental homes, free parking and Dublin Bikes, from official and open data.</p>
       <p class="hm-figure"><b>{{ counties[0].share_pct }}%</b> of typical take-home pay goes on an average new rent in {{ counties[0].name }}</p>
     </article>
     <article class="hm-trade">

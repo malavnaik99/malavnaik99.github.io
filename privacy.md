@@ -2,7 +2,7 @@
 layout: default
 title: "Privacy"
 permalink: /privacy/
-description: "Privacy notice for malavnaik.com: no cookies, no accounts and no forms. Cookie-free visit counting, tools that run only in your browser, and how the Telegram alerts work."
+description: "Privacy notice for malavnaik.com: no cookies, no accounts and no forms. Cookie-free visit counting, tools that run only in your browser, and how the alerts work."
 ---
 
 # Privacy
@@ -22,7 +22,7 @@ The site counts visits with [GoatCounter](https://www.goatcounter.com/), which u
 
 ## Alerts
 
-Cost Rental alerts go out on a public Telegram channel and an RSS feed. If you follow the channel, Telegram holds that under its own privacy policy; this site holds no list of followers and never contacts followers one by one. You can stop following at any time in the app. The RSS feed needs no sign-up at all.
+New Cost Rental schemes are announced in an RSS feed, which needs no sign-up. This site holds no list of followers.{% if site.data.cost_rental.alerts.telegram != "" %} They also go out on a public Telegram channel. If you follow it, Telegram holds that under its own privacy policy, and you can stop following at any time in the app.{% endif %}
 
 ## Other services some pages use
 

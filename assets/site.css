@@ -890,6 +890,8 @@ html.br-noscroll, html.br-noscroll body { overflow: hidden; }
 .crx-next-name:hover { text-decoration: underline; }
 .crx-next-place { margin: .25rem 0 0; color: var(--muted); font-size: .92rem; line-height: 1.4; }
 .crx-clock { display: flex; align-items: flex-start; gap: .45rem; margin: 1.1rem 0 .7rem; font-variant-numeric: tabular-nums; }
+.crx-clock:not(.is-on) { visibility: hidden; }  /* until the script has filled it in */
+.crx-clock i::before { content: ":"; }
 .crx-clock > span { display: flex; flex-direction: column; }
 .crx-clock > i { font: 700 clamp(2rem, 4vw, 2.8rem)/1 var(--font-head); font-style: normal; color: var(--muted); opacity: .55; }
 .crx-clock b { display: block; font: 800 clamp(2.3rem, 4.6vw, 3.3rem)/1 var(--font-head); letter-spacing: -.035em; }

@@ -14,7 +14,7 @@ comparison come from _data/cost_rental_build.json, written by `python3 scripts/c
 {%- unless B %}<p><strong>Build data missing:</strong> run <code>python3 scripts/cost_rental.py export</code> before building.</p>{% endunless %}
 <p class="cr-top" data-scheme data-opens="{{ B.opens_ms }}" data-closes="{{ B.closes_ms }}" data-until="{{ B.until_ms }}" data-source="{{ page.source_url }}" data-fixed="{{ page.status }}"><span class="cr-badge cr-{{ B.status }}" data-badge>{{ B.status_label }}</span> <span data-left></span></p>
 <p class="lead">{% if page.homes %}{{ page.homes }} {% endif %}Cost Rental home{% if page.homes != 1 %}s{% endif %} let by {{ page.provider }} ({{ B.sizes }}), from €{{ B.from }} a month. {% if B.closes_label != "" %}Closing date for applications: {{ B.closes_label }}.{% else %}The landlord gives no closing date.{% endif %}</p>
-<p data-why{% unless B.status == "verification_required" or page.status_note %} hidden{% endunless %}><strong>Check first:</strong> {% include cr-why.html d=page %}</p>
+{% include cr-why.html d=page st=B.status %}
 
 <p class="actions">{% if B.status != "accepting_applications" %}<a class="btn" href="{{ page.source_url }}">See the official page</a>{% else %}<a class="btn btn-accent" data-official href="{{ page.apply_url }}"><span data-official-text>Apply on the official page</span></a>{% if page.source_url != page.apply_url %} <a class="btn" href="{{ page.source_url }}">Official listing</a>{% endif %}{% endif %}
   <a class="btn" href="{{ '/cost-rental/eligibility/' | relative_url }}">Check if you qualify</a></p>
@@ -49,8 +49,9 @@ comparison come from _data/cost_rental_build.json, written by `python3 scripts/c
 <h2 id="apply">Before you apply</h2>
 <ul>
   <li><a href="{{ '/cost-rental/eligibility/' | relative_url }}">Check you're under the income limit</a> and which home sizes suit your household.</li>
-  <li><a href="{{ '/cost-rental/how-to-apply/' | relative_url }}">Get your documents ready</a>: some landlords give you only 72 hours after the lottery.</li>
-  <li>Applying early gives no advantage: if more people apply than there are homes, the landlord picks by lottery.</li>
+  <li><a href="{{ '/cost-rental/how-to-apply/' | relative_url }}">Get your documents ready</a>: some landlords give you only 48 hours after the lottery.</li>
+  <li>Everyone who would live there must already be living in Ireland when you apply.</li>
+  <li>You rarely need to be first: if more people apply than there are homes, the landlord normally picks by lottery. If the advert mentions an allocation plan, read how that scheme chooses.</li>
 </ul>
 
 {%- if page.history %}
@@ -58,7 +59,7 @@ comparison come from _data/cost_rental_build.json, written by `python3 scripts/c
 <ul>{% for h in page.history %}<li>{{ h.date | date: "%-d %B %Y" }}: {{ h.change }}</li>{% endfor %}</ul>
 {%- endif %}
 
-<div class="card" style="border-left:4px solid var(--dg-warn)" role="note"><p style="margin:0">{% if page.auto %}Facts taken automatically from the <a href="{{ page.source_url }}">official listing</a>, which a robot reads again three times a day while the scheme is open. Last checked on{% else %}Facts checked against the <a href="{{ page.source_url }}">official page</a> on{% endif %} <time datetime="{{ page.verified | date: '%Y-%m-%d' }}">{{ page.verified | date: "%-d %B %Y" }}</time>. This is an independent guide, not the landlord: the official page always comes first, and only the landlord decides who qualifies.</p></div>
+<div class="card" style="border-left:4px solid var(--dg-warn)" role="note"><p style="margin:0">{% if page.auto %}Facts taken automatically from the <a href="{{ page.source_url }}">official listing</a>, which a robot reads again every day while the scheme is open. Last checked on{% else %}Facts checked against the <a href="{{ page.source_url }}">official page</a> on{% endif %} <time datetime="{{ page.verified | date: '%Y-%m-%d' }}">{{ page.verified | date: "%-d %B %Y" }}</time>. This is an independent guide, not the landlord: the official page always comes first, and only the landlord decides who qualifies.</p></div>
 
 {% include cr-alerts.html %}
 

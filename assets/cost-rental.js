@@ -285,10 +285,11 @@ if (typeof module !== "undefined" && process.argv.indexOf("--test") > -1) {
       var on = box.querySelector("input:checked + span");
       ind.hidden = !on || !on.offsetWidth;
       if (ind.hidden) return;
-      var a = on.getBoundingClientRect(), b = box.getBoundingClientRect();
+      var a = on.getBoundingClientRect(), o = ind.getBoundingClientRect(), t = new DOMMatrix(getComputedStyle(ind).transform);
       ind.classList.toggle("is-still", !animate);
       ind.style.width = a.width + "px"; ind.style.height = a.height + "px";
-      ind.style.transform = "translate(" + (a.left - b.left + box.scrollLeft - box.clientLeft) + "px," + (a.top - b.top + box.scrollTop - box.clientTop) + "px)";
+      // measured from where the highlight itself rests: on phones the row's title pushes it down inside the box
+      ind.style.transform = "translate(" + (a.left - o.left + t.e) + "px," + (a.top - o.top + t.f) + "px)";
     };
     box.addEventListener("change", function () { box._place(true); });
     if (window.ResizeObserver) {  // the row or an option changed size (a new layout, or Google Translate's Gujarati text)
@@ -563,7 +564,7 @@ if (typeof module !== "undefined" && process.argv.indexOf("--test") > -1) {
     }
     if (animate && !reduce && document.startViewTransition) document.startViewTransition(apply); else apply();
   }
-  var FIT = { fits: "Fits your 35% budget", budget: "Above 35% rent limit", income: "Over the income limit", size: "Sizes don't suit you", blocked: "Doesn't meet the rules" };
+  var FIT = { fits: "Fits your 35% budget", budget: "Rent is over 35% of income", income: "Over the income limit", size: "Sizes don't suit you", blocked: "Doesn't meet the rules" };
   function fits() {  // the pills: how each scheme fits the answers saved by the checker
     var hh = document.querySelector("[data-household]");
     board.querySelectorAll("[data-scheme]").forEach(function (el) {
@@ -576,7 +577,7 @@ if (typeof module !== "undefined" && process.argv.indexOf("--test") > -1) {
       pill.hidden = false; pill.className = "crx-pill crx-pill-" + f.fit;
       pill.textContent = FIT[f.fit];
       pill.title = f.fit === "fits" ? f.sizes.join(", ").replace(/-/g, " ") + ": the rent is within 35% of your net income, and your income is within this scheme's limit."
-        : f.fit === "budget" ? "The rent of every home size that suits you is more than 35% of your net income."
+        : f.fit === "budget" ? "The rent of every home size that suits you is more than 35% of your net income. Some landlords accept that if you can show two years of paying as much."
         : f.fit === "income" ? "Your net household income is over this scheme's " + eur.format(+el.dataset.cap) + " limit."
         : f.fit === "size" ? "None of its home sizes suit your household under the LDA's guidelines." : "From your answers about property or housing support.";
     });
@@ -650,6 +651,7 @@ if (typeof module !== "undefined" && process.argv.indexOf("--test") > -1) {
         if (!reduce) { b.classList.remove("is-new"); void b.offsetWidth; b.classList.add("is-new"); }  // restart the roll
       }
     });
+    nextBox.querySelector(".crx-clock").classList.add("is-on");
     if (ms < 0) tick();  // it has just closed: move it and count down to the next one
   }
   function remind() {  // "Remind me": a calendar file made in the browser for the scheme that closes next
@@ -681,7 +683,7 @@ if (typeof module !== "undefined" && process.argv.indexOf("--test") > -1) {
       if (st !== was && st !== "accepting_applications") {  // it stopped accepting since the site was built: no more "Apply"
         var box = board ? el : document, link = box.querySelector("[data-official]"), why = box.querySelector("[data-why]");
         if (link) { link.href = el.dataset.source; link.className = board ? "" : "btn"; link.querySelector("[data-official-text]").textContent = "See the official page"; }
-        if (why && st === "verification_required") why.hidden = false;
+        if (why && st === "verification_required") { why.textContent = why.dataset.text; why.hidden = false; }
       }
       var home = lists[{ accepting_applications: "open", opening_soon: "soon", verification_required: "check", temporarily_unavailable: "check" }[st] || "closed"];  // on /cost-rental/: move the row to its new list
       if (home && el.parentNode !== home) home.insertBefore(el, over ? home.firstChild : null);

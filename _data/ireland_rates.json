@@ -54,7 +54,7 @@
    "name": "S.I. No. 374/2023, Affordable Housing Act 2021 (Cost Rental Eligibility) Regulations 2023, in force from 1 August 2023",
    "url": "https://www.irishstatutebook.ie/eli/2023/si/374/made/en/print",
    "quote": "The combined annual total net income of all prospective members of the household in a cost rental dwelling which is located — (a) in the administrative area of Dublin City Council, Dún Laoghaire-Rathdown County Council, Fingal County Council or South Dublin County Council, shall not exceed €66,000, or (b) elsewhere in the State, shall not exceed €59,000, in order to be considered as a qualified household.",
-   "checked": "2026-12-07"
+   "checked": "2026-12-23"
   },
   "source_net": {
    "name": "S.I. No. 755/2021, Affordable Housing Act 2021 (Cost Rental Letting and Eligibility) Regulations 2021, Regulations 3, 5 and 11",
@@ -62,13 +62,34 @@
    "quote": "For the purposes of the assessment under Regulation 10, annual total net income means that income tax, universal social charge, pay-related social insurance and superannuation contributions are deducted from the relevant assessable gross income.",
    "quote_advert": "the landlord shall advertise online the available tenancy for a period of not less than 7 days, during which period the landlord of the cost rental dwelling concerned shall accept applications from prospective tenants.",
    "quote_lottery": "the landlord shall, through means of an independently verifiable lottery, select from the total number of applicants a number of applicants equal to the number of tenancies available.",
-   "checked": "2026-12-07"
+   "checked": "2026-12-23"
   },
   "source_adults": {
    "name": "Dublin City Council: Cost Rental Scheme",
    "url": "https://www.dublincity.ie/housing/housing-supports/starter-homes-programme/cost-rental-scheme",
    "quote": "Net household income is calculated by adding together the net income for each household member aged 18 and over.",
    "checked": "2026-12-07"
+  },
+  "source_agency": {
+   "name": "New Starter Homes (the Housing Agency): Cost Rental questions and answers",
+   "url": "https://newstarterhomes.ie/cost-rental/faq/",
+   "quote_residence": "All members of the household must be living in Ireland at the time of applying.",
+   "quote_left_out": "Income from the following sources may, in all cases, be disregarded for the purposes of assessing income: Child benefit or guardian's payment. Exceptional or urgent needs payments. Carer's allowance. Scholarships or higher education grants. Foster care payments. Domiciliary care allowance. Allowances/assistance from charities. Fuel allowance. Mobility allowance. Living alone allowance. Rent or mortgage interest supplements; and Payments under FÁS schemes.",
+   "quote_afford": "An affordability test will be carried out to ensure the rent charged is in the range of 35% of your net household income. If it is higher, the cost rental provider may give you an option to provide evidence that based on your current income, you have paid the same rent or higher for the previous two years.",
+   "quote_deposit": "The deposit is one month's rent less €50.",
+   "checked": "2026-12-23"
+  },
+  "source_circle": {
+   "name": "Circle Voluntary Housing Association: Cost Rental",
+   "url": "https://circlevha.ie/cost-rental/",
+   "quote_documents": "you must submit all documentation within 48 hours of request to submit documents",
+   "checked": "2026-12-23"
+  },
+  "source_allocation": {
+   "name": "Affordable Housing Act 2021, section 31A(1)(d) (allocation plans)",
+   "url": "https://revisedacts.lawreform.ie/eli/2021/act/25/revised/en/html",
+   "quote": "the process by which vacancies are to be allocated, including by lottery or based upon the date or time at which the application is made by the prospective tenant",
+   "checked": "2026-12-23"
   },
   "source_lda": {
    "name": "Land Development Agency: LDA Cost Rental (Am I eligible?, Property Size)",
@@ -78,7 +99,7 @@
    "quote_owns": "You do not own a property in Ireland or elsewhere.",
    "quote_residence": "Applicants must be permanent residents and tax domicile in Ireland.",
    "quote_documents": "will have 72 hours to complete this process after which time the offer will be revoked",
-   "checked": "2026-12-07"
+   "checked": "2026-12-23"
   }
  }
 }
