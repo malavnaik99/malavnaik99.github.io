@@ -168,14 +168,21 @@ const contrast = (a, b) => {
     await off.close();
   }
 
-  // Cost Rental filters: the highlight sits on the chosen option (it once landed below it on phones, hiding the option's name).
-  for (const width of [390, 768, 1280]) {
-    const cr = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: "reduce" }), pc = await cr.newPage();
-    await pc.goto(BASE + "/cost-rental/"); await pc.waitForSelector(".crx-chips .crx-ind", { state: "attached" });
-    const off = () => pc.$$eval(".crx-chips", (rows) => Math.max(...rows.map((r) => { const i = r.querySelector(".crx-ind").getBoundingClientRect(), o = r.querySelector("input:checked + span").getBoundingClientRect(); return Math.abs(i.x - o.x) + Math.abs(i.y - o.y); })));
-    const before = await off(); await pc.click(".crx-chips label:nth-of-type(2)"); await pc.waitForTimeout(300);
-    const after = await off();
-    check(before < 2 && after < 2, `cost rental filters at ${width}px: the highlight covers the chosen option (off by ${Math.round(before)}, then ${Math.round(after)}px)`);
+  // Cost Rental: the answer at the top matches the list, a filter is remembered and can be cleared, and nothing is offered to
+  // filter when there's only one scheme.
+  for (const width of [360, 1280]) {
+    const cr = await browser.newContext({ viewport: { width, height: 800 } }), pc = await cr.newPage();
+    await pc.goto(BASE + "/cost-rental/"); await pc.waitForSelector("[data-list=closed] [data-state]", { state: "attached" });
+    const now = () => pc.evaluate(() => ({ open: document.querySelectorAll("[data-list=open] [data-scheme]").length, says: document.querySelector("[data-answer]").innerText,
+      shown: document.querySelectorAll("[data-list=open] [data-scheme]:not([hidden])").length, bar: !document.querySelector("[data-filters]").hidden, current: document.querySelectorAll(".crx-group:not(.crx-closed) [data-scheme]").length }));
+    const a = await now();
+    check(a.says.startsWith(a.open ? a.open + " scheme" : "No scheme") && a.bar === a.current > 1, `cost rental at ${width}px: "${a.says}" with ${a.open} open`);
+    if (a.bar) {
+      const county = pc.locator("select[name=county]");
+      await county.selectOption({ index: 1 }); await pc.reload(); await pc.waitForSelector("[data-list=closed] [data-state]", { state: "attached" });
+      check(await county.inputValue() !== "", `cost rental at ${width}px: the county is remembered`);
+      await pc.click("[data-filters-clear]"); check(await county.inputValue() === "" && (await now()).shown === a.open, `cost rental at ${width}px: clearing the filters shows every scheme`);
+    }
     await cr.close();
   }
 

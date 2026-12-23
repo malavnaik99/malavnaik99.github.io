@@ -41,7 +41,7 @@ defaults:
   - scope: { path: "", type: projects }
     values: { layout: project }
   - scope: { path: "", type: cost_rental }
-    values: { layout: scheme }
+    values: { layout: scheme, wide: true }
 twitter:
   username: malavnaik99
   card: summary_large_image
