@@ -106,7 +106,7 @@ scheme fits the household entered in the eligibility checker (kept in their own 
       {%- for slug in slugs %}{% assign d = site.cost_rental | where: "slug", slug | first %}{% include cr-card.html d=d %}{% endfor %}
     </ul>
     {%- if key == "soon" %}
-    <p class="crx-dim">Homes still being planned, without an opening date, are on the Housing Agency's <a href="https://newstarterhomes.ie/coming-soon/">coming soon page</a>.</p>{% endif %}
+    <p class="crx-dim">This page lists homes to rent. The Housing Agency's <a href="https://newstarterhomes.ie/coming-soon/">coming soon page</a> also shows homes to buy, so check the label on each one.</p>{% endif %}
   {% if key == "closed" %}</details>{% else %}</div>{% endif %}
   {%- endfor %}
   {%- comment -%} Filled by assets/cost-rental.js, which moves schemes here from "Recently closed" 60 days after they close. {%- endcomment %}
