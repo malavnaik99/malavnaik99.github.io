@@ -520,22 +520,10 @@
           "steps": [
             "Open Buyer Enquiries and post what you need: yarn, fabric or home textiles."
           ]
-        },
-        {
-          "roles": [
-            "in-exporter"
-          ],
-          "needs": [
-            "buyer"
-          ],
-          "steps": [
-            "Open Buyer Enquiries and List of Buyers.",
-            "Read Benefits to Members before you join."
-          ]
         }
       ],
       "cost": "browse",
-      "access": "Sending an enquiry is open to any buyer. Joining costs exporters a fee.",
+      "access": "Sending an enquiry is open to any buyer.",
       "source_url": "https://texprocil.org/about.php",
       "verified_on": "2026-12-23"
     },
@@ -571,7 +559,7 @@
             "market"
           ],
           "steps": [
-            "See Fairs & Exhibitions for the fairs abroad it takes part in.",
+            "See Fairs & Exhibitions: it takes Indian exporters to fairs such as LINEAPELLE in Milan.",
             "Read Procedure to become a Member and the fee structure."
           ]
         }
