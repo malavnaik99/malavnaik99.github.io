@@ -67,6 +67,10 @@ jobs:
           python3 scripts/trade_check.py --self-test
           python3 scripts/trade_check.py
           node scripts/trade_finder_test.js
+      - name: Build the employer search for the employment permits page from the saved official workbooks
+        run: |
+          python3 scripts/permits_data.py --self-test
+          python3 scripts/permits_data.py --employers
       - name: Make small WebP copies of the blog post photos (the posts show these; the JPEGs stay the share pictures)
         run: |
           python3 -m pip install --quiet pillow

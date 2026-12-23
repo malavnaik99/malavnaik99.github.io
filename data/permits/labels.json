@@ -290,6 +290,7 @@
    "No Country Entered"
   ]
  },
+ "removed": [],
  "notes": {
   "2020": [
    "In the employer workbook, 16 rows have a yearly total that doesn't match their months. The months are used, so employers add up to 16,421 and the other workbooks to 16,419."

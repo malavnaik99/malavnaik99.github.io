@@ -394,26 +394,6 @@ ul.plain { list-style: none; padding: 0; } ul.plain li { margin: 0 0 1rem; }
 .writing-list .pdesc { display: block; color: var(--muted); font-size: .95rem; margin: .3rem 0 .5rem; }
 .writing-list .pt { display: block; }
 
-/* Employment permits dashboard (/permits-2025/) */
-.permit-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; margin: 2rem 0 1rem; padding: 0; list-style: none; }
-.permit-kpis li { display: flex; flex-direction: column; gap: .3rem; }
-.permit-kpis .k { font: 500 .78rem/1.4 var(--font-mono); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
-.permit-kpis .num { font: 400 clamp(1.9rem, 3.4vw, 2.5rem)/1.1 var(--font-serif); letter-spacing: -.01em; overflow-wrap: anywhere; }
-.permit-charts { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; margin-bottom: 1rem; }
-.permit-charts h2, .permit-table h2 { font-size: 1.15rem; }
-.chart-box { position: relative; height: 280px; }
-.permit-table-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; }
-.permit-filter { display: flex; flex-direction: column; gap: .3rem; width: min(100%, 22rem); }
-.permit-filter input { min-height: 44px; padding: 0 .8rem; border: 1px solid var(--line); border-radius: 0; background: var(--bg); color: var(--text); font: 400 1rem var(--font); }
-.permit-table table { width: 100%; }
-.permit-table th, .permit-table td { padding: .6rem .75rem; border-bottom: 1px solid var(--line); text-align: left; }
-.permit-table .r { text-align: right; } .permit-table .co { font-weight: 600; }
-.permit-table .share { display: inline-flex; align-items: center; gap: .5rem; }
-.permit-table .share .bar { display: inline-block; width: 4rem; height: 6px; border-radius: 0; background: var(--line); overflow: hidden; }
-.permit-table .share i { display: block; height: 100%; background: var(--accent); }
-@media (max-width: 860px) { .permit-charts { grid-template-columns: minmax(0, 1fr); } }
-/* Phones: the comparison bar only repeats the Permits number, so drop the bar and keep the number. */
-@media (max-width: 560px) { .permit-table th:nth-child(2), .permit-table td:nth-child(2) { display: none; } .permit-table th, .permit-table td { padding: .55rem .4rem; } }
 
 /* Search dialog (Ctrl+K) */
 .search-dialog { width: min(640px, calc(100vw - 32px)); max-height: 70vh; margin: 12vh auto auto; padding: 0; border: 1px solid var(--line); border-radius: 0; background: var(--card); color: var(--text); }
@@ -2049,3 +2029,46 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, summary:focus-visible
   .rr-bar { position: static; min-height: 0; margin-bottom: 20px; gap: 0 12px; } .rr-bar nav { gap: 16px; } .rr-bar span, .rr-bar a[href="#explore"] { display: none; } .rr :is(section, h2, details)[id] { scroll-margin-top: 0; }
   .rr .num { font-size: .875rem; } .rr .num :is(th, td) { padding-right: 8px; }
 }
+
+/* ==== Employment permits (/employment-permits/, body_class: pm-page, assets/permits.js), Phase 3, Dec 2026. ====
+   Field borders use --muted: 3:1 against both backgrounds. A change up or down is never green or red: more permits is neither good nor bad. */
+.pm [hidden] { display: none !important; } .js .pm div.no-js-hide { display: block !important; } .js .pm-more.no-js-hide { display: flex !important; flex-wrap: wrap; gap: 8px; }
+.pm h1 { font-size: clamp(2.5rem, 4.6vw, 3.75rem); margin-bottom: .3em; }
+.pm h2 { font-size: var(--step-2); } .pm h3 { font: 600 1.0625rem/1.4 var(--font); letter-spacing: 0; }
+.pm-find { font-size: var(--step-1); line-height: 1.45; max-width: 34em; } .pm-find b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.pm-first { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-areas: "head search" "trend trend"; gap: 44px clamp(32px, 5vw, 80px); }
+.pm-head { grid-area: head; } .pm-search { grid-area: search; } .pm-trend { grid-area: trend; }
+.pm-search { border-top: 2px solid var(--text); padding-top: 20px; }
+.pm-search label { display: block; font-weight: 500; font-size: .9375rem; margin-bottom: 6px; }
+.pm-search input { width: 100%; min-height: 52px; padding: 0 14px; border: 1.5px solid var(--muted); border-radius: 0; background: var(--card); color: var(--text); font: 400 1.0625rem var(--font); }
+.pm-warn { font-size: .9375rem; line-height: 1.5; margin: 12px 0; } #pm-say:empty { display: none; }
+.pm-results { list-style: none; margin: 0 0 16px; padding: 0; } .pm-results > li { border-top: 1px solid var(--line); } .pm-results > li:last-child { border-bottom: 1px solid var(--line); }
+.pm-results summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding: 10px 0; min-height: 44px; cursor: pointer; list-style: none; } .pm-results summary::-webkit-details-marker { display: none; }
+.pm-results summary:hover .nm { text-decoration: underline; text-underline-offset: 3px; } .pm-results .nm { font-weight: 500; overflow-wrap: anywhere; } .pm-results summary b { font-variant-numeric: tabular-nums; } .pm-results summary .small { grid-column: 1; }
+.pm-results details[open] { padding-bottom: 14px; } .pm-results details ul { margin: 0 0 14px; padding-left: 1.1rem; overflow-wrap: anywhere; }
+.pm-pick { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 0 0 14px; font-size: .9375rem; } .pm-pick label { display: flex; align-items: center; gap: 8px; }
+.pm-pick select { min-height: 44px; padding: 0 8px; border: 1px solid var(--muted); border-radius: 0; background: var(--card); color: var(--text); font: 500 1rem var(--font); }
+.pm-chart { margin: 0; display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 8px clamp(32px, 5vw, 80px); }
+#pm-same p { margin: 0 0 4px; font-weight: 600; } #pm-same ul { list-style: none; margin: 0 0 16px; padding: 0; } #pm-same li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; padding: 9px 0; border-bottom: 1px solid var(--line); } #pm-same b { font: 400 1.75rem/1.1 var(--font-serif); font-variant-numeric: tabular-nums; } #pm-same li > span:first-child { font-weight: 500; }
+ .pm-key { display: flex; gap: 20px; margin: 0 0 10px; font-weight: 600; font-size: .9375rem; } .pm-key span::before { content: ""; display: inline-block; width: 26px; border-top: 3px solid; margin-right: 8px; vertical-align: middle; }
+.pm-key .l1 { color: var(--accent); } .pm-key .l1::before { border-top-width: 4px; } .pm-key .l2::before { border-top-width: 2px; } .pm-key .l3 { color: var(--muted); } .pm-key .l3::before { border-top: 2px dashed; }
+.pm-plot { position: relative; height: clamp(220px, 27vw, 330px); margin-left: 3rem; border-bottom: 1px solid var(--text); }
+.pm-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; } .pm-plot polyline { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.pm-plot .l1 { stroke: var(--accent); stroke-width: 4; } .pm-plot .l2 { stroke: var(--text); stroke-width: 2; } .pm-plot .l3 { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 6 5; }
+.pm-plot i { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); } .pm-plot i span { position: absolute; right: calc(100% + 8px); top: -.75em; font: 400 .8125rem/1.5 var(--font); color: var(--muted); font-variant-numeric: tabular-nums; }
+.pm-mark { position: absolute; bottom: 0; height: 16%; border-left: 1px solid var(--text); font-weight: 400; } .pm-mark span { position: absolute; left: 6px; bottom: 2px; width: max-content; font: 400 .8125rem/1.35 var(--font); }
+.pm-x { display: flex; margin: 6px 0 14px 3rem; font-size: .8125rem; color: var(--muted); } .pm-x span { flex: 1; text-align: center; }
+.pm details > summary { cursor: pointer; } .pm-trend summary, .pm-part summary { min-height: 44px; padding: 10px 0; font-weight: 500; color: var(--accent); }
+.pm table { display: table; width: 100%; margin: 0 0 14px; font-size: .9375rem; line-height: 1.4; } .pm th, .pm td { padding: 9px 14px 9px 0; border-bottom: 1px solid var(--line); text-align: left; background: none; vertical-align: top; }
+.pm thead th { border-bottom: 1px solid var(--text); font-weight: 600; vertical-align: bottom; } .pm tbody th { font-weight: 500; } .pm .r { text-align: right; font-variant-numeric: tabular-nums; } .pm th:last-child, .pm td:last-child { padding-right: 0; }
+.pm .pm-bar { width: 26%; padding-right: 20px; vertical-align: middle; } .pm .pm-bar i { display: block; height: 10px; min-width: 1px; background: var(--accent); } .pm .pm-bar i.part { background: repeating-linear-gradient(135deg, var(--accent) 0 4px, transparent 4px 8px); outline: 1px solid var(--accent); outline-offset: -1px; }
+.pm-years { max-width: 62rem; } .pm-years .pm-bar { width: 46%; } .pm .ch { white-space: nowrap; }
+.pm-nav { border-block: 1px solid var(--line); margin: 48px 0 0; } .pm-nav ul { display: flex; flex-wrap: wrap; gap: 0 26px; list-style: none; margin: 0; padding: 0; } .pm-nav a { display: flex; align-items: center; min-height: 44px; font-size: .9375rem; font-weight: 500; color: var(--text); text-decoration: none; } .pm-nav a:hover { text-decoration: underline; }
+.pm-part { margin-top: 56px; } .pm-part > p { max-width: 44rem; } .pm-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(32px, 5vw, 80px); } .pm-two ul { padding-left: 1.1rem; font-size: .9375rem; } .pm-two li { margin-bottom: 8px; }
+.pm table + .btn { margin-bottom: 14px; } .pm-files { list-style: none; padding: 0; } .pm-files a { display: inline-flex; align-items: center; min-height: 44px; } .pm .faq { margin-top: 56px; max-width: 48rem; }
+@media (max-width: 960px) { .pm-first { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "search" "trend"; gap: 24px; } .pm-chart { grid-template-columns: minmax(0, 1fr); } .pm-two { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .pm .pm-bar { display: none; } .pm th, .pm td { padding-right: 10px; } .pm .ch { white-space: normal; } .pm table { font-size: .875rem; } .pm .pm-part { margin-top: 44px; }
+  .pm-x span:nth-child(even) { visibility: hidden; } .pm-x span { white-space: nowrap; min-width: 0; } .pm-plot, .pm-x { margin-left: 2.6rem; } .pm-pick label { font-size: .875rem; gap: 6px; } .pm-mark { height: 22%; } .pm-mark span { width: 11em; }
+}
+@media (forced-colors: active) { .pm .pm-bar i { background: CanvasText; } }
