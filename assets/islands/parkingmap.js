@@ -401,7 +401,8 @@
         add("Who may park", "Only a vehicle showing a Disabled Person's Parking Permit, for the permit holder");
         add("Bays", s.k ? String(s.k) : "Number not recorded");
         add("Note", "A bay in a private or paid car park follows that car park's rules too");
-        add("Source", ((sets[s.s] || {}).publisher || "Council") + " open data, downloaded " + built);
+        var set = sets[s.s] || {};
+        add("Source", (set.publisher || "Council") + " open data, downloaded " + built + (set.edited ? ". The council last edited its list in " + month(set.edited) : ""));
       } else {
         add("Charge", s.f ? s.f : ON[s.c] ? "Marked as no charge" : s.c === "paid" ? "There is a charge. The amount isn't recorded" : "Not recorded");
         add("Who may park", s.q && s.c !== "check" ? "Recorded as open to the public, but the name suggests customers or staff" : s.c === "check" || s.u ? "Not recorded" : s.c === "customers" ? "Customers only" : s.c === "permit" ? "Permit holders only"

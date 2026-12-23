@@ -37,7 +37,7 @@ groups:
       - url: /free-parking/
         fig: parking
         name: "Free Parking Ireland"
-        text: "Free car parks near any town, what is recorded about each one, and spots by viewpoints and beaches for the sunrise or sunset. Also the accessible bays the Dublin councils and Galway City publish."
+        text: "Free car parks near any town, what is recorded about each one, and spots by viewpoints and beaches for the sunrise or sunset. Also the accessible bays the Dublin councils, Galway City and Kildare publish."
       - url: /dublin-bikes/
         fig: bikes
         name: "Dublin Bikes statistics"

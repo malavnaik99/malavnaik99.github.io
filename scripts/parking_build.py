@@ -49,6 +49,7 @@ OFFICIAL = {
     "accessible-parking-spaces-sdcc4": "South Dublin County Council",
     "accessible_parking_spaces_fcc": "Fingal County Council",
     "accessibleparkingbays": "Galway City Council",
+    "kildare-accessible-parking": "Kildare County Council",
 }
 PUBLIC = {"yes", "public", "permissive"}         # access values that mean anyone may park; blank is NOT one of them
 CUSTOMERS = {"customers", "destination"}         # only for people visiting the shop, hotel, etc.
@@ -411,7 +412,8 @@ def street(props):
     for k, v in props.items():
         if v and re.search(r"street|road|location|address|name|desc|where", k, re.I) and not re.search(r"id$|^fid", k, re.I):
             v = str(v)
-            return clean_name(v.title() if v.isupper() else v)
+            town = props.get("town") or ""  # Kildare's "Main Street" needs its town
+            return clean_name((v.title() if v.isupper() else v) + (f", {town}" if town and town not in v else ""))
     return ""
 
 
@@ -486,12 +488,28 @@ def council(ds, publisher):
         try:
             pkg = ckan(ds)
             url = geojson_url(pkg)
-            return pkg, json.loads(text_of(get(url)))["features"] if url else None
+            return pkg, json.loads(text_of(get(url)))["features"] if url else arcgis(pkg)
         except Exception as e:  # noqa: BLE001  (any failure: wait, try again, then say whose data it was)
             print(f"{publisher}: try {attempt + 1} failed ({type(e).__name__}: {e})", flush=True)
             if attempt == 2:
                 raise RuntimeError(f"{publisher}'s open data server didn't answer after 3 tries ({e}). Nothing to fix: run it again later") from e
             time.sleep(60 * (attempt + 1))
+
+
+def arcgis(pkg):
+    """Records of a dataset that is only an ArcGIS map service (Kildare's), or None if it has none. Notes the day the
+    council last edited them, which these services say, as pkg["edited"]."""
+    url = next((r["url"] for r in pkg["resources"] if r["url"].rstrip("/").endswith("/FeatureServer")), None)
+    if not url:
+        return None
+    layer = url.rstrip("/") + "/0"
+    edited = (json.loads(get(layer + "?f=json")).get("editingInfo") or {}).get("dataLastEditDate")
+    if edited:
+        pkg["edited"] = dt.datetime.fromtimestamp(edited / 1000, dt.timezone.utc).date().isoformat()
+    answer = json.loads(get(layer + "/query?where=1%3D1&outFields=*&outSR=4326&f=geojson"))
+    if "error" in answer or (answer.get("properties") or answer).get("exceededTransferLimit"):
+        raise RuntimeError("the map service sent an error or only part of the list")
+    return answer["features"]
 
 
 def ckan(dataset):
@@ -554,7 +572,7 @@ def build_official(old, today):
     for ds, publisher in OFFICIAL.items():
         pkg, feats = council(ds, publisher)
         if feats is None:
-            raise RuntimeError(f"Dataset '{ds}' ({publisher}) no longer has a GeoJSON file on data.gov.ie")
+            raise RuntimeError(f"Dataset '{ds}' ({publisher}) no longer has a GeoJSON file or a map service on data.gov.ie")
         n = 0
         for f in feats:
             c = centre(f["geometry"]) if f.get("geometry") else None
@@ -575,7 +593,8 @@ def build_official(old, today):
             if same_records([r for r in old["spots"] if r["s"] == i], [r for r in out if r["s"] == len(sets)]):
                 since = before.get("since") or old["built"][:10]
         sets.append({"id": ds, "publisher": publisher, "since": since, "title": pkg["title"], "url": f"https://data.gov.ie/dataset/{ds}",
-                     "modified": (pkg.get("metadata_modified") or "")[:10], "count": n})
+                     "modified": (pkg.get("metadata_modified") or "")[:10], "count": n,
+                     **({"edited": pkg["edited"]} if "edited" in pkg else {})})
     return out, sets
 
 
@@ -736,6 +755,8 @@ def self_test():
             continue
         raise AssertionError(f"a partial, old or undated answer must be refused: {refused}")
     assert street({"ID": 1, "WHERE_": "CHAPEL STREET"}) == "Chapel Street"
+    assert street({"town": "Naas", "location": "Main Street"}) == "Main Street, Naas" and street({"town": "Naas", "location": "Naas Hospital"}) == "Naas Hospital"
+    assert arcgis({"resources": [{"url": "https://example.ie/data.csv"}]}) is None
     assert spaces({"No_of_Spaces": 3}) == 3 and spaces({"No_Of_Spaces": 0}) is None and spaces({}) is None
     assert text_of("Sráid".encode("utf-8")) == "Sráid" and text_of("Sráid".encode("cp1252")) == "Sráid"
     assert inside_ireland(53.35, -6.26) and not inside_ireland(706000, 734000)       # Irish Grid metres aren't lat/lon

@@ -42,7 +42,7 @@ faq:
   - q: "Does the finder use my location?"
     a: "Only if you tap Near me. Your browser then shares it with the page on your device; your exact position is never sent or stored. If you also open the map, OpenStreetMap's servers send the pictures for the area on screen, so they can tell roughly where you are looking."
   - q: "Who can park in an accessible (disabled) parking bay?"
-    a: "Only a vehicle showing a Disabled Person's Parking Permit, parked for the permit holder. The finder shows the accessible bays that Dublin City, Dún Laoghaire-Rathdown, Fingal, South Dublin and Galway City councils publish as open data. For the rest of the country it has no accessible bay data, which doesn't mean there are no bays."
+    a: "Only a vehicle showing a Disabled Person's Parking Permit, parked for the permit holder. The finder shows the accessible bays that Dublin City, Dún Laoghaire-Rathdown, Fingal, South Dublin, Galway City and Kildare councils publish as open data. For the rest of the country it has no accessible bay data, which doesn't mean there are no bays."
 sources:
   - name: "OpenStreetMap copyright and licence"
     url: https://www.openstreetmap.org/copyright
@@ -56,7 +56,7 @@ sources:
 {% include parking-finder.html title="Free Parking Ireland" tagline="Free car parks near where you're going, and what is known about each one." %}
 <div class="prose">
 <h2 id="about">What this app does</h2>
-<p>Search any town, beach, station or well-known sight in the Republic of Ireland, or tap Near me, to see the nearest free car parks, what is recorded about each one, and directions in Google Maps or Apple Maps.{% if P %} {% assign sure = P.counts.free | plus: P.counts.free-limited %}It knows {% include num.html n=sure %} car parks marked free with public access recorded ({% include num.html n=P.counts.free-limited %} of them with a time limit), and {% include num.html n=P.counts.check %} more with no charge where nobody recorded who may park. It also has {% include num.html n=P.accessible %} places with accessible bays in five council areas.{% endif %}</p>
+<p>Search any town, beach, station or well-known sight in the Republic of Ireland, or tap Near me, to see the nearest free car parks, what is recorded about each one, and directions in Google Maps or Apple Maps.{% if P %} {% assign sure = P.counts.free | plus: P.counts.free-limited %}It knows {% include num.html n=sure %} car parks marked free with public access recorded ({% include num.html n=P.counts.free-limited %} of them with a time limit), and {% include num.html n=P.counts.check %} more with no charge where nobody recorded who may park. It also has {% include num.html n=P.accessible %} places with accessible bays in {{ P.datasets.size }} council areas.{% endif %}</p>
 <p>Tap Sunrise or Sunset to see car parks with no charge next to a viewpoint or beach{% if P.scenic %} ({% include num.html n=P.scenic.free_near_view %} across Ireland){% endif %}, with the next sunrise or sunset time and the direction the sun rises or sets in. Within 15 km, places whose recorded view takes in the sun come first.</p>
 <p><a href="{{ '/free-parking/dublin/' | relative_url }}">Free parking in Dublin</a>: the same app, starting in the city centre, with the Dublin councils' accessible bays.</p>
 {% include parking-notes.html %}

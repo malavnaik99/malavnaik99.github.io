@@ -101,11 +101,11 @@ async function open(browser, options, theme) {
       const p = await open(browser);
       check(await p.isHidden("[data-cover]"), "no coverage note until accessible bays are chosen");
       await p.pick("accessible");
-      for (const [town, covered] of [["Dublin", true], ["Cork", false], ["Letterkenny", false], ["Limerick", false]]) {
+      for (const [town, covered] of [["Dublin", true], ["Naas", true], ["Cork", false], ["Letterkenny", false], ["Limerick", false]]) {
         await p.find(town);
         await p.waitForFunction(() => !/^Loading/.test(document.querySelector("[data-cover]").textContent));
         const t = await p.textContent("[data-cover]");
-        check(/no accessible bay data near/.test(t) === !covered && /Fingal, Galway City/.test(t), `${town}: coverage note is right (${t.slice(0, 60)})`);
+        check(/no accessible bay data near/.test(t) === !covered && /Fingal, Galway City, Kildare\./.test(t), `${town}: coverage note is right (${t.slice(0, 60)})`);
       }
     })(),
     (async () => { // the council file loads only when asked for, and its failure stops nothing else

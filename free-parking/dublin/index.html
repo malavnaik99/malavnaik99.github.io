@@ -34,7 +34,7 @@ sources:
     note: "who can use an accessible parking bay"
 ---
 {%- assign P = site.data.parking_summary -%}
-{%- assign dub_bays = 0 -%}{%- for d in P.datasets -%}{%- unless d.publisher contains "Galway" -%}{%- assign dub_bays = dub_bays | plus: d.count -%}{%- endunless -%}{%- endfor -%}
+{%- assign dub_bays = 0 -%}{%- for d in P.datasets -%}{%- unless d.publisher contains "Galway" or d.publisher contains "Kildare" -%}{%- assign dub_bays = dub_bays | plus: d.count -%}{%- endunless -%}{%- endfor -%}
 <p class="eyebrow"><a href="{{ '/ireland-guides/' | relative_url }}">Ireland Guides</a> / <a href="{{ '/free-parking/' | relative_url }}">Free parking</a> / Dublin</p>
 {% include parking-finder.html title="Free parking in Dublin" tagline="Free car parks near where you're going, and what is known about each one." start="53.3498,-6.2603,Dublin city centre" %}
 <div class="prose">
