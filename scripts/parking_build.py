@@ -1,7 +1,7 @@
 """Data for the free parking map at malavnaik.com/free-parking/ (rebuilt weekly by .github/workflows/parking-refresh.yml).
 
     python3 scripts/parking_build.py --self-test   offline tests of the rules that decide what's "free" (every deploy)
-    python3 scripts/parking_build.py probe         list each council dataset's files and fields (to add a dataset)
+    python3 scripts/parking_build.py probe [id …]  list council datasets' notes, files and fields (to add a dataset)
     python3 scripts/parking_build.py               download, sort, check, and write the files below
 
 Two files, kept apart because their licences differ:
@@ -12,14 +12,16 @@ Two files, kept apart because their licences differ:
   data/parking/official.json  accessible parking bays from council open data on data.gov.ie (CC BY 4.0)
   _data/parking_summary.json  counts for the pages (built from the two files)
 
-The one rule that matters most: a car park is only ever called free when OpenStreetMap says fee=no AND it is open to
-the public. Customer-only, permit and resident parking is never "free"; private parking is left out; car parks with no
-fee information are left out rather than guessed. If any check fails, nothing is written and the live map keeps the
-last good data.
+The one rule that matters most: a car park is only ever called free when OpenStreetMap says fee=no AND somebody recorded
+that the public may use it. No charge but nobody recorded who may park is its own kind, "check", never "free"; a name
+like a hotel's, shop's or school's marks it as probably for customers or staff. Customer-only, permit and resident
+parking is never "free"; private parking, and car parks with no fee information, are left out and counted, not guessed.
+If any check fails, nothing is written and the live map keeps the last good data.
 """
 import datetime as dt
 import json
 import math
+import os
 import re
 import sys
 import time
@@ -46,40 +48,171 @@ OFFICIAL = {
     "accessible_parking_spaces_fcc": "Fingal County Council",
     "accessibleparkingbays": "Galway City Council",
 }
-PUBLIC = {None, "yes", "public", "permissive"}   # access values that mean anyone may park
+PUBLIC = {"yes", "public", "permissive"}         # access values that mean anyone may park; blank is NOT one of them
 CUSTOMERS = {"customers", "destination"}         # only for people visiting the shop, hotel, etc.
 PERMIT = {"permit", "residents"}                 # only with a permit
+RULES = 2                                        # raise it when the kinds below change, so counts aren't compared across the change
 CATEGORIES = {  # code: what the map calls it
-    "free": "Free (community data)",
-    "free-limited": "Free, time-limited (community data)",
-    "conditional": "Free or paid depending on the time (check the hours)",
+    "free": "Free, public access recorded",
+    "free-limited": "Free with a time limit, public access recorded",
+    "check": "No charge, but check who may park",
+    "conditional": "Free at some times",
     "paid": "Paid",
     "customers": "Customers only",
     "permit": "Permit holders only",
     "park-ride": "Park & Ride",
 }
+# Names that suggest a car park isn't for the general public. It only ever lowers a claim: recorded public access wins.
+NOT_PUBLIC_NAME = re.compile(
+    r"\b(tesco|lidl|aldi|supervalu|eurospar|dunnes|centra|spar|mace|woodie'?s|hardware|shopping|retail|business park|shops?|"
+    r"hotel|inn|bar|pub|b&b|restaurant|golf|gaa|clubs?|gym|tennis|stadium|leisure centre|sports centre|staff|offices?|"
+    r"schools?|college|campus|scoil|hospital|clinic|mortuary|health centre|garda|apartments?|residents?|customers?|patrons?)\b", re.I)
+COACHES = re.compile(r"\b(coach|bus|truck|lorry|hgv)(es|s)?\b( (and|&) \w+)?( car)? park(ing)?\b", re.I)
 SCENIC_M = 400   # a viewpoint or beach this close (straight line, about a 5-minute walk) makes a free car park scenic
-FREE_KINDS = ("free", "free-limited", "conditional")
+FREE_KINDS = ("free", "free-limited", "check")  # what the sunrise and sunset lists use
 # Compass points OpenStreetMap uses in direction=, in degrees clockwise from north.
 WINDS = {w: i * 22.5 for i, w in enumerate("N NNE NE ENE E ESE SE SSE S SSW SW WSW W WNW NW NNW".split())}
-MIN_FREE = 1000  # fewer free car parks than this in a new download means something broke (about 5,000+ expected)
+MIN_FREE = 1000  # fewer car parks with no charge than this in a new download means something broke (about 2,500 expected)
 
 
 # ---------- the rules ----------
 
-def category(t):
-    """Map category for one OpenStreetMap car park's tags, or None to leave it out (private, or fee unknown)."""
-    access = t.get("access")
-    if access not in PUBLIC:
-        return "customers" if access in CUSTOMERS else "permit" if access in PERMIT else None
+DAYS = dict(zip("Mo Tu We Th Fr Sa Su PH".split(), "Mon Tue Wed Thu Fri Sat Sun".split() + ["public holidays"]))
+_DAY = "(?:" + "|".join(DAYS) + ")"
+_MONTH = "(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)"
+_CLOCK = r"(?:\d{1,2}:\d\d|sunrise|sunset)"
+_RULE = re.compile(rf"(?:({_MONTH}(?:-{_MONTH}| \d{{1,2}})?) )?(?:({_DAY}(?:[-,]{_DAY})*) )?({_CLOCK}-{_CLOCK}(?:, ?{_CLOCK}-{_CLOCK})*|off|closed)")
+NUMBER_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4}
+
+
+def recorded_as(v):
+    """For a value this script can't read: the value itself, never a guess."""
+    return f"recorded as \u201c{str(v)[:80]}\u201d, check the sign"
+
+
+def hours_text(v):
+    """OpenStreetMap opening hours in plain English ("Mo-Sa 08:30-18:30": "Mon to Sat, 08:30 to 18:30"), or None if this
+    can't read all of it."""
+    v = (v or "").strip()
+    if v == "24/7":
+        return "all day, every day"
+    out = []
+    for rule in re.split(r"\s*;\s*|(?<=\d\d),\s*(?=[A-Z])", v):
+        m = _RULE.fullmatch(rule.strip())
+        if not m:
+            return None
+        months, days, times = m.groups()
+        when = [months.replace("-", " to ")] if months else []
+        if days:
+            when.append(re.sub("[A-Z][a-zH]", lambda d: DAYS[d[0]], days.replace("-", " to ").replace(",", ", ")))
+        if times in ("off", "closed"):
+            when.append("closed")
+        else:
+            spans = [x.split("-") for x in re.split(r", ?", times)]
+            when.append(" and ".join("all day" if a in ("00:00", "0:00") and b in ("24:00", "00:00") else
+                                     f"{a} to {'midnight' if b in ('24:00', '00:00') else b}" for a, b in spans))
+        out.append(", ".join(when))
+    return "; ".join(out)
+
+
+def stay_text(v):
+    """A longest stay in plain English, or None when there is no limit ("no", "unlimited"). A bare number is minutes."""
+    v = (v or "").strip().lower()
+    if v in ("", "no", "none", "unlimited"):
+        return None
+    m = re.fullmatch(r"(\d+(?:\.\d+)?|one|two|three|four) ?(h|hrs?|hours?|m|mins?|minutes?|days?)?", v)
+    if not m:
+        return recorded_as(v)
+    n = float(NUMBER_WORDS.get(m[1], m[1]) if m[1] in NUMBER_WORDS else m[1])
+    unit = "day" if (m[2] or "").startswith("d") else "hour" if (m[2] or "").startswith("h") else "minute"
+    if unit == "minute" and n >= 60 and n % 30 == 0:
+        n, unit = n / 60, "hour"
+    return f"{n:g} {unit}{'' if n == 1 else 's'}"
+
+
+def condition_text(v):
+    """The part after "@" in fee:conditional in plain English ("Mon to Sat, 10:00 to 18:00, for stays over 1 hour"), or None."""
+    v = v.strip()
+    if v.startswith("(") and v.endswith(")"):
+        v = v[1:-1]
+    out = []
+    for part in re.split(r"\s+AND\s+", v):
+        m = re.fullmatch(r"stay\s*([<>])=?\s*(.+)", part.strip())
+        if m:
+            stay = stay_text(m[2])
+            text = stay and "recorded as" not in stay and f"for stays {'over' if m[1] == '>' else 'under'} {stay}"
+        else:
+            text = hours_text(part)
+        if not text:
+            return None
+        out.append(text)
+    return ", ".join(out)
+
+
+def charge(t):
+    """(kind, words) for a car park's charge tags. Kind: "no", "yes", "times" (free at some times, and both the basic charge
+    and the times are readable), "customers" (free for customers only), or None when nothing readable is recorded."""
+    fee = (t.get("fee") or "").strip()
+    low, hours = fee.lower(), hours_text(re.sub(r"\bmo-fr\b", "Mo-Fr", fee))
+    base, words = None, None
+    if low == "no" or re.fullmatch(r"0([.,]0+)?", low):
+        base = "no"
+    elif low == "yes":
+        base = "yes"
+    elif low in ("interval", "part_time"):
+        base, words = "yes", "at some times, which aren't recorded"
+    elif hours:
+        base, words = "yes", hours
+    elif re.search(r"\d", low):
+        base, words = "yes", recorded_as(fee)
+    cond = (t.get("fee:conditional") or "").strip()
+    if not cond:
+        return base, words
+    m = re.fullmatch(r"(yes|no|free)\s*@\s*(.+)", cond)
+    if m and m[1] != "yes" and "customers" in m[2]:
+        return "customers", "free for customers" + (", others pay" if base == "yes" else "")
+    when = m and condition_text(m[2])
+    if not when:
+        return "yes", recorded_as(cond)
+    if m[1] == "yes":
+        return ("times", f"{when}; no charge at other times") if base == "no" else ("yes", f"{when}; other times not recorded")
+    return ("times", f"free {when}; charges at other times") if base == "yes" else \
+        ("no", None) if base == "no" else ("yes", f"free {when}; other times not recorded")
+
+
+def who(t):
+    """Who may park: "public" only when somebody recorded it, "customers", "permit", "private" (or anything unusual), or
+    None when nobody recorded it. A restriction on any of these tags wins."""
+    vals = [t[k] for k in ("access", "vehicle", "motor_vehicle", "motorcar") if t.get(k)]
+    for v in vals:
+        if v not in PUBLIC:
+            return "customers" if v in CUSTOMERS else "permit" if v in PERMIT else "private"
+    return "public" if vals else None
+
+
+def classify(t):
+    """(category, charge in words) for one OpenStreetMap car park's tags; (None, reason) when it's left out."""
+    access, (fee, words) = who(t), charge(t)
+    if access == "private":
+        return None, "private"
+    if COACHES.search(t.get("name") or ""):
+        return None, "coaches"
+    if access in ("customers", "permit"):
+        return access, words
     if t.get("park_ride", "no") != "no":
-        return "park-ride"
-    if t.get("fee:conditional"):
-        return "conditional"
-    fee = t.get("fee")
-    if fee == "no":
-        return "free-limited" if t.get("maxstay") else "free"
-    return "paid" if fee else None
+        return "park-ride", words or {"yes": "there is a charge", "no": "marked as no charge"}.get(fee, "not recorded, check the sign")
+    if fee is None:
+        return None, "no_charge_info"
+    if fee != "no":
+        return {"yes": "paid", "times": "conditional", "customers": "customers"}[fee], words
+    if access is None:
+        return "check", None
+    return ("free-limited" if stay_text(t.get("maxstay")) else "free"), None
+
+
+def category(t):
+    """Map category for one OpenStreetMap car park's tags, or None to leave it out."""
+    return classify(t)[0]
 
 
 def view_dirs(value):
@@ -154,16 +287,23 @@ def clean_name(name):
 def spot(el):
     """One compact record for data/parking/osm.json, or None."""
     t = el.get("tags", {})
-    cat = category(t)
+    cat, words = classify(t)
     lat, lon = (el["lat"], el["lon"]) if "lat" in el else (el.get("center", {}).get("lat"), el.get("center", {}).get("lon"))
     if not cat or lat is None:
         return None
     r = {"y": round(lat, 5), "x": round(lon, 5), "c": cat, "id": f"{el['type'][0]}{el['id']}"}
-    extra = {"n": clean_name(t.get("name")), "h": t.get("opening_hours"), "m": t.get("maxstay"),
-             "f": t.get("fee:conditional") or (t.get("fee") if t.get("fee") not in ("yes", "no") else None),
-             "k": t.get("capacity"), "d": t.get("check_date") or t.get("survey:date"),
-             "w": t.get("capacity:disabled") if t.get("capacity:disabled") not in (None, "no", "0") else None}
-    r.update({k: str(v)[:80] for k, v in extra.items() if v})
+    raw_hours, checked = t.get("opening_hours"), t.get("check_date") or t.get("survey:date") or ""
+    extra = {"n": clean_name(t.get("name")), "h": raw_hours and (hours_text(raw_hours) or recorded_as(raw_hours)),
+             "m": stay_text(t.get("maxstay")), "f": words,
+             "k": t.get("capacity") if re.search(r"[1-9]", t.get("capacity") or "") else None,
+             "d": checked if re.fullmatch(r"\d{4}-\d\d(-\d\d)?", checked) else None,
+             "e": (el.get("timestamp") or "")[:7],  # the month somebody last edited it, which isn't the same as checked it
+             "w": t.get("capacity:disabled") if t.get("capacity:disabled") not in (None, "no", "0", "unknown") else None}
+    r.update({k: str(v)[:140] for k, v in extra.items() if v})
+    if cat == "check" and NOT_PUBLIC_NAME.search(t.get("name") or ""):
+        r["q"] = 1  # the name suggests customers or staff
+    if cat == "conditional" and who(t) is None:
+        r["u"] = 1  # nobody recorded who may park
     return r
 
 
@@ -277,16 +417,30 @@ def build_osm():
     # One request, not one per kind: the server often refuses a second request right after a big one.
     q = ('[out:json][timeout:360];area["ISO3166-1"="IE"][admin_level=2]->.a;'
          f'(nwr["amenity"="parking"](area.a);node["place"~"^({"|".join(TOWNS)})$"](area.a);'
-         'nwr["tourism"="viewpoint"](area.a);nwr["natural"="beach"](area.a););out center tags;')
+         'nwr["tourism"="viewpoint"](area.a);nwr["natural"="beach"](area.a););out center meta;')
     parking, towns, views = split(overpass(q)["elements"])
     spots = [s for s in (spot(e) for e in parking) if s]
     places = sorted({(clean_name(t["tags"]["name"]), round(t["lat"], 4), round(t["lon"], 4), t["tags"]["place"]) for t in towns})
     views = [v for v in (scenic(e) for e in views) if v]
-    return len(parking), spots, [list(p) for p in places if p[0]], views
+    left_out = {}
+    for e in parking:
+        cat, reason = classify(e.get("tags", {}))
+        if not cat:
+            left_out[reason] = left_out.get(reason, 0) + 1
+    return len(parking), spots, [list(p) for p in places if p[0]], views, left_out
 
 
-def build_official():
+def same_records(a, b):
+    """Whether two lists of one council's bays are the same, whatever number the council has in the file."""
+    strip = lambda rows: [{k: v for k, v in r.items() if k != "s"} for r in rows]  # noqa: E731
+    return strip(a) == strip(b)
+
+
+def build_official(old, today):
+    """The council bays. "since" is the date our copy of a council's records last changed; the catalogue's own date
+    ("modified") moves even when the records don't."""
     out, sets = [], []
+    old_sets = {d["id"]: (i, d) for i, d in enumerate(old.get("datasets", []))}
     for ds, publisher in OFFICIAL.items():
         pkg = ckan(ds)
         url = geojson_url(pkg)
@@ -307,22 +461,37 @@ def build_official():
         if feats and not n:
             raise RuntimeError(f"Dataset '{ds}' has {len(feats)} records but none with usable coordinates "
                                "(maybe a different map projection): ask Claude to look at it with `probe`.")
-        sets.append({"id": ds, "publisher": publisher, "title": pkg["title"], "url": f"https://data.gov.ie/dataset/{ds}",
+        since = today
+        if ds in old_sets:
+            i, before = old_sets[ds]
+            if same_records([r for r in old["spots"] if r["s"] == i], [r for r in out if r["s"] == len(sets)]):
+                since = before.get("since") or old["built"][:10]
+        sets.append({"id": ds, "publisher": publisher, "since": since, "title": pkg["title"], "url": f"https://data.gov.ie/dataset/{ds}",
                      "modified": (pkg.get("metadata_modified") or "")[:10], "count": n})
     return out, sets
 
 
-def check(total, spots, places, official, sets, old_free, views):
+def big_changes(old, new):
+    """Counts (kinds of parking, councils) that moved by more than a fifth since the last build, in words. Small counts
+    are skipped, and nothing is compared with a build made by different rules."""
+    if old.get("rules") != new["rules"]:
+        return []
+    pairs = [(CATEGORIES[c], old["counts"].get(c, 0), n) for c, n in new["counts"].items()]
+    before = {d["id"]: d["count"] for d in old["datasets"]}
+    pairs += [(f"bays from {d['publisher']}", before.get(d["id"], 0), d["count"]) for d in new["datasets"]]
+    return [f"\"{what}\" went from {a} to {b}, more than a fifth. If that's right, run it again by hand with \"Accept big changes\" ticked"
+            for what, a, b in pairs if a >= 50 and abs(b - a) > a * 0.2]
+
+
+def check(total, spots, places, official, sets, views):
     problems = []
     if len(views) < 500:
         problems.append(f"only {len(views)} viewpoints and beaches came back from OpenStreetMap (a few thousand expected)")
-    free = sum(s["c"] in ("free", "free-limited") for s in spots)
+    free = sum(s["c"] in FREE_KINDS for s in spots)
     if total < 20000:
         problems.append(f"only {total} car parks came back from OpenStreetMap (about 35,000 expected)")
     if free < MIN_FREE:
-        problems.append(f"only {free} free car parks (at least {MIN_FREE} expected)")
-    if old_free and free < old_free * 0.8:
-        problems.append(f"free car parks fell from {old_free} to {free} in a week (more than 20%)")
+        problems.append(f"only {free} car parks with no charge (at least {MIN_FREE} expected)")
     if len(places) < 200:
         problems.append(f"only {len(places)} towns for the search box (several hundred expected)")
     bad = [s for s in spots + official if not inside_ireland(s["y"], s["x"])]
@@ -335,21 +504,24 @@ def check(total, spots, places, official, sets, old_free, views):
 def main():
     now = dt.datetime.now(dt.timezone.utc)
     old = json.loads(SUMMARY.read_text()) if SUMMARY.exists() else {}
-    total, spots, places, views = build_osm()
+    total, spots, places, views, left_out = build_osm()
     scenic_n = add_scenic(spots, views)
-    official, sets = build_official()
-    problems = check(total, spots, places, official, sets, old.get("counts", {}).get("free"), views)
+    old_official = json.loads((OUT / "official.json").read_text()) if (OUT / "official.json").exists() else {}
+    official, sets = build_official(old_official, now.date().isoformat())
+    counts = {c: sum(s["c"] == c for s in spots) for c in CATEGORIES}
+    problems = check(total, spots, places, official, sets, views)
+    if os.environ.get("ACCEPT_BIG_CHANGES") != "true":
+        problems += big_changes(old, {"rules": RULES, "counts": counts, "datasets": sets})
     if problems:
         for p in problems:
             print(f"::error::CHECK FAILED: {p}")
         print("Nothing was saved; the live map keeps last week's data.")
         return 1
-    counts = {c: sum(s["c"] == c for s in spots) for c in CATEGORIES}
-    counts["free"] += counts.pop("free-limited")  # the pages show free and time-limited free together
-    counts["free-limited"] = sum(s["c"] == "free-limited" for s in spots)
     dublin = [s for s in spots if 53.20 <= s["y"] <= 53.64 and -6.55 <= s["x"] <= -6.04]
     scenic_dir = sum(bool(s.get("v") and s["v"][3]) for s in spots)
-    summary = {"built": now.date().isoformat(), "osm_total": total, "counts": counts, "accessible": len(official),
+    summary = {"built": now.date().isoformat(), "rules": RULES, "osm_total": total, "counts": counts, "left_out": left_out,
+               "check_by_name": sum("q" in s for s in spots),
+               "accessible": len(official),
                "scenic": {"free_near_view": scenic_n, "view_direction_recorded": scenic_dir,
                           "viewpoints": sum(v[0] == "viewpoint" for v in views), "beaches": sum(v[0] == "beach" for v in views)},
                "dublin": {c: sum(s["c"] == c for s in dublin) for c in CATEGORIES}, "datasets": sets}
@@ -364,11 +536,12 @@ def main():
     return 0
 
 
-def probe():
-    for ds in OFFICIAL:
+def probe(ids):
+    for ds in ids or OFFICIAL:
         try:
             pkg = ckan(ds)
             print(f"\n== {ds}: {pkg['title']} (modified {pkg.get('metadata_modified', '')[:10]})")
+            print(f"   licence: {pkg.get('license_title')}; publisher's notes: {re.sub(r'<[^>]+>|\s+', ' ', pkg.get('notes') or '-')[:900]}")
             for r in pkg["resources"]:
                 print(f"   {r.get('format')}: {r['url']}")
             url = geojson_url(pkg)
@@ -383,25 +556,57 @@ def probe():
 
 def self_test():
     # never "free" unless fee=no and open to the public
-    assert category({"fee": "no"}) == "free" and category({"fee": "no", "access": "yes"}) == "free"
+    pub = {"access": "yes"}
+    assert category({"fee": "no"}) == "check"                                    # nobody recorded who may park: never "free"
+    assert category({"fee": "no", **pub}) == "free" and category({"fee": "no", "access": "permissive"}) == "free"
+    assert category({"fee": "no", "motor_vehicle": "private"}) is None and category({"fee": "no", **pub, "motorcar": "customers"}) == "customers"
     assert category({"fee": "no", "access": "customers"}) == "customers"
     assert category({"fee": "no", "access": "destination"}) == "customers"
     assert category({"fee": "no", "access": "private"}) is None                  # private: left out
     assert category({"fee": "no", "access": "no"}) is None
     assert category({"fee": "no", "access": "residents"}) == "permit"
     assert category({"fee": "no", "access": "delivery"}) is None                 # anything unusual: left out
-    assert category({"fee": "no", "maxstay": "2 hours"}) == "free-limited"
+    assert category({"fee": "no", **pub, "maxstay": "2 hours"}) == "free-limited"
+    assert category({"fee": "no", **pub, "maxstay": "unlimited"}) == "free" and category({"fee": "no", "maxstay": "2 hours"}) == "check"
     assert category({"fee": "yes"}) == "paid" and category({"fee": "€2/hour"}) == "paid"
     assert category({}) is None                                                  # fee unknown: never guessed
-    assert category({"fee": "yes", "fee:conditional": "no @ (Su)"}) == "conditional"
-    assert category({"park_ride": "bus", "fee": "no"}) == "park-ride"
-    assert category({"park_ride": "no", "fee": "no"}) == "free"
+    assert category({"fee": "No", **pub}) == "free" and category({"fee": "0.00", **pub}) == "free"
+    assert category({"fee": "Private"}) is None and category({"fee": "Restricted Access", **pub}) is None   # unreadable: not guessed
+    assert classify({"fee": "interval"}) == ("paid", "at some times, which aren't recorded")
+    # charges with conditions: "free at some times" only when the basic charge and the times are both readable
+    sat = "yes @ (Sa 08:30-18:30)"
+    assert classify({"fee": "no", "fee:conditional": sat}) == ("conditional", "Sat, 08:30 to 18:30; no charge at other times")
+    assert classify({"fee:conditional": sat}) == ("paid", "Sat, 08:30 to 18:30; other times not recorded")
+    assert classify({"fee": "yes", "fee:conditional": "no @ (stay < 15 minutes)"}) == ("conditional", "free for stays under 15 minutes; charges at other times")
+    assert category({"fee": "yes", "fee:conditional": "no @ (fall - spring)"}) == "paid"
+    assert classify({"fee": "yes", "fee:conditional": "no @ customers"}) == ("customers", "free for customers, others pay")
+    assert category({"fee:conditional": "no @ customers (stay < 45 mins)"}) == "customers"
+    assert classify({"park_ride": "bus", "fee": "yes"}) == ("park-ride", "there is a charge")
+    assert classify({"park_ride": "bus"}) == ("park-ride", "not recorded, check the sign")
+    assert category({"park_ride": "no", "fee": "no", **pub}) == "free"
+    # coach parks are left out; a street called Coach Road isn't one
+    for n in ("Coach Parking", "Muckross House Coach Park", "Park R\u00ed Bus and Truck Car Park"):
+        assert classify({"fee": "no", **pub, "name": n}) == (None, "coaches")
+    assert category({"fee": "no", **pub, "name": "Coach Road Car Park"}) == "free"
+    # hours and limits in plain English, or shown as recorded: never guessed
+    assert hours_text("24/7") == "all day, every day" and hours_text("Mo-Su open, 19:30+ closed") is None and hours_text("") is None
+    assert hours_text("Mo-Sa 07:00-23:00, Su 08:00-24:00") == "Mon to Sat, 07:00 to 23:00; Sun, 08:00 to midnight"
+    assert hours_text("Mo-We 07:00-19:00; Th,Fr 07:00-21:00; Su,PH off") == "Mon to Wed, 07:00 to 19:00; Thu, Fri, 07:00 to 21:00; Sun, public holidays, closed"
+    assert hours_text("Apr-Sep 07:00-21:00; Dec 25 off") == "Apr to Sep, 07:00 to 21:00; Dec 25, closed" and hours_text("09:00-sunset") == "09:00 to sunset"
+    assert [stay_text(v) for v in ("120", "Two hours", "90 minutes", "1 day", "no", "unlimited")] == ["2 hours", "2 hours", "1.5 hours", "1 day", None, None]
+    assert stay_text("load-unload") == "recorded as \u201cload-unload\u201d, check the sign"
+    assert condition_text("(Mo-Sa 10:00-18:00 AND stay > 1 hour)") == "Mon to Sat, 10:00 to 18:00, for stays over 1 hour"
     # records
     s = spot({"type": "way", "id": 7, "center": {"lat": 53.349805, "lon": -6.26031},
-              "tags": {"amenity": "parking", "fee": "no", "name": " Main  St car park ", "maxstay": "3 hours"}})
-    assert s == {"y": 53.34981, "x": -6.26031, "c": "free-limited", "id": "w7", "n": "Main St car park", "m": "3 hours"}
+              "timestamp": "2026-03-04T10:00:00Z",
+              "tags": {"amenity": "parking", "fee": "no", "access": "yes", "name": " Main  St car park ", "maxstay": "3 hours"}})
+    assert s == {"y": 53.34981, "x": -6.26031, "c": "free-limited", "id": "w7", "n": "Main St car park", "m": "3 hours", "e": "2026-03"}
     assert spot({"type": "node", "id": 1, "lat": 53.3, "lon": -6.2, "tags": {"access": "private", "fee": "no"}}) is None
-    assert spot({"type": "node", "id": 2, "lat": 53.3, "lon": -6.2, "tags": {"fee": "€1.50 per hour"}})["f"] == "€1.50 per hour"
+    assert spot({"type": "node", "id": 2, "lat": 53.3, "lon": -6.2, "tags": {"fee": "€1.50 per hour"}})["f"] == recorded_as("€1.50 per hour")
+    at = {"type": "node", "id": 3, "lat": 53.3, "lon": -6.2}
+    assert spot({**at, "tags": {"fee": "no", "name": "Ferrycarrig Hotel Car Park"}})["q"] == 1                # may be for customers
+    assert "q" not in spot({**at, "tags": {"fee": "no", "name": "Barrack Street Car Park"}})
+    assert "q" not in spot({**at, "tags": {"fee": "no", "access": "yes", "name": "Leisure Centre Car Park"}})  # public access recorded
     assert clean_name("Tesco Car Park") == "Tesco Car Park"
     # council records: points, and areas reduced to their middle
     assert centre({"type": "Point", "coordinates": [-6.26, 53.35]}) == [-6.26, 53.35]
@@ -419,12 +624,17 @@ def self_test():
     assert text_of("Sráid".encode("utf-8")) == "Sráid" and text_of("Sráid".encode("cp1252")) == "Sráid"
     assert inside_ireland(53.35, -6.26) and not inside_ireland(706000, 734000)       # Irish Grid metres aren't lat/lon
     # the checks stop a broken download from replacing good data
-    ok = [{"y": 53.3, "x": -6.2, "c": "free"}] * 5000
+    ok, towns = [{"y": 53.3, "x": -6.2, "c": "free"}] * 5000, [["Cork", 51.9, -8.47, "city"]] * 300
     sets, views = [{"id": "a", "count": 3}], [("beach", "", 53.3, -6.2, None)] * 600
-    assert check(35000, ok, [["Cork", 51.9, -8.47, "city"]] * 300, [], sets, 5000, views) == []
-    assert check(35000, ok[:3000], [["Cork", 51.9, -8.47, "city"]] * 300, [], sets, 5000, views)   # fell by 40%
-    assert check(500, ok, [], [{"y": 0, "x": 0, "c": "accessible"}], [{"id": "a", "count": 0}], None, views)
-    assert check(35000, ok, [["Cork", 51.9, -8.47, "city"]] * 300, [], sets, 5000, views[:10])     # views missing
+    assert check(35000, ok, towns, [], sets, views) == []
+    assert check(35000, ok[:900], towns, [], sets, views)                                          # too few
+    assert check(500, ok, [], [{"y": 0, "x": 0, "c": "accessible"}], [{"id": "a", "count": 0}], views)
+    assert check(35000, ok, towns, [], sets, views[:10])                                           # views missing
+    was = {"rules": RULES, "counts": {"free": 1000, "permit": 10}, "datasets": [{"id": "a", "publisher": "A", "count": 500}]}
+    now = lambda free, bays, rules=RULES: {"rules": rules, "counts": {"free": free, "permit": 30}, "datasets": [{"id": "a", "publisher": "A", "count": bays}]}  # noqa: E731
+    assert big_changes(was, now(1100, 450)) == [] and len(big_changes(was, now(700, 2))) == 2 and len(big_changes(was, now(1300, 500))) == 1
+    assert big_changes(was, now(100, 1, RULES + 1)) == [] and big_changes({}, now(1, 1)) == []     # other rules, or a first build
+    assert same_records([{"y": 1, "s": 0}], [{"y": 1, "s": 4}]) and not same_records([{"y": 1, "s": 0}], [])
     # one answer sorted into its three kinds; an item can be more than one
     node = lambda i, **t: {"type": "node", "id": i, "tags": t}  # noqa: E731
     els = [node(1, amenity="parking"), node(2, place="town", name="Cobh"), node(3, place="town"), node(4, natural="beach"),
@@ -443,7 +653,7 @@ def self_test():
     assert scenic({"type": "node", "id": 3, "lat": 53.3, "lon": -9.0, "tags": {"tourism": "hotel"}}) is None
     # the nearest viewpoint within 400 m wins over a nearer beach; paid car parks and far views get nothing
     lots = [{"y": 53.3, "x": -9.0, "c": "free"}, {"y": 53.3, "x": -9.0, "c": "paid"}, {"y": 53.4, "x": -9.0, "c": "free"},
-            {"y": 53.5, "x": -9.0, "c": "conditional"}]
+            {"y": 53.5, "x": -9.0, "c": "check"}]
     vs = [("beach", "Strand", 53.3005, -9.0, None), ("viewpoint", "Head", 53.302, -9.0, [[225, 315]]),
           ("viewpoint", "Far", 53.406, -9.0, None), ("beach", "Bay", 53.5009, -9.0, None)]
     assert add_scenic(lots, vs) == 2
@@ -457,6 +667,6 @@ if __name__ == "__main__":
     if cmd == "--self-test":
         self_test()
     elif cmd == "probe":
-        probe()
+        probe(sys.argv[2:])
     else:
         sys.exit(main())
