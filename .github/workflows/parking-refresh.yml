@@ -13,6 +13,11 @@ on:
   schedule:
     - cron: "41 4 * * 1-4"   # Mondays 04:41 UTC, a quiet time for OpenStreetMap's servers; Tue-Thu only if Monday failed
   workflow_dispatch:        # the "Run workflow" button
+    inputs:
+      accept_big_changes:
+        description: "Accept big changes (tick only after an issue said a number moved by more than a fifth, and it looks right)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write   # commit the new data
@@ -47,6 +52,8 @@ jobs:
       - name: Download, sort and check the parking data
         if: steps.due.outputs.yes
         shell: bash   # pipefail: a failed check fails this step
+        env:
+          ACCEPT_BIG_CHANGES: ${{ inputs.accept_big_changes }}
         run: python3 scripts/parking_build.py 2>&1 | tee build.log
 
       - name: Publish if the data changed
@@ -81,7 +88,7 @@ jobs:
             echo '```'
             tail -n 15 build.log 2>/dev/null || echo "(no log: the run stopped before the download; open the run link below)"
             echo '```'
-            echo "**What to do:** if OpenStreetMap or data.gov.ie didn't answer, do nothing: it tries again by itself (Monday to Thursday, until one run works), or press **Actions → Parking map refresh → Run workflow**. If a check failed or a dataset changed, open Claude Code on this repo and paste this issue. See \"Parking map\" in \`MAINTENANCE.md\`."
+            echo "**What to do:** if OpenStreetMap or data.gov.ie didn't answer, do nothing: it tries again by itself (Monday to Thursday, until one run works), or press **Actions → Parking map refresh → Run workflow**. If it says a number moved by more than a fifth and that looks right, press the same button with **Accept big changes** ticked. If another check failed or a dataset changed, open Claude Code on this repo and paste this issue. See \"Parking map\" in \`MAINTENANCE.md\`."
             echo
             echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. This issue closes itself after the next good run."
           } > issue.md

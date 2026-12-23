@@ -1,19 +1,20 @@
 // Free Parking Ireland (/free-parking/ and /free-parking/dublin/). Opened by assets/site.js when the box scrolls into view.
-// Three modes: Parking (the nearest car parks of the kinds ticked, free ones at the start), and Sunrise and Sunset
+// Three modes: Parking (the nearest car parks of the kinds ticked, those with no charge at the start), and Sunrise and Sunset
 // (free car parks next to a viewpoint or beach; views that OpenStreetMap records as facing that way come first).
+// Car parks with no charge where nobody recorded who may park ("check") always come in their own group, after the rest.
 // Sunrise and sunset times and directions come from assets/sun.js, worked out in the browser.
 // The street map (Leaflet, pinned in assets/vendor) and its map pictures load only when the visitor taps "Show the map".
 // "Near me" asks for the location only after a tap; it stays in the browser and is never sent or stored.
 // Every name from the data is set with textContent, never read as HTML.
 (function () {
-  var VENDOR = "/assets/vendor/leaflet-1.9.4/", SHOW = 25, MAX_KM = 25, SCENIC_KM = 40;
-  var ON = { "free": 1, "free-limited": 1, "conditional": 1 }; // the free kinds: ticked at the start, and the only ones the sun modes use
+  var VENDOR = "/assets/vendor/leaflet-1.9.4/", SHOW = 25, MAX_KM = 25, SCENIC_KM = 40, BAYS_KM = 5;
+  var ON = { "free": 1, "free-limited": 1, "check": 1 }; // the kinds with no charge: ticked at the start, and the only ones the sun modes use
   var OSM_TYPE = { n: "node", w: "way", r: "relation" };
   var APPLE = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent); // iPads report themselves as Macintosh
   var START = { y: 53.4239, x: -7.9407, name: "Athlone" }; // the sun panel's place until the visitor picks one
-  var SHORT = { "free": "Free", "free-limited": "Free, time-limited", "conditional": "Free at some times", "paid": "Paid",
+  var SHORT = { "free": "Free", "free-limited": "Free, time-limited", "check": "No charge, check who may park", "conditional": "Free at some times", "paid": "Paid",
     "customers": "Customers only", "permit": "Permit holders only", "park-ride": "Park & Ride", "accessible": "Accessible bay" };
-  var CHIP = { "free": "free", "free-limited": "free", "conditional": "warn", "accessible": "free" };
+  var CHIP = { "free": "free", "free-limited": "free", "check": "warn", "conditional": "warn", "accessible": "free" };
   var EVENT = { rise: "sunrise", set: "sunset" };
   // Icons: fixed markup written here, never data.
   var ICON = {
@@ -30,6 +31,7 @@
     return new Promise(function (ok, fail) { var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = fail; document.head.appendChild(s); });
   }
   function km(a, b, y, x) { var dy = a - y, dx = (b - x) * Math.cos(y * Math.PI / 180); return 111.32 * Math.sqrt(dy * dy + dx * dx); }
+  function month(d) { return new Date(d.slice(0, 7) + "-15T12:00:00Z").toLocaleDateString("en-IE", { month: "short", year: "numeric", timeZone: "Europe/Dublin" }); }
   function dist(k) { return k < 1 ? Math.round(k * 1000 / 50) * 50 + " m" : k.toFixed(1) + " km"; }
   var RANK = { city: 0, town: 1, suburb: 2, village: 3 };
   // Places that share a name ("Blackrock" in Dublin and in Cork) get the nearest other town as a hint: "Blackrock (near Cork)".
@@ -78,21 +80,21 @@
       '<div class="pk-sky" data-sky hidden></div>' +
       '<p class="pk-status" role="status" data-status>Loading the parking data…</p>' +
       '<div class="pk-mapcol" data-mapbox><div class="pk-map-ask">' + icon("map") +
-      '<p>The map loads only when you ask for it, to keep this page fast.</p>' +
+      '<p>The map comes from OpenStreetMap, which then sees your internet address and the area shown.</p>' +
       '<button class="btn" type="button" data-map disabled>' + icon("map") + 'Show the map</button></div></div>' +
       '<p class="pk-empty" data-empty><img src="/assets/free-parking/logo.svg" alt="" width="44" height="44">Your nearest free car parks will show here.</p>' +
-      '<ol class="pk-list" data-list></ol>' +
+      '<p class="pk-cover" data-cover hidden></p><div class="pk-list" data-list></div>' +
       '<details class="pk-more" data-more><summary>Other kinds of parking</summary><fieldset class="pk-cats"><legend class="sr-only">Kinds of parking to show</legend></fieldset></details>';
     var form = box.querySelector("form"), input = box.querySelector("#pk-place"), cats = box.querySelector(".pk-cats");
     var status = box.querySelector("[data-status]"), list = box.querySelector("[data-list]"), skyBox = box.querySelector("[data-sky]");
     var mapBox = box.querySelector("[data-mapbox]"), mapBtn = box.querySelector("[data-map]"), near = box.querySelector("[data-near]");
-    var more = box.querySelector("[data-more]"), empty = box.querySelector("[data-empty]");
+    var more = box.querySelector("[data-more]"), empty = box.querySelector("[data-empty]"), cover = box.querySelector("[data-cover]");
 
     Promise.all([box.dataset.osm, box.dataset.official].map(function (u) {
       return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
     })).then(function (r) {
       var osm = r[0], off = r[1];
-      labels = osm.categories; labels.accessible = "Accessible parking bay (Disabled Person's Parking Permit only)";
+      labels = osm.categories; labels.accessible = "Accessible parking bays (five council areas only; Disabled Person's Parking Permit)";
       places = label(osm.places); sets = off.datasets; built = osm.built ? new Date(osm.built).toLocaleDateString("en-IE", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Dublin" }) : "";
       spots = osm.spots.concat(off.spots);
       var dl = box.querySelector("datalist");
@@ -181,24 +183,48 @@
         .map(function (s) { return { s: s, k: km(s.y, s.x, here.y, here.x), f: az != null && !!s.v[3] && window.Sun.faces(az, s.v[3]) }; })
         .filter(function (r) { return r.k <= (m === "park" ? MAX_KM : SCENIC_KM); })
         .sort(function (a, b) { return (b.f - a.f) || (a.k - b.k); });
-      shown = rows.slice(0, SHOW);
+      // Two groups: what is recorded, then "check who may park". Each keeps room in the list however many the other has.
+      var sure = rows.filter(function (r) { return r.s.c !== "check"; }), check = rows.filter(function (r) { return r.s.c === "check"; });
+      check = check.slice(0, Math.max(10, SHOW - sure.length)); sure = sure.slice(0, SHOW - check.length);
+      shown = sure.concat(check);
       list.textContent = "";
-      shown.forEach(function (r, i) { list.appendChild(item(r, i + 1, m)); });
+      group(sure, 1, m, check.length && sure.every(function (r) { return ON[r.s.c]; }) ? "Free, public access recorded" : check.length ? "Kinds you chose" : "");
+      group(check, sure.length + 1, m, "No charge, but check who may park", "OpenStreetMap says there's no charge, but nobody recorded who may park. It may be for customers, staff or residents, and some private car parks clamp.");
+      coverage(m === "park" && on.accessible);
       if (m === "park") {
         status.textContent = shown.length
-          ? "The " + shown.length + " nearest to " + place() + ", closest first."
+          ? (check.length && sure.length ? sure.length + " with the rules recorded, then " + check.length + " to check, near " + place() + ". Closest first in each group."
+            : check.length ? "The " + check.length + " nearest to " + place() + ", closest first. Nobody recorded who may park in them, so check the signs."
+            : "The " + shown.length + " nearest to " + place() + ", closest first.")
           : "Nothing of the kinds you chose within " + MAX_KM + " km of " + place() + ". Choose more under \"Other kinds of parking\", or try a nearby town.";
       } else if (!shown.length) {
-        status.textContent = "No free car park within " + SCENIC_KM + " km of " + place() + " is next to a viewpoint or beach on OpenStreetMap yet. Try another place, or switch to Parking.";
+        status.textContent = "No car park without a charge within " + SCENIC_KM + " km of " + place() + " is next to a viewpoint or beach on OpenStreetMap yet. Try another place, or switch to Parking.";
       } else {
         var facing = shown.filter(function (r) { return r.f; }).length, ev = EVENT[m];
-        status.textContent = shown.length + " free car park" + (shown.length > 1 ? "s" : "") + " next to a viewpoint or beach, within " + SCENIC_KM + " km of " + place() + ". " +
-          (facing ? (facing > 1 ? "The " + facing + " whose views face" : "The one whose view faces") + " the " + ev + " (" + window.Sun.compass(sun[m].az) + ") come" + (facing > 1 ? "" : "s") + " first, then the nearest."
+        status.textContent = shown.length + " car park" + (shown.length > 1 ? "s" : "") + " with no charge next to a viewpoint or beach, within " + SCENIC_KM + " km of " + place() + ". " +
+          (facing ? (facing > 1 ? "The " + facing + " whose views face" : "The one whose view faces") + " the " + ev + " (" + window.Sun.compass(sun[m].az) + ") come" + (facing > 1 ? "" : "s") + " first in " + (check.length && sure.length ? "each group" : "the list") + ", then the nearest."
             : "None of their views is recorded as facing the " + ev + ", so check the view when you get there.");
       }
       if (map) draw();
     }
 
+    // One group of results under its own heading (none when the list has a single, ordinary group).
+    function group(rows, from, m, name, note) {
+      if (!rows.length) return;
+      if (name) list.appendChild(el("h2", "pk-group", name));
+      if (note) list.appendChild(el("p", "pk-group-note", note));
+      var ol = el("ol", "pk-items"); ol.start = from;
+      rows.forEach(function (r, i) { ol.appendChild(item(r, from + i, m)); });
+      list.appendChild(ol);
+    }
+    // Accessible bays: say what the council data covers, so a gap in the data never reads as "there are none".
+    function coverage(on) {
+      cover.hidden = !on;
+      if (!on) return;
+      var near = spots.some(function (s) { return s.c === "accessible" && km(s.y, s.x, here.y, here.x) <= BAYS_KM; });
+      cover.textContent = (near ? "" : "We have no accessible bay data near " + place() + ". That doesn't mean there are no bays. ") +
+        "The bays here cover only these council areas: " + sets.map(function (d) { return d.publisher.replace(/ (County |City )?Council$/, function (x) { return / City /.test(x) ? " City" : ""; }); }).join(", ") + ".";
+    }
     function chip(text, kind) { return el("span", "pk-chip pk-chip--" + kind, text); }
     function title(s) { return s.n || (s.c === "accessible" ? "Accessible bay" : "Car park without a name"); }
     // Driving directions to a car park, used in the list and in the map's pop-ups.
@@ -225,6 +251,8 @@
       main.appendChild(el("p", "pk-name", title(s)));
       var chips = el("p", "pk-chips");
       chips.appendChild(chip(SHORT[s.c], CHIP[s.c] || "plain"));
+      if (s.q) chips.appendChild(chip("May be for customers or staff", "plain"));
+      if (s.u) chips.appendChild(chip("Who may park isn't recorded", "plain"));
       if (s.m) chips.appendChild(chip("Longest stay " + s.m, "plain"));
       if (s.v) {
         chips.appendChild(chip((s.v[0] === "viewpoint" ? "Viewpoint" : "Beach") + " " + s.v[2] + " m away", "scenic"));
@@ -237,10 +265,11 @@
       main.appendChild(chips);
       var facts = [];
       if (s.v && s.v[1]) facts.push((s.v[0] === "viewpoint" ? "Viewpoint: " : "Beach: ") + s.v[1]);
-      if (s.h) facts.push("Hours: " + s.h);
+      if (s.c !== "accessible") facts.push(s.h ? "Hours: " + s.h : "Hours not recorded");
+      if (ON[s.c] && !s.m) facts.push("No time limit recorded");
       if (s.f) facts.push("Charges: " + s.f);
-      if (s.k) facts.push(s.k + " spaces");
-      if (s.w) facts.push("Accessible spaces: " + s.w);
+      if (s.k) facts.push(s.k + (s.k === "1" ? " space" : " spaces") + " in total");
+      if (s.w) facts.push(s.w === "yes" ? "Has accessible spaces, number not recorded" : "Accessible spaces: " + s.w);
       if (s.v && !s.v[3] && m !== "park") facts.push("Which way the view faces isn't recorded");
       if (facts.length) {
         var fp = el("p", "pk-facts");
@@ -254,9 +283,9 @@
       var src = el("p", "pk-source");
       if (s.c === "accessible") {
         var ds = sets[s.s] || {};
-        src.textContent = "Official: " + (ds.publisher || "council") + " open data" + (ds.modified ? ", updated " + ds.modified : "") + ".";
+        src.textContent = "Official: " + (ds.publisher || "council") + " open data, downloaded " + built + ". A bay in a private or paid car park follows that car park's rules too.";
       } else {
-        src.textContent = "Community data (OpenStreetMap)" + (s.d ? ", last checked " + s.d : "") + ". ";
+        src.textContent = "Community data (OpenStreetMap)" + (s.d ? ", last checked " + month(s.d) : ", no check date recorded") + (s.e ? ", last edited " + month(s.e) : "") + ". ";
         var fix = el("a", null, "See or fix it on OpenStreetMap");
         fix.href = "https://www.openstreetmap.org/" + OSM_TYPE[s.id[0]] + "/" + s.id.slice(1); fix.rel = "noopener";
         src.appendChild(fix);
@@ -285,7 +314,7 @@
       var p = here || START, pts = [[p.y, p.x]];
       L.circleMarker([p.y, p.x], { radius: 5, color: ink, weight: 2, fillOpacity: 0 }).bindTooltip(here ? (here.name === "you" ? "You" : here.name) : "Athlone").addTo(layer);
       shown.forEach(function (r, i) {
-        var s = r.s, free = !!ON[s.c] || s.c === "accessible";
+        var s = r.s, free = (ON[s.c] && s.c !== "check") || s.c === "accessible";
         var colour = r.f ? "#E8960C" : s.v && mode() !== "park" ? "#7A4422" : "#1452A6";
         var pop = el("div", "pk-pop");
         pop.appendChild(el("p", "pk-pop-name", (i + 1) + ". " + title(s)));
@@ -293,7 +322,7 @@
         if (s.v) pop.appendChild(el("p", "pk-pop-meta", (s.v[0] === "viewpoint" ? "Viewpoint" : "Beach") + (s.v[1] ? " (" + s.v[1] + ")" : "") + " " + s.v[2] + " m away"));
         pop.appendChild(directions(s));
         L.circleMarker([s.y, s.x], free ? { radius: 8, color: "#fff", weight: 2, fillColor: colour, fillOpacity: 1 }
-          : { radius: 6, color: ink, weight: 2, fillOpacity: 0 })
+          : { radius: s.c === "check" ? 8 : 6, color: r.f ? colour : ink, weight: 2, fillColor: "#fff", fillOpacity: s.c === "check" ? .9 : 0, dashArray: s.c === "check" ? "4 3" : null })
           .bindPopup(pop, { minWidth: 220, maxWidth: 280 }).addTo(layer);
         pts.push([s.y, s.x]);
       });

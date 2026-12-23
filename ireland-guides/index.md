@@ -37,7 +37,7 @@ groups:
       - url: /free-parking/
         fig: parking
         name: "Free Parking Ireland"
-        text: "Free car parks near any town, and next to viewpoints and beaches for the sunrise or sunset, with today's times. Also the accessible bays the Dublin councils and Galway City publish."
+        text: "Free car parks near any town, what is recorded about each one, and spots by viewpoints and beaches for the sunrise or sunset. Also the accessible bays the Dublin councils and Galway City publish."
       - url: /dublin-bikes/
         fig: bikes
         name: "Dublin Bikes statistics"
@@ -63,7 +63,7 @@ groups:
 {%- capture f_rent %}{{ N.rent_eur }}|average new rent a month, {{ N.label }}|{{ N.updated }}{% endcapture -%}
 {%- capture f_credit %}€{% include num.html n=C.max_single %}|most one person can claim for {{ C.year }}|{{ C.source_amount.checked }}{% endcapture -%}
 {%- capture f_wage %}{{ dub.rent | divided_by: W.hourly | round }} hours|a month pay the average new rent in Dublin, before tax|{{ wage_day }}{% endcapture -%}
-{%- capture f_parking %}{% include num.html n=P.counts.free %}|car parks marked free|{{ P.built }}{% endcapture -%}
+{%- capture f_parking %}{% assign sure = P.counts.free | plus: P.counts.free-limited %}{% include num.html n=sure %}|free car parks, public access recorded|{{ P.built }}{% endcapture -%}
 {%- capture f_bikes %}{% include num.html n=B.estimated_pickups_per_day %}|estimated pickups a day, {{ B.period.label }}|{{ B.period.last_day }}{% endcapture -%}
 <p class="label">Free guides</p>
 <h1>Ireland Guides</h1>
