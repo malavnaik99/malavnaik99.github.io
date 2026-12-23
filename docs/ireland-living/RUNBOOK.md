@@ -95,6 +95,11 @@ Facts only, no copied text. Required: `title`, `description`, `name`, `place`, `
 usual rules", never approval. 34 example households in the file's self-test must give the right answer before every deploy.
 Answers stay in the visitor's browser for 90 days.
 
+### Undoing a release
+Ask Claude: "Undo the Cost Rental release (name)". It reverts that release's commit on a branch, builds, runs the checks and asks
+before publishing. Rehearsed on 23 Dec 2026 with "a checker that assumes nothing": the site built and passed every check. Only
+`privacy.md` needed a choice by hand, because a later parking change touched the next line. Visitors' saved ticks survive.
+
 ### The six statuses
 | Status | When |
 |---|---|

@@ -157,7 +157,8 @@ function dayText(iso, now) {  // when a scheme was last checked: "today", "yeste
   return "on " + new Date(iso + "T12:00:00Z").toLocaleDateString("en-IE", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 }
 // The page's first sentence and the next: answer() in scripts/cost_rental.py writes the same for the page's code.
-// Each list holds { name, opens, closes, opensLabel, closesLabel }.
+// Each list holds { name, opens, closes, opensLabel, closesLabel } with short labels ("9 December at 14:00"), so the text takes
+// the same room before and after this script changes the date to "today".
 function answerText(open, soon, closed, now) {
   function first(list, key, sign) { return list.filter(function (x) { return x[key]; }).sort(function (a, b) { return sign * (a[key] - b[key]); })[0]; }
   var next = first(open, "closes", 1), opens = first(soon, "opens", 1), last = first(closed, "closes", -1);
@@ -606,7 +607,7 @@ if (typeof module !== "undefined" && process.argv.indexOf("--test") > -1) {
       (me.children ? ", " + me.children + (me.children === 1 ? " child" : " children") : "") + ", " + eur.format(me.net) + (me.estimated ? " estimated" : "") + " net a year.");
   }
   function answer(now) {
-    var facts = function (k) { return rows(k).map(function (el) { var d = el.dataset; return { name: d.name, opens: +d.opens, closes: +d.closes, opensLabel: d.opensLabel, closesLabel: d.closesLabel }; }); };
+    var facts = function (k) { return rows(k).map(function (el) { var d = el.dataset; return { name: d.name, opens: +d.opens, closes: +d.closes, opensLabel: d.opensShort, closesLabel: d.closesShort }; }); };
     var text = answerText(facts("open"), facts("soon"), facts("closed"), now), box = document.querySelector("[data-answer]"), read = document.querySelector("[data-read]");
     put(box.querySelector("strong"), text[0]); put(box.lastChild, " " + text[1]);
     if (read) {
