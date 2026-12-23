@@ -49,7 +49,8 @@
     // The next sunrise and the next sunset after `now` (today's, or tomorrow's once it has passed), plus today's
     // and whether the sun is up: {rise: {at, az, tomorrow}, set: {...}, today, up}.
     next: function (now, lat, lon) {
-      var today = Sun.day(now, lat, lon), tomorrow = Sun.day(new Date(now.getTime() + DAY), lat, lon);
+      // Tomorrow is the next date, not 24 hours on: the night before the spring clock change, that would skip a day.
+      var today = Sun.day(now, lat, lon), tomorrow = Sun.day(new Date(irishDay(now) + 1.5 * DAY), lat, lon);
       function pick(k) { var t = today[k] > now; return { at: (t ? today : tomorrow)[k], az: (t ? today : tomorrow)[k + "Az"], tomorrow: !t }; }
       return { rise: pick("rise"), set: pick("set"), today: today, up: now >= today.rise && now < today.set };
     },
@@ -99,6 +100,10 @@
     assert(!n.rise.tomorrow && !n.set.tomorrow && !n.up);
     n = Sun.next(new Date("2026-12-07T12:00:00Z"), 53.3498, -6.2603);
     assert(n.rise.tomorrow && !n.set.tomorrow && n.up);
+    // late on the nights the clocks change, "tomorrow" is still the very next day
+    [["2027-03-27T23:30:00Z", "2027-03-28"], ["2027-10-30T22:30:00Z", "2027-10-31"]].forEach(function (c) {
+      assert.strictEqual(Sun.next(new Date(c[0]), 53.3498, -6.2603).rise.at.toISOString().slice(0, 10), c[1]);
+    });
     // the Irish date, not the UTC date, in summer time: 00:30 Irish time on 1 July is still 30 June in UTC
     assert.strictEqual(Sun.day(new Date("2026-06-30T23:30:00Z"), 53.3498, -6.2603).rise.toISOString().slice(0, 10), "2026-07-01");
     assert.strictEqual(Sun.compass(225), "south-west"); assert.strictEqual(Sun.compass(359), "north"); assert.strictEqual(Sun.compass(-90), "west");

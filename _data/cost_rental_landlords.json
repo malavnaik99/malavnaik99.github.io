@@ -1,5 +1,5 @@
 {
- "_note": "What each Cost Rental landlord asks for, in our own words, from its own page (url) on the day checked. Read by the pages, scripts/cost_rental.py and assets/cost-rental.js. match: part of the landlord's name in a scheme file, lower case, letters only. pct: the most rent, as a % of net income (null: not stated); firm: a limit, not a guide. sizes: who each home size suits: 1 = one adult, C = a couple, 2/3/4 = that many adults, n2 = two adults who aren't a couple, C+1 = a couple and one adult; :1-2 = with 1 to 2 children (null: not stated). docs: replaces an item of _data/cost_rental_docs.yml with the same id, or adds one; skip: items it doesn't ask for. Keep ids: they are visitors' saved ticks. checked null: nobody has read the landlord's own page.",
+ "_note": "What each Cost Rental landlord asks for, in our own words, from its own page (url) on the day checked. Read by the pages, scripts/cost_rental.py and assets/cost-rental.js. match: part of the landlord's name in a scheme file, lower case, letters only. pct: the most rent, as a % of net income (null: not stated); firm: a limit, not a guide. sizes: who each home size suits: 1 = one adult, C = a couple, 2/3/4 = that many adults, n2 = two adults who aren't a couple, C+1 = a couple and one adult; :1-2 = with 1 to 2 children (null: not stated). docs: replaces an item of _data/cost_rental_docs.yml with the same id, or adds one; skip: items it doesn't ask for. Keep ids: they are visitors' saved ticks. how: where the facts come from, when it isn't the landlord's own page. checked null: nobody has checked this landlord.",
  "usual": {"name": "the Housing Agency", "url": "https://newstarterhomes.ie/cost-rental/faq/", "checked": "2026-12-23", "pct": 35, "sizes": {"1-bed": ["1", "C"], "2-bed": ["2", "C:1-", "1:1-"], "3-bed": ["3", "C:2-", "1:2-"], "4-bed": ["4", "C:3-", "1:3-"]}},
  "landlords": [
   {
@@ -155,18 +155,26 @@
    "id": "tuath",
    "match": "tuath",
    "name": "Tuath Housing",
-   "url": "https://tuathhousing.ie/cost-rental/",
-   "checked": null,
-   "source": "https://newstarterhomes.ie/rent/semp/",
-   "time": "Not checked yet: ask Tuath",
-   "when": "Tuath's website doesn't let our robot in, so nobody has checked its own list yet. The official listing says Tuath asks for a deposit up front and encourages you to upload all your papers when you apply.",
-   "apply": "Ask Tuath. The Housing Agency says one application per household for each development.",
+   "url": "https://tuathhousing.ie/cost-rental/cost-rental-faqs/",
+   "checked": "2026-12-23",
+   "how": "From Tuath's staff and website, read by a person because the website doesn't let our robot in",
+   "time": "When you apply",
+   "when": "You send every document with your application. Without them you can't go any further.",
+   "apply": "Tuath's answer didn't cover this, so ask. The Housing Agency says one application per household for each development.",
    "pct": null,
    "firm": false,
-   "rent": "Ask Tuath. The usual guide is 35% of your net household income.",
+   "rent": "Tuath's answer didn't cover this, so ask. The usual guide is 35% of your net household income.",
    "sizes": null,
-   "skip": [],
-   "docs": []
+   "skip": ["income-letter"],
+   "docs": [
+    {"id": "payslips", "text": "**Last three months' payslips**, and your **End of Year Statement** (P21). Files with a password aren't accepted"},
+    {"id": "photo-id", "text": "**ID for every household member**. For everyone over 18 it must show a photo and date of birth (passport, passport card, travel document, EU/EEA driving licence or Irish provisional permit, or EU national identity card)"},
+    {"id": "address", "text": "**Proof of address from the last 6 months** for everyone over 18 (if it's your first bill from that company, add a second proof), and **proof that you live in Ireland**, such as a tenancy agreement, an employer's letter or your Employment Detail Summary"},
+    {"id": "tuath-irp", "text": "If you're **not an EU national**: proof that you're allowed to live in Ireland, such as a valid IRP card. **Stamp 2 isn't accepted**, and stamp 3 only in some cases, such as joining a family member who has a work permit"},
+    {"id": "employer-ref", "text": "An **employer reference** from the last 6 weeks for each main applicant"},
+    {"id": "landlord-ref", "text": "A **landlord reference** from the last 6 weeks naming the two main tenants. Living with family? A character reference from a family friend or colleague"},
+    {"id": "bank", "text": "**Six months' bank statements** for everyone over 18"}
+   ]
   }
  ]
 }
