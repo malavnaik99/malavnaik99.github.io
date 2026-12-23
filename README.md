@@ -86,7 +86,7 @@ labs/           the Labs page: all three sandboxes, each with a shareable link
 blog/           tags and series hub pages
 assets/         stylesheet, site JavaScript, sandbox islands and their data
 images/         photos, project icons (icons/) and the share images (og-banner.png, og/)
-permits-2025/   the Employment Permits 2025 dashboard (Chart.js, pinned copy in assets/vendor/)
+employment-permits/  Irish employment permits since 2011 (data: scripts/permits_*.py, saved official files in data/permits/)
 docs/           README assets (not published)
 ```
 

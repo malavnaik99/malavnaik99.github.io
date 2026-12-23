@@ -45,6 +45,12 @@ groups:
       - url: /blog/dublin-bikes-before-it-ends/
         name: "Dublin Bikes before it ends"
         text: "What the data says about every station before the current scheme's contract ends in September 2027."
+  - name: "Working in Ireland"
+    guides:
+      - url: /employment-permits/
+        fig: permits
+        name: "Employment permits in Ireland"
+        text: "How many work permits are issued, by month, sector, county and nationality since 2011, and a search of every employer since 2020. Past permits, not job openings."
   - name: "Arriving in Ireland"
     guides:
       - url: /living-in-ireland/first-30-days/
@@ -65,6 +71,8 @@ groups:
 {%- capture f_wage %}{{ dub.rent | divided_by: W.hourly | round }} hours|a month pay the average new rent in Dublin, before tax|{{ wage_day }}{% endcapture -%}
 {%- capture f_parking %}{% include num.html n=P.counts.free %}|car parks marked free|{{ P.built }}{% endcapture -%}
 {%- capture f_bikes %}{% include num.html n=B.estimated_pickups_per_day %}|estimated pickups a day, {{ B.period.label }}|{{ B.period.last_day }}{% endcapture -%}
+{%- assign E = site.data.permits %}{% assign e_year = E.years | last %}{% assign e_month = E.to | append: "-01" | date: "%B %Y" -%}
+{%- capture f_permits %}{% include num.html n=e_year.issued %}|permits issued{% if e_year.to_month == 12 %} in {{ e_year.year }}{% else %} this year, to {{ e_month }}{% endif %}|{{ E.published }}{% endcapture -%}
 <p class="label">Free guides</p>
 <h1>Ireland Guides</h1>
 <p class="lead" style="max-width:44rem">Practical guides for anyone living in Ireland or planning a move here, built from official and open data. Each one shows where its numbers come from and when they were last updated.</p>
@@ -73,7 +81,7 @@ groups:
   <h2 id="ig-{{ forloop.index }}">{{ group.name }}</h2>
   <ul class="hm-list">
     {%- for g in group.guides %}{% assign live = site.html_pages | concat: site.posts | where: "url", g.url | first %}{% if g.needs_review %}{% include stamps-live.html %}{% unless stamps_live %}{% assign live = nil %}{% endunless %}{% endif %}{% if live %}
-    {%- case g.fig %}{% when "cost" %}{% assign f = f_cost %}{% when "rent" %}{% assign f = f_rent %}{% when "credit" %}{% assign f = f_credit %}{% when "wage" %}{% assign f = f_wage %}{% when "parking" %}{% assign f = f_parking %}{% when "bikes" %}{% assign f = f_bikes %}{% else %}{% assign f = "" %}{% endcase %}{% assign f = f | split: "|" %}
+    {%- case g.fig %}{% when "cost" %}{% assign f = f_cost %}{% when "rent" %}{% assign f = f_rent %}{% when "credit" %}{% assign f = f_credit %}{% when "wage" %}{% assign f = f_wage %}{% when "parking" %}{% assign f = f_parking %}{% when "bikes" %}{% assign f = f_bikes %}{% when "permits" %}{% assign f = f_permits %}{% else %}{% assign f = "" %}{% endcase %}{% assign f = f | split: "|" %}
     <li><div><h3><a href="{{ g.url | relative_url }}">{{ g.name }}</a></h3><p>{{ g.text }}</p>
       {%- if g.links %}<p class="wk-links">{% for l in g.links %}<a href="{{ l.url | relative_url }}">{{ l.label }}</a> {% endfor %}</p>{% endif %}</div>
       {%- if f.size == 3 %}<p class="hm-figure"><b{% if g.fig == "cost" %} data-closes="{% for x in K.lists.open %}{{ K.schemes[x].until_ms }} {% endfor %}"{% endif %}>{{ f[0] }}</b> <span>{{ f[1] }}</span><span class="ig-date">Updated <time datetime="{{ f[2] | date: "%Y-%m-%d" }}">{{ f[2] | date: "%-d %b %Y" }}</time></span></p>{% endif %}</li>
@@ -88,6 +96,7 @@ groups:
     <li><b>Rents</b> a weekly check for new official figures</li>
     <li><b>Free parking</b> a weekly refresh from OpenStreetMap</li>
     <li><b>Dublin Bikes</b> a reading every 15 minutes, and new statistics each month</li>
+    <li><b>Employment permits</b> a check for new official files four times a month</li>
     <li><b>Immigration stamps</b> a weekly check of the links, and a monthly check that the official wording hasn't changed</li>
   </ul>
   <p>These checks run by themselves. When one fails, it opens a public issue that says what broke. I'm Malav Naik, a Data &amp; GenAI Engineer in Dublin: see <a href="{{ '/work/' | relative_url }}">how I build these</a>, or <a href="{{ '/contact/' | relative_url }}">tell me about an error</a>.</p>

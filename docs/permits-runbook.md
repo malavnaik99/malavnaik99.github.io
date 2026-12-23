@@ -2,7 +2,7 @@
 
 The Department of Enterprise, Tourism and Employment publishes four workbooks a year on employment permits (employers,
 sector, nationality, county). It overwrites them every month and changes earlier months without a notice. This job keeps a
-copy of every edition. It never changes a page on the website.
+copy of every edition, and turns them into the figures on /employment-permits/.
 
 ## What runs, and when
 
@@ -17,17 +17,17 @@ copy of every edition. It never changes a page on the website.
 
 ## The tidy figures
 
-After a good save, `scripts/permits_data.py` rebuilds these files in `data/permits/` from the saved editions. No page uses them
-yet; the new page (Phase 3) will.
+After a good save, `scripts/permits_data.py` rebuilds these from the saved editions. The page /employment-permits/ shows them after the
+next deploy.
 
-- `summary.json`: every year since 2011 with its months, sectors since 2020, counties, nationalities, and the newest year
-  compared with each earlier one **over the same months only**.
-- `revisions.json`: which published months changed in a later edition. It stays empty until a second edition of a year is saved.
-- `totals.csv`, `sectors.csv`, `counties.csv`, `nationalities.csv`: the same figures as tables. Each row has the Department's own label,
-  the edition it came from and its publication date; `editions.json` has that edition's download date and fingerprint.
-- `labels.json`: every label that is tidied, and the note on every known fault. This is the only one of these files to edit by hand.
-- `employers.json`: every employer name since 2020, with yearly totals and the last month it appears. It names private people too, so
-  it is **not kept in the repository**; `python3 scripts/permits_data.py` makes it again in seconds.
+- `_data/permits.json`: everything the page shows. Every year since 2011 with its months, sectors since 2020, counties, nationalities,
+  the newest year against earlier ones **over the same months only**, and which published months changed in a later edition.
+- `data/permits/totals.csv`, `sectors.csv`, `counties.csv`, `nationalities.csv`: the page's downloads. Each row has the Department's own
+  label, the edition it came from and its publication date; `editions.json` has that edition's download date and fingerprint.
+- `data/permits/labels.json`: every label that is tidied, the note on every known fault, and the fingerprints of names removed on
+  request. This is the only one of these files to edit by hand.
+- `data/permits/employers.json`: the employer search. It names private people too, so it is **not kept in the repository**: every deploy
+  builds it again from the editions the page shows (`python3 scripts/permits_data.py --employers`).
 
 Employers are joined only when names differ in spaces or capitals. Names that differ in "Ltd", "UC" and the like stay separate and are
 listed as similar, because the same words can be two companies. A sector is never worked out from an employer's name.

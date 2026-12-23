@@ -61,9 +61,9 @@
         {%- comment -%} Toolkit and Journey stay on the home page (/#toolkit, /#journey still work); they are no longer menu items. {%- endcomment %}
         {% assign nav = "/work/|Work,/labs/|Labs,/writing/|Writing,/ireland-guides/|Ireland Guides,/about/|About" | split: "," %}
         {%- comment -%} Which menu item a page belongs to, by the first part of its address (/rent/..., /labs/rsa/...).
-          Projects with their own pages (India–EU guide, Permits) are Work; the Ireland tools are Ireland Guides. {%- endcomment %}
+          Projects with their own pages (India–EU guide) are Work; the Ireland tools are Ireland Guides. {%- endcomment %}
         {%- assign sect_key = page.url | split: "/" %}{% assign sect_key = "," | append: sect_key[1] | append: "," %}
-        {%- assign work_sects = ",india-eu-trade,permits-2025," %}{% assign guide_sects = ",rent,dublin-bikes,living-in-ireland,cost-rental,free-parking,rent-tax-credit,rent-vs-minimum-wage," %}
+        {%- assign work_sects = ",india-eu-trade," %}{% assign guide_sects = ",rent,dublin-bikes,living-in-ireland,cost-rental,free-parking,rent-tax-credit,rent-vs-minimum-wage,employment-permits," %}
         {% for item in nav %}{% assign p = item | split: "|" %}{% assign cur = false %}
           {% if page.url == p[0] %}{% assign cur = true %}{% elsif p[0] == "/work/" %}{% if page.collection == "projects" or work_sects contains sect_key %}{% assign cur = true %}{% endif %}{% elsif p[0] == "/writing/" and sect_key == ",blog," %}{% assign cur = true %}{% elsif p[0] == "/labs/" and sect_key == ",labs," %}{% assign cur = true %}{% elsif p[0] == "/ireland-guides/" and guide_sects contains sect_key %}{% assign cur = true %}{% endif %}
           <li><a href="{{ p[0] | relative_url }}"{% if cur %} aria-current="page"{% endif %}>{{ p[1] }}</a></li>

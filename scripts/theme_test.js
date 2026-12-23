@@ -9,7 +9,7 @@ const { chromium, devices } = require("playwright");
 
 const BASE = (process.argv[2] || "http://localhost:4000").replace(/\/$/, "");
 const PAGES = ["/", "/work/", "/labs/", "/writing/", "/ireland-guides/", "/about/", "/resume/", "/blog/azure-sql-migration-25-percent/", "/blog/dublin-bikes-data-pipeline/",
-  "/projects/india-eu-trade/", "/projects/dublin-bikes-pipeline/", "/projects/moderation-classifier/", "/projects/ask-the-dsa/", "/projects/skillbot/", "/projects/irish-rents/", "/projects/gmail-auto-reply/", "/projects/bounce-chef/", "/india-eu-trade/", "/cost-rental/", "/free-parking/", "/labs/rsa/", "/rent/", "/permits-2025/", "/now/", "/projects/blog-automation-bot/", "/rent-tax-credit/"];
+  "/projects/india-eu-trade/", "/projects/dublin-bikes-pipeline/", "/projects/moderation-classifier/", "/projects/ask-the-dsa/", "/projects/skillbot/", "/projects/irish-rents/", "/projects/gmail-auto-reply/", "/projects/bounce-chef/", "/india-eu-trade/", "/cost-rental/", "/free-parking/", "/labs/rsa/", "/rent/", "/employment-permits/", "/now/", "/projects/blog-automation-bot/", "/rent-tax-credit/"];
 const WIDTHS = [375, 768, 1280, 1680];
 const BG = { light: "rgb(241, 238, 231)", dark: "rgb(18, 20, 24)" };
 // Requests this test can't control (outside hosts blocked in some networks): not site errors.
@@ -68,7 +68,7 @@ const contrast = (a, b) => {
           check(c >= 4.5, `${where}: ${name} readable (contrast ${c.toFixed(1)}:1)`);
         }
         const section = { "/work/": "/work/", "/labs/": "/labs/", "/writing/": "/writing/", "/blog/azure-sql-migration-25-percent/": "/writing/",
-          "/ireland-guides/": "/ireland-guides/", "/rent/": "/ireland-guides/", "/about/": "/about/", "/projects/india-eu-trade/": "/work/", "/india-eu-trade/": "/work/", "/permits-2025/": "/work/",
+          "/ireland-guides/": "/ireland-guides/", "/rent/": "/ireland-guides/", "/about/": "/about/", "/projects/india-eu-trade/": "/work/", "/india-eu-trade/": "/work/", "/employment-permits/": "/ireland-guides/",
           "/labs/rsa/": "/labs/", "/rent-tax-credit/": "/ireland-guides/", "/resume/": "/resume/" }[path];
         // The focus outline colour links in the footer get (the --focus setting there), against the footer's background.
         const ring = await page.evaluate(() => { const a = document.querySelector(".site-footer ul a"), x = document.createElement("i");
