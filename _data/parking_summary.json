@@ -3,36 +3,48 @@
  "rules": 2,
  "osm_total": 35671,
  "counts": {
-  "free": 1566,
+  "free": 1560,
   "free-limited": 18,
-  "check": 895,
-  "conditional": 21,
-  "paid": 1014,
-  "customers": 3193,
-  "permit": 139,
+  "check": 893,
+  "conditional": 20,
+  "paid": 998,
+  "customers": 3173,
+  "permit": 137,
   "park-ride": 63
  },
  "left_out": {
   "no_charge_info": 23818,
   "private": 4930,
-  "coaches": 14
+  "coaches": 14,
+  "double_entries": 47
  },
  "check_by_name": 89,
  "accessible": 2251,
  "scenic": {
-  "free_near_view": 367,
+  "free_near_view": 459,
   "view_direction_recorded": 55,
   "viewpoints": 724,
-  "beaches": 1657
+  "beaches": 1662
+ },
+ "places": {
+  "beach": 448,
+  "city": 6,
+  "island": 223,
+  "sight": 738,
+  "station": 153,
+  "suburb": 180,
+  "town": 256,
+  "viewpoint": 204,
+  "village": 1182
  },
  "dublin": {
   "free": 316,
   "free-limited": 4,
   "check": 73,
   "conditional": 2,
-  "paid": 264,
-  "customers": 1106,
-  "permit": 91,
+  "paid": 262,
+  "customers": 1093,
+  "permit": 89,
   "park-ride": 26
  },
  "datasets": [
