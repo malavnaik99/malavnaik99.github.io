@@ -39,7 +39,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-        with: { ref: main }
+        with: { ref: claude/fervent-mayer-5mp33w }  # DRILL
 
       - name: Check the scripts themselves
         run: |
@@ -68,7 +68,7 @@ jobs:
           figures=$(git diff --cached --quiet -- _data/permits.json && echo same || echo new)
           git commit -m "Employment permits: saved the newest official workbooks ($figures figures)"
           git pull --rebase origin main   # another automatic update may have landed meanwhile
-          git push origin HEAD:main
+          echo "DRILL: nothing is pushed"; exit 1
           if [ "$figures" = "new" ]; then gh workflow run static.yml --ref main; echo "New figures: started the deploy." | tee -a "$GITHUB_STEP_SUMMARY"; fi
 
       - name: Close the failure issue after a good run
