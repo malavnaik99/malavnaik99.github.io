@@ -1,5 +1,5 @@
 {%- comment -%}
-  Lead Finder: who are you → sector → need, results ranked by assets/india-eu-trade.js from the source cards already in the
+  Partner Finder: who are you → sector → need, results ranked by assets/india-eu-trade.js from the source cards already in the
   page (the full lists below, lists.html) plus #tr-pool, which holds only the sources those lists leave out (on a role page,
   the other roles' sources), so no card is written into the page twice.
   Choices live in the address (?role=&sector=&need=), so results can be shared and the back button works.
@@ -15,7 +15,7 @@
     <p class="tr-phone-nav"><button type="button" class="tr-back" data-tr-back>← Back</button> <span data-tr-picked></span></p>
     <fieldset class="tr-step" data-step="role">
       <legend><span class="tr-step-n">1</span> Who are you?</legend>
-      <div class="tr-chips">{% for r in S.roles %}<button type="button" class="tr-chip" data-k="role" data-v="{{ r.id }}" data-dir="{{ r.direction }}" aria-pressed="false">{{ r.name }}<small>{{ r.short }}</small></button>{% endfor %}</div>
+      <div class="tr-chips">{% for r in S.roles %}<button type="button" class="tr-chip" data-k="role" data-v="{{ r.id }}" data-dir="{{ r.direction }}" data-needs="{{ r.needs | join: ' ' }}" aria-pressed="false">{{ r.name }}<small>{{ r.short }}</small></button>{% endfor %}</div>
     </fieldset>
     <fieldset class="tr-step" data-step="sector">
       <legend><span class="tr-step-n">2</span> Your sector?</legend>
@@ -29,7 +29,7 @@
   </div>
   <a class="tr-jump" href="#tr-results" hidden>Show my results <span aria-hidden="true">↓</span></a>
   <div class="tr-results no-js-hide" id="tr-results" aria-live="polite">
-    <h3 class="tr-results-msg">Pick who you are to see your best 3 to 5 places to start.</h3>
+    <h3 class="tr-results-msg">Pick who you are to see the best places to start.</h3>
     <ol class="tr-list"></ol>
     <div class="tr-tools" hidden>
       <button type="button" class="btn small" data-tr-share>Share these results</button>
@@ -38,5 +38,5 @@
     </div>
     <p class="tr-print-only small">From malavnaik.com/india-eu-trade/, Malav Naik<span data-tr-date></span>. Information only, not legal, customs or tax advice. The India–EU FTA is signed but not yet in force.</p>
   </div>
-  <template id="tr-pool">{% if include.role %}{% for s in S.sources %}{% unless s.roles contains include.role %}{% include trade/source.html s=s %}{% endunless %}{% endfor %}{% endif %}</template>
+  <template id="tr-pool">{% if include.role %}{% for s in S.sources %}{% assign here = false %}{% for b in s.for %}{% if b.roles contains include.role %}{% assign here = true %}{% endif %}{% endfor %}{% unless here %}{% include trade/source.html s=s %}{% endunless %}{% endfor %}{% endif %}</template>
 </div>

@@ -1,31 +1,31 @@
-// India–EU trade guide (/india-eu-trade/): the sector direction switch and the Lead Finder.
+// India–EU trade guide (/india-eu-trade/): the sector direction switch and the Partner Finder.
 // Everything it shows is already in the page: result cards are copied from the source lists and <template id="tr-pool">, built from
 // _data/india_eu_trade/sources.json. Choices live in the address (?role=&sector=&need=) so results can be shared,
 // bookmarked and reached with the back button. On phones, Share opens the phone's own share menu. No cookies, no storage, nothing sent anywhere.
-// The ranking (trRank, trPick) is tested for every one of the 336 picker choices in every deploy: node scripts/trade_finder_test.js
+// The ranking (trRank, trPick) is tested for every picker choice in every deploy: node scripts/trade_finder_test.js
 
-// Ranking, on plain data so it can be tested without a browser. items: [{roles:[], sectors:[], needs:[]}], in data order.
-// A wrong role never shows; a sector or need that doesn't match is left out unless relaxed (the "closest broader matches").
-var TR_MAX = 5, TR_MIN = 3;
-function trRank(items, st, relaxSector, relaxNeed) {
+// Ranking, on plain data so it can be tested without a browser. items: [{sectors:[], for:[{roles:[], needs:[]}]}], in data order.
+// A place is never shown to the wrong kind of visitor, or for a sector it isn't made for (places for "all" sectors always may be).
+var TR_MAX = 5, TR_FEW = 3;
+function trFor(item, role) { return item.for.filter(function (b) { return b.roles.indexOf(role) >= 0; })[0]; }
+function trRank(items, st) {
   var out = [];
   items.forEach(function (it, i) {
-    if (it.roles.indexOf(st.role) < 0) return;
-    var sc = !st.sector ? 1 : it.sectors.indexOf(st.sector) >= 0 ? 3 : it.sectors.indexOf("all") >= 0 ? 1 : relaxSector ? 0 : -1;
-    var nc = !st.need ? 1 : it.needs.indexOf(st.need) >= 0 ? 4 : relaxNeed ? 0 : -1;
-    if (sc < 0 || nc < 0) return;
-    var score = sc + nc - (!st.need && it.needs.length === 1 && it.needs[0] === "fair" ? 1 : 0); // fairs only lead when asked for, or when they are the only sources made for that sector
+    var b = trFor(it, st.role);
+    if (!b || (st.need && b.needs.indexOf(st.need) < 0)) return;
+    var own = st.sector && it.sectors.indexOf(st.sector) >= 0;
+    if (st.sector && !own && it.sectors.indexOf("all") < 0) return;
+    // Made for the chosen sector first; with no sector chosen, places for every sector come before one sector's own.
+    var score = (own ? 4 : it.sectors.indexOf("all") >= 0 ? 2 : 0) - (!st.need && b.needs.length === 1 && b.needs[0] === "fair" ? 1 : 0); // with "Anything", fairs come after the places that are open all year
     out.push({ score: score, i: i });
   });
   out.sort(function (a, b) { return b.score - a.score || a.i - b.i; });
   return out.slice(0, TR_MAX).map(function (x) { return x.i; });
 }
-// The 3 to 5 results to show: exact matches first; if there are fewer than 3, topped up with the closest broader ones.
+// What to show: every place that fits, even if that's only one. If none does, a few general places for this visitor, and the page says so.
 function trPick(items, st) {
   var picked = trRank(items, st), exact = picked.length;
-  [trRank(items, st, true, false), trRank(items, st, true, true)].forEach(function (more) {
-    more.forEach(function (i) { if (picked.length < TR_MIN && picked.indexOf(i) < 0) picked.push(i); });
-  });
+  if (!exact) picked = trRank(items, { role: st.role, sector: st.sector, need: "" }).slice(0, TR_FEW);
   return { picked: picked, exact: exact };
 }
 
@@ -39,7 +39,7 @@ if (typeof document !== "undefined") (function () {
     if (!sectors || !$('[data-panel="' + dir + '"]', sectors)) return; // role pages show one direction only
     $$("[data-dir]", sectors).forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.dir === dir)); });
     $$("[data-panel]", sectors).forEach(function (p) { p.hidden = p.dataset.panel !== dir; });
-    if (fsec) filterSec(fsec); // keep the chosen sector when the direction changes (the switch, or a Lead Finder visitor type)
+    if (fsec) filterSec(fsec); // keep the chosen sector when the direction changes (the switch, or a Partner Finder visitor type)
   }
   // One sector at a time: its card(s) plus the "All" card stay; with no card of its own, a note says the "All" card covers it.
   var fsec = "";
@@ -60,7 +60,7 @@ if (typeof document !== "undefined") (function () {
     $$("[data-fsec]", sectors).forEach(function (b) { b.addEventListener("click", function () { filterSec(b.dataset.fsec); }); });
   }
 
-  // ---------- Lead Finder ----------
+  // ---------- Partner Finder ----------
   var finder = $("[data-tr-finder]");
   if (!finder) return;
   // Every source once, in sources.json order: the cards in the full lists, plus the ones only in #tr-pool.
@@ -77,6 +77,8 @@ if (typeof document !== "undefined") (function () {
   var touched = {}; // steps the visitor has answered (sector and need start on "Any", which counts once tapped or shared)
 
   function valid(k, v) { return !v || !!chip(k, v); }
+  // Each kind of visitor has its own list of needs: a buyer isn't asked whether they want buyers.
+  function fits(role, need) { var c = role && chip("role", role); return !need || !c || c.dataset.needs.split(" ").indexOf(need) >= 0; }
   function chip(k, v) { return chips.filter(function (c) { return c.dataset.k === k && c.dataset.v === v; })[0]; }
   function chipText(k, v) { var c = chip(k, v), sm = c && $("small", c); return c ? c.textContent.replace(sm ? sm.textContent : "", "").trim() : ""; }
 
@@ -84,7 +86,8 @@ if (typeof document !== "undefined") (function () {
     var q = new URLSearchParams(location.search), st = {};
     ["role", "sector", "need"].forEach(function (k) { var v = q.get(k) || ""; st[k] = valid(k, v) ? v : ""; });
     if (!st.role && finder.dataset.role) st.role = finder.dataset.role;
-    ["role", "sector", "need"].forEach(function (k) { if (q.get(k) || (k === "role" && st.role)) touched[k] = true; });
+    if (!fits(st.role, st.need)) st.need = ""; // an older shared link can ask for something this visitor is no longer offered
+    ["role", "sector", "need"].forEach(function (k) { if (st[k]) touched[k] = true; });
     return st;
   }
   function toUrl(st) {
@@ -94,7 +97,7 @@ if (typeof document !== "undefined") (function () {
     return location.pathname + (s ? "?" + s : "") + "#finder";
   }
 
-  var items = pool.map(function (c) { return { roles: c.dataset.roles.split(" "), sectors: c.dataset.sectors.split(" "), needs: c.dataset.needs.split(" ") }; });
+  var items = pool.map(function (c) { return { sectors: c.dataset.sectors.split(" "), for: $$("[data-for]", c).map(function (b) { return { roles: b.dataset.for.split(" "), needs: b.dataset.needs.split(" ") }; }) }; });
 
   function progress() {
     var keys = ["role", "sector", "need"], done = keys.filter(function (k) { return touched[k]; }).length;
@@ -103,27 +106,36 @@ if (typeof document !== "undefined") (function () {
     $(".tr-progress-t", finder).textContent = done === 3 ? "All 3 steps done: your results are below" : "Step " + (keys.filter(function (k) { return !touched[k]; }).map(function (k) { return keys.indexOf(k) + 1; })[0]) + " of 3";
   }
   function render(st) {
-    chips.forEach(function (c) { c.setAttribute("aria-pressed", String(c.dataset.v === st[c.dataset.k])); });
+    chips.forEach(function (c) {
+      c.setAttribute("aria-pressed", String(c.dataset.v === st[c.dataset.k]));
+      if (c.dataset.k === "need") c.hidden = !fits(st.role, c.dataset.v);
+    });
     progress();
     list.textContent = "";
     if (!st.role) {
-      msg.textContent = "Pick who you are to see your best 3 to 5 places to start.";
+      msg.textContent = "Pick who you are to see the best places to start.";
       tools.hidden = true;
       return;
     }
-    // Exact matches first; if there are fewer than 3, top up with the closest broader matches, marked as such.
-    var res = trPick(items, st), exact = res.exact, picked = res.picked.map(function (i) { return pool[i]; });
+    var res = trPick(items, st), exact = res.exact, picked = res.picked;
     var what = [chipText("role", st.role), st.sector ? chipText("sector", st.sector) : "", st.need ? chipText("need", st.need) : ""].filter(Boolean).join(" · ");
-    msg.textContent = exact ? "Your best " + exact + " " + (exact === 1 ? "match" : "matches") + " (" + what + ")" + (picked.length > exact ? ", plus the closest broader ones:" : ":")
-                            : "Nothing matches " + what + " exactly, so here are the closest broader matches:";
-    picked.forEach(function (card, i) {
-      var c = card.cloneNode(true);
-      if (i >= exact) c.classList.add("tr-broader");
-      else if (i === 0) c.classList.add("tr-best");
+    var ours = picked.some(function (n) { return items[n].sectors.indexOf(st.sector) >= 0; });
+    msg.textContent = exact ? (exact === 1 ? "One good place we know for this (" : exact + " places to start (") + what + ")" + (st.sector && !ours ? ". We don't know one made just for this sector:" : ":")
+      : "We don't know a good place for this yet (" + what + "). These general ones can point you further:";
+    picked.forEach(function (n, i) {
+      var c = pool[n].cloneNode(true), own = st.sector && items[n].sectors.indexOf(st.sector) >= 0;
+      $$("[data-for]", c).forEach(function (b) { b.hidden = b.dataset.for.split(" ").indexOf(st.role) < 0; });
+      var why = document.createElement("p");
+      why.className = "tr-why small";
+      why.textContent = "Shown because: " + (own ? "made for " + chipText("sector", st.sector) : items[n].sectors[0] === "all" ? "not tied to one sector" : "made for " + chipText("sector", items[n].sectors[0]))
+        + (st.need ? (exact ? " · helps with " : " · but not made for ") + chipText("need", st.need).toLowerCase() : "");
+      c.insertBefore(why, $(".tr-src-head", c).nextSibling);
+      if (!exact) c.classList.add("tr-broader");
+      else if (i === 0 && exact > 1 && (own || !st.sector)) c.classList.add("tr-best");
       list.appendChild(c);
     });
     tools.hidden = false;
-    jump.firstChild.textContent = "Show my " + picked.length + " results ";
+    jump.firstChild.textContent = picked.length === 1 ? "Show my result " : "Show my " + picked.length + " results ";
     var url = location.origin + toUrl(st).replace(/#finder$/, "");
     $("[data-tr-li]", finder).href = "https://www.linkedin.com/sharing/share-offsite/?url=" + encodeURIComponent(url);
     var role = chip("role", st.role);
@@ -160,6 +172,7 @@ if (typeof document !== "undefined") (function () {
     c.addEventListener("click", function () {
       var next = { role: state.role, sector: state.sector, need: state.need };
       next[c.dataset.k] = c.dataset.v;
+      if (!fits(next.role, next.need)) { next.need = ""; touched.need = false; }
       if (next.role === state.role && next.sector === state.sector && next.need === state.need) { if (phone() && KEYS[cur] === c.dataset.k) advance(); return; }
       state = next;
       touched[c.dataset.k] = true;
@@ -174,7 +187,7 @@ if (typeof document !== "undefined") (function () {
     });
   });
   window.addEventListener("popstate", function () { state = fromUrl(); render(state); showJump(); step(state.role ? 3 : 0); });
-  // "Find leads for …" on a sector card: keep the visitor's other choices, set the sector, go to the results.
+  // "Find partners for …" on a sector card: keep the visitor's other choices, set the sector, go to the results.
   $$("[data-tr-lead]").forEach(function (a) {
     a.addEventListener("click", function (e) {
       if (!chip("sector", a.dataset.trLead)) return;

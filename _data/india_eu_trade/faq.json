@@ -21,7 +21,7 @@
   },
   {
     "q": "Do I need to do anything now?",
-    "a": "Nothing is required yet. It's a good time to check your product's duty in [Access2Markets](https://trade.ec.europa.eu/access-to-markets/en/my-trade-assistant) and its origin rule in the [agreement text](https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/text-agreements_en), and to start finding partners with the Lead Finder on this page, so you're ready when the cuts start.",
+    "a": "Nothing is required yet. It's a good time to check your product's duty in [Access2Markets](https://trade.ec.europa.eu/access-to-markets/en/my-trade-assistant) and its origin rule in the [agreement text](https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/text-agreements_en), and to start finding partners with the Partner Finder on this page, so you're ready when the cuts start.",
     "roles": [
       "in-exporter",
       "eu-exporter"
@@ -69,7 +69,7 @@
   },
   {
     "q": "How do I find buyers or suppliers?",
-    "a": "Use the Lead Finder on this page: pick who you are, your sector and what you need, and it lists the best official and well-known sources, with steps. It only links to them; it doesn't collect or sell any contact lists.",
+    "a": "Use the Partner Finder on this page: pick who you are, your sector and what you need, and it lists the best official and well-known sources, with steps. It only links to them; it doesn't collect or sell any contact lists.",
     "roles": []
   },
   {

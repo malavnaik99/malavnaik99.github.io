@@ -1,6 +1,6 @@
 // Browser test of the India–EU guide (/india-eu-trade/) and its case study, run by hand before publishing a change to them.
 // The ranking itself is tested in every deploy (node scripts/trade_finder_test.js); this checks the real page in a browser:
-//   1. all 336 picker choices (4 visitor types × 12 sector choices × 7 needs) show exactly the cards the ranking picks,
+//   1. every picker choice (each visitor type × 12 sector choices × the needs that visitor is offered) shows exactly the cards the ranking picks,
 //      from a shared link (?role=&sector=&need=), with no page errors
 //   2. tapping the chips changes the address, the Back button restores the previous results, role pages keep
 //      their duty cards, the sector cards' "Find leads" links keep the choices, and the keyboard works
@@ -29,20 +29,31 @@ const fail = (m) => { failures++; console.log("FAIL: " + m); };
   page.on("pageerror", (e) => errors.push(e.message));
 
   // 1. Every picker choice, opened as a shared link.
-  const sectors = [""].concat(SEC.sectors.map((s) => s.id)), needs = [""].concat(S.needs.map((n) => n.id));
+  const sectors = [""].concat(SEC.sectors.map((s) => s.id));
   let n = 0;
   await page.goto(base + "/india-eu-trade/");
-  for (const r of S.roles) for (const sec of sectors) for (const need of needs) {
+  for (const r of S.roles) for (const sec of sectors) for (const need of [""].concat(r.needs)) {
     const q = new URLSearchParams({ role: r.id }); if (sec) q.set("sector", sec); if (need) q.set("need", need);
     await page.goto(base + "/india-eu-trade/?" + q + "#finder");
     const shown = await page.$$eval("#tr-results .tr-list > .tr-src", (els) => els.map((e) => e.dataset.id));
     const want = trPick(S.sources, { role: r.id, sector: sec, need: need }).picked.map((i) => S.sources[i].id);
     if (shown.join() !== want.join()) fail(`${q}: page shows [${shown}], ranking says [${want}]`);
     const pressed = await page.$$eval(".tr-chip[aria-pressed=true]", (els) => els.map((e) => e.dataset.k + "=" + e.dataset.v));
+    const bad = await page.$$eval("#tr-results .tr-list > .tr-src", (els, role) => els.filter((e) => {
+      const on = [...e.querySelectorAll("[data-for]")].filter((b) => !b.hidden && b.offsetHeight > 0);
+      return on.length !== 1 || !on[0].dataset.for.split(" ").includes(role) || !/^Shown because: \S/.test(e.querySelector(".tr-why").textContent);
+    }).map((e) => e.dataset.id), r.id);
+    if (bad.length) fail(`${q}: ${bad} should show one set of steps, for this visitor, and why it's there`);
+    const offered = await page.$$eval('.tr-chip[data-k=need]:not([hidden])', (els) => els.filter((e) => e.offsetHeight > 0).map((e) => e.dataset.v).join());
+    if (offered !== ["", ...S.needs.map((x) => x.id).filter((x) => r.needs.includes(x))].join()) fail(`${q}: offers the needs ${offered}`);
     if (pressed.join() !== [`role=${r.id}`, `sector=${sec}`, `need=${need}`].join()) fail(`${q}: chips pressed ${pressed}`);
     n++;
   }
   console.log(`1. ${n} picker choices checked in the browser.`);
+
+  // An older shared link asking for something this visitor isn't offered any more falls back to "Anything".
+  await page.goto(base + "/india-eu-trade/?role=eu-buyer&sector=textiles&need=buyer#finder");
+  if ((await page.getAttribute('.tr-chip[data-k=need][data-v=""]', "aria-pressed")) !== "true") fail("an old link with a need this visitor isn't offered should fall back to Anything");
 
   // 2. Chips change the address; Back restores the previous results.
   await page.goto(base + "/india-eu-trade/#finder");
@@ -54,6 +65,10 @@ const fail = (m) => { failures++; console.log("FAIL: " + m); };
   await page.goBack();
   const back = await page.$$eval("#tr-results .tr-src", (els) => els.map((e) => e.dataset.id).join());
   if (back !== first) fail("Back did not restore the previous results");
+  // Changing who you are drops a need the new visitor isn't offered.
+  await page.goto(base + "/india-eu-trade/?role=in-exporter&need=agent#finder");
+  await page.click('.tr-chip[data-k=role][data-v=in-importer]');
+  if (page.url().includes("need=") || (await page.isVisible('.tr-chip[data-k=need][data-v=agent]'))) fail("an importer is still offered sales agents: " + page.url());
   // On a role page (one duty direction only), picking another visitor type must not hide its duty cards.
   await page.goto(base + "/india-eu-trade/find-buyers-in-europe/#finder");
   await page.click('.tr-chip[data-k=role][data-v=eu-exporter]');
@@ -69,7 +84,7 @@ const fail = (m) => { failures++; console.log("FAIL: " + m); };
       if (shown.join() !== want.join()) fail(`${rp}?${q}: page shows [${shown}], ranking says [${want}]`);
     }
   }
-  // "Find leads for …" on a sector card keeps the visitor type and sets the sector.
+  // "Find partners for …" on a sector card keeps the visitor type and sets the sector.
   await page.goto(base + "/india-eu-trade/?role=in-exporter#sectors");
   await page.click('[data-tr-lead="textiles"]');
   if (!page.url().includes("role=in-exporter") || !page.url().includes("sector=textiles")) fail("sector card link lost the choices: " + page.url());

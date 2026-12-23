@@ -1,10 +1,10 @@
 {%- comment -%}
   The India–EU trade guide: the main page (/india-eu-trade/) and the four role pages all use this.
   Text that differs per page (h1, lede, intro) comes from the page's front matter; every fact comes from _data/india_eu_trade/.
-  page.trade_role (or include.role): the visitor type a role page is for. It preselects the Lead Finder, shows only that
+  page.trade_role (or include.role): the visitor type a role page is for. It preselects the Partner Finder, shows only that
   direction of duties, the role's "Get ready" checklist and its own FAQ questions (faq.html), so each role page is its own page.
   Order (Dec 2026 redesign, docs/redesign/DESIGN-BRIEF.md): navy hero with the corridor map and the agreement status →
-  the key figures → (main page) the four journeys / (role page) get ready → Lead Finder → duties by sector (chart and
+  the key figures → (main page) the four journeys / (role page) get ready → Partner Finder → duties by sector (chart and
   overview on the main page, then the sector cards) → how to claim the lower duty and what stays at 0% (claim.html) → resources by kind → how it's checked → questions → next steps.
   Section ids (#journeys #finder #understand #timeline #sectors #claim #resources #trust #faq) are linked from other pages: keep them.
 {%- endcomment -%}
@@ -15,7 +15,7 @@
     <p class="tr-eyebrow">{% if role %}<a href="{{ '/india-eu-trade/' | relative_url }}">India–EU Trade Deal</a> <span aria-hidden="true">/</span> {{ role.name }}{% else %}India <span aria-hidden="true">×</span><span class="sr-only">and</span> European Union <span aria-hidden="true">·</span> Free trade agreement guide{% endif %}</p>
     <h1 id="tr-h1">{{ page.h1 }}</h1>
     <p class="tr-lede">{{ page.lede }}</p>
-    <p class="tr-cta">{% if role %}<a class="btn btn-accent" href="#finder">Find partners</a> <a class="btn" href="#sectors">See what changes</a>{% else %}<a class="btn btn-accent" href="#finder">Open the Lead Finder</a> <a class="btn" href="#sectors">What changes for my sector</a>{% endif %}</p>
+    <p class="tr-cta">{% if role %}<a class="btn btn-accent" href="#finder">Find partners</a> <a class="btn" href="#sectors">See what changes</a>{% else %}<a class="btn btn-accent" href="#finder">Open the Partner Finder</a> <a class="btn" href="#sectors">What changes for my sector</a>{% endif %}</p>
   </div>
   <figure class="tr-hero-fig">
     {% include art.html name="corridor" w=960 h=560 m=true lazy=false one=true alt="Map from Europe to India: the 27 EU countries shaded blue, India shaded amber, joined by a dotted line from Brussels, where the deal was signed, to New Delhi." %}
@@ -23,7 +23,7 @@
   {% include trade/statusbar.html %}
 </section>
 
-<nav class="tr-onpage noprint" aria-label="On this page">{% unless role %}<a href="#journeys">Your direction</a>{% endunless %}<a href="#understand">In numbers</a><a href="#sectors">Duties by sector</a><a href="#claim">Claim it</a><a href="#resources">Resources</a><a href="#trust">Sources &amp; method</a><a href="#faq">Questions</a><a class="tr-onpage-lf" href="#finder">Lead Finder</a></nav>
+<nav class="tr-onpage noprint" aria-label="On this page">{% unless role %}<a href="#journeys">Your direction</a>{% endunless %}<a href="#understand">In numbers</a><a href="#sectors">Duties by sector</a><a href="#claim">Claim it</a><a href="#resources">Resources</a><a href="#trust">Sources &amp; method</a><a href="#faq">Questions</a><a class="tr-onpage-lf" href="#finder">Partner Finder</a></nav>
 
 <section class="tr-part tr-numbers" id="understand" aria-labelledby="understand-h">
   <h2 id="understand-h" class="sr-only">The deal in numbers</h2>
@@ -46,9 +46,9 @@
 {% endif %}
 
 <section class="tr-part" id="finder" aria-labelledby="finder-h">
-  <p class="tr-kicker">{% if role %}01{% else %}02{% endif %} · Lead Finder · no sign-up</p>
-  <h2 id="finder-h">Three choices. Your best places to start.</h2>
-  <p class="tr-part-lede">Who you are, your sector, what you need: you get the best official and well-known places to start, each with steps. No sign-up.</p>
+  <p class="tr-kicker">{% if role %}01{% else %}02{% endif %} · Partner Finder · no sign-up</p>
+  <h2 id="finder-h">Three choices. Places that fit you.</h2>
+  <p class="tr-part-lede">Who you are, your sector, what you need: you get the places that fit, who runs them, what they cost and how to use them. If we know only one good place, you see one.</p>
   {% include trade/finder.html role=rid %}
 </section>
 
@@ -81,7 +81,7 @@
 <section class="tr-next" aria-labelledby="tr-next-h">
   <h2 id="tr-next-h">Ready to look for partners?</h2>
   <p>The deal {% if applies.state == "done" %}now applies{% else %}isn't in force yet ({{ applies.expected }}){% endif %}, but buyers and suppliers are already looking. Start with the places that fit you.</p>
-  <p class="tr-cta"><a class="btn btn-accent" href="#finder">Open the Lead Finder</a> {% if role %}<a class="btn" href="{{ '/india-eu-trade/' | relative_url }}">The full guide</a>{% else %}<a class="btn" href="#sectors">Check duties for my sector</a>{% endif %}</p>
+  <p class="tr-cta"><a class="btn btn-accent" href="#finder">Open the Partner Finder</a> {% if role %}<a class="btn" href="{{ '/india-eu-trade/' | relative_url }}">The full guide</a>{% else %}<a class="btn" href="#sectors">Check duties for my sector</a>{% endif %}</p>
 </section>
 
 {% include trade/foot.html %}

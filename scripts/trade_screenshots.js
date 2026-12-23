@@ -1,6 +1,6 @@
 // Re-takes the screenshots of the India–EU guide shown on its case study (/projects/india-eu-trade/), light theme:
 //   phone (360 px wide, 424×749 WebP; also the "Screens" tab on /work/): images/projects/india-eu-trade/india-eu-trade-{1,2,3}.webp
-//     1. the top of the guide   2. the EU → India machinery card   3. the Lead Finder's results
+//     1. the top of the guide   2. the EU → India machinery card   3. the Partner Finder's results
 //   desktop (1440×900 window, 1200×750 WebP, plus a 600×375 copy named …-600.webp): images/projects/india-eu-trade/desktop-{guide,journeys,sectors,finder}.webp
 // Run it after a change that alters what these show, then check their alt text and captions in _projects/india-eu-trade.md
 // (screenshots: and case_shots:).

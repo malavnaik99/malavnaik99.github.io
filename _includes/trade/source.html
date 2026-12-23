@@ -1,14 +1,22 @@
-{%- comment -%} One Lead Finder result card for a source in _data/india_eu_trade/sources.json. {% include trade/source.html s=source %} {%- endcomment -%}
-{%- assign s = include.s -%}{%- assign src_n = 0 -%}
-{%- comment -%} data-n: the source's place in sources.json; the Lead Finder breaks ties in that order. {%- endcomment -%}
-{%- for x in site.data.india_eu_trade.sources.sources %}{% if x.id == s.id %}{% assign src_n = forloop.index0 %}{% break %}{% endif %}{% endfor -%}
-<li class="tr-src card" data-id="{{ s.id }}" data-n="{{ src_n }}" data-roles="{{ s.roles | join: ' ' }}" data-sectors="{{ s.sectors | join: ' ' }}" data-needs="{{ s.needs | join: ' ' }}">
+{%- comment -%} One place in the Partner Finder, from _data/india_eu_trade/sources.json. {% include trade/source.html s=source role=role_id %}
+Every kind of visitor has their own steps ("for"). All are in the page; with include.role (a role page) only that visitor's show,
+and the Partner Finder shows the ones for whoever was picked. {%- endcomment -%}
+{%- assign s = include.s -%}{%- assign SD = site.data.india_eu_trade.sources -%}{%- assign src_n = 0 -%}
+{%- comment -%} data-n: the source's place in sources.json; the Partner Finder breaks ties in that order. {%- endcomment -%}
+{%- for x in SD.sources %}{% if x.id == s.id %}{% assign src_n = forloop.index0 %}{% break %}{% endif %}{% endfor -%}
+{%- assign ty = SD.types | where: "id", s.type | first -%}
+<li class="tr-src card" data-id="{{ s.id }}" data-n="{{ src_n }}" data-sectors="{{ s.sectors | join: ' ' }}">
   <div class="tr-src-head">
     <h4><a href="{{ s.url }}" rel="noopener">{{ s.name }}</a></h4>
-    <span class="tr-cost tr-cost-{{ s.cost }}">{% case s.cost %}{% when "free" %}Free{% when "browse" %}Free to browse{% when "membership" %}Membership body{% when "paid" %}Paid{% else %}Check cost on site{% endcase %}</span>
+    <span class="tr-tags"><span class="tr-cost">{{ ty.name }}</span> <span class="tr-cost tr-cost-{{ s.cost }}">{% case s.cost %}{% when "free" %}Free{% when "browse" %}Free to browse{% when "membership" %}Membership body{% when "paid" %}Paid entry{% else %}Check cost on site{% endcase %}</span></span>
   </div>
   <p>{{ s.what }}{% if s.starts %}{% assign ends = s.ends | date: "%Y%m%d" | plus: 0 %}{% assign now = site.time | date: "%Y%m%d" | plus: 0 %}{% assign m1 = s.starts | date: "%b" %}{% assign m2 = s.ends | date: "%b" %}{% if ends >= now %} <b class="tr-when">Next: {{ s.starts | date: "%-d" }}{% if m1 == m2 %}–{% else %} {{ m1 }} – {% endif %}{{ s.ends | date: "%-d %b %Y" }}</b>{% endif %}{% endif %}</p>
-  <p class="tr-for small">For: {% for rid in s.roles %}{% assign rr = site.data.india_eu_trade.sources.roles | where: "id", rid | first %}{{ rr.name }}{% unless forloop.last %}, {% endunless %}{% endfor %}</p>
-  <ol class="tr-howto">{% for step in s.steps %}<li>{{ step }}</li>{% endfor %}</ol>
+  <p class="tr-access small"><b>Access:</b> {{ s.access }}</p>
+  {%- for b in s.for %}
+  <div data-for="{{ b.roles | join: ' ' }}" data-needs="{{ b.needs | join: ' ' }}"{% if include.role %}{% unless b.roles contains include.role %} hidden{% endunless %}{% endif %}>
+    <p class="tr-for small">For: {% for rid in b.roles %}{% assign rr = SD.roles | where: "id", rid | first %}{{ rr.name }}{% unless forloop.last %}, {% endunless %}{% endfor %}</p>
+    <ol class="tr-howto">{% for step in b.steps %}<li>{{ step }}</li>{% endfor %}</ol>
+  </div>
+  {%- endfor %}
   <p class="tr-src-foot small"><a class="btn small" href="{{ s.url }}" rel="noopener">Open <span aria-hidden="true">↗</span><span class="sr-only">{{ s.name }}</span></a> <span class="tr-url">{{ s.url | remove_first: "https://" | remove_first: "www." }}</span> <span>{% include trade/fresh.html d=s.verified_on k="sources" %}</span></p>
 </li>

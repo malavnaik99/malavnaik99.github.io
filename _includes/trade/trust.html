@@ -1,12 +1,12 @@
 {%- comment -%} "How this guide is checked": where the facts come from, how they're kept current, and what the guide can't do. {%- endcomment -%}
-{%- assign T = site.data.india_eu_trade -%}{%- assign ms = T.status.milestones -%}{%- assign oldest = ms | sort: "verified_on" | first -%}{%- assign combos = T.sources.needs.size | plus: 1 | times: T.sectors.sectors.size | plus: T.sources.needs.size | plus: 1 | times: T.sources.roles.size -%}
+{%- assign T = site.data.india_eu_trade -%}{%- assign ms = T.status.milestones -%}{%- assign oldest = ms | sort: "verified_on" | first -%}{%- include trade/combos.html -%}
 <section class="tr-part tr-trust" id="trust" aria-labelledby="trust-h">
   <p class="tr-kicker">{{ include.n | default: "05" }} · Sources &amp; method</p>
   <h2 id="trust-h">Every figure has a source and a date</h2>
   <ul class="tr-trust-grid">
     <li><b>Official sources first</b><span>Duties, dates and status come only from the agreement text, the EU institutions and the Government of India. Every figure links to the page it came from.</span></li>
     <li><b>Checked dates on everything</b><span>Each card and source shows the day a person last checked its facts. Anything left too long gets an amber "may be out of date" note: after {{ T.status.recheck_days.status }} days for the deal's status, and up to {{ T.status.recheck_days["eu-in"] }} for duties, which are fixed by the agreement.</span></li>
-    <li><b>Tested on every update</b><span>Before any change goes live, the data is checked for missing sources, impossible figures and final duties shown without their timing, and all {{ combos }} Lead Finder choices are tested. A failure stops the update.</span></li>
+    <li><b>Tested on every update</b><span>Before any change goes live, the data is checked for missing sources, impossible figures and final duties shown without their timing, and all {{ combos }} Partner Finder choices are tested. A failure stops the update.</span></li>
     <li><b>A weekly check</b><span>An automatic job opens every link and notices when any of {{ T.status.watch.size }} official pages changes, such as the Commission's Q&amp;A or the agreement's text. It can't tell whether a fact is still right: a person does that.</span></li>
   </ul>
   <div class="tr-limits">
@@ -14,7 +14,7 @@
     <ul>
       <li>It isn't legal, customs or tax advice. Check your exact product code before pricing or shipping.</li>
       <li>It shows the highest rates for each sector, not every product, and most products pay less. Negotiated rates don't apply until the deal starts to apply.</li>
-      <li>The Lead Finder points to official and well-known places to look. It has no contact lists and can't promise buyers, suppliers or leads.</li>
+      <li>The Partner Finder points to official and well-known places to look. It has no contact lists and can't promise buyers, suppliers or leads.</li>
       <li>Where official figures differ, it shows both. The ones found so far are below.</li>
     </ul>
   </div>

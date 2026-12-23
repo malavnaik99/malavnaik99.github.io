@@ -197,7 +197,7 @@ description: "Malav Naik, Data & GenAI Engineer in Dublin, Ireland: tested data 
       <img src="{{ '/assets/art/corridor.svg' | relative_url }}" alt="" width="960" height="560" loading="lazy" decoding="async">
       <h3><a href="{{ '/india-eu-trade/' | relative_url }}">India–EU Trade Deal guide</a></h3>
       <p>What changes for each sector, and where to find partners.</p>
-      <p><a href="{{ '/india-eu-trade/' | relative_url }}#finder">Try the Lead Finder</a></p>
+      <p><a href="{{ '/india-eu-trade/' | relative_url }}#finder">Try the Partner Finder</a></p>
     </article>
   </div>
 </section>
