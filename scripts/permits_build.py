@@ -70,6 +70,7 @@ def published(page):
 def month(cell):
     """'January', 'Jan' or 'Permits Issued Jan' -> 1; anything else -> None."""
     word = re.sub(r"^permits issued", "", str(cell or "").strip().lower()).strip()
+    word = "sep" if word == "sept" else word
     return MONTHS.index(word[:3]) + 1 if word[:3] in MONTHS and word in (word[:3], calendar.month_name[MONTHS.index(word[:3]) + 1].lower()) else None
 
 

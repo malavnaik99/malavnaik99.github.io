@@ -4,7 +4,8 @@
 # 1. Finds the workbooks of the two newest years, and saves any new edition in data/permits/raw/ (scripts/permits_build.py).
 # 2. Checks them. If a check fails, the workbooks are still saved, this run goes red (GitHub emails you) and the issue
 #    "Employment permits: monthly save failed" explains why. It closes itself after the next good run.
-# 3. Changes nothing on the website, so it doesn't start a deploy.
+# 3. If they pass, rebuilds the tidy figures in data/permits/ from every saved edition (scripts/permits_data.py).
+# 4. Changes nothing on the website, so it doesn't start a deploy.
 name: Employment permits save
 
 on:
@@ -38,14 +39,20 @@ jobs:
       - uses: actions/checkout@v4
         with: { ref: main }
 
-      - name: Check the script itself
-        run: python3 scripts/permits_build.py --self-test
+      - name: Check the scripts themselves
+        run: |
+          python3 scripts/permits_build.py --self-test
+          python3 scripts/permits_data.py --self-test
 
       - name: Find, save and check the newest workbooks
         shell: bash
         env:
           ACCEPT: ${{ inputs.accept && '--accept' || '' }}
         run: python3 scripts/permits_build.py $ACCEPT 2>&1 | tee build.log
+
+      - name: Rebuild the tidy figures
+        shell: bash
+        run: python3 scripts/permits_data.py 2>&1 | tee -a build.log
 
       - name: Keep what was saved, even if a check failed
         if: always()
@@ -80,6 +87,7 @@ jobs:
             echo "**What to do:**"
             echo "- *could not be downloaded*: usually the Department's site was down. Wait for the next try (3rd, 5th, 8th or 12th), or press **Actions → Employment permits save → Run workflow**. If it is still failing on the 12th, tell Claude Code: \"The employment permits save can't reach the Department, see this issue.\""
             echo "- *unusual*: the figures add up but changed more than expected. Compare them with the Department's page (https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/statistics/). If they are the same there, press **Run workflow** and tick the box."
+            echo "- *new sector wording*: the Department renamed a sector. Tell Claude Code: \"Add the new sector name to data/permits/labels.json, see this issue.\""
             echo "- anything else: the Department changed its workbooks or made a mistake in them. Paste this issue to Claude Code: \"Fix scripts/permits_build.py for the new workbooks.\""
             echo
             echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. This issue closes itself after the next successful run."
