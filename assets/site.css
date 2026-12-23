@@ -2080,6 +2080,7 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, summary:focus-visible
 /* Parts */
 .pm-part { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 9fr); gap: 20px clamp(32px, 5vw, 80px); padding: 28px 0 0; margin-top: clamp(52px, 6vw, 84px); border-top: 1px solid var(--text); }
 .pm-part > * { min-width: 0; } .pm-find { font-size: 1.125rem; line-height: 1.5; } .pm-find b { font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (min-width: 1101px) and (max-width: 1250px) { .pm .pm-yearbars :is(b, span) { font-size: .6875rem; } }
 @media (min-width: 1101px) { .pm-say-so { position: sticky; top: calc(var(--header-h) + var(--pm-bar) + 24px); align-self: start; } }
 .pm-legend { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0 0 12px; font-size: var(--step--1); color: var(--sub); } .pm-legend span::before { content: ""; display: inline-block; width: 14px; height: 10px; margin-right: 8px; background: var(--accent); }
 .pm-legend .a::before { background: var(--text); } .pm-legend .z::before { background: var(--line-strong); } .pm-legend .t::before { width: 2px; height: 14px; vertical-align: -2px; background: var(--text); }
