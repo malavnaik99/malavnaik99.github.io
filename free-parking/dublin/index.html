@@ -5,6 +5,7 @@ seo_title: "Free Parking in Dublin: Free Car Parks Near You"
 breadcrumb: "Dublin"
 description: "Find free car parks in and around Dublin, see what is recorded about each one and get directions, plus spots near viewpoints and beaches for sunrise and sunset, and every accessible bay the four Dublin councils publish. Updated weekly."
 wide: true
+body_class: pk-page
 image: /assets/free-parking/og.png
 image_alt: "Free Parking Ireland logo, a blue parking sign with a setting sun, and the line: free car parks near you, and free spots to watch the sunrise or sunset"
 app:
@@ -35,7 +36,7 @@ sources:
 {%- assign P = site.data.parking_summary -%}
 {%- assign dub_bays = 0 -%}{%- for d in P.datasets -%}{%- unless d.publisher contains "Galway" -%}{%- assign dub_bays = dub_bays | plus: d.count -%}{%- endunless -%}{%- endfor -%}
 <p class="eyebrow"><a href="{{ '/ireland-guides/' | relative_url }}">Ireland Guides</a> / <a href="{{ '/free-parking/' | relative_url }}">Free parking</a> / Dublin</p>
-{% include parking-finder.html title="Free parking in Dublin" tagline="Free car parks near you, and free spots to watch the sunrise or sunset." start="53.3498,-6.2603,Dublin city centre" %}
+{% include parking-finder.html title="Free parking in Dublin" tagline="Free car parks near where you're going, and what is known about each one." start="53.3498,-6.2603,Dublin city centre" %}
 <div class="prose">
 <h2 id="about">What this app does</h2>
 <p>It starts in Dublin city centre and lists the nearest free car parks, with what is recorded about each one and directions.{% if P %} In and around Dublin it knows {% assign f = P.dublin.free | plus: P.dublin.free-limited %}{% include num.html n=f %} car parks marked free with public access recorded, {% include num.html n=P.dublin.check %} more with no charge where nobody recorded who may park, {% include num.html n=P.dublin.paid %} paid ones and {% include num.html n=dub_bays %} places with accessible bays from the four Dublin councils.{% endif %} Search any area, or tap Near me.</p>
