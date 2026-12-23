@@ -2101,3 +2101,10 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, summary:focus-visible
 .ig .wk-links { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 4px; } .ig .wk-links a { display: inline-flex; align-items: center; min-height: var(--tap); } .ig-date { display: block; font-size: .82rem; }
 .ig-how { border-top: 1px solid var(--text); margin-bottom: var(--space-5) !important; } .ig-how li { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 2px var(--space-5); padding: 12px 0; border-bottom: 1px solid var(--line); } .ig-how + p { max-width: 44rem; }
 @media (max-width: 640px) { .ig-how li { grid-template-columns: minmax(0, 1fr); } }
+
+/* Rent Reality Check (body_class: rr-page): the site's design with forest green instead of cobalt, inside the page only, so
+   the header and footer keep the site's colours. --field: borders of things you type in or press (3:1 or more). --line-1..3:
+   chart lines, checked for colour blindness. The layout itself is in rent/index.html. */
+.rr-page main { --accent: #1F5A40; --accent-hover: #17442F; --on-accent: #FFFFFF; --label: #1F5A40; --soft: #E3EADF; --tint: #E3EADF; --field: #857F73; --caution: #8A4B00; --caution-bg: #FBF0DC; --line-1: #0B6E3D; --line-2: #CF7200; --line-3: #5A5FD0; --focus: 3px solid #1F5A40; }
+:root[data-theme="dark"] .rr-page main { --accent: #7CCBA2; --accent-hover: #9ADDB9; --on-accent: #0A0B0D; --label: #7CCBA2; --soft: #1C2A24; --tint: #1C2A24; --field: #747B88; --caution: #F0B44C; --caution-bg: #2E2410; --line-1: #3FA877; --line-2: #C98500; --line-3: #8088E8; --focus: 3px solid #7CCBA2; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .rr-page main { --accent: #7CCBA2; --accent-hover: #9ADDB9; --on-accent: #0A0B0D; --label: #7CCBA2; --soft: #1C2A24; --tint: #1C2A24; --field: #747B88; --caution: #F0B44C; --caution-bg: #2E2410; --line-1: #3FA877; --line-2: #C98500; --line-3: #8088E8; --focus: 3px solid #7CCBA2; } }

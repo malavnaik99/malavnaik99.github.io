@@ -4,6 +4,7 @@ title: "Irish Rent Reality Check"
 seo_title: "Average Rent in Ireland (2026): €1,953/month"
 description: "Average rent in Ireland: €1,953 a month for new tenancies (April–June 2026, RTB). Official rents for every county, town and Dublin district, free."
 wide: true
+body_class: rr-page   # forest green rent design (colours scoped to .rr-page in assets/site.css)
 image: { path: /images/rent/og.png, width: 1200, height: 630, alt: "Irish Rent Reality Check: average new rents in every Irish county, town and Dublin district, at malavnaik.com/rent" }
 # JSON-LD (see _includes/schema.html): the tool itself, and the data it is built on.
 web_app:
@@ -29,487 +30,215 @@ sources:
     url: https://data.cso.ie/table/DEA05
     note: "pay figures for the rent-vs-pay estimates, © Central Statistics Office, CC BY 4.0"
 ---
-{%- assign R = site.data.rent_summary %}{% assign top = R.counties | first %}{% assign low = R.counties | last %}{% assign dub = R.counties | where: "id", "dublin" | first %}
+{%- assign R = site.data.rent_summary %}{% assign top = R.counties | first %}{% assign low = R.counties | last %}{% assign dub = R.counties | where: "id", "dublin" | first %}{% assign N = site.data.rent_national %}
 {%- comment -%}
-Irish Rent Reality Check. The numbers in the HTML (answers, county table, first rent card) come from _data/rent_summary.json,
-written by scripts/rent_build.py, so search engines see them without JavaScript; the script below then takes over. Data: /data/rent/rents.json and meta.json, built by scripts/rent_build.py from CSO table RIH02.
+Irish Rent Reality Check. The numbers in the HTML (first rent, county table, answers) come from _data/rent_summary.json,
+written by scripts/rent_build.py, so search engines see them without JavaScript; assets/rent.js then takes over.
+Data: /data/rent/rents.json, built by scripts/rent_build.py from CSO tables RIH02 and DEA05.
 Every view is saved in the address (?area=galway-city&beds=2&compare=cork,leitrim), so a copied link shows the same thing.
-Chart.js is the pinned copy in assets/vendor (same as /permits-2025/). All place names are inserted as text, never as HTML.
+Check a change with scripts/rent_test.js. Design: docs/redesign/DESIGN-SYSTEM.md, "Rent". .rr-js = needs JavaScript.
 {%- endcomment -%}
 <style>
-.rent-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin: 1.5rem 0; }
-.rent-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .8rem 1rem; }
-.rent-pick label, .rent-add label { display: flex; flex-direction: column; gap: .3rem; font-size: .875rem; color: var(--muted); }
-.rent-tool select, .rent-tool input { min-height: 44px; padding: .45rem .6rem; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: 500 1rem/1.3 var(--font); width: 100%; }
-.rent-tool select:focus-visible, .rent-tool input:focus-visible, .rent-tool button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.rent-card .k { font: 500 .78rem/1.4 var(--font-mono); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 0; }
-.rent-card .big { font: 400 clamp(2.8rem, 7.5vw, 4rem)/1.02 var(--font-serif); letter-spacing: -.01em; margin: .3rem 0; }
-.rent-card .big small { font-size: .4em; font-weight: 600; color: var(--muted); letter-spacing: 0; }
-.rent-changes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin: 1rem 0 .4rem; padding: 0; list-style: none; }
-.rent-changes li { border: 1px solid var(--line); border-radius: 10px; padding: .6rem .7rem; }
-.rent-changes b { display: block; font: 700 1.15rem/1.25 var(--font-head); }
-.rent-changes span { display: block; font-size: .8rem; color: var(--muted); }
-.rent-note { border-left: 3px solid var(--dg-warn); padding-left: .7rem; }
-.rent-chart { position: relative; height: clamp(260px, 55vw, 400px); }
-.rent-add { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .6rem; margin: .8rem 0; }
-.rent-add label { flex: 1 1 14rem; min-width: 0; }
-.rent-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 .8rem; padding: 0; list-style: none; }
-.rent-chips li { display: inline-flex; align-items: center; gap: .4rem; border: 1px solid var(--line); border-radius: 999px; padding: .2rem .3rem .2rem .7rem; font-size: .9rem; }
-.rent-chips i { width: 18px; height: 0; border-top: 3px solid; display: inline-block; }
-.rent-chips button { min-width: 36px; min-height: 36px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: 1.1rem; cursor: pointer; }
-.rent-table { overflow-x: auto; }
-.rent-table table { border-collapse: collapse; font-size: .875rem; min-width: 18rem; }
-.rent-table th, .rent-table td { padding: .3rem .7rem; border-bottom: 1px solid var(--line); text-align: right; }
-.rent-table th:first-child, .rent-table td:first-child { text-align: left; }
-.rent-meter { height: 10px; border-radius: 999px; background: var(--soft); overflow: hidden; margin: .6rem 0 1rem; }
-.rent-meter i { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
-.rent-meter.over i { background: var(--dg-warn); }
-.rent-mine { display: flex; flex-direction: column; gap: .3rem; font-size: .875rem; color: var(--muted); max-width: 20rem; }
-.rent-share { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin-top: .8rem; }
-.rent-about h2 { margin-top: 0; }
-.rent-about li { margin: .35rem 0; }
-.rent-counties { columns: 13rem; padding-left: 1.1rem; }
-.rent-finder-list { list-style: none; margin: .8rem 0 0; padding: 0; max-height: 26rem; overflow-y: auto; border-top: 1px solid var(--line); }
-.rent-finder-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1rem; padding: .55rem .2rem; border-bottom: 1px solid var(--line); }
-.rent-finder-list b { font: 700 1rem/1.3 var(--font-head); text-align: right; }
-.rent-finder-list span { grid-column: 1 / -1; font-size: .8rem; color: var(--muted); }
-.rent-answers li { margin: .35rem 0; }
-@media (max-width: 560px) { .rent-changes { grid-template-columns: 1fr; } }
+.rr :is(.rr-big, .rr-changes, .rr-three b, .rr-finds b, td, output) { font-variant-numeric: tabular-nums; }
+.rr h1 { font-size: clamp(2.35rem, 4.6vw, 3.5rem); line-height: 1; margin: 0 0 .3em; }
+.rr h2 { font-size: clamp(1.9rem, 3vw, 2.5rem); margin: 0 0 .4em; }
+.rr h2.rr-where { font: 600 1.0625rem/1.4 var(--font); letter-spacing: 0; margin: 0; }
+.rr h3 { font: 600 1.125rem/1.35 var(--font); letter-spacing: 0; margin: 1.6rem 0 .4rem; }
+.rr p { max-width: 70ch; } .rr .small { color: var(--muted); }
+.rr section { scroll-margin-top: calc(var(--header-h) + 68px); }
+.rr-bar { position: sticky; top: var(--header-h); z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); margin: -56px calc(50% - 50vw) 32px; padding: 0 max(var(--pad), calc(50vw - var(--max) / 2 + var(--pad))); display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; min-height: 52px; font-size: .9375rem; }
+.rr-bar b { font: 400 1.35rem/1.2 var(--font-serif); } .rr-bar span { color: var(--muted); }
+.rr-bar nav { margin-left: auto; display: flex; gap: 24px; } .rr-bar a { color: var(--text); text-decoration: none; font-weight: 500; display: flex; align-items: center; min-height: 44px; border-bottom: 2px solid transparent; }
+.rr-bar a:hover { border-color: var(--accent); }
+html:not(.js) .rr-js, .rr-failed .rr-js { display: none; }
+.rr-explore { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 5fr) auto; gap: 12px 16px; align-items: start; background: var(--card); border: 1px solid var(--line); padding: 16px 20px 20px; margin: 24px 0 32px; }
+.rr label, .rr legend { display: block; font-size: .875rem; font-weight: 600; padding: 0; margin: 0 0 6px; }
+.rr fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.rr input[type=text], .rr select { width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid var(--field); border-radius: 0; background: var(--card); color: var(--text); font: 500 1rem/1.3 var(--font); }
+.rr input[aria-invalid=true] { border: 2px solid var(--bad); }
+.rr-error { color: var(--bad); font-size: .875rem; margin: 6px 0 0; }
+.rr-money { position: relative; } .rr-money::before { content: "€"; position: absolute; left: 12px; top: 0; line-height: 48px; color: var(--muted); } .rr .rr-money input { padding-left: 28px; }
+.rr-explore .btn { margin-top: 29px; }
+.rr-combo { position: relative; } .rr #place { scroll-margin-top: calc(var(--header-h) + 40px); }
+.rr-list { position: absolute; z-index: 9; left: 0; right: 0; top: 100%; margin: 4px 0 0; padding: 0; list-style: none; max-height: min(24rem, 50vh); overflow-y: auto; background: var(--card); border: 1px solid var(--field); box-shadow: 0 12px 28px rgba(0, 0, 0, .18); }
+.rr-list ul { list-style: none; margin: 0; padding: 0; } .rr-list .g, .rr-list .m { padding: 10px 14px 4px; font-size: .8125rem; font-weight: 600; color: var(--muted); }
+.rr-list .o { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding: 11px 14px; min-height: 44px; cursor: pointer; } .rr-list .o span { color: var(--muted); font-size: .875rem; }
+.rr-list .o:hover, .rr-list .o.at { background: var(--tint); } .rr-list .o.at { outline: 2px solid var(--accent); outline-offset: -2px; }
+.rr-seg { display: flex; border: 1px solid var(--field); } .rr .rr-seg label { flex: 1; margin: 0; position: relative; border-right: 1px solid var(--field); } .rr .rr-seg label:last-child { border-right: 0; }
+.rr-seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.rr-seg span { display: grid; place-items: center; min-height: 46px; padding: 0 8px; background: var(--card); font-size: .9375rem; font-weight: 500; }
+.rr-seg input:hover + span { background: var(--tint); } .rr-seg input:checked + span { background: var(--accent); color: var(--on-accent); font-weight: 600; } .rr-seg input:focus-visible + span { outline: var(--focus); outline-offset: 2px; position: relative; z-index: 1; }
+.rr-seg .none span { text-decoration: line-through; color: var(--muted); } .rr-seg .none input:checked + span { color: var(--on-accent); }
+@media (forced-colors: active) { .rr-seg input:checked + span { outline: 3px solid Highlight; outline-offset: -4px; } }
+.rr summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 10px; font-size: .9375rem; font-weight: 500; list-style: none; } .rr summary::-webkit-details-marker { display: none; }
+.rr :not(.faq) > details > summary::before { content: "+"; width: 1ch; color: var(--accent); font-weight: 600; } .rr :not(.faq) > details[open] > summary::before { content: "−"; }
+.rr-find { position: relative; } .rr .rr-browse > summary { position: absolute; top: -3px; right: 0; min-height: 28px; font-size: .875rem; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; } .rr .rr-find > .rr-browse > summary::before { content: none; } .rr-browse[open] { padding-top: 14px; }
+.rr-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 16px; padding-bottom: 14px; }
+.rr-answer { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 40px; }
+.rr-snap p { margin: 0; }
+.rr .rr-big { font: 600 clamp(3.5rem, 6vw, 4.5rem)/1.05 var(--font); letter-spacing: -.045em; margin: 4px 0 6px; overflow-wrap: anywhere; } .rr-big small { font-size: 1.0625rem; font-weight: 500; letter-spacing: 0; color: var(--muted); } .rr-snap.old .rr-big { font-size: 2.4rem; } .rr .rr-big.words { font-size: 2.2rem; letter-spacing: -.02em; }
+.rr-tag { display: inline-block; background: var(--tint); padding: 3px 10px; font-size: .875rem; font-weight: 600; } .old .rr-tag { background: var(--caution-bg); color: var(--caution); }
+.rr-changes { list-style: none; margin: 16px 0 12px; padding: 0; min-height: 126px; } .rr-changes li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0 16px; padding: 8px 0; border-top: 1px solid var(--line); } .rr-changes span { color: var(--muted); font-size: .9375rem; } .rr-changes b { min-width: 3.4em; text-align: right; }
+.rr .rr-note { background: var(--caution-bg); color: var(--text); padding: 12px 14px; margin: 0 0 16px; font-size: .9375rem; }
+.rr-snap .small { margin-top: 10px; }
+.rr-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; margin-bottom: 10px; } .rr .rr-head h2 { margin: 0; }
+.rr-head .rr-seg span { min-height: 42px; padding: 0 14px; white-space: nowrap; } .rr .rr-head .rr-seg label { flex: 1 0 auto; }
+.rr-chart { position: relative; height: 320px; }
+.rr-chips { display: flex; flex-wrap: wrap; gap: 4px 20px; list-style: none; margin: 0 0 8px; padding: 0; font-size: .9375rem; min-height: 44px; } .rr-chips li { display: flex; align-items: center; gap: 8px; } .rr-chips i { width: 24px; border-top: 3px solid; }
+.rr-chips button { min-width: 44px; min-height: 44px; border: 0; background: none; color: var(--muted); font-size: 1.25rem; cursor: pointer; } .rr-chips button:hover { color: var(--text); }
+.rr-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; margin-top: 12px; }
+.rr-part { border-top: 2px solid var(--text); padding-top: 28px; margin-top: 48px; }
+.rr-afford { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 24px 40px; } .rr-afford .in { display: grid; gap: 18px; align-content: start; }
+.rr input[type=range] { width: 100%; min-height: 44px; margin: 0; accent-color: var(--accent); }
+.rr-split { position: relative; margin: 14px 0 44px; } .rr-split > div { display: flex; height: 48px; font-weight: 600; background: var(--tint); } .rr-split > div span { display: grid; place-items: center; overflow: hidden; white-space: nowrap; } .rr-split > div span:first-child { background: var(--accent); color: var(--on-accent); } .rr-split > div span:last-child { flex: 1; min-width: 0; }
+.rr-split i { position: absolute; top: 48px; height: 10px; border-left: 2px solid var(--text); } .rr-split em { position: absolute; top: 58px; transform: translateX(-50%); font-style: normal; font-size: .875rem; color: var(--muted); white-space: nowrap; }
+.rr-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; list-style: none; margin: 0 0 10px; padding: 0; } .rr-three b { display: block; font-size: clamp(1.25rem, 2.4vw, 1.75rem); line-height: 1.2; } .rr-three span { font-size: .875rem; color: var(--muted); }
+.rr-finds { list-style: none; margin: 12px 0 0; padding: 0; max-height: 26rem; overflow-y: auto; border-top: 1px solid var(--line); } .rr-finds:empty { display: none; } .rr-finds + p { margin-top: 14px; }
+.rr-finds li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; padding: 10px 4px; border-bottom: 1px solid var(--line); } .rr-finds b { text-align: right; } .rr-finds span { grid-column: 1 / -1; font-size: .875rem; color: var(--muted); }
+.rr table { display: table; width: 100%; font-size: .9375rem; } .rr th, .rr td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); text-align: left; background: none; } .rr .r { text-align: right; padding-right: 0; padding-left: 12px; } .rr th { font-size: .875rem; color: var(--muted); vertical-align: bottom; }
+.rr .rent-sort th button { white-space: normal; min-height: 24px; } .rr .rent-sort td:first-child a { display: inline-block; padding: 2px 0; }
+.rr-counties .bar { float: left; height: 10px; margin-top: .5em; background: var(--accent); opacity: .55; }
+.rr-hist { overflow-x: auto; } .rr-hist th, .rr-hist td { text-align: right; } .rr-hist th:first-child, .rr-hist td:first-child { text-align: left; }
+@media (min-width: 881px) { .rr-counties th:nth-child(2) { width: 24rem; } .rr-counties thead th { position: sticky; top: calc(var(--header-h) + 52px); background: var(--bg); z-index: 1; } }
+@media (max-width: 880px) {
+  .rr-scroll { overflow-x: auto; }
+  .rr-explore, .rr-answer, .rr-afford { grid-template-columns: minmax(0, 1fr); } .rr-explore .btn { margin-top: 0; width: 100%; }
+  .rr-flow { display: flex; flex-direction: column; } .rr-answer { display: contents; } .rr-snap { order: 1; } .rr-afford { order: 2; } .rr-trend { order: 3; border-top: 2px solid var(--text); padding-top: 28px; margin-top: 40px; }
+  .rr-part { margin-top: 40px; } .rr-counties .bar { display: none; }
+}
+@media (max-width: 640px) {
+  .rr-bar { position: static; min-height: 0; margin-bottom: 20px; gap: 0 12px; } .rr-bar nav { gap: 16px; } .rr-bar span, .rr-bar a[href="#explore"] { display: none; } .rr section { scroll-margin-top: calc(var(--header-h) + 12px); }
+  .rr .lead { font-size: 1rem; margin-bottom: 14px; line-height: 1.5; } .rr-explore { padding: 0; border: 0; background: none; gap: 14px; margin: 16px 0 12px; }
+  .rr-chart { height: 230px; } .rr-tools { grid-template-columns: minmax(0, 1fr); } .rr-counties table { font-size: .875rem; } .rr-counties th { font-size: .8125rem; }
+}
 </style>
 
-<div class="rent-tool">
-<p class="eyebrow"><a href="{{ '/work/' | relative_url }}">Work</a> / <a href="{{ '/projects/irish-rents/' | relative_url }}">Irish rents dataset</a></p>
-<h1>Irish Rent Reality Check</h1>
-<p class="lead" style="max-width:46rem">What does renting really cost where you live? Pick an area to see the average monthly rent for a new tenancy, and how it has changed since 2008. Official RTB figures, published by the CSO.</p>
-{%- assign N = site.data.rent_national %}
-{%- if N %}
-<p class="rent-national" style="max-width:46rem"><strong>Average rent in Ireland: {{ N.rent_eur }} a month</strong> for a new tenancy in {{ N.label }}, {% if N.yoy_pct >= 0 %}up{% else %}down{% endif %} {{ N.yoy_pct | abs }}% on a year (<a href="{{ N.report_url }}">RTB/ESRI Rent Index</a>). <span class="small muted">The RTB's national figure is adjusted for the mix of homes let each quarter. The county and town figures below are the RTB's plain averages published by the CSO, for {{ R.latest_label }}, so the two don't match exactly.</span></p>
-{%- endif %}
-<p style="max-width:46rem">The average monthly rent for a new tenancy ranges from <strong>{{ low.rent_eur }}</strong> in {{ low.name }} to <strong>{{ top.rent_eur }}</strong> in {{ top.name }} ({{ R.latest_label }}). Below: every county side by side, how much of typical take-home pay the rent takes, and a tool to look up any town or Dublin district.</p>
-<ul class="rent-answers" style="max-width:46rem">
-  <li><strong>Cheapest county to rent in:</strong> <a href="{{ '/rent/' | append: low.id | append: '/' | relative_url }}">{{ low.name }}</a>, average {{ low.rent_eur }} a month.</li>
-  <li><strong>Most expensive county:</strong> <a href="{{ '/rent/' | append: top.id | append: '/' | relative_url }}">{{ top.name }}</a>, average {{ top.rent_eur }} a month, about {{ top.share_pct }}% of typical take-home pay there.</li>
-</ul>
-<p class="small muted">Data updated: <time datetime="{{ R.data_updated_iso }}">{{ R.data_updated }}</time> · latest figures: {{ R.latest_label }} · Source: RTB via CSO (<a href="https://data.cso.ie/table/RIH02">RIH02</a>), earnings CSO (<a href="https://data.cso.ie/table/DEA05">DEA05</a>) · Licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+<div class="rr" id="rr">
+<div class="rr-bar"><b>Rent Reality Check</b> <span id="barPlace" hidden></span><nav aria-label="On this page"><a href="#explore">Explore</a><a href="#compare" class="rr-js">Compare</a><a href="#methodology">Methodology</a></nav></div>
+<p class="sr-only" id="say" role="status"></p>
 
-<div class="rent-grid">
-  <section class="card" aria-labelledby="pick-title">
-    <h2 id="pick-title" class="sr-only">Choose an area</h2>
-    <form class="rent-pick" id="rentPick" onsubmit="return false">
-      <label>County <select id="county"></select></label>
-      <label>Area, town or Dublin district <select id="area"></select></label>
-      <label>Bedrooms
-        <select id="beds">
-          <option value="all">All homes</option>
-          <option value="1">1 bed</option>
-          <option value="2">2 beds</option>
-          <option value="3">3 beds</option>
-          <option value="4">4 or more beds</option>
-        </select>
-      </label>
-    </form>
+<section id="explore" aria-labelledby="rr-title">
+  <h1 id="rr-title">What does renting really cost in Ireland?</h1>
+  <p class="lead">Official average rents for every county, town and Dublin neighbourhood.</p>
+  <form class="rr-explore rr-js" id="rentPick">
+    <div class="rr-find"><label for="place">County, town or area</label>
+      <div class="rr-combo"><input type="text" id="place" role="combobox" aria-expanded="false" aria-controls="placeList" aria-autocomplete="list" aria-describedby="placeError" autocomplete="off" spellcheck="false" placeholder="Loading places" disabled><div class="rr-list" id="placeList" role="listbox" aria-label="Places" hidden></div></div>
+      <p class="rr-error" id="placeError" hidden></p>
+      <details class="rr-browse"><summary>Browse by county</summary><div class="rr-two">
+        <div><label for="county">County</label><select id="county"></select></div>
+        <div><label for="area">Town or area</label><select id="area"></select></div>
+      </div></details></div>
+    <fieldset id="beds"><legend>Bedrooms</legend><div class="rr-seg">
+      <label><input type="radio" name="beds" value="all" checked><span>All</span></label><label><input type="radio" name="beds" value="1"><span>1</span></label><label><input type="radio" name="beds" value="2"><span>2</span></label><label><input type="radio" name="beds" value="3"><span>3</span></label><label><input type="radio" name="beds" value="4"><span>4+</span></label>
+    </div></fieldset>
+    <button class="btn btn-accent">Show rent</button>
+  </form>
+</section>
+
+<div class="rr-flow">
+<div class="rr-answer">
+  <section class="rr-snap" id="snap" aria-labelledby="rentWhere">
+    <p class="rr-note" id="rentNote" hidden></p>
+    <h2 class="rr-where" id="rentWhere">Co. Dublin, all homes</h2>
+    <p class="rr-big" id="rentNow">{{ dub.rent_eur }}<small> a month</small></p>
+    <p id="rentTag" class="rr-tag"><span id="rentWhen">{{ R.latest_label }}</span><span id="rentFresh">, latest from the CSO</span></p>
+    <p id="retry" hidden><button type="button" class="btn">Try again</button></p>
+    <ul class="rr-changes rr-js" id="rentChanges" aria-label="Change in average rent"></ul>
+    <p class="small">The RTB's plain average for <strong>new</strong> tenancies, not what every tenant pays. It moves when the mix of homes let changes, not only when rents do, so pick a number of bedrooms for a fairer comparison over time. Not adjusted for inflation.</p>
+    {% if N %}<p class="small"><strong>Average rent in Ireland: {{ N.rent_eur }} a month</strong> for a new tenancy in {{ N.label }}, {% if N.yoy_pct >= 0 %}up{% else %}down{% endif %} {{ N.yoy_pct | abs }}% on a year (<a href="{{ N.report_url }}">RTB/ESRI Rent Index</a>). This is a different measure: <a href="#methodology">why the two don't match</a>.</p>{% endif %}
   </section>
 
-  <section class="card rent-card" aria-labelledby="card-title" aria-live="polite">
-    <h2 id="card-title" class="k">Average monthly rent, new tenancies</h2>
-    <p class="big" id="rentNow">{{ dub.rent_eur }}<small> a month</small></p>
-    <p class="muted" id="rentWhere">Co. Dublin, all homes, {{ R.latest_label }}</p>
-    <ul class="rent-changes" id="rentChanges" aria-label="Change in average rent"></ul>
-    <p class="small rent-note" id="rentNote" hidden></p>
-    <p class="small muted">The RTB's plain average for <strong>new</strong> tenancies, not what every tenant pays. It moves when the mix of homes let changes, not only when rents do, so pick a number of bedrooms for a fairer comparison over time. Not adjusted for inflation.</p>
-  </section>
-
-  <section class="card" aria-labelledby="afford-title">
-    <h2 id="afford-title">Can you afford it?</h2>
-    <p id="affordText" aria-live="polite"></p>
-    <div class="rent-meter" id="affordMeter" aria-hidden="true"><i></i></div>
-    <label class="rent-mine">Use my own take-home pay (€ a month, after tax)
-      <input type="number" id="myPay" inputmode="numeric" min="1" step="1" placeholder="e.g. 2800" autocomplete="off">
-    </label>
-    <p class="small muted">Your pay stays on your device: it is never sent anywhere or saved in the page link.</p>
-    <details>
-      <summary>How this is worked out</summary>
-      <p class="small" id="affordHow"></p>
-    </details>
-  </section>
-
-  <section class="card" aria-labelledby="trend-title">
-    <h2 id="trend-title">Rent over time</h2>
-    <ul class="rent-chips" id="chips" aria-label="Areas on the chart"></ul>
-    <div class="rent-chart"><canvas id="trend" role="img" aria-label="Line chart of average monthly rent over time."></canvas></div>
-    <div class="rent-add">
-      <label>Compare with another area (up to 3 in total) <select id="addArea"></select></label>
-      <button type="button" class="btn" id="addBtn">Add to chart</button>
+  <section class="rr-trend rr-js" aria-labelledby="trend-title">
+    <div class="rr-head"><h2 id="trend-title">Rent over time</h2>
+      <fieldset id="range"><legend class="sr-only">Years shown</legend><div class="rr-seg"><label><input type="radio" name="range" value="10"><span>5 years</span></label><label><input type="radio" name="range" value="20"><span>10 years</span></label><label><input type="radio" name="range" value="0" checked><span>All</span></label></div></fieldset></div>
+    <ul class="rr-chips" id="chips" aria-label="Places on the chart"></ul>
+    <div class="rr-chart"><canvas id="trend" role="img" aria-label="Line chart of average monthly rent over time."></canvas></div>
+    <div class="rr-tools" id="compare">
+      <div><label for="addPlace">Compare with another place</label>
+        <div class="rr-combo"><input type="text" id="addPlace" role="combobox" aria-expanded="false" aria-controls="addList" aria-autocomplete="list" aria-describedby="addError" autocomplete="off" spellcheck="false"><div class="rr-list" id="addList" role="listbox" aria-label="Places to compare" hidden></div></div>
+        <p class="rr-error" id="addError" hidden></p></div>
+      <button type="button" class="btn" id="shareBtn">Download picture</button>
     </div>
-    <details class="rent-table">
-      <summary>Show the numbers in a table</summary>
-      <div id="trendTable"></div>
-    </details>
-    <div class="rent-share">
-      <button type="button" class="btn btn-accent" id="shareBtn">Download chart image</button>
-      <span class="small muted">A 1200×630 picture of this view, ready for LinkedIn, X or Reddit.</span>
-    </div>
-  </section>
-
-  <section class="card" aria-labelledby="finder-title">
-    <h2 id="finder-title">Where can I afford?</h2>
-    <form class="rent-pick" onsubmit="return false">
-      <label>My budget (€ a month) <input type="number" id="budget" inputmode="numeric" min="1" step="50" placeholder="e.g. 1500" autocomplete="off"></label>
-      <label>Bedrooms
-        <select id="fbeds">
-          <option value="all">All homes</option>
-          <option value="1">1 bed</option>
-          <option value="2">2 beds</option>
-          <option value="3">3 beds</option>
-          <option value="4">4 or more beds</option>
-        </select>
-      </label>
-    </form>
-    <p id="finderCount" class="muted" role="status">Enter a budget to see the areas where the average new rent fits it.</p>
-    <ol class="rent-finder-list" id="finderList" aria-labelledby="finder-title"></ol>
+    <details id="trendBox"><summary>Show the numbers in a table</summary><div class="rr-hist" id="trendTable"></div></details>
   </section>
 </div>
 
-<section class="card rent-about" aria-labelledby="counties-title" style="margin-bottom:1rem">
+<section class="rr-afford rr-part rr-js" id="afford" aria-labelledby="afford-title">
+  <div class="in"><h2 id="afford-title" style="margin:0">Can you afford it?</h2>
+    <div><label for="myPay">Your take-home pay a month, after tax</label><div class="rr-money"><input type="text" id="myPay" inputmode="numeric" placeholder="e.g. 2,800" autocomplete="off" aria-describedby="payError payHint"></div>
+      <p class="rr-error" id="payError" hidden></p><p class="small" id="payHint" style="margin:6px 0 0">Stays on your device: never sent anywhere or saved in the page link.</p></div>
+    <fieldset id="people"><legend>People sharing the rent equally</legend><div class="rr-seg"><label><input type="radio" name="people" value="1" checked><span>1</span></label><label><input type="radio" name="people" value="2"><span>2</span></label><label><input type="radio" name="people" value="3"><span>3</span></label><label><input type="radio" name="people" value="4"><span>4</span></label></div></fieldset>
+    <div><label for="limit">Most I want to spend on rent: <output id="limitOut" for="limit">30%</output> of pay</label><input type="range" id="limit" min="20" max="50" step="1" value="30" aria-describedby="limitHint"><p class="small" id="limitHint" style="margin:0">30% is a common budgeting rule of thumb, not an official limit.</p></div>
+  </div>
+  <div><p class="rr-tag" id="paySource" style="margin:0 0 10px"></p><p id="affordText"></p>
+    <div id="affordMeter"><div class="rr-split" aria-hidden="true"><div><span id="barRent"></span><span id="barLeft"></span></div><i id="barMark"></i><em id="barLimit"></em></div>
+      <ul class="rr-three"><li><b id="affPct"></b><span>of take-home pay</span></li><li><b id="affLeft"></b><span id="affLeftText"></span></li><li><b id="affMax"></b><span id="affMaxText"></span></li></ul></div>
+    <details><summary>How this is worked out</summary><p class="small" id="affordHow"></p></details>
+    <p class="small">An estimate, not financial advice.</p></div>
+</section>
+</div>
+
+<section class="rr-part rr-js" id="budget-part" aria-labelledby="finder-title">
+  <h2 id="finder-title">Where does your budget fit?</h2>
+  <div class="rr-two" style="max-width:44rem">
+    <div><label for="budget">My budget a month</label><div class="rr-money"><input type="text" id="budget" inputmode="numeric" placeholder="e.g. 1,500" autocomplete="off" aria-describedby="budgetError"></div><p class="rr-error" id="budgetError" hidden></p></div>
+    <div><label for="fbeds">Bedrooms</label><select id="fbeds"><option value="all">All homes</option><option value="1">1 bed</option><option value="2">2 beds</option><option value="3">3 beds</option><option value="4">4 or more beds</option></select></div>
+  </div>
+  <p id="finderCount">Enter a budget to see the areas where the average new rent fits it.</p>
+  <ol class="rr-finds" id="finderList" aria-labelledby="finder-title"></ol>
+  <p class="small">These are averages: some homes in each place cost more, some less, and none of this shows what is available now.</p>
+</section>
+
+<section class="rr-part rr-counties" aria-labelledby="counties-title">
   <h2 id="counties-title">Rent by county</h2>
-  <p class="small muted">Average monthly rent for new tenancies, all homes, {{ R.latest_label }}: plain averages, not adjusted for the mix of homes, so not comparable with the national figure at the top. Share of take-home pay: the whole rent as a share of one person's estimated take-home pay on the county's median wage ({{ R.earnings_year }}). Select a column heading to sort.</p>
-  <div style="overflow-x:auto"><table class="rent-sort" data-sortable>
-    <thead><tr><th scope="col"><button type="button">County</button></th><th scope="col" class="r" aria-sort="descending"><button type="button">Average monthly rent</button></th><th scope="col" class="r"><button type="button">Change on a year</button></th><th scope="col" class="r"><button type="button">Share of take-home pay</button></th></tr></thead>
+  <p>The average monthly rent for a new tenancy ranges from <strong>{{ low.rent_eur }}</strong> in {{ low.name }} to <strong>{{ top.rent_eur }}</strong> in {{ top.name }} ({{ R.latest_label }}).</p>
+  <ul>
+    <li><strong>Cheapest county to rent in:</strong> <a href="{{ '/rent/' | append: low.id | append: '/' | relative_url }}">{{ low.name }}</a>, average {{ low.rent_eur }} a month.</li>
+    <li><strong>Most expensive county:</strong> <a href="{{ '/rent/' | append: top.id | append: '/' | relative_url }}">{{ top.name }}</a>, average {{ top.rent_eur }} a month, about {{ top.share_pct }}% of typical take-home pay there.</li>
+    <li><strong>The middle county</strong> (median) is {{ R.median_eur }} a month.</li>
+  </ul>
+  <div class="rr-js" style="max-width:20rem"><label for="countyFind">Find a county</label><input type="text" id="countyFind" autocomplete="off" spellcheck="false"></div>
+  <div class="rr-scroll"><table class="rent-sort" data-sortable>
+    <thead><tr><th scope="col"><button type="button">County</button></th><th scope="col" class="r" aria-sort="descending"><button type="button">Average rent</button></th><th scope="col" class="r"><button type="button">Change on a year</button></th><th scope="col" class="r"><button type="button">Share of pay</button></th></tr></thead>
     <tbody>{% for c in R.counties %}
-      <tr><td data-v="{{ c.name }}"><a href="{{ '/rent/' | append: c.id | append: '/' | relative_url }}">{{ c.name }}</a></td><td class="r" data-v="{{ c.rent }}">{{ c.rent_eur }}</td><td class="r" data-v="{{ c.change_pct | default: -999 }}">{% if c.change_pct == nil %}–{% elsif c.change_pct >= 0 %}+{{ c.change_pct }}%{% else %}−{{ c.change_pct | abs }}%{% endif %}</td><td class="r" data-v="{{ c.share_pct }}">{{ c.share_pct }}%</td></tr>{% endfor %}
+      <tr><td data-v="{{ c.name }}"><a href="{{ '/rent/' | append: c.id | append: '/' | relative_url }}">{{ c.name }}</a></td><td class="r" data-v="{{ c.rent }}"><i class="bar" style="width:{{ c.rent | times: 160 | divided_by: top.rent }}px"></i>{{ c.rent_eur }}</td><td class="r" data-v="{{ c.change_pct | default: -999 }}">{% if c.change_pct == nil %}–{% elsif c.change_pct >= 0 %}+{{ c.change_pct }}%{% else %}−{{ c.change_pct | abs }}%{% endif %}</td><td class="r" data-v="{{ c.share_pct }}">{{ c.share_pct }}%</td></tr>{% endfor %}
     </tbody>
   </table></div>
-  <p class="small muted">The middle county (median) is {{ R.median_eur }} a month. The CSO's average-rent tables don't include a national figure.</p>
+  <p id="countyNone" hidden>No county matches.</p>
+  <p class="small">New tenancies, all homes, {{ R.latest_label }}: plain averages, not adjusted for the mix of homes, so not comparable with the national figure at the top. Share of pay: the whole rent as a share of one person's estimated take-home pay on the county's median wage ({{ R.earnings_year }}). Select a column heading to sort.</p>
 </section>
 {% include sortable-table.html %}
 
-{% include youtube.html key="rent" %}
-<section class="card rent-about" aria-labelledby="about-title" style="margin-bottom:1rem">
-  <h2 id="about-title">About the data</h2>
+<section class="rr-part" id="methodology" aria-labelledby="method-title">
+  <h2 id="method-title">Methodology</h2>
+  <p class="small">Data updated: <time datetime="{{ R.data_updated_iso }}">{{ R.data_updated }}</time> · latest figures: {{ R.latest_label }} · Source: RTB via CSO (<a href="https://data.cso.ie/table/RIH02">RIH02</a>), earnings CSO (<a href="https://data.cso.ie/table/DEA05">DEA05</a>) · Licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+  <h3>Which averages are these?</h3>
+  <p>Two official averages appear on this page. Both come from new tenancies registered with the Residential Tenancies Board (RTB), but they are worked out differently, so don't compare one with the other.</p>
+  <div class="rr-scroll"><table style="max-width:56rem">
+    <thead><tr><th scope="col"></th><th scope="col">County and town rents</th><th scope="col">Average rent in Ireland</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">What it is</th><td>Plain average of the rents registered</td><td>Average adjusted for the mix of homes let (“standardised”)</td></tr>
+      <tr><th scope="row">Period</th><td>{{ R.latest_label }}, every half-year</td><td>{% if N %}{{ N.label }}, {% endif %}every quarter</td></tr>
+      <tr><th scope="row">Published by</th><td>CSO table <a href="https://data.cso.ie/table/RIH02">RIH02</a>, for the RTB</td><td><a href="https://rtb.ie/data-insights/rtb-research-reports/rtb-esri-rent-index/">RTB/ESRI Rent Index</a></td></tr>
+    </tbody>
+  </table></div>
+  <h3>What the rents leave out</h3>
+  <p>They cover new tenancies only: people in long-running tenancies usually pay less. They are not adjusted for inflation. The RTB doesn't publish an average when too few new tenancies were registered, so some places and bedroom counts have gaps. Nothing is filled in or guessed.</p>
+  <h3>Pay and take-home pay</h3>
+  <p>Pay is the median weekly earnings of employees in each county, from <a href="https://data.cso.ie/table/DEA05">CSO table DEA05</a>. Take-home pay is an estimate for one person on PAYE; “How this is worked out” under the calculator lists the tax rates.</p>
+  <h3>How often it updates</h3>
+  <p>The site checks the CSO and the RTB for new figures every week. If a check fails, the last good figures stay up. <a href="{{ '/blog/rent-tool-that-updates-itself/' | relative_url }}">How this tool was built and updates itself</a>.</p>
+  <h3>Use the data</h3>
   <ul>
-    <li><strong>Rents</strong> are the Residential Tenancies Board's average monthly rent for <strong>new tenancies</strong> registered in each half-year, from <a href="https://data.cso.ie/table/RIH02">CSO table RIH02</a>. They are not what every tenant pays: people in long-running tenancies usually pay less. They are not adjusted for inflation.</li>
-    <li><strong>Gaps are real.</strong> The RTB doesn't publish an average when too few new tenancies were registered, so some areas and bedroom counts have no figure for some half-years. Nothing is filled in or guessed.</li>
-    <li><strong>Pay</strong> is the median weekly earnings of employees in each county, from <a href="https://data.cso.ie/table/DEA05">CSO table DEA05</a>. Take-home pay is an estimate for one person on PAYE; see "How this is worked out" above.</li>
-    <li><strong>Latest figures:</strong> {{ R.latest_label }}, published by the CSO on {{ R.data_updated }}. The site checks the CSO for new figures every week.</li>
-    <li><strong>Free rent box for your website:</strong> every county and town page has an "Add this rent box to your website" section with code to copy. The box updates itself, for example on the <a href="{{ '/rent/galway/' | relative_url }}#embed-code">Galway page</a>.</li>
-    <li><strong>Licence:</strong> © Central Statistics Office and Residential Tenancies Board, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. You're free to reuse these figures with credit.</li>
+    <li><strong>Free rent box for your website:</strong> every county and town page has an “Add this rent box to your website” section with code to copy, for example the <a href="{{ '/rent/galway/' | relative_url }}#embed-code">Galway page</a>. The box updates itself.</li>
     <li><strong>The full cleaned dataset</strong> (every property type and bedroom count): <a href="https://www.kaggle.com/datasets/malavnaik/irish-rents-rtb">Kaggle</a> · <a href="https://huggingface.co/datasets/Malavnaik/irish-rents-rtb">Hugging Face</a> · <a href="{{ '/projects/irish-rents/' | relative_url }}">project write-up</a>.</li>
+    <li><strong>Licence:</strong> © Central Statistics Office and Residential Tenancies Board, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. You're free to reuse these figures with credit.</li>
   </ul>
+  <p class="small">Built by <a href="{{ '/about/' | relative_url }}">Malav Naik</a>, Data &amp; GenAI Engineer in Dublin.</p>
 </section>
 
-<section class="card rent-about" aria-labelledby="built-title" style="margin-bottom:1rem">
-  <h2 id="built-title">How I built it</h2>
-  <ol>
-    <li><strong>Download.</strong> Every week, a free GitHub Actions job fetches two tables from the CSO's open data API: rents (RIH02) and earnings (DEA05).</li>
-    <li><strong>Clean.</strong> A Python script applies the same cleaning as my <a href="https://github.com/malavnaik99/irish-rents-dataset">published dataset</a>: readable columns, blank cells treated as "not published" (never zero), and every place matched to its county.</li>
-    <li><strong>Check.</strong> Before anything goes live it checks the columns, the row count, that every county has a latest figure and that every rent is between €50 and €20,000. If any check fails, the old data stays up and I get an alert.</li>
-    <li><strong>Publish.</strong> It writes one small data file (about 110 KB) and a page for each county. This page is plain HTML and JavaScript: no server, no database, no cookies.</li>
-  </ol>
-  <p class="small">Code: <a href="https://github.com/malavnaik99/malavnaik99.github.io/blob/main/scripts/rent_build.py">the build script</a> · <a href="https://github.com/malavnaik99/malavnaik99.github.io/blob/main/rent/index.html">this page</a>. Built by <a href="{{ '/about/' | relative_url }}">Malav Naik</a>, Data &amp; GenAI Engineer in Dublin.</p>
-</section>
-
-{% include faq.html %}
-{% include sources.html %}
-
-<p class="small muted" id="rentSource">Sources: <a href="https://data.cso.ie/table/RIH02">CSO table RIH02</a>, RTB Average Monthly Rent Report, and <a href="https://data.cso.ie/table/DEA05">CSO table DEA05</a>, Weekly Earnings by county, © Central Statistics Office and Residential Tenancies Board, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+<div class="rr-part">{% include faq.html %}</div>
+<div class="rr-part">{% include sources.html %}</div>
+{% include youtube.html key="rent" %}
 </div>
-
-<script>
-(function () {
-  var BEDS = { all: "all homes", "1": "1-bed homes", "2": "2-bed homes", "3": "3-bed homes", "4": "homes with 4+ beds" };
-  var MAX = 3, OLD = 5;  // OLD: a figure more than this many half-years from the end is over two years old
-  var DISTRICT = /^Dublin \d+W?$/;  // the RTB stopped publishing these totals after 2021 (same rule as scripts/rent_build.py)
-  var eur = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
-  var $ = function (id) { return document.getElementById(id); };
-  var D, byId = {}, chart, state = { area: "dublin", beds: "all", compare: [], budget: "" };
-
-  // "2025H2" -> "July–December 2025"
-  function when(p) { return (p.slice(-1) === "1" ? "January–June " : "July–December ") + p.slice(0, 4); }
-  function short(p) { return (p.slice(-1) === "1" ? "H1 " : "H2 ") + p.slice(0, 4); }
-  function series(id) { return (D.rent[id] || {})[state.beds] || []; }
-  function lastIndex(s) { for (var i = s.length - 1; i >= 0; i--) if (s[i] != null) return i; return -1; }
-  function label(p) { return p.level === "county" ? "Co. " + p.name : p.name; }
-
-  // ---- Address bar <-> state ----
-  function readUrl() {
-    var q = new URLSearchParams(location.search);
-    if (byId[q.get("area")]) state.area = q.get("area");
-    if (BEDS[q.get("beds")]) state.beds = q.get("beds");
-    state.compare = (q.get("compare") || "").split(",").filter(function (id, i, a) {
-      return byId[id] && id !== state.area && a.indexOf(id) === i;
-    }).slice(0, MAX - 1);
-    var b = parseInt(q.get("budget"), 10);
-    if (b > 0 && b <= 20000) state.budget = String(b);
-  }
-  function writeUrl() {
-    var q = new URLSearchParams();
-    q.set("area", state.area);
-    q.set("beds", state.beds);
-    if (state.compare.length) q.set("compare", state.compare.join(","));
-    if (state.budget) q.set("budget", state.budget);  // the visitor's own pay is never put in the link
-    history.replaceState(null, "", location.pathname + "?" + q.toString().replace(/%2C/g, ","));
-  }
-
-  // ---- Pickers ----
-  function fillCounties() {
-    D.places.filter(function (p) { return p.level === "county"; }).forEach(function (p) { $("county").add(new Option(p.name, p.county)); });
-  }
-  function fillAreas(county) {
-    var sel = $("area"); sel.innerHTML = "";
-    var groups = { county: null, town: "Towns, cities and Dublin districts", area: "Smaller areas" };
-    ["county", "town", "area"].forEach(function (lv) {
-      var list = D.places.filter(function (p) { return p.county === county && p.level === lv; });
-      if (!list.length) return;
-      var parent = sel;
-      if (groups[lv]) { parent = document.createElement("optgroup"); parent.label = groups[lv]; sel.appendChild(parent); }
-      list.forEach(function (p) { parent.appendChild(new Option(lv === "county" ? "All of County " + p.name : p.name, p.id)); });
-    });
-  }
-  function fillAdd() {
-    var sel = $("addArea"); sel.innerHTML = "";
-    var group = null;
-    D.places.forEach(function (p) {
-      if (!group || group.label !== "Co. " + p.county) { group = document.createElement("optgroup"); group.label = "Co. " + p.county; sel.appendChild(group); }
-      group.appendChild(new Option(p.level === "county" ? "All of County " + p.name : p.name, p.id));
-    });
-  }
-
-  // ---- Rent card ----
-  function renderCard() {
-    var p = byId[state.area], s = series(state.area), i = lastIndex(s), P = D.periods;
-    $("rentWhere").textContent = label(p) + ", " + BEDS[state.beds] + (i >= 0 ? ", " + when(P[i]) : "");
-    var note = $("rentNote"), ul = $("rentChanges");
-    ul.innerHTML = "";
-    if (i < 0) {
-      $("rentNow").textContent = "Not published";
-      note.hidden = false;
-      note.textContent = "The RTB has never published an average for " + BEDS[state.beds] + " here, usually because too few new tenancies were registered. Try “All homes” or a bigger area.";
-      return;
-    }
-    $("rentNow").innerHTML = "";
-    $("rentNow").append(eur.format(s[i]), Object.assign(document.createElement("small"), { textContent: " a month" }));
-    [1, 5, 10].forEach(function (y) {
-      var j = i - 2 * y, li = document.createElement("li"), b = document.createElement("b"), sp = document.createElement("span");
-      if (j >= 0 && s[j] != null) {
-        var d = s[i] - s[j], pct = Math.round((s[i] / s[j] - 1) * 100);
-        b.textContent = (d >= 0 ? "+" : "−") + eur.format(Math.abs(d)) + " (" + (pct >= 0 ? "+" : "−") + Math.abs(pct) + "%)";
-        sp.textContent = "in " + y + (y === 1 ? " year" : " years") + ", from " + eur.format(s[j]) + " in " + short(P[j]);
-      } else {
-        b.textContent = "–";
-        sp.textContent = "in " + y + (y === 1 ? " year" : " years") + ": no figure published for " + (j >= 0 ? short(P[j]) : "then");
-      }
-      li.append(b, sp); ul.appendChild(li);
-    });
-    note.hidden = i === P.length - 1;
-    if (note.hidden) return;
-    if (DISTRICT.test(p.name)) {
-      var a = document.createElement("a");
-      a.href = "/rent/" + p.id + "/"; a.textContent = "See the current figures for its neighbourhoods";
-      note.textContent = "Not a current figure. The RTB no longer publishes one average for all of " + p.name + ": its last was for " + when(P[i]) + ". ";
-      note.append(a, ".");
-    } else note.textContent = "No average was published for " + when(P[P.length - 1]) + " here, usually because too few new tenancies were registered, so this is the latest figure available, from " + when(P[i]) + ".";
-  }
-
-  // ---- Chart, chips and table ----
-  var css = function (v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); };
-  var COLOURS = ["--accent", "--dg-warn", "--dg-ok"], DASHES = [[], [8, 5], [2, 4]];
-  function shown() { return [state.area].concat(state.compare); }
-  function renderChips() {
-    var ul = $("chips"); ul.innerHTML = "";
-    shown().forEach(function (id, k) {
-      var li = document.createElement("li"), sw = document.createElement("i");
-      sw.style.borderColor = css(COLOURS[k]); sw.style.borderTopStyle = k === 0 ? "solid" : k === 1 ? "dashed" : "dotted";
-      li.append(sw, label(byId[id]));
-      if (k > 0) {
-        var b = document.createElement("button");
-        b.type = "button"; b.textContent = "×"; b.setAttribute("aria-label", "Remove " + label(byId[id]) + " from the chart");
-        b.onclick = function () { state.compare.splice(k - 1, 1); update(); $("addArea").focus(); };
-        li.appendChild(b);
-      }
-      ul.appendChild(li);
-    });
-    $("addBtn").disabled = state.compare.length >= MAX - 1;
-  }
-  function renderTable() {
-    var ids = shown(), t = document.createElement("table"), head = t.createTHead().insertRow(), body = t.createTBody();
-    ["Half-year"].concat(ids.map(function (id) { return label(byId[id]); })).forEach(function (h) {
-      var th = document.createElement("th"); th.scope = "col"; th.textContent = h; head.appendChild(th);
-    });
-    D.periods.forEach(function (p, i) {
-      var r = body.insertRow(); r.insertCell().textContent = short(p);
-      ids.forEach(function (id) { var v = series(id)[i]; r.insertCell().textContent = v == null ? "–" : eur.format(v); });
-    });
-    $("trendTable").innerHTML = ""; $("trendTable").appendChild(t);
-  }
-  function describe() {
-    // Text alternative for the chart: first and latest published figure for each area.
-    return "Line chart of average monthly rent for new tenancies, " + BEDS[state.beds] + ". " + shown().map(function (id) {
-      var s = series(id), i = lastIndex(s), f = s.findIndex(function (v) { return v != null; });
-      return i < 0 ? label(byId[id]) + ": no figures published." : label(byId[id]) + ": " + eur.format(s[f]) + " in " + short(D.periods[f]) + ", " + eur.format(s[i]) + " in " + short(D.periods[i]) + ".";
-    }).join(" ") + " The numbers are also in the table below the chart.";
-  }
-  function renderChart() {
-    $("trend").setAttribute("aria-label", describe());
-    if (!window.Chart) return;
-    var data = { labels: D.periods.map(short), datasets: shown().map(function (id, k) {
-      return { label: label(byId[id]), data: series(id), borderColor: css(COLOURS[k]), backgroundColor: css(COLOURS[k]), borderDash: DASHES[k], borderWidth: k ? 2.5 : 3,
-        // a figure with gaps on both sides has no line to sit on, so draw it as a dot
-        pointRadius: function (c) { var d = c.dataset.data, i = c.dataIndex; return d[i] != null && d[i - 1] == null && d[i + 1] == null ? 3 : 0; }, pointHoverRadius: 5, spanGaps: false };
-    }) };
-    if (chart) { chart.data = data; chart.update(); return; }
-    Chart.defaults.font.family = css("--font");
-    chart = new Chart($("trend"), { type: "line", data: data, options: {
-      responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: "index", intersect: false },
-      plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return c.dataset.label + ": " + (c.parsed.y == null ? "not published" : eur.format(c.parsed.y)); } } } },
-      scales: { x: { ticks: { autoSkip: false, maxRotation: 0, callback: function (v, i) {
-                  // one label every 2 years (every 4 on phones), on the January–June point: "2008", "2010", ...
-                  var p = D.periods[i], step = this.chart.width < 600 ? 4 : 2;
-                  return p.slice(-1) === "1" && (p.slice(0, 4) - D.periods[0].slice(0, 4)) % step === 0 ? p.slice(0, 4) : null;
-                } }, grid: { display: false } },
-                y: { beginAtZero: true, ticks: { callback: function (v) { return eur.format(v); } } } }
-    } });
-    paint();
-  }
-  function paint() {
-    if (!chart) return;
-    ["x", "y"].forEach(function (a) { chart.options.scales[a].ticks.color = css("--muted"); chart.options.scales[a].grid.color = css("--line"); });
-    chart.data.datasets.forEach(function (d, k) { d.borderColor = d.backgroundColor = css(COLOURS[k]); });
-    chart.update();
-    renderChips();
-  }
-
-  // ---- Affordability: rent as a share of typical (or the visitor's own) take-home pay ----
-  function renderAfford() {
-    var s = series(state.area), i = lastIndex(s), c = byId[state.area].county, inc = D.income.counties[c];
-    var mine = parseFloat($("myPay").value), pay = mine > 0 ? mine : inc.take_home, meter = $("affordMeter");
-    $("affordHow").textContent = "Typical pay is the median weekly earnings of employees living in Co. " + c + " in " + D.income.year +
-      " (€" + inc.weekly.toFixed(2) + " a week, before tax), from CSO table DEA05. Half of employees earn more and half less; part-time jobs are included. " +
-      "Take-home pay is our estimate for a single person paying tax through PAYE, " + D.income.tax_text + " Your own situation (pension, partner, credits) will differ.";
-    if (i < 0) { $("affordText").textContent = "No average rent is published for this choice, so there is nothing to compare."; meter.hidden = true; return; }
-    if (i < D.periods.length - OLD) { $("affordText").textContent = "The latest rent published here is from " + when(D.periods[i]) + ", too old to compare with today's pay."; meter.hidden = true; return; }
-    var pct = Math.round(s[i] / pay * 100);
-    meter.hidden = false;
-    meter.classList.toggle("over", pct > 100);
-    meter.firstChild.style.width = Math.min(pct, 100) + "%";
-    $("affordText").textContent = eur.format(s[i]) + " is " + pct + "% of " + (mine > 0 ? "your take-home pay (" + eur.format(mine) + " a month)." :
-      "typical take-home pay in Co. " + c + " (about " + eur.format(inc.take_home) + " a month after tax, for one person on the county's median pay, paying the whole rent).") +
-      (i < D.periods.length - 1 ? " The rent is from " + when(D.periods[i]) + "." : "");
-  }
-
-  // ---- "Where can I afford?": areas whose latest average fits the budget, most expensive first ----
-  function renderFinder() {
-    var list = $("finderList"), budget = parseInt(state.budget, 10), P = D.periods, cutoff = P.length - OLD;  // older than 2 years: left out
-    list.innerHTML = "";
-    if (!(budget > 0)) { $("finderCount").textContent = "Enter a budget to see the areas where the average new rent fits it."; return; }
-    var fits = [], old = 0;
-    D.places.forEach(function (p) {
-      var s = series(p.id), i = lastIndex(s);
-      if (i < 0 || s[i] > budget) return;
-      if (i < cutoff) { old++; return; }
-      fits.push({ p: p, rent: s[i], when: P[i] });
-    });
-    fits.sort(function (a, b) { return b.rent - a.rent || a.p.name.localeCompare(b.p.name); });
-    fits.forEach(function (f) {
-      var li = document.createElement("li"), a = document.createElement("a"), b = document.createElement("b"), sp = document.createElement("span");
-      a.href = "?area=" + f.p.id + "&beds=" + state.beds + "&budget=" + budget;
-      a.textContent = label(f.p);
-      b.textContent = eur.format(f.rent);
-      sp.textContent = (f.p.level === "county" ? "Whole county" : "Co. " + f.p.county) + " · " + when(f.when);
-      li.append(a, b, sp); list.appendChild(li);
-    });
-    $("finderCount").textContent = fits.length + (fits.length === 1 ? " area fits " : " areas fit ") + eur.format(budget) + " a month for " + BEDS[state.beds] +
-      (fits.length ? ", most expensive first." : ".") + (old ? " " + old + " more " + (old === 1 ? "area has" : "areas have") + " no figure since " + when(P[cutoff - 1]) + " and " + (old === 1 ? "is" : "are") + " left out." : "");
-  }
-
-  // ---- Share image: a 1200×630 PNG of the current view, drawn in fixed light colours so it looks the same everywhere ----
-  var INK = { bg: "#FFFFFF", text: "#0B0D1A", muted: "#4A5175", line: "#D9DDF2", accent: "#2F4BEA", lines: ["#2F4BEA", "#B45309", "#047857"] };
-  function fit(g, text, max) { while (g.measureText(text).width > max && text.length > 4) text = text.slice(0, -2) + "…"; return text; }
-  // opts: { title, big, sub, lines: [{ name, data }] }. Also used once to make the site's default share image (images/rent/og.png).
-  window.rentShareImage = function (opts) {
-    var c = document.createElement("canvas"), g = c.getContext("2d"), P = D.periods, X0 = 60, X1 = 1140, Y0 = 330, Y1 = 520;
-    c.width = 1200; c.height = 630;
-    g.fillStyle = INK.bg; g.fillRect(0, 0, 1200, 630);
-    g.fillStyle = INK.accent; g.font = "600 22px 'JetBrains Mono', monospace"; g.fillText("IRISH RENT REALITY CHECK", X0, 70);
-    g.fillStyle = INK.text; g.font = "700 38px 'Inter Tight', Inter, sans-serif"; g.fillText(fit(g, opts.title, 1080), X0, 122);
-    for (var size = 80; size > 40; size -= 4) { g.font = "800 " + size + "px 'Inter Tight', Inter, sans-serif"; if (g.measureText(opts.big).width <= 1080) break; }
-    g.fillText(fit(g, opts.big, 1080), X0, 210);  // shrink a long headline first; cut it only as a last resort
-    g.fillStyle = INK.muted; g.font = "500 26px Inter, sans-serif"; g.fillText(fit(g, opts.sub, 1080), X0, 256);
-    var all = [].concat.apply([], opts.lines.map(function (l) { return l.data; })).filter(function (v) { return v != null; });
-    var top = Math.ceil(Math.max.apply(null, all.concat([100])) / 500) * 500, x = function (i) { return X0 + 80 + (X1 - X0 - 80) * i / (P.length - 1); }, y = function (v) { return Y1 - (Y1 - Y0) * v / top; };
-    g.font = "500 18px Inter, sans-serif"; g.lineWidth = 1;
-    for (var v = 0; v <= top; v += top / 2) {  // three gridlines: €0, half, top
-      g.strokeStyle = INK.line; g.beginPath(); g.moveTo(X0 + 80, y(v)); g.lineTo(X1, y(v)); g.stroke();
-      g.fillStyle = INK.muted; g.fillText(eur.format(v), X0, y(v) + 6);
-    }
-    P.forEach(function (p, i) { if (p.slice(-1) === "1" && (p.slice(0, 4) - P[0].slice(0, 4)) % 4 === 0) g.fillText(p.slice(0, 4), x(i) - 20, Y1 + 28); });
-    opts.lines.forEach(function (l, k) {
-      g.strokeStyle = g.fillStyle = INK.lines[k]; g.lineWidth = k ? 4 : 5; g.setLineDash(k === 1 ? [14, 9] : k === 2 ? [3, 8] : []);
-      g.beginPath();
-      l.data.forEach(function (v, i) { if (v == null) return; (l.data[i - 1] == null ? g.moveTo : g.lineTo).call(g, x(i), y(v)); if (l.data[i - 1] == null && l.data[i + 1] == null) g.fillRect(x(i) - 4, y(v) - 4, 8, 8); });
-      g.stroke(); g.setLineDash([]);
-      if (opts.lines.length > 1) { g.font = "600 20px Inter, sans-serif"; g.fillRect(X0 + 70 + k * 300, 290, 26, 4); g.fillText(fit(g, l.name, 260), X0 + 104 + k * 300, 298); }
-    });
-    g.fillStyle = INK.accent; g.font = "700 28px 'Inter Tight', Inter, sans-serif"; g.fillText("malavnaik.com/rent", X0, 600);
-    g.fillStyle = INK.muted; g.font = "500 18px Inter, sans-serif"; g.textAlign = "right"; g.fillText("Source: CSO / RTB, new tenancies, CC BY 4.0", X1, 598);
-    return c;
-  };
-  function downloadShare() {
-    var s = series(state.area), i = lastIndex(s), P = D.periods, j = i - 20;
-    var change = i >= 0 && j >= 0 && s[j] != null ? " · " + (s[i] >= s[j] ? "up " : "down ") + Math.abs(Math.round((s[i] / s[j] - 1) * 100)) + "% in 10 years" : "";
-    var c = rentShareImage({
-      title: label(byId[state.area]) + ", " + BEDS[state.beds],
-      big: i < 0 ? "Not published" : eur.format(s[i]) + " a month",
-      sub: i < 0 ? "No average has been published here" : (i < P.length - OLD ? "Not current. Last published: " : "Average rent for a new tenancy, ") + when(P[i]) + change,
-      lines: shown().map(function (id) { return { name: label(byId[id]), data: series(id) }; })
-    });
-    c.toBlob(function (blob) {
-      var a = document.createElement("a");
-      a.href = URL.createObjectURL(blob); a.download = "irish-rent-" + state.area + "-" + state.beds + ".png";
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-    }, "image/png");
-  }
-  $("shareBtn").onclick = function () {
-    // wait for the site's fonts, so the picture uses them rather than a fallback
-    Promise.all(["700 38px 'Inter Tight'", "500 26px Inter", "600 22px 'JetBrains Mono'"].map(function (f) { return document.fonts.load(f); }))
-      .then(downloadShare, downloadShare);
-  };
-
-  function update() {
-    $("county").value = byId[state.area].county;
-    if (!$("area").querySelector('option[value="' + state.area + '"]')) fillAreas(byId[state.area].county);
-    $("area").value = state.area;
-    $("beds").value = $("fbeds").value = state.beds;
-    $("budget").value = state.budget;
-    state.compare = state.compare.filter(function (id) { return id !== state.area; });
-    writeUrl(); renderCard(); renderAfford(); renderChips(); renderTable(); renderChart(); renderFinder();
-  }
-
-  $("county").onchange = function () { var c = this.value; fillAreas(c); state.area = D.places.filter(function (p) { return p.county === c; })[0].id; update(); };
-  $("area").onchange = function () { state.area = this.value; update(); };
-  $("beds").onchange = $("fbeds").onchange = function () { state.beds = this.value; update(); };
-  $("myPay").oninput = renderAfford;
-  $("budget").oninput = function () { var b = parseInt(this.value, 10); state.budget = b > 0 && b <= 20000 ? String(b) : ""; writeUrl(); renderFinder(); };
-  $("addBtn").onclick = function () {
-    var id = $("addArea").value;
-    if (id !== state.area && state.compare.indexOf(id) < 0 && state.compare.length < MAX - 1) { state.compare.push(id); update(); }
-  };
-
-  fetch("{{ '/data/rent/rents.json' | relative_url }}").then(function (r) {
-    if (!r.ok) throw new Error(r.status);
-    return r.json();
-  }).then(function (data) {
-    D = data;
-    D.places.forEach(function (p) { byId[p.id] = p; });
-    readUrl(); fillCounties(); fillAreas(byId[state.area].county); fillAdd(); update();
-    var sc = document.createElement("script");
-    sc.src = "{{ '/assets/vendor/chart-4.4.1.umd.js' | relative_url }}";
-    sc.onload = renderChart;
-    document.head.appendChild(sc);
-    new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  }).catch(function () {
-    $("rentNow").textContent = "Couldn't load the data";
-    $("rentWhere").textContent = "Please refresh the page. If it keeps happening, the data file may be missing.";
-  });
-})();
-</script>
+<script src="{{ '/assets/rent.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>

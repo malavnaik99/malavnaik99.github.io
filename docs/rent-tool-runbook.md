@@ -22,6 +22,7 @@ re-run it, and how to undo a bad update. You never need to edit code to follow i
   4. If the data didn't change (most weeks: the CSO only publishes new rents a few times a year), it does nothing.
 - **Where things live:**
   - `data/rent/rents.json`: all the numbers the page uses;
+  - `rent/index.html` and `assets/rent.js`: the page and its script (search, rent, chart, affordability, budget list);
   - `data/rent/meta.json`: source, latest half-year, and the date the data last changed;
   - `rent/<county>/index.html`: the county pages. They're written by the script; don't edit them by hand.
   - `rent/<place-id>/index.html` (e.g. `rent/naas-kildare/`): one page per town, Dublin neighbourhood and smaller area with a
@@ -117,7 +118,8 @@ node scripts/rent_test.js http://localhost:4000 https://malavnaik.com
 ```
 
 It opens 40 saved links and checks that every figure matches `data/rent/rents.json`, that old figures say so and show no share
-of pay, and that personal pay never reaches the page address. The second address is optional: it compares the same links there
+of pay, and that personal pay never reaches the page address. It also tries the search, sharing, limit and error messages, the page
+without its data file or JavaScript, and six screen widths in both themes. The second address is optional: it compares the same links there
 and lists any figure that differs.
 
 ## Run it on your own computer (optional)
