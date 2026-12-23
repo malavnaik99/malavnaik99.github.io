@@ -4,7 +4,7 @@ headline: "Building a smarter gateway to India–EU trade"   # the case study's 
 launched: 2026-12-17
 summary: "The India–EU free trade agreement in plain English, with official duty figures for each sector, and a Lead Finder that points exporters, importers and buyers on both sides to official places to find partners."
 problem: "India and the EU signed their free trade agreement on 16 December 2026. It isn't in force yet, but businesses on both sides already need to know what it changes for their products, when, and where to find buyers, suppliers, agents and trade fairs. Those answers are spread across long official documents and dozens of websites."
-approach: "A plain-English guide (where the deal stands, a timeline, and what changes for each sector in both directions), a 3-tap Lead Finder, and one page for each type of trader. Every fact was read on an official European Commission or Government of India page, kept in four small data files, and built into fast static pages."
+approach: "A plain-English guide (where the deal stands, a timeline, and what changes for each sector in both directions), a 3-tap Lead Finder, and one page for each type of trader. Every fact was read in the agreement itself or on an official EU or Government of India page, kept in four small data files, and built into fast static pages."
 result: "A guide and Lead Finder with 27 sources, four pages for each type of trader, and a monthly automatic check of every link and date."
 seo_title: "Case Study: Building an India–EU Trade Deal Guide & Lead Finder"
 description: "Case study: how Malav Naik built a free India–EU trade guide and Lead Finder, with official data files, automatic checks and all 336 choices tested."
@@ -22,8 +22,8 @@ stats:
   - { claim: sectors, label: "sectors in the Lead Finder" }
   - { claim: choices, label: "picker combinations tested" }
 screenshots:
-  - { src: /images/projects/india-eu-trade/india-eu-trade-1.webp, caption: "On a phone: the guide's opening screen.", width: 212, height: 374, alt: "India–EU Trade Deal guide on a phone: the heading India–EU Trade Deal: a new era of trade opportunities, a short summary saying the deal is signed but not in force yet, and the buttons Explore trade opportunities and Find buyers and suppliers." }
-  - { src: /images/projects/india-eu-trade/india-eu-trade-2.webp, caption: "What changes for each sector: the duty today, the duty after, and when, with a link to the official source.", width: 212, height: 374, alt: "A sector card marked Negotiated, not in force, with duty bars: India's duty on EU machinery up to 44% to 0%, aircraft up to 11% to 0%, iron and steel up to 22% to 0%, for almost all products, each marked Phased." }
+  - { src: /images/projects/india-eu-trade/india-eu-trade-1.webp, caption: "On a phone: the guide's opening screen.", width: 212, height: 374, alt: "India–EU Trade Deal guide on a phone: the heading India–EU Trade Deal: a new era of trade opportunities, a short summary saying the deal is signed but not in force yet, and the buttons Open the Lead Finder and What changes for my sector." }
+  - { src: /images/projects/india-eu-trade/india-eu-trade-2.webp, caption: "What changes for each sector: the duty today, the final duty, and when it's reached, with links to check it.", width: 212, height: 374, alt: "A sector card marked Negotiated, not in force, with duty bars: India's duty on EU machinery up to 44% to 0%, aircraft up to 11% to 0%, iron and steel up to 22% to 0%, for almost all products, each marked Phased and reached between day one and year 11." }
   - { src: /images/projects/india-eu-trade/india-eu-trade-3.webp, caption: "The Lead Finder: three taps give the best places to start, each with numbered steps.", width: 212, height: 374, alt: "The Lead Finder on a phone with Buyers picked: your best 3 matches for an Indian exporter of textiles and clothing, starting with the Enterprise Europe Network, marked Best match." }
 try_url: "/india-eu-trade/"
 demo_url: "/india-eu-trade/"   # the "See it live" button on this page
@@ -32,7 +32,7 @@ try_label: "Open the guide"
 case_shots:
   - { src: /images/projects/india-eu-trade/desktop-guide.webp, caption: "The guide's opening screen.", width: 1200, height: 750, alt: "The India–EU Trade Deal guide on a desktop: a serif heading, the two main buttons, a map joining Brussels and New Delhi, and the top of the deal status panel: signed 16 Dec 2026, not in force yet." }
   - { src: /images/projects/india-eu-trade/desktop-journeys.webp, caption: "Four journeys, one for each side of the trade, each with sourced benefits.", width: 1200, height: 750, alt: "Which way are you trading? Four columns for Indian exporters, Indian importers, EU buyers or importers and EU exporters, each with three sourced benefits and a link to its own guide." }
-  - { src: /images/projects/india-eu-trade/desktop-sectors.webp, caption: "Duties by sector: today's duty against the negotiated one, for every product group with a published figure.", width: 1200, height: 750, alt: "A chart headed Today's duty, and the negotiated one: a line for each product group, from today's duty down to 0% or the negotiated rate, for example textiles and clothing up to 12% today and machinery up to 44% today." }
+  - { src: /images/projects/india-eu-trade/desktop-sectors.webp, caption: "Duties by sector: today's duty, the final negotiated one, and the year it's reached.", width: 1200, height: 750, alt: "A chart headed Today's duty, the negotiated one, and when: a line for each product group from today's duty down to the final one, with the year it's reached on the right, for example textiles and clothing up to 12% today, 0% from day one." }
   - { src: /images/projects/india-eu-trade/desktop-finder.webp, caption: "The Lead Finder after three taps: the best places to start, each with numbered steps.", width: 1200, height: 750, alt: "The Lead Finder's last step with Buyers chosen, for an Indian textiles exporter: your best 3 matches, starting with the Enterprise Europe Network marked Best match, each with numbered steps and an Open button." }
 # Case study page design: _includes/trade/case-study.html (its counts come from the data files; only these two are typed in)
 wide: true
@@ -54,7 +54,7 @@ faq:
   - q: "What is the India–EU Trade Deal guide?"
     a: "A free guide on this site that explains the India–EU free trade agreement in plain English, with official duty figures for each sector, and a Lead Finder that points Indian exporters, Indian importers, EU buyers and EU exporters to official places to find partners. [Open the guide](/india-eu-trade/)."
   - q: "Where do the facts come from?"
-    a: "Only from official pages: the European Commission's press releases, Q&A and factsheet, and India's Ministry of Commerce factsheet and press release. Every figure on the guide links to its source and shows the date it was last checked."
+    a: "Only from official sources: the agreement's own text and tariff schedules, the European Commission's press releases, Q&A and factsheets, and India's Ministry of Commerce factsheet, press release and FAQ. Every figure on the guide links to its source and shows the date it was last checked."
   - q: "How is it kept up to date?"
     a: "All facts live in four small data files, each with its source link and checked date. Every update of the site first checks the data and tests all 336 Lead Finder choices; once a month an automatic check opens every link and flags anything not re-checked for 90 days, as one GitHub issue that closes itself when fixed."
   - q: "Does the Lead Finder track visitors or sell contact lists?"
@@ -69,6 +69,10 @@ sources:
     url: https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185
   - name: "European Commission factsheet: EU–India free trade agreement, main benefits"
     url: https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/factsheet-eu-india-free-trade-agreement-main-benefits_en
+  - name: "The agreement's text, tariff schedules and rules of origin (European Commission)"
+    url: https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/text-agreements_en
+  - name: "Government of India (PIB): FAQ on the India–EU free trade agreement (17 Dec 2026)"
+    url: https://www.pib.gov.in/PressReleasePage.aspx?PRID=2350894
   - name: "Government of India, Ministry of Commerce: factsheet on the India–EU trade deal (27 Jan 2026)"
     url: https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf
   - name: "Press Information Bureau, Government of India: conclusion of the India–EU talks (27 Jan 2026)"
@@ -80,7 +84,8 @@ sources:
 - **The address is the state.** The Lead Finder keeps its three choices in the page address instead of in storage: results can be shared or bookmarked, the Back button works, and there's nothing to store or protect.
 - **Tests where mistakes would hurt.** The ranking is a small function tested on all 336 choices in every deploy, so a new source with a missing tag can't quietly break a page. A browser test checks the real pages, a 360-pixel phone screen and the no-JavaScript view before a design change goes live.
 - **One page per type of trader.** Indian exporters, Indian importers, EU buyers and EU exporters search for different things, so each has its own page with its own direction of duties, a short "Get ready" checklist and its own questions, while sharing the same data.
-- **Honest about what isn't known.** The guide uses the Commission's wording ("starts to apply", around summer 2027, a target and not a date), leaves out sources whose facts couldn't be checked, and flags figures where two official pages disagree.
+- **A final rate never shows without its timing.** EU wine ends at 20% duty in India, but only in year 8; it starts at 75%. The first version of this guide showed only the end point. Checking every figure against the agreement's own tariff schedules caught it, and now a deploy stops if a rate that arrives later has no first-year figure, or a quota has no size.
+- **Honest about what isn't known.** The guide uses the Commission's wording ("starts to apply", around summer 2027, a target and not a date), leaves out sources whose facts couldn't be checked, and lists the official figures that disagree.
 
 ### What's next
 

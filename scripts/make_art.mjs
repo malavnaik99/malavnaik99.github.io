@@ -99,13 +99,15 @@ if (d3) {
   svg('corridor', W, H, 'Map of Europe to India: the 27 EU countries shaded blue, India shaded amber, joined by a dotted line from Brussels to New Delhi.', b);
 }
 
-// 7. Tariff comparison: today vs negotiated, every row with a number in sectors.json.
+// 7. Tariff comparison: today, year 1 (where given), the final duty and when it's reached, for every row with a number in sectors.json.
+const part = (r) => (r.duty_after.includes('about') ? ' (about' + r.duty_after.split('(about')[1] : ''); // a cut that reaches only some lines says so in the row's name
+const when = (r) => (r.full_from.includes(' to ') ? r.full_from : 'from ' + r.full_from);
 {
   const cards = TR('sectors').cards, rows = [];
-  for (const c of cards) for (const q of c.rates) if (q.today_pct != null) rows.push({ dir: c.direction, name: c.rates.length > 1 || c.sector === 'all' ? q.label : c.title, ...q });
-  const W = 960, rowH = 30, groups = [['in-eu', 'INDIA → EU · EU duty on Indian goods'], ['eu-in', 'EU → INDIA · India’s duty on EU goods']];
+  for (const c of cards) for (const q of c.rates) if (q.today_pct != null) rows.push({ dir: c.direction, name: (c.rates.length > 1 || c.sector === 'all' ? q.label : c.title) + part(q), ...q });
+  const W = 960, rowH = 26, groups = [['in-eu', 'INDIA → EU · EU duty on Indian goods'], ['eu-in', 'EU → INDIA · India’s duty on EU goods']];
   let y = 40, b = '';
-  const L = 330, R = 850, X = (v) => L + (R - L) * v / 150;
+  const L = 330, R = 790, X = (v) => L + (R - L) * v / 150;
   for (const [dir, head] of groups) {
     b += txt(20, y, head.toUpperCase(), { mono: 1, size: 11, fill: T.charcoal, ls: '.06em' }); y += 18;
     for (const r of rows.filter((r) => r.dir === dir)) {
@@ -115,38 +117,42 @@ if (d3) {
       b += `<line x1="${r1(X(r.after_pct))}" x2="${r1(X(r.today_pct))}" y1="${y}" y2="${y}" stroke="${T.slate}" stroke-width="3" stroke-opacity=".35"/>`;
       b += `<circle cx="${r1(X(r.today_pct))}" cy="${y}" r="5" fill="${T.ivory}" stroke="${T.slate}" stroke-width="1.5"/>`;
       b += `<circle cx="${r1(X(r.after_pct))}" cy="${y}" r="5" fill="${T.green}"/>`;
+      if (r.year1 && r.year1_pct < r.today_pct) b += `<circle cx="${r1(X(r.year1_pct))}" cy="${y}" r="4" fill="${T.slate}"/>` + (r.today_pct - r.year1_pct > 25 ? txt(X(r.year1_pct), y - 8, r.year1.replace('up to ', '') + ' yr 1', { mono: 1, size: 10, fill: T.slate, anchor: 'middle' }) : '');
+      b += txt(W - 8, y + 4, when(r), { mono: 1, size: 10, fill: T.charcoal, anchor: 'end' });
       b += txt(X(r.today_pct) + (r.today_pct > 120 ? -9 : 9), y - 8, r.duty_today + ' today', { mono: 1, size: 10, fill: T.slate, anchor: r.today_pct > 120 ? 'end' : undefined });
-      if (r.after_pct > 0) b += txt(X(r.after_pct) - 9, y + 4, r.duty_after.replace('(within the quota)', 'in quota'), { mono: 1, size: 10, fill: T.green, anchor: 'end' });
+      if (r.after_pct > 0) b += txt(X(r.after_pct) - 9, y + 4, r.duty_after.replace(' (within the quota)', ''), { mono: 1, size: 10, fill: T.green, anchor: 'end' });
     }
     y += 40;
   }
   for (const v of [0, 50, 100, 150]) b += txt(X(v), y - 10, v + '%', { mono: 1, size: 10, fill: T.slate, anchor: 'middle' });
-  b += `<circle cx="20" cy="${y + 14}" r="5" fill="${T.ivory}" stroke="${T.slate}" stroke-width="1.5"/>` + txt(30, y + 18, 'headline duty today (upper limit)', { size: 11, fill: T.slate });
-  b += `<circle cx="260" cy="${y + 14}" r="5" fill="${T.green}"/>` + txt(270, y + 18, 'negotiated duty once the deal applies — not in force yet', { size: 11, fill: T.slate });
+  b += `<circle cx="20" cy="${y + 14}" r="5" fill="${T.ivory}" stroke="${T.slate}" stroke-width="1.5"/>` + txt(30, y + 18, 'highest duty today', { size: 11, fill: T.slate });
+  b += `<circle cx="170" cy="${y + 14}" r="4" fill="${T.slate}"/>` + txt(180, y + 18, 'year 1', { size: 11, fill: T.slate });
+  b += `<circle cx="260" cy="${y + 14}" r="5" fill="${T.green}"/>` + txt(270, y + 18, 'final negotiated duty, reached when the right-hand column says. Not in force yet', { size: 11, fill: T.slate });
   const H = y + 40;
-  svg('tariffs', W, H, 'Dot chart comparing today’s headline duty with the negotiated duty for each product group with a published figure.', `<rect width="${W}" height="${H}" fill="${T.ivory}"/>` + b);
+  svg('tariffs', W, H, 'Dot chart comparing today’s highest duty with the final negotiated duty, and when it is reached, for each product group.', `<rect width="${W}" height="${H}" fill="${T.ivory}"/>` + b);
 }
 
 
 // ---- Phone versions: drawn at 360 px wide so every label stays at least 11 px on a phone ----------------
 { // tariffs: one block per product group, label above its line
   const cards = TR('sectors').cards, rows = [];
-  for (const c of cards) for (const q of c.rates) if (q.today_pct != null) rows.push({ dir: c.direction, name: c.rates.length > 1 ? q.label : c.title, ...q });
+  for (const c of cards) for (const q of c.rates) if (q.today_pct != null) rows.push({ dir: c.direction, name: (c.rates.length > 1 ? q.label : c.title) + part(q), ...q });
   const W = 360, L = 16, R = 300, X = (v) => L + (R - L) * v / 150;
   let y = 10, b = '';
   for (const [dir, head] of [['in-eu', 'INDIA → EU · EU DUTY'], ['eu-in', 'EU → INDIA · INDIA’S DUTY']]) {
     y += 36; b += txt(L, y, head, { mono: 1, size: 11, fill: T.charcoal, ls: '.06em' }); y += 8;
     for (const r of rows.filter((r) => r.dir === dir)) {
-      y += 46;
+      y += 60;
       b += txt(L, y - 14, r.name.replace(' (bread, biscuits, pasta, chocolate)', ''), { size: 13, fill: T.charcoal });
       b += `<line x1="${L}" x2="${R}" y1="${y}" y2="${y}" stroke="${T.slate}" stroke-opacity=".15"/><line x1="${r1(X(r.after_pct))}" x2="${r1(X(r.today_pct))}" y1="${y}" y2="${y}" stroke="${T.slate}" stroke-width="3" stroke-opacity=".35"/>`;
       b += `<circle cx="${r1(X(r.today_pct))}" cy="${y}" r="5" fill="${T.ivory}" stroke="${T.slate}" stroke-width="1.5"/><circle cx="${r1(X(r.after_pct))}" cy="${y}" r="5" fill="${T.green}"/>`;
       b += txt(W - 8, y + 4, `${r.today_pct}→${r.after_pct}%`, { mono: 1, size: 11, fill: T.slate, anchor: 'end' });
+      b += txt(L, y + 18, (r.year1 && r.year1_pct < r.today_pct ? `year 1: ${r.year1.replace('up to ', '')} · ` : '') + 'final: ' + when(r), { size: 11, fill: T.slate });
     }
   }
-  y += 34; b += txt(L, y, '○ today (upper limit)   ● negotiated, not in force', { size: 12, fill: T.slate });
+  y += 40; b += txt(L, y, '○ highest today   ● final duty, not in force yet', { size: 12, fill: T.slate });
   const H = y + 16;
-  svg('tariffs-m', W, H, 'Dot chart comparing today’s headline duty with the negotiated duty for each product group with a published figure.', `<rect width="${W}" height="${H}" fill="${T.ivory}"/>` + b);
+  svg('tariffs-m', W, H, 'Dot chart comparing today’s highest duty with the final negotiated duty, and when it is reached, for each product group.', `<rect width="${W}" height="${H}" fill="${T.ivory}"/>` + b);
 }
 if (d3) { // corridor
   const world = require('world-atlas/countries-110m.json'), W = 360, H = 400;
@@ -165,6 +171,8 @@ if (d3) { // corridor
 }
 
 if (process.argv.includes('--test')) {
+  const hTyped = fs.readFileSync('_includes/trade/page.html', 'utf8').match(/name="tariffs" w=960 h=(\d+)/)[1], hReal = fs.readFileSync(OUT + 'tariffs.svg', 'utf8').match(/height="(\d+)"/)[1];
+  if (hTyped !== hReal) throw new Error(`tariffs.svg is ${hReal} high: put h=${hReal} in _includes/trade/page.html (now h=${hTyped})`);
   for (const n of ['tariffs', 'tariffs-m']) {
     const t = fs.readFileSync(OUT + n + '.svg', 'utf8');
     if (!fs.existsSync(OUT + n + '-dark.svg')) throw new Error(n + '-dark.svg is missing');

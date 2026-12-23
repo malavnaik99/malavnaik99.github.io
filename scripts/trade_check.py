@@ -17,6 +17,7 @@ STALE_DAYS = 90
 ISSUE_TITLE = "India–EU trade guide: needs checking"
 UA = {"User-Agent": "Mozilla/5.0 (compatible; malavnaik.com link check; +https://malavnaik.com/india-eu-trade/)"}
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+WHEN = re.compile(r"^(day one|year \d+)( to year \d+)?$")  # full_from: "day one", "year 8", "day one to year 11"
 ROLES = {"in-exporter", "in-importer", "eu-buyer", "eu-exporter"}
 NEEDS = {"buyer", "supplier", "agent", "distributor", "fair", "market"}
 COSTS = {"free", "browse", "membership", "paid", "check"}
@@ -54,6 +55,10 @@ def check(d, today=None):
             errors.append(f"{w}: state must be \"done\" or \"pending\"")
         if m.get("date") and not DATE.match(m["date"]):
             errors.append(f"{w}: date must look like 2026-12-16")
+        if m.get("state") == "done" and DATE.match(str(m.get("date", ""))) and datetime.date.fromisoformat(m["date"]) > today:
+            errors.append(f"{w}: a done step can't have a future date. Targets go in \"expected\", with state \"pending\"")
+        if m.get("state") == "done" and not m.get("date"):
+            errors.append(f"{w}: a done step needs its date")
         if m.get("state") == "pending" and not m.get("expected"):
             errors.append(f"{w}: a pending step needs \"expected\" (e.g. \"date not set yet\")")
         if not https(m.get("source_url")):
@@ -75,6 +80,13 @@ def check(d, today=None):
             errors.append(f"{where}: needs an https:// api and page, and a 16-character fingerprint")
         dated(where, w)
 
+    df = d["status"].get("differs", {})
+    for x in df.get("rows", []):
+        if not (x.get("what") and x.get("why") and all(x.get(k, {}).get("who") and x[k].get("says") and https(x[k].get("source_url")) for k in "ab")):
+            errors.append(f"status.json › differs › {x.get('what', '?')}: needs what, why, and who, says and an https:// source_url for both a and b")
+    if df:
+        dated("status.json › differs", df)
+
     sector_ids = {s["id"] for s in d["sectors"].get("sectors", [])}
     for i, c in enumerate(d["sectors"].get("cards", []), 1):
         w = f"sectors.json › card {i} ({c.get('title', '?')})"
@@ -92,6 +104,16 @@ def check(d, today=None):
         for r in c.get("rates", []):
             if not (r.get("label") and r.get("duty_today") and r.get("duty_after")):
                 errors.append(f"{w}: each rate needs label, duty_today and duty_after")
+            # A final rate must never show without when it's reached, its first-year rate or its limits.
+            rw, full = f"{w} › {r.get('label')}", str(r.get("full_from", ""))
+            if not WHEN.match(full) or not r.get("phasing"):
+                errors.append(f"{rw}: needs phasing (words) and full_from: \"day one\", \"year 8\" or \"day one to year 11\" (found {full!r})")
+            elif full != "day one" and not full.startswith("day one") and not (r.get("year1") and isinstance(r.get("year1_pct"), (int, float))):
+                errors.append(f"{rw}: the final duty comes later than day one, so year1 (words) and year1_pct (number) are needed")
+            if isinstance(r.get("year1_pct"), (int, float)) and not (r.get("after_pct") or 0) <= r["year1_pct"] <= (r.get("today_pct") or 0):
+                errors.append(f"{rw}: year1_pct must be between after_pct and today_pct")
+            if "quota" in str(r.get("duty_after")) and not r.get("limit"):
+                errors.append(f"{rw}: duty_after mentions a quota, so \"limit\" must say how big it is")
             tp, ap = r.get("today_pct"), r.get("after_pct")
             if (tp is None) != (ap is None):
                 errors.append(f"{w} › {r.get('label')}: fill in both today_pct and after_pct, or neither")
@@ -105,6 +127,18 @@ def check(d, today=None):
         if not (x.get("text") and https(x.get("source_url"))):
             errors.append(f"{w}: needs text and an https:// source_url")
         dated(w, x)
+
+    for k in ("claim", "beyond"):
+        for x in d["sectors"].get(k, []):
+            w = f"sectors.json › {k} › {x.get('direction')}"
+            if x.get("direction") not in ("in-eu", "eu-in") or not all(s.get("text") and https(s.get("source_url")) for s in x.get("steps", x.get("items", [{}]))):
+                errors.append(f"{w}: needs a direction, and every line needs text and an https:// source_url")
+            dated(w, x)
+    look = d["sectors"].get("lookup", {})
+    if not all(https(look.get(k, {}).get("url")) and look[k].get("name") for k in ("today", "years", "treaty")):
+        errors.append("sectors.json › lookup: today, years and treaty each need a name and an https:// url")
+    dated("sectors.json › lookup", look)
+    dated("sectors.json › gsp", d["sectors"].get("gsp", {}))
 
     src = d["sources"]
     ids = [s.get("id") for s in src.get("sources", [])]
@@ -130,6 +164,11 @@ def check(d, today=None):
             errors.append(f"{w}: group must be one of the ids in sources.json \"groups\"")
         if not 1 <= len(s.get("steps", [])) <= 4:
             errors.append(f"{w}: give 1 to 4 \"how to use it\" steps")
+        if s.get("starts") or s.get("ends"):
+            if not (DATE.match(str(s.get("starts"))) and DATE.match(str(s.get("ends"))) and s["starts"] <= s["ends"]):
+                errors.append(f"{w}: starts and ends must both be dates like 2027-01-12, in that order")
+            elif datetime.date.fromisoformat(s["ends"]) < today:
+                stale.append(f"{w}: this fair ended on {s['ends']} (its date no longer shows). Put in the next edition's starts and ends from its own site")
         dated(w, s)
     for r in src.get("roles", []):
         if r.get("id") not in ROLES:
@@ -149,18 +188,20 @@ def check(d, today=None):
 
 
 def urls(d):
+    """Every https:// link in the data: record links, and links inside texts. The "watch" pages are read separately."""
     found = set()
-    for m in d["status"]["milestones"]:
-        found.add(m["source_url"])
-    for c in d["sectors"]["cards"] + d["sectors"].get("excluded", []):
-        found.add(c["source_url"])
-    found.update(x["source_url"] for x in d["status"].get("summary", []) + d["status"].get("figures", []))
-    for s in d["sources"]["sources"]:
-        found.update((s["url"], s["source_url"]))
-    for r in d["sources"]["roles"]:
-        found.update(b["source_url"] for b in r["benefits"])
-    for f in d["faq"]:
-        found.update(re.findall(r"\((https://[^)\s]+)\)", f["a"]))
+
+    def walk(x, key=""):
+        if isinstance(x, dict):
+            for k, v in x.items():
+                if k != "watch":
+                    walk(v, k)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v, key)
+        elif isinstance(x, str) and key != "_help":
+            found.update([x] if x.startswith("https://") else re.findall(r"\((https://[^)\s]+)\)", x))
+    walk(d)
     return sorted(found)
 
 
@@ -245,10 +286,21 @@ def self_test():
     s = bad["sources"]["sources"][0]
     s["url"], s["cost"], s["verified_on"], s["group"] = "http://insecure.example", "cheap", "2020-01-01", "misc"
     bad["sources"]["sources"].append(dict(good["sources"]["sources"][1]))
-    e, stale = check(bad, today=datetime.date(2026, 12, 17))
+    e, stale = check(bad, today=datetime.date(2026, 12, 23))
     text = "\n".join(e)
     for want in ("state must be", "after_pct must be", "url must be an https", "cost must be", "group must be", "used twice"):
         assert want in text, f"self-test: the check missed '{want}'"
+    t = json.loads(json.dumps(good))
+    wine = next(r for c in t["sectors"]["cards"] for r in c["rates"] if r["label"].startswith("Wine"))
+    car = next(r for c in t["sectors"]["cards"] for r in c["rates"] if "quota" in r["duty_after"])
+    fair = next(x for x in t["sources"]["sources"] if x.get("ends"))
+    del wine["year1"], car["limit"]
+    fair["starts"], fair["ends"] = "2026-01-10", "2026-01-12"
+    t["status"]["milestones"][0]["date"] = "2099-01-01"
+    e2, stale2 = check(t)
+    for want in ("later than day one", "mentions a quota", "future date"):
+        assert any(want in x for x in e2), f"self-test: the check missed '{want}'"
+    assert any("this fair ended" in x for x in stale2), "self-test: a past trade fair was missed"
     assert any("2020-01-01" in x for x in stale), "self-test: the 90-day check missed an old record"
     assert any("een.ec.europa.eu" in u for u in urls(good)), "self-test: link list is missing sources"
     assert "Broken data" in report(e, stale, []), "self-test: issue text is missing a section"
@@ -276,7 +328,7 @@ def self_test():
         assert calls[-1] == ("PATCH", "/issues/7") and calls[-2] == ("POST", "/issues/7/comments"), "self-test: passing should close it"
     finally:
         gh = real
-    print("Self-test passed: broken fields, bad bars, insecure links, unknown costs, duplicates, old records and changed official pages are all caught, and the issue opens, updates and closes.")
+    print("Self-test passed: broken fields, bad bars, final duties without their timing or limits, targets written as dates, past trade fairs, insecure links, unknown costs, duplicates, old records and changed official pages are all caught, and the issue opens, updates and closes.")
 
 
 def main():

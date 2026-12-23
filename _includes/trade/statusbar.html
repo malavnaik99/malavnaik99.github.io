@@ -5,11 +5,11 @@
 {%- endcomment -%}
 {%- assign T = site.data.india_eu_trade -%}{%- assign ms = T.status.milestones -%}{%- assign oldest = ms | sort: "verified_on" | first -%}
 {%- assign done = ms | where: "state", "done" -%}{%- assign here = done | last -%}{%- assign applies = ms | where: "id", "applies" | first -%}
-{%- assign signed = ms | where: "id", "signed" | first -%}
+{%- assign inforce = ms | where: "id", "in_force" | first -%}{%- assign signed = ms | where: "id", "signed" | first -%}
 <div class="tr-status" id="timeline" aria-labelledby="tr-st-h">
   <div class="tr-st-head">
     <div><p class="tr-st-title">Agreement status</p>
-    <h2 id="tr-st-h" class="tr-st-big">{% if applies.state == "done" %}The deal applies{% if applies.date != "" %} since {{ applies.date | date: "%-d %b %Y" }}{% endif %}.{% else %}Signed {{ signed.date | date: "%-d %b %Y" }}. <span>Not in force yet.</span>{% endif %}</h2></div>
+    <h2 id="tr-st-h" class="tr-st-big">{% if inforce.state == "done" %}In force since {{ inforce.date | date: "%-d %b %Y" }}.{% elsif applies.state == "done" %}The deal applies provisionally{% if applies.date != "" %} since {{ applies.date | date: "%-d %b %Y" }}{% endif %}.{% else %}Signed {{ signed.date | date: "%-d %b %Y" }}. <span>Not in force yet.</span>{% endif %}</h2></div>
     {% unless applies.state == "done" %}<p class="tr-st-side">Duty cuts start only when the deal starts to apply. {{ applies.expected }}: a target, not a fixed date.</p>{% endunless %}
   </div>
   <ol class="tr-steps">{% for m in ms %}
@@ -18,5 +18,5 @@
   <details class="tr-st-more"><summary>What each step means</summary>
     <dl>{% for m in ms %}<dt>{{ m.name }}</dt><dd>{{ m.note }} {% include trade/fresh.html d=m.verified_on %}</dd>{% endfor %}</dl>
   </details>
-  <p class="tr-st-note">Last verified {{ oldest.verified_on | date: "%-d %b %Y" }} on official EU and Indian government pages, and checked again every month by an automatic job.</p>
+  <p class="tr-st-note">Last verified {{ oldest.verified_on | date: "%-d %b %Y" }} on official EU and Indian government pages. Between checks, a monthly automatic job opens every link and watches the Commission's Q&amp;A for changes; a person confirms the facts.</p>
 </div>

@@ -5,8 +5,8 @@
   direction of duties, the role's "Get ready" checklist and its own FAQ questions (faq.html), so each role page is its own page.
   Order (Dec 2026 redesign, docs/redesign/DESIGN-BRIEF.md): navy hero with the corridor map and the agreement status →
   the key figures → (main page) the four journeys / (role page) get ready → Lead Finder → duties by sector (chart and
-  overview on the main page, then the sector cards) → resources by kind → how it's checked → questions → next steps.
-  Section ids (#journeys #finder #understand #timeline #sectors #resources #trust #faq) are linked from other pages: keep them.
+  overview on the main page, then the sector cards) → how to claim the lower duty and what stays at 0% (claim.html) → resources by kind → how it's checked → questions → next steps.
+  Section ids (#journeys #finder #understand #timeline #sectors #claim #resources #trust #faq) are linked from other pages: keep them.
 {%- endcomment -%}
 {%- assign T = site.data.india_eu_trade -%}{%- assign applies = T.status.milestones | where: "id", "applies" | first -%}{%- assign rid = include.role | default: page.trade_role -%}{%- assign role = nil -%}{%- if rid -%}{%- assign role = T.sources.roles | where: "id", rid | first -%}{%- endif -%}
 <div class="tr" data-tr>
@@ -23,7 +23,7 @@
   {% include trade/statusbar.html %}
 </section>
 
-<nav class="tr-onpage noprint" aria-label="On this page">{% unless role %}<a href="#journeys">Your direction</a>{% endunless %}<a href="#understand">In numbers</a><a href="#sectors">Duties by sector</a><a href="#resources">Resources</a><a href="#trust">Sources &amp; method</a><a href="#faq">Questions</a><a class="tr-onpage-lf" href="#finder">Lead Finder</a></nav>
+<nav class="tr-onpage noprint" aria-label="On this page">{% unless role %}<a href="#journeys">Your direction</a>{% endunless %}<a href="#understand">In numbers</a><a href="#sectors">Duties by sector</a><a href="#claim">Claim it</a><a href="#resources">Resources</a><a href="#trust">Sources &amp; method</a><a href="#faq">Questions</a><a class="tr-onpage-lf" href="#finder">Lead Finder</a></nav>
 
 <section class="tr-part tr-numbers" id="understand" aria-labelledby="understand-h">
   <h2 id="understand-h" class="sr-only">The deal in numbers</h2>
@@ -54,11 +54,11 @@
 
 <section class="tr-part" id="sectors" aria-labelledby="sectors-h">
   <p class="tr-kicker">{% if role %}02{% else %}03{% endif %} · Duties by sector</p>
-  <h2 id="sectors-h">Today's duty, and the negotiated one.</h2>
-  <p class="tr-part-lede">Duty is the tax paid on goods when they cross the border. The figures are official headline rates, usually upper limits, today and once the deal applies. Some cuts come in steps over several years, some only within a quota, and some products are left out. Your exact product can differ.</p>
+  <h2 id="sectors-h">Today's duty, the negotiated one, and when.</h2>
+  <p class="tr-part-lede">Duty is the tax paid on goods when they cross the border. It isn't the whole cost: import VAT in the EU, or import GST (IGST) in India, comes on top. The figures are the highest rates in each group. Many cuts come in yearly steps, some only within a quota or above a set price, and some products are left out.</p>
   {% unless role %}<figure class="tr-chart">
-    {% include art.html name="tariffs" w=960 h=766 m=true alt="Dot chart: today's headline duty and the negotiated duty for every product group with a published figure. EU duties on Indian textiles, leather, gems, chemicals and medical devices fall to 0%. India's duties on EU machinery, chemicals, plastics, medicines and processed food fall to 0%; cars from 110% to 10% within a quota; wine from 150% to 20 or 30%; spirits to 40%; beer to 50%." %}
-    <figcaption>Only product groups with a published figure are drawn. Sources: European Commission Q&amp;A and factsheet; Government of India factsheet. Where they differ, the sector card below says so.</figcaption>
+    {% include art.html name="tariffs" w=960 h=1158 m=true alt="Dot chart: today's highest duty, the year 1 duty where every product follows the same steps, the final duty and the year it's reached, for each product group. EU duties on Indian goods fall to 0%, for textiles, leather and toys from day one. India's duty on EU wine falls from 150% to 75% in year 1 and 20 or 30% in year 8; spirits to 40% in year 8, Scotch whisky and gin in year 11; beer from 110% to 50% in year 11; petrol cars from 110% to 30–35% in year 1 and 10% in year 5, within a quota. The same figures are in the table and cards below." %}
+    <figcaption>Sources: the agreement's tariff schedules, the European Commission and the Government of India; each card below links its own. Quotas and price limits are on the cards.</figcaption>
   </figure>
   <h3>Sector overview</h3>
   {% include trade/matrix.html %}
@@ -66,13 +66,15 @@
   {% include trade/sectors.html dir=role.direction only=role %}
 </section>
 
+{% if role %}{% include trade/claim.html dir=role.direction n="03" %}{% else %}{% include trade/claim.html n="04" %}{% endif %}
+
 <section class="tr-part" id="resources" aria-labelledby="resources-h">
-  <p class="tr-kicker">{% if role %}03{% else %}04{% endif %} · Resources</p>
+  <p class="tr-kicker">{% if role %}04{% else %}05{% endif %} · Resources</p>
   <h2 id="resources-h">{% if role %}Every place for you, sorted by what it does{% else %}Every place, sorted by what it does{% endif %}</h2>
   {% include trade/lists.html role=rid %}
 </section>
 
-{% include trade/trust.html %}
+{% if role %}{% include trade/trust.html n="05" %}{% else %}{% include trade/trust.html n="06" %}{% endif %}
 
 <div class="tr-part tr-faq prose">{% include faq.html %}</div>
 

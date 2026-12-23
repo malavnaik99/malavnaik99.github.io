@@ -1,5 +1,5 @@
 {
-  "_help": "The India–EU deal's progress. To move a step on, change its \"state\" to \"done\" and fill in \"date\" (YYYY-MM-DD), then update \"source_url\" and \"verified_on\". Steps with \"bar\": true also show in the status bar at the top of the page. Guide: india-eu-trade/README.md \"watch\": official pages the monthly check re-reads; if one's text changes (e.g. after the Parliament vote) the monthly issue says so (steps: india-eu-trade/README.md). \"figures\": the key numbers near the top of the guide. Each says what kind of number it is (\"kind\"), so trade values, shares of trade and projections are never mixed up.",
+  "_help": "The India–EU deal's progress. To move a step on, change its \"state\" to \"done\" and fill in \"date\" (YYYY-MM-DD), then update \"source_url\" and \"verified_on\". Steps with \"bar\": true also show in the status bar at the top of the page. Guide: india-eu-trade/README.md \"in_force\" is the last legal step; \"applies\" is when duties change. A step is only \"done\" with a past date (never put a target in \"date\"; targets go in \"expected\"). \"differs\": official figures that disagree, shown with both sources. \"watch\": official pages the monthly check re-reads; if one's text changes (e.g. after the Parliament vote) the monthly issue says so (steps: india-eu-trade/README.md). \"figures\": the key numbers near the top of the guide. Each says what kind of number it is (\"kind\"), so trade values, shares of trade and projections are never mixed up.",
   "milestones": [
     {
       "id": "concluded",
@@ -8,16 +8,16 @@
       "date": "2026-01-27",
       "note": "Announced at the 16th India–EU Summit, held in India.",
       "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219065",
-      "verified_on": "2026-12-17"
+      "verified_on": "2026-12-23"
     },
     {
       "id": "council",
       "name": "EU governments approve signing",
       "state": "done",
-      "date": "",
-      "note": "The EU's Council approved signing and decided the deal can apply provisionally (for a while, before every last step is finished). The Council's own page couldn't be checked, so no date is shown.",
-      "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185",
-      "verified_on": "2026-12-18"
+      "date": "2026-12-09",
+      "note": "The EU's Council approved signing and decided the deal can apply provisionally (for a while, before every last step is finished).",
+      "source_url": "https://www.consilium.europa.eu/en/press/press-releases/2026/12/09/eu-india-council-greenlights-signature-of-historic-free-trade-agreement/",
+      "verified_on": "2026-12-23"
     },
     {
       "id": "signed",
@@ -27,7 +27,7 @@
       "date": "2026-12-16",
       "note": "Signed in Brussels by EU Trade Commissioner Maroš Šefčovič and India's Trade Minister Piyush Goyal.",
       "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/ip_26_2838",
-      "verified_on": "2026-12-18"
+      "verified_on": "2026-12-23"
     },
     {
       "id": "parliament",
@@ -36,9 +36,9 @@
       "state": "pending",
       "date": "",
       "expected": "date not set yet",
-      "note": "The European Parliament must give its consent.",
+      "note": "The European Parliament must give its consent. It can say yes or no, but it can't change the text. National parliaments don't vote on this deal.",
       "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185",
-      "verified_on": "2026-12-18"
+      "verified_on": "2026-12-23"
     },
     {
       "id": "india",
@@ -49,7 +49,18 @@
       "expected": "date not set yet",
       "note": "India must also finish its internal approval procedures.",
       "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185",
-      "verified_on": "2026-12-18"
+      "verified_on": "2026-12-23"
+    },
+    {
+      "id": "notify",
+      "name": "Both sides confirm they're ready",
+      "bar": true,
+      "state": "pending",
+      "date": "",
+      "expected": "date not set yet",
+      "note": "The EU and India tell each other their procedures are finished. This sets the start date: the deal applies from the first day of the next month, unless they agree another date.",
+      "source_url": "https://data.consilium.europa.eu/doc/document/ST-13080-2026-INIT/en/pdf",
+      "verified_on": "2026-12-23"
     },
     {
       "id": "applies",
@@ -58,9 +69,20 @@
       "state": "pending",
       "date": "",
       "expected": "EU target: around summer 2027",
-      "note": "The duty cuts start when the deal starts to apply. The EU's stated aim is to apply it provisionally (for a while, before every last step is finished) around summer 2027. This is a target, not a fixed date.",
+      "note": "The duty cuts start when the deal starts to apply. The EU's stated aim is to apply it provisionally (for a while, before every last step is finished) around summer 2027. This is a target, not a fixed date. Year 1 of the cuts runs from that day to 31 December, so the second cut comes on the next 1 January.",
       "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185",
-      "verified_on": "2026-12-18"
+      "verified_on": "2026-12-23"
+    },
+    {
+      "id": "in_force",
+      "name": "Fully in force",
+      "bar": true,
+      "state": "pending",
+      "date": "",
+      "expected": "after the EU Council's final decision",
+      "note": "The Council takes a final decision to conclude the deal. It enters into force on the first day of the second month after both sides confirm. If the deal already applies provisionally, the duty cuts carry on as they are.",
+      "source_url": "https://data.consilium.europa.eu/doc/document/ST-13088-2026-INIT/en/pdf",
+      "verified_on": "2026-12-23"
     }
   ],
   "summary": [
@@ -77,11 +99,11 @@
       "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/ip_26_2838"
     },
     {
-      "text": "Many cuts are phased in over up to 10 years. Some farm products, such as beef, rice and sugar going into the EU, are left out.",
-      "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/factsheet-eu-india-free-trade-agreement-main-benefits_en"
+      "text": "Many cuts are phased in over up to 10 years. EU wine, for example, falls from 150% to 75% in year 1, and to 20% or 30% only in year 8. Some farm products, such as beef, rice and sugar going into the EU, are left out.",
+      "source_url": "https://data.consilium.europa.eu/doc/document/ST-13088-2026-ADD-1/en/pdf"
     },
     {
-      "text": "Next: a vote in the European Parliament and India's own approval. The EU aims for the deal to start applying around summer 2027.",
+      "text": "Next: a vote in the European Parliament and India's own approval. The deal then applies from the first day of the month after both sides confirm. The EU aims for around summer 2027.",
       "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185"
     }
   ],
@@ -101,7 +123,7 @@
       "kind": "Trade today",
       "source_name": "European Commission",
       "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/ip_26_2838",
-      "verified_on": "2026-12-18"
+      "verified_on": "2026-12-23"
     },
     {
       "value": "99.5%",
@@ -109,7 +131,7 @@
       "kind": "Share of trade, once the deal applies",
       "source_name": "Government of India",
       "source_url": "https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf",
-      "verified_on": "2026-12-17"
+      "verified_on": "2026-12-23"
     },
     {
       "value": "96.6%",
@@ -117,7 +139,7 @@
       "kind": "Share of trade, once the deal applies",
       "source_name": "European Commission",
       "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/ip_26_2838",
-      "verified_on": "2026-12-18"
+      "verified_on": "2026-12-23"
     },
     {
       "value": "≈ €4bn",
@@ -125,7 +147,82 @@
       "kind": "EU estimate, not a measured figure",
       "source_name": "European Commission",
       "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/ip_26_2838",
-      "verified_on": "2026-12-18"
+      "verified_on": "2026-12-23"
     }
-  ]
+  ],
+  "differs": {
+    "verified_on": "2026-12-23",
+    "rows": [
+      {
+        "what": "Share of India's exports that get better access",
+        "a": {
+          "who": "India",
+          "says": "99.5%",
+          "source_url": "https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf"
+        },
+        "b": {
+          "who": "EU",
+          "says": "99.3%",
+          "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/memo-eu-india-free-trade-agreement-chapter-chapter-summary_en"
+        },
+        "why": "Probably different trade data. Neither page says."
+      },
+      {
+        "what": "Share of EU exports that get better access",
+        "a": {
+          "who": "India",
+          "says": "97.5%",
+          "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2350894"
+        },
+        "b": {
+          "who": "EU",
+          "says": "96.6%",
+          "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/memo-eu-india-free-trade-agreement-chapter-chapter-summary_en"
+        },
+        "why": "Probably different trade data. Neither page says."
+      },
+      {
+        "what": "India's tariff lines that end at 0%",
+        "a": {
+          "who": "India",
+          "says": "89.1% (49.6% at once, 39.5% later)",
+          "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2350894"
+        },
+        "b": {
+          "who": "EU",
+          "says": "86%",
+          "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/memo-eu-india-free-trade-agreement-chapter-chapter-summary_en"
+        },
+        "why": "The published schedule matches the EU's figure."
+      },
+      {
+        "what": "India's duty on olive oil today",
+        "a": {
+          "who": "EU factsheet",
+          "says": "40%",
+          "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/factsheet-eu-india-free-trade-agreement-main-benefits_en"
+        },
+        "b": {
+          "who": "EU Q&A",
+          "says": "up to 45%",
+          "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185"
+        },
+        "why": "Different types of oil. The schedule has 38.5%, 40% and 45%."
+      },
+      {
+        "what": "India's duty on processed food today",
+        "a": {
+          "who": "EU factsheet",
+          "says": "up to 30%",
+          "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/factsheet-eu-india-free-trade-agreement-main-benefits_en"
+        },
+        "b": {
+          "who": "EU Q&A",
+          "says": "up to 50%",
+          "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185"
+        },
+        "why": "Different products. Most are at 33% in the schedule."
+      }
+    ]
+  }
 }
