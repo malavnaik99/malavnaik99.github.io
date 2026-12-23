@@ -1,20 +1,31 @@
-{%- comment -%} The apply checklist: a drawer (a bottom sheet on phones) on /cost-rental/ and the eligibility checker. The
-list is _data/cost_rental_docs.yml, the same list /cost-rental/how-to-apply/ shows. assets/cost-rental.js keeps each tick
-in the visitor's own browser (localStorage "cr-docs", by id) and shows the "Apply checklist" buttons, which stay hidden
-without JavaScript. {%- endcomment -%}
-<dialog class="crx-sheet crx-drawer" data-docs aria-labelledby="crx-docs-h">
-  <div class="crx-grip" data-grip aria-hidden="true"><span></span></div>
-  <div class="crx-sheet-head">
-    <h2 id="crx-docs-h">Apply checklist</h2>
-    <button type="button" class="crx-x" data-sheet-close aria-label="Close the checklist">&times;</button>
-  </div>
-  <p class="crx-small">Gather these before you apply: if you're drawn in the lottery, the deadline to send them can be as short as 48 hours. Your ticks stay in this browser only.</p>
-  <div class="crx-docs-progress"><span class="crx-docs-track" aria-hidden="true"><span data-docs-bar></span></span> <b data-docs-count></b></div>
-  <ul class="crx-docs">
-    {%- for d in site.data.cost_rental_docs %}
-    <li><label><input type="checkbox" value="{{ d.id }}"><span>{{ d.text | markdownify | remove: "<p>" | remove: "</p>" | strip }}</span></label></li>
-    {%- endfor %}
+{%- comment -%} The checklist on /cost-rental/how-to-apply/: the usual papers, then each landlord's own list, deadline and rules, one
+fold-out each (id = the landlord's id, so /cost-rental/how-to-apply/#circle opens Circle's). Papers: _data/cost_rental_docs.yml
+and _data/cost_rental_landlords.json, put together by guides() in scripts/cost_rental.py. assets/cost-rental.js keeps each tick
+in the visitor's own browser (localStorage "cr-docs", by id). Without JavaScript the lists show, but ticks can't be kept. {%- endcomment -%}
+{%- assign G = site.data.cost_rental_build.guides -%}
+<div class="crx crx-folds">
+<details class="crx-fold" id="usual" open><summary><b>The usual papers</b> <span class="crx-dim">What most landlords ask for. <span data-docs-count="{{ site.data.cost_rental_docs | map: 'id' | join: ' ' }}"></span></span></summary>
+  <ul class="crx-docs" data-papers>{% for d in site.data.cost_rental_docs %}
+    <li><label><input type="checkbox" value="{{ d.id }}" disabled><span>{{ d.text | markdownify | remove: "<p>" | remove: "</p>" | strip }}</span></label></li>{% endfor %}
   </ul>
-  <p class="crx-small">This is Oaklee's published list, and other landlords differ: Circle, for example, asks for 12 months' payslips and 6 months' bank statements. Follow the list on the scheme's own page. Send these only to the scheme's landlord, through its own website: this site never asks for them. <a href="{{ '/cost-rental/how-to-apply/' | relative_url }}">How to apply</a></p>
-  <p class="crx-sheet-foot"><button type="button" class="btn" data-docs-reset>Untick all</button> <button type="button" class="btn btn-accent" data-sheet-close>Done</button></p>
-</dialog>
+  <p class="crx-dim">The <a href="{{ G.usual.url }}">Housing Agency's list</a>, read on {{ G.usual.checked | date: "%-d %B %Y" }}.</p>
+</details>
+{%- for L in G.landlords %}
+<details class="crx-fold" id="{{ L.id }}"><summary><b>{{ L.name }}</b> <span class="crx-dim">{{ L.time }}{% if L.checked %}. <span data-docs-count="{{ L.docs | map: 'id' | join: ' ' }}"></span>{% endif %}</span></summary>
+  <dl class="crx-out">
+    <div><dt>When it wants your papers</dt><dd>{{ L.when }}</dd></div>
+    <div><dt>How many times you can apply</dt><dd>{{ L.apply }}</dd></div>
+    <div><dt>How much rent it accepts</dt><dd>{{ L.rent }}</dd></div>
+    <div><dt>Who each home suits</dt><dd>{% if L.size_words.size > 0 %}<ul>{% for w in L.size_words %}<li><strong>{{ w[0] | capitalize }}:</strong> {{ w[1] }}</li>{% endfor %}</ul>{% if L.sizes_note %}<p>{{ L.sizes_note }}</p>{% endif %}{% else %}Its page doesn't say, so ask. The Housing Agency's examples:<ul>{% for w in G.usual.size_words %}<li><strong>{{ w[0] | capitalize }}:</strong> {{ w[1] }}</li>{% endfor %}</ul>{% endif %}</dd></div>
+  </dl>
+  {%- if L.checked %}
+  <h3>Papers it asks for</h3>
+  <ul class="crx-docs" data-papers>{% for d in L.docs %}
+    <li><label><input type="checkbox" value="{{ d.id }}" disabled><span>{{ d.text | markdownify | remove: "<p>" | remove: "</p>" | strip }}</span></label></li>{% endfor %}
+  </ul>
+  {%- endif %}
+  <p class="crx-dim">{% if L.checked %}From <a href="{{ L.url }}">{{ L.name }}'s own page</a>, read on {{ L.checked | date: "%-d %B %Y" }}. The scheme's advert comes first.{% else %}See <a href="{{ L.url }}">{{ L.name }}'s own page</a>. What we say here comes from the <a href="{{ L.source }}">official listing</a>.{% endif %}</p>
+</details>
+{%- endfor %}
+<p class="crx-dim">Another landlord? We haven't read its page, so follow the scheme's advert, and have the usual papers ready. <button type="button" class="crx-link" data-docs-reset hidden>Untick everything</button></p>
+</div>

@@ -42,6 +42,10 @@ sources:
     name: "Clúid Housing"
     url: https://www.cluid.ie/cost-rental/
     check: auto
+  - id: cluid-faq    # its rules: documents, rent limit, home sizes
+    name: "Clúid Housing: questions and answers"
+    url: https://www.cluid.ie/cost-rental-faq/
+    check: auto
   - id: respond
     name: "Respond"
     url: https://www.respond.ie/cost-rental/

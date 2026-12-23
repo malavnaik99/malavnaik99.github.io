@@ -183,6 +183,17 @@ const contrast = (a, b) => {
       check(await county.inputValue() !== "", `cost rental at ${width}px: the county is remembered`);
       await pc.click("[data-filters-clear]"); check(await county.inputValue() === "" && (await now()).shown === a.open, `cost rental at ${width}px: clearing the filters shows every scheme`);
     }
+    // the checker: one question at a time on phones, a result, and a "Link copied" message that floats over the page (its styling was lost once)
+    await pc.goto(BASE + "/cost-rental/eligibility/"); await pc.waitForSelector(".crx-ind", { state: "attached" });
+    const seen = () => pc.locator(".crx-step:visible").count();
+    check(await seen() === (width < 640 ? 1 : 6), `cost rental checker at ${width}px: ${await seen()} question(s) shown`);
+    for (const pick of ["where=dublin", "living=yes", "", "pay0", "owns=no", "support=no"]) {
+      if (pick === "pay0") await pc.fill("[name=pay0]", "50000"); else if (pick) await pc.locator(`label:has([name=${pick.split("=")[0]}][value=${pick.split("=")[1]}])`).click();
+      if (width < 640) await pc.click("[data-next]");
+    }
+    check(/likely to meet/.test(await pc.locator("[data-verdict]:visible").innerText()), `cost rental checker at ${width}px: the result shows`);
+    await pc.click("[data-copy]").catch(() => {});
+    check(await pc.$eval(".crx-toast", (e) => getComputedStyle(e).position) === "fixed", `cost rental checker at ${width}px: messages float over the page`);
     await cr.close();
   }
 
