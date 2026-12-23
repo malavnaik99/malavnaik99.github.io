@@ -8,12 +8,12 @@
   <h2 id="claim-h">The lower duty isn't automatic</h2>
   <p class="tr-part-lede">Goods get it only if they count as Indian or European under the rules of origin, and only if someone claims it with proof.</p>
   <div class="tr-claims{% if include.dir %} tr-claims-one{% endif %}">{% for c in S.claim %}{% if include.dir and c.direction != include.dir %}{% continue %}{% endif %}{% assign b = S.beyond | where: "direction", c.direction | first %}
-    <div class="tr-claim">
-      <h3>{% if c.direction == "in-eu" %}Indian goods into the EU{% else %}EU goods into India{% endif %}</h3>
+    {% capture title %}{% if c.direction == "in-eu" %}Indian goods into the EU{% else %}EU goods into India{% endif %}{% endcapture %}{% if include.dir %}<div class="tr-claim">
+      <h3>{{ title }}</h3>{% else %}<details class="tr-claim"><summary><h3>{{ title }}</h3> <span class="muted">{{ c.steps.size }} steps, and what you still pay</span></summary>{% endif %}
       <ol>{% for x in c.steps %}<li>{{ x.text }} <a class="tr-src-link" href="{{ x.source_url }}" aria-label="Source for: {{ x.text | escape }}">source</a></li>{% endfor %}</ol>
       <h4>What stays, even at 0% duty</h4>
       <ul>{% for x in b.items %}<li>{{ x.text }} <a class="tr-src-link" href="{{ x.source_url }}" aria-label="Source for: {{ x.text | escape }}">source</a></li>{% endfor %}</ul>
       <p class="small muted">{% include trade/fresh.html d=c.verified_on k=c.direction %}</p>
-    </div>{% endfor %}
+    {% if include.dir %}</div>{% else %}</details>{% endif %}{% endfor %}
   </div>
 </section>

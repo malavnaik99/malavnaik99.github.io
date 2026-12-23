@@ -1,0 +1,9 @@
+{%- comment -%} A duty year by year: one step per year from "path" in _data/india_eu_trade/sectors.json, equal years in a row merged ("Years 1–4").
+{% include trade/path.html r=rate %}: a column chart where there's room, one row per year where there isn't (site.css); the figures are always written. {%- endcomment -%}
+{%- assign r = include.r -%}{%- assign start = 0 -%}
+<div class="tr-path-box"><ol class="tr-path" aria-label="{{ r.label | escape }}: duty in each year">
+  <li class="tr-path-now"><span>Today</span><i aria-hidden="true" style="--v:100%"></i><b>{{ r.today_pct }}%</b></li>
+  {%- for v in r.path %}{% assign n = forloop.index %}{% assign next = r.path[n] %}{% if next == v %}{% continue %}{% endif %}{% assign from = start | plus: 1 %}{% assign start = n %}{% assign span = n | minus: from | plus: 1 %}{% assign w = v | times: 100.0 | divided_by: r.today_pct | round: 1 %}
+  <li style="--n:{{ span }}"{% if forloop.last %} class="tr-path-end"{% endif %}><span>{% if span > 1 %}Years {{ from }}–{{ n }}{% else %}Year {{ n }}{% if forloop.last %} on{% endif %}{% endif %}</span><i aria-hidden="true" style="--v:{{ w }}%"></i><b>{{ v }}%</b></li>
+  {%- endfor %}
+</ol></div>

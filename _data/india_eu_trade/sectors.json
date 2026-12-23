@@ -1,5 +1,5 @@
 {
-  "_help": "What changes for each sector. direction \"in-eu\" = Indian goods going into the EU (the EU's duty); \"eu-in\" = EU goods going into India (India's duty). Every rate needs: duty_today and duty_after (words), today_pct and after_pct (numbers, for the bars), full_from (when duty_after is reached: \"day one\", \"year 8\" or \"day one to year 11\") and phasing (the same in words). If full_from is a single later year, year1 and year1_pct are needed too, so a final rate never shows without the first one. If the rate has a quota or a price floor, say so in \"limit\" (required when duty_after says quota). Year 1 runs from the day the deal starts to apply to 31 December; each later step comes on 1 January. status: \"pending\" until the deal applies, then \"confirmed\". \"excluded\": what each side leaves out. \"lookup\": the links on every card for checking one exact product. \"claim\": the steps to claim the lower duty, by direction. \"beyond\": rules and charges that stay even at 0% duty. Guide: india-eu-trade/README.md",
+  "_help": "What changes for each sector. direction \"in-eu\" = Indian goods going into the EU (the EU's duty); \"eu-in\" = EU goods going into India (India's duty). Every rate needs: duty_today and duty_after (words), today_pct and after_pct (numbers), full_from (when duty_after is reached: \"day one\", \"year 8\" or \"day one to year 11\") and phasing (the same in words). If full_from is a single later year, year1 (words) and path (the duty in each year, from year 1 to the last step, as the agreement gives it) are needed too, so a final rate never shows without the first one. If the rate has a quota or a price floor, say so in \"limit\" (required when duty_after says quota). Year 1 runs from the day the deal starts to apply to 31 December; each later step comes on 1 January. status: \"pending\" until the deal applies, then \"confirmed\". \"excluded\": what each side leaves out. \"lookup\": the links on every card for checking one exact product. \"claim\": the steps to claim the lower duty, by direction. \"beyond\": rules and charges that stay even at 0% duty. Guide: india-eu-trade/README.md",
   "sectors": [
     {
       "id": "textiles",
@@ -243,8 +243,8 @@
           "full_from": "year 5",
           "phasing": "in yearly steps",
           "year1": "8%",
-          "year1_pct": 8,
-          "limit": "Cars worth up to €50,000: 250,000 in year 1, rising to 400,000 a year. Dearer cars have no quota."
+          "limit": "Cars worth up to €50,000: 250,000 in year 1, rising to 400,000 a year. Dearer cars have no quota.",
+          "path": [8, 6, 4, 2, 0]
         },
         {
           "label": "Electric and plug-in cars",
@@ -255,8 +255,8 @@
           "full_from": "year 9",
           "phasing": "no cut in years 1 to 4, then in steps",
           "year1": "10% (no cut)",
-          "year1_pct": 10,
-          "limit": "Quotas open in year 5: 50,000 cars, in three price bands."
+          "limit": "Quotas open in year 5: 50,000 cars, in three price bands.",
+          "path": [10, 10, 10, 10, 8, 6, 4, 2, 0]
         },
         {
           "label": "Car parts",
@@ -363,7 +363,8 @@
           "full_from": "year 8",
           "phasing": "in 8 equal yearly steps",
           "year1": "up to 33.7%",
-          "year1_pct": 33.7
+          "path": [33.7, 28.9, 24.1, 19.3, 14.4, 9.6, 4.8, 0],
+          "path_note": "The highest rate in the group; lower ones fall in the same steps."
         },
         {
           "label": "Bags and leather goods",
@@ -374,7 +375,8 @@
           "full_from": "year 8",
           "phasing": "in 8 equal yearly steps",
           "year1": "up to 14.4%",
-          "year1_pct": 14.4
+          "path": [14.4, 12.4, 10.3, 8.3, 6.2, 4.1, 2.1, 0],
+          "path_note": "The highest rate in the group; lower ones fall in the same steps."
         }
       ],
       "timing": "Mostly year 8",
@@ -429,8 +431,8 @@
           "full_from": "year 8",
           "phasing": "in yearly steps",
           "year1": "75%",
-          "year1_pct": 75,
-          "limit": "Prices are the import value per 750 ml."
+          "limit": "Prices are the import value per 750 ml.",
+          "path": [75, 67, 59, 51, 44, 36, 28, 20]
         },
         {
           "label": "Wine worth €2.50 to €10 a bottle",
@@ -441,8 +443,8 @@
           "full_from": "year 8",
           "phasing": "in yearly steps",
           "year1": "75%",
-          "year1_pct": 75,
-          "limit": "Wine worth under €2.50 per 750 ml gets no cut at all: 150% stays."
+          "limit": "Wine worth under €2.50 per 750 ml gets no cut at all: 150% stays.",
+          "path": [75, 69, 62, 56, 49, 43, 36, 30]
         },
         {
           "label": "Spirits",
@@ -453,7 +455,7 @@
           "full_from": "year 8",
           "phasing": "in yearly steps",
           "year1": "75%",
-          "year1_pct": 75
+          "path": [75, 70, 65, 60, 55, 50, 45, 40]
         },
         {
           "label": "Scotch whisky and gin",
@@ -464,7 +466,7 @@
           "full_from": "year 11",
           "phasing": "in yearly steps",
           "year1": "75%",
-          "year1_pct": 75
+          "path": [75, 71.5, 68, 64.5, 61, 57.5, 54, 50.5, 47, 43.5, 40]
         },
         {
           "label": "Beer",
@@ -475,7 +477,7 @@
           "full_from": "year 11",
           "phasing": "in 11 equal yearly steps",
           "year1": "104.5%",
-          "year1_pct": 104.5
+          "path": [104.5, 99.1, 93.6, 88.2, 82.7, 77.3, 71.8, 66.4, 60.9, 55.5, 50]
         },
         {
           "label": "Olive oil",
@@ -617,8 +619,9 @@
           "full_from": "year 5",
           "phasing": "in yearly steps",
           "year1": "30% to 35%",
-          "year1_pct": 35,
-          "limit": "No cut for cars worth under €15,000 on import. The quota for built-up cars is 100,000 in year 1, rising to 160,000 by year 10. Above it, the cut is smaller and slower."
+          "limit": "No cut for cars worth under €15,000 on import. The quota for built-up cars is 100,000 in year 1, rising to 160,000 by year 10. Above it, the cut is smaller and slower.",
+          "path": [35, 28.75, 22.5, 16.25, 10],
+          "path_note": "Cars worth €15,000 to €35,000 on import. Dearer cars start at 30% and also reach 10% in year 5."
         },
         {
           "label": "Electric and plug-in cars",
@@ -629,8 +632,8 @@
           "full_from": "year 10",
           "phasing": "no cut in years 1 to 4, 30% in year 5, then in steps",
           "year1": "110% (no cut)",
-          "year1_pct": 110,
-          "limit": "No cut for cars worth under €20,000 on import. The quota is 20,000 in year 5, rising to 90,000 by year 14."
+          "limit": "No cut for cars worth under €20,000 on import. The quota is 20,000 in year 5, rising to 90,000 by year 14.",
+          "path": [110, 110, 110, 110, 30, 26, 22, 18, 14, 10]
         },
         {
           "label": "Car parts",
@@ -641,7 +644,8 @@
           "full_from": "year 8 to year 11",
           "phasing": "in yearly steps, mostly over 10 years",
           "year1": "up to 15%",
-          "year1_pct": 15
+          "path": [15, 13.5, 12, 10.5, 9, 7.5, 6, 4.5, 3, 1.5, 0],
+          "path_note": "Most car parts. A few finish sooner, in year 8."
         }
       ],
       "timing": "Year 5 to year 11",
@@ -686,7 +690,7 @@
           "full_from": "year 8",
           "phasing": "in 8 equal yearly steps",
           "year1": "57.8%",
-          "year1_pct": 57.8
+          "path": [57.8, 49.5, 41.3, 33, 24.8, 16.5, 8.3, 0]
         },
         {
           "label": "Sports goods",

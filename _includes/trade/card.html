@@ -1,30 +1,34 @@
-{%- comment -%} One "What changes" sector card, from a card in _data/india_eu_trade/sectors.json.
-{% include trade/card.html c=card %}: used by sectors.html (the guide) and the case study.
+{%- comment -%} One sector's duties, from a card in _data/india_eu_trade/sectors.json: a row with the first product's duty and its limits, which opens
+to every product, the yearly steps, the notes and the sources. {% include trade/card.html c=card %}: used by sectors.html (the guide) and, with open=true, the case study.
 A rate that isn't reached on day one always shows its first-year duty or its timing too (scripts/trade_check.py enforces it). {%- endcomment -%}
-{%- assign c = include.c -%}{%- assign sec = site.data.india_eu_trade.sectors.sectors | where: "id", c.sector | first -%}
-<li class="tr-card card" data-sector="{{ c.sector }}">
-  <p class="tr-card-top"><span class="tr-sec">{% if c.sector != "all" %}{% include trade/icon.html name=c.sector %}{{ sec.name }}{% else %}All sectors{% endif %}</span> <span class="tr-badge tr-badge-{{ c.status }}">{% if c.status == "confirmed" %}In force{% else %}Negotiated · not in force{% endif %}</span></p>
-  <h4>{{ c.title }}</h4>
+{%- assign c = include.c -%}{%- assign sec = site.data.india_eu_trade.sectors.sectors | where: "id", c.sector | first -%}{%- assign q = c.rates | first -%}
+{%- assign words = "" %}{% for r in c.rates %}{% capture words %}{{ words }}|{{ r.duty_after }}{% if r.limit %}|limit{% endif %}{% if r.full_from contains "year" %}|phased{% endif %}{% endcapture %}{% endfor -%}
+<li class="tr-duty" data-sector="{{ c.sector }}"><details{% if include.open %} open{% endif %}>
+  <summary>
+    <span class="tr-duty-name">{% include trade/icon.html name=c.sector %}<b>{{ sec.name }}</b></span>
+    {% if q %}<span class="tr-duty-rate"><span class="tr-duty-nums">{{ q.duty_today }} <span aria-hidden="true">→</span><span class="sr-only">today, then</span> {% if q.year1 %}{{ q.year1 | remove: " (no cut)" }} <small>year 1</small> <span aria-hidden="true">→</span><span class="sr-only">, then</span> {% endif %}{% assign fin = q.duty_after | split: " (" %}<b class="tr-after">{{ fin[0] }}</b> <small>{% if fin[1] %}({{ fin[1] }} {% endif %}{% unless q.full_from contains " to " %}from {% endunless %}{{ q.full_from }}</small></span>
+    {% if c.rates.size > 1 %}<span class="tr-duty-sub">{{ q.label }} <span class="tr-duty-more">+{{ c.rates.size | minus: 1 }} more</span></span>{% endif %}</span>
+    {%- else %}<span class="tr-duty-rate"><span class="tr-duty-nums">Varies by product</span></span>{% endif %}
+    <span class="tr-duty-tags">{% if words contains "phased" %}<span class="tr-kind tr-kind-phased">Phased</span>{% endif %}{% if words contains "quota" %}<span class="tr-kind tr-kind-quota">Quota</span>{% endif %}{% if words contains "limit" %}<span class="tr-kind tr-kind-limit">Limits</span>{% endif %}</span>
+  </summary>
+  <div class="tr-duty-body">
   <p>{{ c.summary }}</p>
-  {%- assign barred = c.rates | where_exp: "r", "r.today_pct != nil" | where_exp: "r", "r.after_pct != nil" %}{% assign maxp = 0 %}{% for r in barred %}{% if r.today_pct > maxp %}{% assign maxp = r.today_pct %}{% endif %}{% endfor %}
-  {%- assign head = barred | first %}{% if head %}
-  <p class="tr-big" aria-hidden="true"><span class="tr-big-today">{% if head.duty_today contains "up to" %}<small>up to</small> {% endif %}{{ head.today_pct }}%</span><span class="tr-big-arrow">→</span>{% if head.year1 %}<span class="tr-big-y1">{{ head.year1_pct }}%</span><span class="tr-big-arrow">→</span>{% endif %}<span class="tr-big-after">{{ head.after_pct }}%</span></p>
-  <p class="tr-big-key">{% if barred.size > 1 %}{{ head.label }}: {% endif %}today → {% if head.year1 %}year 1 → {% endif %}{% if head.full_from contains " to " %}final duty, reached between {{ head.full_from | replace: " to ", " and " }}{% else %}from {{ head.full_from }}{% endif %}</p>
-  {%- endif %}
   {%- if c.rates.size > 0 %}
   <ul class="tr-rates">{% for r in c.rates %}
-    <li>{% if r.today_pct != nil and r.after_pct != nil %}{% assign wt = r.today_pct | times: 100.0 | divided_by: maxp | round: 1 %}{% assign wa = r.after_pct | times: 100.0 | divided_by: maxp | round: 1 %}
-      <div class="tr-bars" aria-hidden="true"><span class="tr-bars-k">Today</span><span class="tr-bars-t"><i style="width:{{ wt }}%"></i></span>{% if r.year1 %}{% assign w1 = r.year1_pct | times: 100.0 | divided_by: maxp | round: 1 %}<span class="tr-bars-k">Year 1</span><span class="tr-bars-y"><i style="width:{{ w1 }}%"></i></span>{% endif %}<span class="tr-bars-k">After</span><span class="tr-bars-a">{% if r.after_pct > 0 %}<i style="width:{{ wa }}%"></i>{% else %}<em>0%</em>{% endif %}</span></div>{% endif %}
-      <p class="tr-rate"><span class="tr-rate-label">{{ r.label }}:</span> <b>{{ r.duty_today }}</b> today <span aria-hidden="true">→</span><span class="sr-only"> then </span> {% if r.year1 %}<b>{{ r.year1 }}</b> in year 1 <span aria-hidden="true">→</span><span class="sr-only"> then </span> {% endif %}<b class="tr-after">{{ r.duty_after }}</b> {% if r.full_from contains " to " %}between {{ r.full_from | replace: " to ", " and " }}{% else %}from {{ r.full_from }}{% endif %}{% unless r.full_from == "day one" %} <span class="muted">({{ r.phasing }})</span>{% endunless %}{% if r.full_from contains "year" %} <span class="tr-kind tr-kind-phased">Phased</span>{% endif %}{% if r.duty_after contains "quota" %} <span class="tr-kind tr-kind-quota">Quota</span>{% endif %}</p>{% if r.limit %}
-      <p class="tr-limit"><b>Limits:</b> {{ r.limit }}</p>{% endif %}
+    <li><h4>{{ r.label }}</h4>
+      <p class="tr-rate"><b>{{ r.duty_today }}</b> today <span aria-hidden="true">→</span><span class="sr-only"> then </span> {% if r.year1 %}<b>{{ r.year1 }}</b> in year 1 <span aria-hidden="true">→</span><span class="sr-only"> then </span> {% endif %}<b class="tr-after">{{ r.duty_after }}</b> {% if r.full_from contains " to " %}between {{ r.full_from | replace: " to ", " and " }}{% else %}from {{ r.full_from }}{% endif %}{% unless r.full_from == "day one" %} <span class="muted">({{ r.phasing }})</span>{% endunless %}</p>{% if r.limit %}
+      <p class="tr-limit"><b>Limits:</b> {{ r.limit }}</p>{% endif %}{% if r.path %}
+      {% include trade/path.html r=r %}{% if r.path_note %}
+      <p class="tr-path-note small">{{ r.path_note }}</p>{% endif %}{% endif %}
     </li>{% endfor %}
   </ul>
-  {%- elsif c.sector != "all" %}
+  {%- else %}
   <p class="tr-norate small">No single rate describes this sector, so check your exact product below.</p>
   {%- endif %}
   {%- if c.note %}<p class="tr-card-note small">{{ c.note | markdownify | remove: "<p>" | remove: "</p>" | strip }}</p>{% endif %}
-  {%- if c.sector != "all" and include.leads != false %}<p class="tr-card-lead"><a href="?sector={{ c.sector }}#finder" data-tr-lead="{{ c.sector }}">Find partners for {{ sec.name }} <span aria-hidden="true">→</span></a></p>{% endif %}
+  {%- if include.leads != false %}<p class="tr-card-lead"><a href="?sector={{ c.sector }}#finder" data-tr-lead="{{ c.sector }}">Find partners for {{ sec.name }} <span aria-hidden="true">→</span></a></p>{% endif %}
   {%- assign look = site.data.india_eu_trade.sectors.lookup %}
   <p class="tr-look small"><b>Check your exact product:</b> <a href="{{ look.today.url }}">{{ look.today.name }}</a> · <a href="{{ look.years.url }}">{{ look.years.name }}</a> · <a href="{{ look.treaty.url }}">{{ look.treaty.name }}</a></p>
-  <p class="tr-card-foot small">{% if c.rates.size == 0 and c.timing != "" %}<span>When: {{ c.timing }}</span> · {% endif %}<a href="{{ c.source_url }}">Official source</a> · {% include trade/fresh.html d=c.verified_on k=c.direction %}</p>
-</li>
+  <p class="tr-card-foot small">{% if c.status == "confirmed" %}In force{% else %}Negotiated, not in force{% endif %} · {% if c.rates.size == 0 and c.timing != "" %}<span>When: {{ c.timing }}</span> · {% endif %}<a href="{{ c.source_url }}">Official source</a> · {% include trade/fresh.html d=c.verified_on k=c.direction %}</p>
+  </div>
+</details></li>

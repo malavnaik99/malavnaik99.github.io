@@ -1,47 +1,41 @@
 {%- comment -%}
-  "What changes for me?" cards from _data/india_eu_trade/sectors.json, one panel per direction.
-  Without JavaScript both panels show, one after the other; with it, two buttons switch between them.
-  include.dir: the panel to show first ("in-eu" or "eu-in"). include.only: on a role page, show only that direction.
-  Bars only where a card's rate has both percentages.
+  Duties by sector from _data/india_eu_trade/sectors.json: one list per direction, a row per sector that opens (card.html).
+  Without JavaScript both lists show, one after the other; with it, two buttons switch between them.
+  include.dir: the direction to show first ("in-eu" or "eu-in"). include.only: on a role page, show only that direction.
+  The wine example shows how to read the yearly steps; it's left out on pages about Indian goods only.
 {%- endcomment -%}
 {%- assign T = site.data.india_eu_trade -%}{%- assign applies = T.status.milestones | where: "id", "applies" | first -%}
 {%- assign first = include.dir | default: "in-eu" -%}
 <div class="tr-sectors" data-tr-sectors data-first="{{ first }}">
+  {%- unless applies.state == "done" %}
+  <p class="tr-notice"><span><b>Not in force yet.</b> Today's duties still apply until the deal starts ({{ applies.expected | downcase | replace: "eu ", "EU " }}).</span></p>
+  {%- endunless %}
+  {%- unless include.only and first == "in-eu" %}{% assign food = T.sectors.cards | where: "direction", "eu-in" | where: "sector", "food" | first %}{% assign wine = food.rates | first %}
+  <figure class="tr-example">
+    <figcaption><b>How a cut works: EU wine going into India</b> ({{ wine.label | downcase | remove_first: "wine " }})</figcaption>
+    {% include trade/path.html r=wine %}
+    <p class="small">Year 1 runs from the day the deal starts to 31 December. Each later step comes on 1 January. {% assign cheap = food.rates[1] %}{{ cheap.limit }}</p>
+  </figure>
+  {%- endunless %}
   {%- unless include.only %}
   <div class="tr-toggle no-js-hide" role="group" aria-label="Which way are the goods going?">
     <button type="button" class="btn" data-dir="in-eu" aria-pressed="{% if first == 'in-eu' %}true{% else %}false{% endif %}">India → EU</button>
     <button type="button" class="btn" data-dir="eu-in" aria-pressed="{% if first == 'eu-in' %}true{% else %}false{% endif %}">EU → India</button>
   </div>
   {%- endunless %}
-  {%- unless applies.state == "done" %}
-  <p class="tr-notice"><b>Not in force yet.</b> Everything after "today" is what was negotiated. Today's duties still apply until the deal starts to apply ({{ applies.expected }}).</p>
-  {%- endunless %}
-  <div class="tr-filter no-js-hide" role="group" aria-label="Show one sector">
-    <button type="button" class="tr-fchip" data-fsec="" aria-pressed="true">All sectors</button>{% for s in T.sectors.sectors %}<button type="button" class="tr-fchip" data-fsec="{{ s.id }}" aria-pressed="false">{% include trade/icon.html name=s.id %}{{ s.name }}</button>{% endfor %}
-  </div>
-  <details class="tr-legend">
-    <summary><span aria-hidden="true">ⓘ</span> How to read the cards</summary>
-    <p class="tr-kinds small"><span class="tr-kind tr-kind-today">Today</span> the duty paid now · <b>Year 1</b> from the day the deal starts to apply to 31 December; each later cut comes on 1 January · <span class="tr-kind tr-kind-after">After</span> the final negotiated duty, reached in the year shown · <span class="tr-kind tr-kind-phased">Phased</span> the cut comes in steps over the years shown · <span class="tr-kind tr-kind-quota">Quota</span> the lower duty only up to a set amount · <span class="tr-kind tr-kind-out">Not covered</span> left out; today's duty stays</p>
-    <p class="tr-bar-legend small">Bars: today, then year 1 where every product follows the same steps, then the final duty, on the same scale within a card. The figures are always written out under the bars. Shares of tariff lines without a government figure are this guide's own count of the treaty's schedules.</p>
-  </details>
   {%- assign dirs = "in-eu,eu-in" | split: "," %}{% if first == "eu-in" %}{% assign dirs = "eu-in,in-eu" | split: "," %}{% endif %}{% if include.only %}{% assign dirs = first | split: "," %}{% endif %}
-  {%- for dir in dirs %}
+  {%- for dir in dirs %}{% assign cards = T.sectors.cards | where: "direction", dir %}{% assign all = cards | where: "sector", "all" | first %}
   <section class="tr-dir-panel" data-panel="{{ dir }}" aria-labelledby="tr-dir-{{ dir }}">
     <h3 id="tr-dir-{{ dir }}">{% if dir == "in-eu" %}Indian goods going into the EU <span class="muted">(the EU's duty)</span>{% else %}EU goods going into India <span class="muted">(India's duty)</span>{% endif %}</h3>
-    {% if dir == "in-eu" %}{% assign gsp = T.sectors.gsp %}<p class="tr-gsp small">{{ gsp.text }} <a class="tr-src-link" href="{{ gsp.source_url }}">source</a></p>
-    {% endif %}<ul class="tr-cards">{% assign cards = T.sectors.cards | where: "direction", dir %}{% for c in cards %}
+    <p class="tr-dir-all small">{{ all.summary }} <a class="tr-src-link" href="{{ all.source_url }}">source</a></p>
+    <ul class="tr-duties">{% for c in cards %}{% if c.sector == "all" %}{% continue %}{% endif %}
       {% include trade/card.html c=c %}{% endfor %}
-      {%- assign ex = T.sectors.excluded | where: "direction", dir | first %}{% if ex %}
-      <li class="tr-card tr-card-out card">
-        <p class="tr-card-top"><span class="tr-sec">Left out of the deal</span> <span class="tr-badge tr-badge-out">Not covered</span></p>
-        <h4>{% if dir == "in-eu" %}Indian goods the EU keeps its duty on{% else %}EU goods India keeps its duty on{% endif %}</h4>
-        <p>{{ ex.text }} Today's duties stay.</p>
-        <p class="tr-card-foot small"><a href="{{ ex.source_url }}">Official source</a> · {% include trade/fresh.html d=ex.verified_on k=dir %}</p>
-      </li>{% endif %}
     </ul>
+    {%- assign ex = T.sectors.excluded | where: "direction", dir | first %}{% if ex %}
+    <p class="tr-out"><b><span class="tr-kind tr-kind-out">Not covered</span> {% if dir == "in-eu" %}Indian goods the EU keeps its duty on:{% else %}EU goods India keeps its duty on:{% endif %}</b> {{ ex.text }} Today's duties stay. <a class="tr-src-link" href="{{ ex.source_url }}">source</a></p>{% endif %}
+    {% if dir == "in-eu" %}{% assign gsp = T.sectors.gsp %}<p class="tr-gsp small">{{ gsp.text }} <a class="tr-src-link" href="{{ gsp.source_url }}">source</a></p>{% endif %}
   </section>
   {%- endfor %}
   {%- if include.only %}<p class="small">Looking for the other direction? <a href="{{ '/india-eu-trade/' | relative_url }}#sectors">See duties both ways on the full guide</a>.</p>{% endif %}
-  <p class="tr-filter-none small" hidden>There is no separate card for this sector in this direction yet: the "All" card covers it.</p>
-  <p class="small muted">{{ T.sectors.lookup.note }}</p>
+  <p class="small muted">{{ T.sectors.lookup.note }} Shares of tariff lines without a government figure are this guide's own count of the agreement's schedules.</p>
 </div>

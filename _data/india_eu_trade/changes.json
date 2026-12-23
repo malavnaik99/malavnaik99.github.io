@@ -1,7 +1,11 @@
 {
   "_help": "The public change log, shown under \"Sources & method\". Every time a status step, a key number, a duty, a limit or an exclusion changes, add a line at the top of \"entries\" (date, and one plain sentence saying what changed and why) and set \"facts\" to the code the check gives you. The site won't update until you do, so no fact changes silently. New wording or a new source link doesn't need a line.",
-  "facts": "de7edeba021241e9",
+  "facts": "874bb411a3be29bf",
   "entries": [
+    {
+      "date": "2026-12-23",
+      "what": "Added the duty for every year for 13 products whose cut comes in steps: wine, spirits, whisky and gin, beer, cars, electric cars, car parts, footwear, bags and toys. The years come from the agreement's Annex 2-A. No start or final duty changed."
+    },
     {
       "date": "2026-12-23",
       "what": "The Lead Finder became the Partner Finder. It no longer shows a place made for another sector, says who runs each place and what you can do without paying, and has separate steps for each kind of visitor. Added six places: the leather, plastics and cotton councils, national export agencies, the European business federation in India and an official calendar of fairs in India. Corrected three: the Indo-German chamber's directory is for paying members only, and the pharma and chemicals councils show company details to members only."
