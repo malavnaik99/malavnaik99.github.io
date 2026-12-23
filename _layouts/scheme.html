@@ -18,11 +18,10 @@ comparison come from _data/cost_rental_build.json, written by `python3 scripts/c
   <p class="crx-answer">{% if page.homes == 1 %}One {{ B.rows[0].size }} Cost Rental home{% else %}{% if page.homes %}{{ page.homes }} {% endif %}Cost Rental homes ({{ B.sizes }}){% endif %} in {{ page.place }}, let by {{ page.provider }}. <strong>{{ B.price }} a month.</strong></p>
 </header>
 <aside class="crx-side" aria-label="Deadline and how to apply">
-  <p class="crx-when" data-when>{% if st == "opening_soon" %}Opens on {{ B.opens_label }}{% elsif B.closes_label == "" %}No closing date given{% elsif st == "closed" or st == "fully_allocated" %}Closed on {{ B.closes_label }}{% else %}Closes on {{ B.closes_label }}{% endif %}</p>
-  <p class="crx-left" data-left></p>
+  {% include cr-when.html B=B st=st %}
   <p class="crx-dim">{% include cr-proof.html d=page st=st %}. <a href="{{ page.source_url }}">See the source</a></p>
   {% include cr-why.html d=page st=st class="crx-reason" %}
-  <p class="crx-act"><a class="btn{% if st == "accepting_applications" %} btn-accent{% endif %}" data-official href="{% if st == "accepting_applications" %}{{ page.apply_url }}{% else %}{{ page.source_url }}{% endif %}"><span data-official-text>{% if st == "accepting_applications" %}Apply with {{ page.provider }}{% else %}See the official page{% endif %}</span></a> <span class="crx-dim" data-host-note>{% if st == "accepting_applications" %}Opens {{ B.apply_host }}{% if B.general %}, where you look for {{ page.name }}{% endif %}{% endif %}</span></p>
+  <p class="crx-act"><a class="btn{% if st == "accepting_applications" %} btn-accent{% endif %}" data-official href="{% if st == "accepting_applications" %}{{ page.apply_url }}{% else %}{{ page.source_url }}{% endif %}"><span data-official-text>{% if st == "accepting_applications" %}View official application{% else %}See the official page{% endif %}</span></a> <span class="crx-dim" data-host-note>{% if st == "accepting_applications" %}Opens {{ B.apply_host }}{% if B.general %}, where you look for {{ page.name }}{% endif %}{% endif %}</span></p>
   <p><button type="button" class="btn" data-ics hidden></button></p>
   <h2>Before you apply</h2>
   <ul>
