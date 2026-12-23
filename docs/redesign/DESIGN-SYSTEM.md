@@ -117,6 +117,14 @@ only for "this figure has a catch"), `--line-1` to `--line-3` (chart lines, chec
 `assets/site.css`, the tool's own layout is in `rent/index.html` and its behaviour in `assets/rent.js`. The place pages are
 written by `scripts/rent_build.py`; their top bar is `_includes/rent-bar.html`. If the page ever looks wrong, removing the `body_class` line (for place pages: in the script, then `--pages-only`) gives the site's normal colours.
 
+## Employment permits (Dec 2026)
+
+`body_class: pm-page` on /employment-permits/, classes prefixed `pm-`, no colours of its own. `.pm-nav` is the section bar that stays under
+the header; `.pm-search` is the one ink band (`.hm-ink`); `.pm-part` puts a part's finding and notes at the left (`.pm-say-so`) and its
+figures at the right. In the year columns the months every year shares are solid and the rest of the year is pale, so a part year compares
+fairly. In the tables the bar is now and the thin tick is the year before. On phones the bar runs along the row's lower edge (`--w`).
+Every sentence with a figure is written from `_data/permits.json`, so nothing needs editing when new figures arrive.
+
 ## Free Parking (Dec 2026)
 
 `body_class: pk-page` on /free-parking/ and /free-parking/dublin/. Layout: search, modes, filters, then the list; the map opens beside it
@@ -144,6 +152,7 @@ it lives inside other people's pages).
 
 - `python3 scripts/check_tokens.py`: every deploy.
 - `node scripts/rent_test.js <address>`: by hand after changes to /rent/ (figures, search, sums, errors, six widths in both themes).
+- `node scripts/permits_test.js <address>`: by hand after changes to /employment-permits/ (figures, search, section bar, eight widths in both themes).
 - `node scripts/theme_test.js <address>`: by hand after design changes. Checks 16 pages × 2 themes × 4 widths for
   theme before first paint, no sideways overflow, no script errors, readable header/footer text, current-page marking,
   then the remembered choice, the system setting, keyboard use of the phone menu, and the home page's threshold field and links.
