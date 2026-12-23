@@ -333,12 +333,26 @@ def page_problems(html, data):
             out.append(f"{slug}: its card has no link to the official .ie page")
         if data["schemes"][slug]["status_label"] not in card or "Last checked" not in card:
             out.append(f"{slug}: its card doesn't show its status and the day it was last checked")
+    if re.search(r'data-u="\w">\s*<b>\s*\d', html):
+        out.append("the countdown has a number in the page's code: it would show wrongly until the script runs")
     return out
+
+
+def warning_problems(where, html, status_):
+    """The "Nobody has confirmed…" warning is page text only on a scheme that needs checking: hidden text is still read by
+    search engines and AI tools. (While it waits in data-text it isn't page text.)"""
+    there = "Nobody has confirmed" in re.sub(r'data-text="[^"]*"', "", html)
+    return [f"{where}: warns that nobody has confirmed it, but its status is {status_}"] if there and status_ != "verification_required" else []
 
 
 def check_pages(site):
     data = json.loads(BUILD.read_text(encoding="utf-8"))
-    probs = page_problems((site / "cost-rental/index.html").read_text(encoding="utf-8"), data)
+    page = (site / "cost-rental/index.html").read_text(encoding="utf-8")
+    probs = page_problems(page, data)
+    for slug, b in data["schemes"].items():
+        card = page.split(f'data-slug="{slug}"', 1)[-1].split("data-slug=", 1)[0]
+        own = (site / f"cost-rental/{slug}/index.html").read_text(encoding="utf-8")
+        probs += warning_problems(f"{slug}, its card", card, b["status"]) + warning_problems(f"{slug}, its page", own, b["status"])
     guides = (site / "ireland-guides/index.html").read_text(encoding="utf-8")
     n = re.search(r'data-closes="[^"]*">(\d+)<', guides)
     if not n or int(n.group(1)) != len(data["lists"]["open"]):
@@ -1084,6 +1098,13 @@ def self_test():
     # change detection shows the new lines and the links in them
     added, removed = changed_lines("Schemes\nApplications closed\nOld Scheme\n", "Schemes\nApplications open\nNew Scheme\n")
     assert added == ["Applications open", "New Scheme"] and removed == ["Applications closed", "Old Scheme"]
+    # contradictions in the built page: a warning on an open scheme, a countdown of zero in the page's code
+    warn = "<p>Nobody has confirmed since 1 June</p>"
+    assert warning_problems("x", warn, "accepting_applications") and not warning_problems("x", warn, "verification_required")
+    assert not warning_problems("x", '<p data-text="Nobody has confirmed since 1 June" hidden></p>', "accepting_applications")
+    none = {"lists": {}, "schemes": {}}
+    assert len(page_problems('<dd data-total="all">0</dd><span data-u="d"><b>0</b>', none)) == 1
+    assert page_problems('<dd data-total="all">0</dd><span data-u="d"><b>&nbsp;</b>', none) == []
     html = '<a href="/homes/new-scheme">New Scheme</a> <a class=x href=\'/about\'>About us</a> <a href=\'/x/y\'>New</a>'
     assert links_for(html, "https://lda.ie/homes/", added) == ["https://lda.ie/homes/new-scheme"]
     card = '<a href="/x/new-scheme-relets" class="cover" aria-label="New Scheme, Lucan"></a>'

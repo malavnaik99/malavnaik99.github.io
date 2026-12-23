@@ -163,6 +163,17 @@ const contrast = (a, b) => {
     await off.close();
   }
 
+  // Cost Rental filters: the highlight sits on the chosen option (it once landed below it on phones, hiding the option's name).
+  for (const width of [390, 768, 1280]) {
+    const cr = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: "reduce" }), pc = await cr.newPage();
+    await pc.goto(BASE + "/cost-rental/"); await pc.waitForSelector(".crx-chips .crx-ind", { state: "attached" });
+    const off = () => pc.$$eval(".crx-chips", (rows) => Math.max(...rows.map((r) => { const i = r.querySelector(".crx-ind").getBoundingClientRect(), o = r.querySelector("input:checked + span").getBoundingClientRect(); return Math.abs(i.x - o.x) + Math.abs(i.y - o.y); })));
+    const before = await off(); await pc.click(".crx-chips label:nth-of-type(2)"); await pc.waitForTimeout(300);
+    const after = await off();
+    check(before < 2 && after < 2, `cost rental filters at ${width}px: the highlight covers the chosen option (off by ${Math.round(before)}, then ${Math.round(after)}px)`);
+    await cr.close();
+  }
+
   // Remembered choice, system setting, no reload, phone menu.
   const ctx = await browser.newContext({ viewport: { width: 375, height: 800 }, colorScheme: "dark" });
   const page = await ctx.newPage();

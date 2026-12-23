@@ -19,7 +19,7 @@ net income needed for the 35% test). data-until: when "accepting" stops being su
   <div class="crx-time">
     <div class="crx-track" data-track aria-hidden="true"><span class="crx-bar"></span></div>
     <p class="crx-when">{% if st == "opening_soon" and B.opens_label != "" %}Opens {{ B.opens_label }}<br>{% endif %}{% if B.closes_label != "" %}<span data-verb>{% if st == "closed" or st == "fully_allocated" %}Closed{% else %}Closes{% endif %}</span> {{ B.closes_label }}{% else %}The landlord gives no closing date{% endif %}</p>
-    <p class="crx-reason" data-why{% unless st == "verification_required" or d.status_note %} hidden{% endunless %}>{% include cr-why.html d=d st=st %}</p>
+    {% include cr-why.html d=d st=st class="crx-reason" %}
     <p class="crx-proof"><a {% if st == "accepting_applications" %}class="btn small" {% endif %}data-official href="{% if st == "accepting_applications" %}{{ d.apply_url }}{% else %}{{ d.source_url }}{% endif %}"><span data-official-text>{% if st == "accepting_applications" %}Apply on the official page{% else %}See the official page{% endif %}</span><span class="sr-only">: {{ d.name }}, {{ d.provider }}</span></a> <span>Last checked <time datetime="{{ d.verified | date: '%Y-%m-%d' }}">{{ d.verified | date: "%-d %b %Y" }}</time></span></p>
   </div>
 </li>

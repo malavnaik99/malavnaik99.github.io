@@ -12,9 +12,11 @@
 - id: welfare
   text: "Evidence of any **social welfare payments** to household members over 18"
 - id: photo-id
-  text: "**Photo ID for every household member, including children** (passport, passport card, EU/EEA driving licence or EU national identity card)"
+  text: "**Photo ID for every household member, including children** (passport, passport card, travel document, EU/EEA driving licence including an Irish provisional one, or EU national identity card)"
 - id: address
   text: "**Proof of address**, such as a utility bill or a letter from a bank, and **proof of residency** in Ireland"
+- id: tax-domicile
+  text: "**Proof that Ireland is your tax domicile**, such as a statement from Revenue"
 - id: ppsn
   text: "**PPS number** for each household member"
 - id: employer-ref

@@ -13,14 +13,19 @@ faq:
   - q: "What is the income limit for Cost Rental?"
     a: "Your household's combined net income must not be more than €66,000 a year if the home is in the Dublin City, Dún Laoghaire-Rathdown, Fingal or South Dublin council areas, or €59,000 a year anywhere else in Ireland (S.I. No. 374/2023, in force since 1 August 2023). The limit depends on where the **home** is, not where you live now."
   - q: "What counts as net household income?"
-    a: "Gross income minus income tax, USC, PRSI and pension (superannuation) contributions (S.I. No. 755/2021, Regulation 11). Dublin City Council says it is the net income of each household member aged 18 and over, added together. Landlords ask you to show how you worked it out."
+    a: "Gross income minus income tax, USC, PRSI and pension (superannuation) contributions (S.I. No. 755/2021, Regulation 11). The Housing Agency says it is the net income of each household member aged 18 and over, added together, and that some payments may be left out, including Child Benefit, Carer's Allowance, foster care payments, Domiciliary Care Allowance and Fuel Allowance. Landlords ask you to show how you worked it out."
   - q: "What is the 35% rule?"
-    a: "Landlords such as the Land Development Agency check that the rent is no more than 35% of your net household income. So a home renting at €1,400 a month needs a net household income of at least €48,000 a year. Other landlords may apply their own affordability test."
+    a: "Landlords check that the rent is around 35% of your net household income or less. At 35%, a home renting at €1,400 a month needs a net household income of at least €48,000 a year. The Land Development Agency and Circle state it as a maximum. The Housing Agency says a landlord may accept more if you can show that you've paid the same rent or higher for the last two years without missing payments."
+  - q: "Do I have to be living in Ireland already?"
+    a: "Yes. The Housing Agency says all members of the household must be living in Ireland at the time of applying. The Land Development Agency also asks that applicants are permanent residents with their tax domicile in Ireland, and Oaklee says people on tourist or study visas don't qualify."
   - q: "Can I apply if I get HAP or own a property?"
-    a: "No. Cost Rental is for households that don't get social housing support (including HAP and Rent Supplement) and don't own a property. The LDA says this means a property in Ireland or elsewhere."
+    a: "No. Landlords ask that your household doesn't get social housing support (including HAP and Rent Supplement) and doesn't own a property. The LDA says this means a property in Ireland or elsewhere."
   - q: "Is there a waiting list?"
-    a: "No. Each scheme is advertised online for at least 7 days and you apply to that scheme. If more people apply than there are homes, the landlord picks applicants by an independently verifiable lottery, so applying on the first day gives no advantage."
+    a: "No. Each scheme is advertised online for at least 7 days and you apply to that scheme. If more people apply than there are homes, the landlord normally picks applicants by an independently verifiable lottery, so you rarely need to be first."
 sources:
+  - name: "New Starter Homes (the Housing Agency): Cost Rental questions and answers"
+    url: https://newstarterhomes.ie/cost-rental/faq/
+    note: "living in Ireland, income that is left out, the 35% guide"
   - name: "S.I. No. 374/2023: Affordable Housing Act 2021 (Cost Rental Eligibility) Regulations 2023"
     url: https://www.irishstatutebook.ie/eli/2023/si/374/made/en/print
     note: "the €66,000 and €59,000 limits"
@@ -30,6 +35,12 @@ sources:
   - name: "Land Development Agency: LDA Cost Rental"
     url: https://lda.ie/homes/lda-cost-rental
     note: "the 35% test, property and HAP rules, home-size guidelines"
+  - name: "Circle Voluntary Housing Association: Cost Rental"
+    url: https://circlevha.ie/cost-rental/
+    note: "overtime, bonus and commission; income that is left out"
+  - name: "Oaklee: Applying for a Cost Rental Home"
+    url: https://www.oaklee.ie/how-to-apply-for-cost-rental
+    note: "tourist and study visas"
   - name: "Dublin City Council: Cost Rental Scheme"
     url: https://www.dublincity.ie/housing/housing-supports/starter-homes-programme/cost-rental-scheme
     note: "household members aged 18 and over"
@@ -69,6 +80,7 @@ answers stay in this browser (localStorage), so /cost-rental/ can mark which sch
         <div class="crx-stepper"><label for="cr-children">Children <small>under 18</small></label>
           <span class="crx-pm"><button type="button" data-step="-1" data-for="children" aria-label="One child fewer">&minus;</button><input id="cr-children" name="children" type="number" inputmode="numeric" min="0" max="5" value="0"><button type="button" data-step="1" data-for="children" aria-label="One more child">+</button></span></div>
       </div>
+      <p class="crx-hint"><strong>Everyone must already be living in Ireland when you apply.</strong> Oaklee says people on tourist or study visas don't qualify.</p>
       <label class="crx-tick" data-couple-row hidden><input type="checkbox" name="couple"> Two of the adults are a couple</label>
     </fieldset>
     <fieldset class="crx-step"><legend><span class="crx-num">3</span> Each adult's yearly income</legend>
@@ -97,7 +109,9 @@ answers stay in this browser (localStorage), so /cost-rental/ can mark which sch
         <p class="crx-small" data-taxnote></p>
         <p class="crx-small">{{ T.year }} rates: income tax {% include pct.html n=T.low %} up to the band, then {% include pct.html n=T.high %}. USC {% for b in T.usc %}{% assign top = b[0] %}{% assign rate = b[1] %}{% include pct.html n=rate %}{% if top %} up to €{% include num.html n=top %}{% else %} above that{% endif %}{% unless forloop.last %}, {% endunless %}{% endfor %} (none if your income is €{% include num.html n=T.usc_exempt %} or less). PRSI {% include pct.html n=T.prsi %} on pay over €352 a week. A guide only: it leaves out other tax credits and reliefs. Source: <a href="https://www.revenue.ie/en/personal-tax-credits-reliefs-and-exemptions/tax-relief-charts/index.aspx">Revenue, tax rates, bands and reliefs</a>.</p>
       </details>
-      <p class="crx-hint" id="cr-year">Yearly amounts. Self-employed or on social welfare? Enter yearly income after income tax, USC and PRSI. Landlords ask you to show how you worked it out.</p>
+      <p class="crx-hint" id="cr-year">Yearly amounts. Self-employed? Enter yearly income after income tax, USC and PRSI. Landlords ask you to show how you worked it out.</p>
+      <p class="crx-hint"><strong>Leave these out:</strong> Child Benefit, Guardian's Payment, Carer's Allowance, foster care payments, Domiciliary Care Allowance, Fuel, Living Alone and Mobility Allowance, scholarships and education grants, urgent needs payments, rent or mortgage supplements, payments under FÁS schemes, and help from charities. The Housing Agency says these may be disregarded. Other social welfare payments count.</p>
+      <p class="crx-hint">Overtime, bonus or commission? A landlord may count only part of it, so ask if it puts you over the limit.</p>
     </fieldset>
     <fieldset class="crx-step"><legend><span class="crx-num">4</span> Property and housing support</legend>
       <fieldset class="crx-yn"><legend>Does anyone in the household own a property, in Ireland or elsewhere?</legend>
@@ -123,10 +137,11 @@ answers stay in this browser (localStorage), so /cost-rental/ can mark which sch
       <li data-check="owns">No property owned</li>
       <li data-check="support">No HAP or Rent Supplement</li>
     </ul>
+    <p class="crx-small">Not checked here: everyone must already be living in Ireland when you apply.</p>
     <div class="crx-rentmax" data-rentbox>
       <p>Most rent that passes the {{ C.afford_pct }}% test</p>
       <p class="crx-big"><b class="crx-num-roll" data-maxrent>€0</b> a month</p>
-      <p class="crx-small">Landlords such as the LDA check that the rent is no more than {{ C.afford_pct }}% of your net income.</p>
+      <p class="crx-small">The usual guide, and a firm limit for the LDA and Circle. Some landlords accept more if you can show two years of paying as much.</p>
     </div>
     <div class="crx-fit">
       <p>Home sizes that suit your household</p>
@@ -153,18 +168,20 @@ answers stay in this browser (localStorage), so /cost-rental/ can mark which sch
 <h2 id="rules">The rules in short</h2>
 <ul>
   <li><strong>Income limit:</strong> combined net household income of no more than <strong>€{% include num.html n=C.cap_dublin %}</strong> a year for a home in the four Dublin council areas, or <strong>€{% include num.html n=C.cap_elsewhere %}</strong> anywhere else.</li>
-  <li><strong>Net income</strong> means gross income minus income tax, USC, PRSI and pension contributions, for each adult (18+) in the household, added together.</li>
-  <li><strong>Affordability:</strong> landlords such as the LDA check the rent is no more than {{ C.afford_pct }}% of your net income.</li>
+  <li><strong>Net income</strong> means gross income minus income tax, USC, PRSI and pension contributions, for each adult (18+) in the household, added together. Child Benefit, Carer's Allowance and some other payments may be left out.</li>
+  <li><strong>Everyone in the household lives in Ireland</strong> at the time of applying.</li>
+  <li><strong>Affordability:</strong> landlords want the rent to be around {{ C.afford_pct }}% of your net income or less. For some, such as the LDA, it's a firm limit; others accept more if you can show two years of paying as much.</li>
   <li><strong>No social housing support</strong> (including HAP and Rent Supplement), and <strong>no property owned</strong>.</li>
   <li><strong>Household size must suit the home.</strong> A one-bed won't go to a family of three, and a two-bed won't go to one adult.</li>
 </ul>
+<p class="crx-small">The income limit, what net income means and the size rule are in the regulations. The rest are what the Housing Agency and landlords ask for.</p>
 </div>
 </div>
 
 <div class="prose">
 <h2 id="next">What to do next</h2>
 <ul>
-  <li>See <a href="{{ '/cost-rental/' | relative_url }}">Cost Rental schemes open now</a>, with each scheme's rents and closing date.</li>
+  <li>See <a href="{{ '/cost-rental/' | relative_url }}">which Cost Rental schemes are open</a>, with each scheme's rents and closing date.</li>
   <li>Read <a href="{{ '/cost-rental/how-to-apply/' | relative_url }}">how to apply</a>: the documents to have ready before you're drawn in the lottery.</li>
 </ul>
 {% include faq.html %}
