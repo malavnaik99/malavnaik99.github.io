@@ -11,9 +11,9 @@ sitemap: false
 <button id="copy" style="font-size:1.2rem;padding:.6rem 1.4rem">Copy</button>
 <script>
   var code = new URLSearchParams(location.search).get("code");
-  var err = new URLSearchParams(location.search).get("error_description");
+  var err = new URLSearchParams(location.search).has("error");
   if (code) document.getElementById("code").textContent = code;
-  else if (err) document.getElementById("code").textContent = "LinkedIn said: " + err;
+  else if (err) document.getElementById("code").textContent = "LinkedIn didn't give a code. Start the login again.";
   document.getElementById("copy").onclick = function () {
     navigator.clipboard.writeText(code || "").then(function () { document.getElementById("copy").textContent = "Copied ✓"; });
   };

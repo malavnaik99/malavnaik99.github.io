@@ -23,6 +23,9 @@ exclude:
   - share-kits/   # monthly Reddit and email drafts (scripts/share_kit.py), never published
   - assets/fonts/README.md   # notes for maintainers; GitHub Pages would otherwise publish it as a page at /assets/fonts/
   - india-eu-trade/README.md   # how to update the India–EU trade guide; not a page
+  - scripts/   # the site's build and update scripts
+  - data/stamps/   # saved copies of official pages, for scripts/stamps_check.py only
+  - LICENSE
   - data/permits/raw/   # saved copies of the official employment permit workbooks (scripts/permits_build.py)
 collections:
   projects:

@@ -95,10 +95,10 @@
       <div class="footer-cols">
         <nav aria-label="Footer"><p class="label">Site</p><ul>{% for item in nav %}{% assign p = item | split: "|" %}<li><a href="{{ p[0] | relative_url }}">{{ p[1] }}</a></li>{% endfor %}<li><a href="{{ '/resume/' | relative_url }}">Résumé</a></li></ul></nav>
         <div><p class="label">Elsewhere</p><ul>{% include profile-links.html %}</ul></div>
-        <div><p class="label">More</p><ul><li><a href="{{ '/contact/' | relative_url }}">Contact</a></li><li><a href="{{ '/now/' | relative_url }}">Now</a></li><li><a href="{{ '/feed.xml' | relative_url }}">RSS</a></li><li><a href="{{ '/privacy/' | relative_url }}">Privacy</a></li></ul></div>
+        <div><p class="label">More</p><ul><li><a href="{{ '/contact/' | relative_url }}">Contact</a></li><li><a href="{{ '/now/' | relative_url }}">Now</a></li><li><a href="{{ '/feed.xml' | relative_url }}">RSS</a></li><li><a href="{{ '/terms/' | relative_url }}">Terms</a></li><li><a href="{{ '/privacy/' | relative_url }}">Privacy</a></li></ul></div>
       </div>
       <div class="footer-base">
-        <p>© {{ site.time | date: "%Y" }} Malav Naik</p>
+        <p>© {{ site.time | date: "%Y" }} Malav Naik · Data under its own licences</p>
         <p class="launch-badge"><a href="https://websitelaunches.com/site/malavnaik.com" target="_blank" rel="noopener"><img src="https://websitelaunches.com/badge/malavnaik.com.svg?theme=dark" alt="Established online - Public launch record" width="255" height="55" loading="lazy" onerror="this.parentNode.classList.add('badge-off')"><span class="badge-text">Established online · Public launch record ↗</span></a></p>
       </div>
     </div>

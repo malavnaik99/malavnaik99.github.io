@@ -2,41 +2,32 @@
 layout: null
 sitemap: false
 ---
-# Search engines and AI assistants are welcome to read and cite this site.
+# Search engines and AI assistants that answer questions are welcome to read, quote and link to this site.
+# Copying the tools in bulk, or using them to train AI models, is not allowed without permission: the rights over text and data
+# mining are reserved. Data under an open licence keeps that licence. Terms: {{ '/terms/' | absolute_url }}
 User-agent: *
 Allow: /
 
-User-agent: GPTBot
-Allow: /
-
 User-agent: OAI-SearchBot
-Allow: /
-
 User-agent: ChatGPT-User
-Allow: /
-
-User-agent: ClaudeBot
-Allow: /
-
 User-agent: Claude-SearchBot
-Allow: /
-
 User-agent: Claude-User
-Allow: /
-
 User-agent: PerplexityBot
-Allow: /
-
-User-agent: Google-Extended
-Allow: /
-
-User-agent: Applebot-Extended
-Allow: /
-
 User-agent: Bingbot
 Allow: /
 
+# AI training: the pages about Malav and his work, not the five tools
+User-agent: GPTBot
+User-agent: ClaudeBot
 User-agent: CCBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
 Allow: /
+Disallow: /rent/
+Disallow: /cost-rental/
+Disallow: /free-parking/
+Disallow: /employment-permits/
+Disallow: /india-eu-trade/
+Disallow: /data/permits/
 
 Sitemap: {{ '/sitemap.xml' | absolute_url }}

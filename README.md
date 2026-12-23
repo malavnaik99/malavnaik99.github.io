@@ -90,4 +90,4 @@ employment-permits/  Irish employment permits since 2011 (data: scripts/permits_
 docs/           README assets (not published)
 ```
 
-The content (posts, photos and project write-ups) is © Malav Naik. Feel free to read the code and learn from it.
+The content (posts, photos and project write-ups) is © Malav Naik. You may read the code to learn from it, but it isn't open source: see [LICENSE](LICENSE). Data from official and open sources keeps its own licence.

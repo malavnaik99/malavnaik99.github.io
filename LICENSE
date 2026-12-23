@@ -1,0 +1,15 @@
+Copyright (c) 2026 Malav Naik. All rights reserved.
+
+This repository is public so that people can read how malavnaik.com works. It is not open source.
+You may read the code and quote short parts of it with a link to https://malavnaik.com.
+You may not copy, change, sell or republish the code, text, designs or images without written permission.
+
+This notice does not cover, and does not restrict:
+- data from official and open sources, which keeps its own licence: rents and earnings (CSO and RTB, CC BY 4.0),
+  car parks and map outlines (OpenStreetMap contributors, ODbL 1.0, including data/parking/osm.json), accessible
+  parking bays (the councils, CC BY 4.0) and employment permit statistics (Department of Enterprise, Tourism and
+  Employment, under its public sector information terms);
+- libraries and fonts in assets/vendor/ and assets/fonts/, which keep the licences saved beside them;
+- the rights that GitHub's Terms of Service give to its users.
+
+Permission and commercial licences: malav@malavnaik.com
