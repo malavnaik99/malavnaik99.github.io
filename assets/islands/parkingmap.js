@@ -101,17 +101,17 @@
     box.innerHTML =
       '<form class="pk-search" role="search" novalidate>' +
       '<label class="sr-only" for="pk-place">Town, beach, station or sight</label>' +
-      '<div class="pk-field">' + icon("search") + '<input id="pk-place" type="text" list="pk-places" autocomplete="off" placeholder="Town, beach or sight" disabled>' +
+      '<div class="pk-field">' + icon("search") + '<input id="pk-place" type="text" list="pk-places" autocomplete="off" placeholder="Where to?" disabled>' +
       '<button class="btn btn-accent" type="submit" disabled>Find</button></div>' +
       '<datalist id="pk-places"></datalist>' +
       '<button class="btn pk-near" type="button" data-near disabled>' + icon("near") + '<span class="pk-near-text">Near me</span></button></form>' +
+      '<div class="pk-choices" role="group" aria-label="Other places that match" data-choices hidden></div>' +
       '<fieldset class="pk-modes"><legend class="sr-only">Show</legend>' +
       '<label><input type="radio" name="pk-mode" value="park" checked><span>' + icon("park") + "Parking</span></label>" +
       '<label><input type="radio" name="pk-mode" value="rise"><span>' + icon("rise") + "Sunrise</span></label>" +
       '<label><input type="radio" name="pk-mode" value="set"><span>' + icon("set") + "Sunset</span></label></fieldset>" +
       '<div class="pk-sky" data-sky hidden></div>' +
       '<p class="pk-status" role="status" data-status>Loading the parking data…</p>' +
-      '<div class="pk-choices" role="group" aria-label="Other places that match" data-choices hidden></div>' +
       '<div class="pk-mapcol" data-mapbox><div class="pk-map-ask">' + icon("map") +
       '<p>The map comes from OpenStreetMap, which then sees your internet address and the area shown.</p>' +
       '<button class="btn" type="button" data-map disabled>' + icon("map") + 'Show the map</button></div></div>' +

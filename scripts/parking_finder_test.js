@@ -45,7 +45,7 @@ async function open(browser, options, theme) {
       const finds = { "Dun Laoghaire": /Dún Laoghaire/, "Dún Laoghaire": /Dún Laoghaire/, "cork city": /near Cork\b/, "Limerick City": /near Limerick/, "Cliffs of Moher": /Cliffs of Moher/i,
         "Inis Mor": /Inis Mór/, "Dublin": /near Dublin\b/, "Bray": /near Bray\b/, "Galway": /near Galway/, "Glendalough": /Glendalough/, "Howth": /near Howth/, "Tramore": /near Tramore/,
         "Cork": /near Cork\b/, "Letterkenny": /near Letterkenny/, "Sandymount": /near Sandymount/, "Blackrock": /near Blackrock/, "Newcastle": /near Newcastle/, "Ballyduff": /near Ballyduff/ };
-      for (const q in finds) { await p.find(q); check(finds[q].test(await status()) && (await p.results()).length > 0, `search "${q}" finds it (${(await status()).slice(0, 90)})`); }
+      for (const q in finds) { await p.find(q); check(finds[q].test(await status()) && !/No place called/.test(await status()) && (await p.results()).length > 0, `search "${q}" finds it (${(await status()).slice(0, 90)})`); }
       for (const q of ["dublin 8", "D08", "T12", "Grafton Street", "Belfast", "Newry", "xyzzy", "Letterkeny"]) {
         await p.find(q);
         check(/No place called .* not streets or Eircodes/.test(await status()), `search "${q}" says what the search knows (${(await status()).slice(0, 60)})`);
