@@ -6,7 +6,7 @@ Blog posts need their own photo of Malav; the photo pool is reserved until mid-F
 
 ## Write when the trigger happens
 
-| Article | Trigger (the monthly check opens an issue when the Commission's Q&A changes) | New facts it must carry, each verified on an official page | Links to |
+| Article | Trigger (the weekly check opens an issue when a watched official page changes) | New facts it must carry, each verified on an official page | Links to |
 |---|---|---|---|
 | **"The European Parliament approved the India–EU trade deal: what happens next"** | The Parliament's consent vote | Vote date and result (European Parliament or Commission press release); the confirmed or updated date the deal starts to apply; what India still has to do | /india-eu-trade/ status and timeline; update `status.json` the same day |
 | **"The India–EU trade deal now applies: what changed on day one"** | The deal starts to apply | Start date; the duty changes that apply from day one for each sector card (official schedule); how to claim the lower duty (Statement on Origin, as the official text describes it) | Every sector card (switch them to "Confirmed"); role pages |

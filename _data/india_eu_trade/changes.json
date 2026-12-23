@@ -1,0 +1,22 @@
+{
+  "_help": "The public change log, shown under \"Sources & method\". Every time a status step, a key number, a duty, a limit or an exclusion changes, add a line at the top of \"entries\" (date, and one plain sentence saying what changed and why) and set \"facts\" to the code the check gives you. The site won't update until you do, so no fact changes silently. New wording or a new source link doesn't need a line.",
+  "facts": "de7edeba021241e9",
+  "entries": [
+    {
+      "date": "2026-12-23",
+      "what": "Checked every duty against the agreement's own tariff schedules and corrected several. Wine, spirits, beer, cars, shoes and toys had shown only their final rate, without the year it's reached. Plastics, rubber, chemicals, gems and seafood had been described as free from day one, but part of each is phased. A shrimp quota had been described as a limit on the lower duty; it's about origin."
+    },
+    {
+      "date": "2026-12-23",
+      "what": "Added EU textiles, leather, seafood, furniture and toys going into India, how to claim the lower duty, the charges that stay at 0% duty, and a table of official figures that differ."
+    },
+    {
+      "date": "2026-12-18",
+      "what": "Changed \"takes effect\" to \"starts to apply\", the European Commission's own words, and showed that two Commission pages give different duties for olive oil and processed food."
+    },
+    {
+      "date": "2026-12-17",
+      "what": "Guide published, the day after the agreement was signed."
+    }
+  ]
+}

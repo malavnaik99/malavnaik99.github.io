@@ -13,7 +13,7 @@
       <ol>{% for x in c.steps %}<li>{{ x.text }} <a class="tr-src-link" href="{{ x.source_url }}" aria-label="Source for: {{ x.text | escape }}">source</a></li>{% endfor %}</ol>
       <h4>What stays, even at 0% duty</h4>
       <ul>{% for x in b.items %}<li>{{ x.text }} <a class="tr-src-link" href="{{ x.source_url }}" aria-label="Source for: {{ x.text | escape }}">source</a></li>{% endfor %}</ul>
-      <p class="small muted">{% include trade/fresh.html d=c.verified_on %}</p>
+      <p class="small muted">{% include trade/fresh.html d=c.verified_on k=c.direction %}</p>
     </div>{% endfor %}
   </div>
 </section>

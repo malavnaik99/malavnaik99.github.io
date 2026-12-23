@@ -4,8 +4,8 @@ headline: "Building a smarter gateway to India–EU trade"   # the case study's 
 launched: 2026-12-17
 summary: "The India–EU free trade agreement in plain English, with official duty figures for each sector, and a Lead Finder that points exporters, importers and buyers on both sides to official places to find partners."
 problem: "India and the EU signed their free trade agreement on 16 December 2026. It isn't in force yet, but businesses on both sides already need to know what it changes for their products, when, and where to find buyers, suppliers, agents and trade fairs. Those answers are spread across long official documents and dozens of websites."
-approach: "A plain-English guide (where the deal stands, a timeline, and what changes for each sector in both directions), a 3-tap Lead Finder, and one page for each type of trader. Every fact was read in the agreement itself or on an official EU or Government of India page, kept in four small data files, and built into fast static pages."
-result: "A guide and Lead Finder with 27 sources, four pages for each type of trader, and a monthly automatic check of every link and date."
+approach: "A plain-English guide (where the deal stands, a timeline, and what changes for each sector in both directions), a 3-tap Lead Finder, and one page for each type of trader. Every fact was read in the agreement itself or on an official EU or Government of India page, kept in small data files, and built into fast static pages."
+result: "A guide and Lead Finder with 27 sources, four pages for each type of trader, and a weekly automatic check of every link and the official pages behind it."
 seo_title: "Case Study: Building an India–EU Trade Deal Guide & Lead Finder"
 description: "Case study: how Malav Naik built a free India–EU trade guide and Lead Finder, with official data files, automatic checks and all 336 choices tested."
 order: 5.5
@@ -43,11 +43,11 @@ code_url: https://github.com/malavnaik99/malavnaik99.github.io/tree/main/india-e
 schema_app: { name: "India–EU Lead Finder", url: /india-eu-trade/ }   # the app this code builds (SoftwareSourceCode targetProduct)
 tech: [JavaScript, Inline SVG, Jekyll, Python, GitHub Actions]
 stack:   # "Technology" on the case study: what each part does here
-  - { name: "Jekyll", role: "Builds every page from the 4 data files; hosted free on GitHub Pages." }
+  - { name: "Jekyll", role: "Builds every page from the data files; hosted free on GitHub Pages." }
   - { name: "HTML & CSS", role: "Semantic, responsive pages and the duty bars; the design is scoped to these pages only." }
   - { name: "JavaScript", role: "No framework: the sector filter and the Lead Finder's ranking, progress, sharing and PDF." }
   - { name: "SVG", role: "The India ⇄ EU picture and the icons, drawn by hand, no image requests." }
-  - { name: "Python", role: "Checks the data on every deploy, makes the share images, runs the monthly link check." }
+  - { name: "Python", role: "Checks the data on every deploy, makes the share images, runs the weekly check of links and official pages." }
   - { name: "GitHub Actions", role: "Builds, tests and deploys; files one plain-English issue when something needs fixing." }
 # Questions, shown at the end of the page and as FAQPage schema (_includes/faq.html). Only facts already on this page.
 faq:
@@ -56,7 +56,7 @@ faq:
   - q: "Where do the facts come from?"
     a: "Only from official sources: the agreement's own text and tariff schedules, the European Commission's press releases, Q&A and factsheets, and India's Ministry of Commerce factsheet, press release and FAQ. Every figure on the guide links to its source and shows the date it was last checked."
   - q: "How is it kept up to date?"
-    a: "All facts live in four small data files, each with its source link and checked date. Every update of the site first checks the data and tests all 336 Lead Finder choices; once a month an automatic check opens every link and flags anything not re-checked for 90 days, as one GitHub issue that closes itself when fixed."
+    a: "All facts live in a few small data files, each with its source link and checked date. Every update of the site first checks the data and tests all 336 Lead Finder choices; once a week an automatic check opens every link, watches six official pages for changes and says which facts are due for a person to look at again, as one GitHub issue that closes itself when fixed. Any change to a published figure is logged on the guide."
   - q: "Does the Lead Finder track visitors or sell contact lists?"
     a: "No. It only links to official and well-known sources. Your choices are kept in the page address, so results can be shared; the Lead Finder sets no cookies, stores nothing and sends nothing anywhere."
   - q: "What was the hardest part?"
@@ -79,7 +79,7 @@ sources:
     url: https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219065
 ---
 
-- **Facts are data, not text.** Every status step, duty figure and source lives in one of four small JSON files with its source link and the date it was checked. The pages, the share images and the checks are all built from them, so when the European Parliament votes, updating the guide means editing one line.
+- **Facts are data, not text.** Every status step, duty figure and source lives in a small JSON file with its source link and the date it was checked. The pages, the share images and the checks are all built from them, so when the European Parliament votes, updating the guide means editing one line.
 - **No framework.** Plain HTML, CSS and a few kilobytes of JavaScript (the exact size is measured on every deploy and shown at the top of this page). All the content is in the page itself, so it loads fast, reads without JavaScript, and search engines and AI assistants can read all of it; only the interactive parts (the Lead Finder picker, the sector filter, sharing and PDF) need JavaScript. The India ⇄ EU picture and the icons are hand-made SVG; the duty bars are plain CSS.
 - **The address is the state.** The Lead Finder keeps its three choices in the page address instead of in storage: results can be shared or bookmarked, the Back button works, and there's nothing to store or protect.
 - **Tests where mistakes would hurt.** The ranking is a small function tested on all 336 choices in every deploy, so a new source with a missing tag can't quietly break a page. A browser test checks the real pages, a 360-pixel phone screen and the no-JavaScript view before a design change goes live.
@@ -89,4 +89,4 @@ sources:
 
 ### What's next
 
-When the European Parliament votes and the deal starts to apply, the status, the cards ("Negotiated · not in force" becomes "In force") and the share images are updated from the data files, not by rewriting pages. Until then, a monthly automatic check keeps every link and date honest.
+When the European Parliament votes and the deal starts to apply, the status, the cards ("Negotiated · not in force" becomes "In force") and the share images are updated from the data files, not by rewriting pages. Until then, a weekly automatic check watches the links and the official pages. It only reports: a person decides whether a fact has changed.

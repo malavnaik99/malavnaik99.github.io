@@ -1487,6 +1487,7 @@ body.tr-page { --tr-eu: #1F4E8C; --tr-in: #8A6430; --tr-amber: #B88B50; --tr-nav
 .tr-30s { border-bottom: 1px solid var(--line); }
 .tr-30s summary { min-height: 52px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
 .tr-30s .tr-summary { margin: 0 0 1.2rem; }
+.tr-log { max-width: 52rem; border-top: 1px solid var(--line); margin: 0 0 1.2rem; } .tr-log dl { margin: 0 0 1.2rem; line-height: 1.55; } .tr-log dt { font-weight: 600; margin-top: .7rem; } .tr-log dd { margin: 0; color: var(--sub); }
 
 /* four journeys: an asymmetric 7/5 · 5/7 layout instead of four equal columns */
 .tr-roles:not(.tr-roles-one) { grid-template-columns: repeat(12, minmax(0, 1fr)); border-top: 2px solid var(--text); border-bottom: 0; }
