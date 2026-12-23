@@ -22,10 +22,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
           fetch-depth: 0  # full history: scripts/lastmod.py reads each page's last change for the sitemap
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b  # v5.0.0
       - name: Work out each page's last-change date for the sitemap
         run: python3 scripts/lastmod.py
       - name: Read how many data tests the Dublin bikes pipeline runs (keeps the last known count if it can't)
@@ -40,7 +40,7 @@ jobs:
           python3 scripts/check_tokens.py
       - name: Check the Living in Ireland data (quotes word for word, wording rule)
         run: |
-          python3 -m pip install --quiet pyyaml
+          python3 -c "import yaml" 2>/dev/null || python3 -m pip install --quiet pyyaml==6.0.3  # GitHub's machines already have it
           python3 scripts/stamps_check.py --self-test
       - name: Check every project number on the site comes from _data/claims.yml, and that they agree (each problem says what to fix)
         run: |
@@ -73,7 +73,7 @@ jobs:
           python3 scripts/permits_data.py --employers
       - name: Make small WebP copies of the blog post photos (the posts show these; the JPEGs stay the share pictures)
         run: |
-          python3 -m pip install --quiet pillow
+          python3 -c "import PIL" 2>/dev/null || python3 -m pip install --quiet pillow==13.0.0
           python3 scripts/make_webp.py --test
       - name: Refresh the home page's saved bike snapshot from the pipeline's latest file (keeps the old one if that fails); the charts below use it too
         run: |
@@ -81,7 +81,7 @@ jobs:
           python3 scripts/make_sky.py --from-live
       - name: Draw the charts and maps on the home page and trade guide from the data files (assets/art/)
         run: node scripts/make_art.mjs --test
-      - uses: actions/jekyll-build-pages@v1
+      - uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697  # v1.0.13
       - name: Check the built Cost Rental pages agree with the scheme files (counts, cards, messages, official links)
         run: python3 scripts/cost_rental.py check-pages _site
       - name: Check the résumé PDF was re-printed after the last change to the résumé page
@@ -90,14 +90,14 @@ jobs:
         run: |
           missing=$(grep -rlP '<img(?![^>]*\balt=)[^>]*>' _site || true)
           if [ -n "$missing" ]; then echo "Images without alt text in:"; echo "$missing"; exit 1; fi
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa  # v3.0.1
       # GitHub sometimes can't see the just-uploaded site for a few seconds ("No artifacts named github-pages"):
       # wait and try once more instead of failing. If the retry fails too, the run goes red as usual.
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e  # v4.0.5
         continue-on-error: true
       - if: steps.deployment.outcome == 'failure'
         run: sleep 30
       - id: deployment_retry
         if: steps.deployment.outcome == 'failure'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e  # v4.0.5

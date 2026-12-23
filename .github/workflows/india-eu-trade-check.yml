@@ -33,7 +33,7 @@ jobs:
       run:
         shell: bash   # with pipefail, so a failing check isn't hidden by "tee"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
       - name: Prove the check itself works
         run: python3 scripts/trade_check.py --self-test 2>&1 | tee check.log
       - name: Check the data, every link and the official pages, and open, update or close the issue
