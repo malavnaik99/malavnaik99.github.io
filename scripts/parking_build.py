@@ -25,6 +25,7 @@ import os
 import re
 import sys
 import time
+import unicodedata
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -69,6 +70,7 @@ NOT_PUBLIC_NAME = re.compile(
     r"hotel|inn|bar|pub|b&b|restaurant|golf|gaa|clubs?|gym|tennis|stadium|leisure centre|sports centre|staff|offices?|"
     r"schools?|college|campus|scoil|hospital|clinic|mortuary|health centre|nursing home|rfc|omniplex|mcdonald'?s|costa|undertakers|garda|apartments?|residents?|customers?|patrons?)\b", re.I)
 COACHES = re.compile(r"\b(coach|bus|truck|lorry|hgv)(es|s)?\b( (and|&) \w+)?( car)? park(ing)?\b", re.I)
+SAME_M = 10      # two entries of the same kind this close are one car park
 SCENIC_M = 400   # a viewpoint or beach this close (straight line, about a 5-minute walk) makes a free car park scenic
 FREE_KINDS = ("free", "free-limited", "check")  # what the sunrise and sunset lists use
 # Compass points OpenStreetMap uses in direction=, in degrees clockwise from north.
@@ -243,13 +245,27 @@ def view_dirs(value):
 
 
 def scenic(el):
-    """(kind, name, lat, lon, view ranges) for a viewpoint or beach, or None."""
+    """(kind, name, lat, lon, view ranges, points on its edge) for a viewpoint or beach, or None. A viewpoint is one point;
+    a beach comes with its outline, because the middle of a long strand can be kilometres from its car parks."""
     t = el.get("tags", {})
     kind = "viewpoint" if t.get("tourism") == "viewpoint" else "beach" if t.get("natural") == "beach" else None
-    lat, lon = (el["lat"], el["lon"]) if "lat" in el else (el.get("center", {}).get("lat"), el.get("center", {}).get("lon"))
+    lines = [part["geometry"] for part in [el] + el.get("members", []) if part.get("geometry")]
+    edge = [p for line in lines for p in along([(c["lat"], c["lon"]) for c in line if c])]
+    box, mid = el.get("bounds"), el.get("center", {})
+    lat, lon = (el["lat"], el["lon"]) if "lat" in el else (mid.get("lat"), mid.get("lon")) if mid else \
+        ((box["minlat"] + box["maxlat"]) / 2, (box["minlon"] + box["maxlon"]) / 2) if box else (None, None)
     if not kind or lat is None:
         return None
-    return kind, clean_name(t.get("name")), lat, lon, view_dirs(t.get("direction")) if kind == "viewpoint" else None
+    return kind, clean_name(t.get("name")), lat, lon, view_dirs(t.get("direction")) if kind == "viewpoint" else None, edge or [(lat, lon)]
+
+
+def along(line):
+    """A line's corners plus points between them, at most 40 m apart, so the nearest one is the edge to within a few metres."""
+    out = line[:1]
+    for (y1, x1), (y2, x2) in zip(line, line[1:]):
+        n = int(metres(y1, x1, y2, x2) // 40) + 1
+        out += [(y1 + (y2 - y1) * i / n, x1 + (x2 - x1) * i / n) for i in range(1, n + 1)]
+    return out
 
 
 def metres(y1, x1, y2, x2):
@@ -263,20 +279,81 @@ def add_scenic(spots, places):
     cell = lambda y, x: (int(y // 0.01), int(x // 0.015))  # noqa: E731  (cells of about 1.1 km by 1 km)
     grid = {}
     for p in places:
-        grid.setdefault(cell(p[2], p[3]), []).append(p)
+        for y, x in p[5]:
+            grid.setdefault(cell(y, x), []).append((y, x, p))
     n = 0
     for s in spots:
         if s["c"] not in FREE_KINDS:
             continue
         cy, cx = cell(s["y"], s["x"])
-        near = [(p[0] != "viewpoint", metres(s["y"], s["x"], p[2], p[3]), p)
-                for dy in (-1, 0, 1) for dx in (-1, 0, 1) for p in grid.get((cy + dy, cx + dx), [])]
+        near = [(p[0] != "viewpoint", metres(s["y"], s["x"], y, x), p)
+                for dy in (-1, 0, 1) for dx in (-1, 0, 1) for y, x, p in grid.get((cy + dy, cx + dx), [])]
         near = [t for t in near if t[1] <= SCENIC_M]
         if near:
             _, m, p = min(near, key=lambda t: t[:2])
             s["v"] = [p[0], p[1], int(round(m, -1)), p[4]]
             n += 1
     return n
+
+
+def joined(spots):
+    """The car parks with double entries made one: two of the same kind within SAME_M, with the same name or only one
+    named (often a point and an outline of the same place). The fuller entry stays, with what only the other one had."""
+    cell = lambda s: (int(s["y"] // 0.001), int(s["x"] // 0.001))  # noqa: E731  (at least 60 m wide)
+    grid, out = {}, []
+    for s in sorted(spots, key=len, reverse=True):
+        cy, cx = cell(s)
+        twin = next((o for dy in (-1, 0, 1) for dx in (-1, 0, 1) for o in grid.get((cy + dy, cx + dx), [])
+                     if o["c"] == s["c"] and metres(o["y"], o["x"], s["y"], s["x"]) <= SAME_M
+                     and (not o.get("n") or not s.get("n") or o["n"].lower() == s["n"].lower())), None)
+        if twin:
+            twin.update({k: v for k, v in s.items() if k not in twin})
+        else:
+            grid.setdefault((cy, cx), []).append(s)
+            out.append(s)
+    return out
+
+
+def fold(name):
+    """A name the way people type it: no fadas, capitals or punctuation, "st" for "saint". The finder does the same
+    (fold in assets/islands/parkingmap.js)."""
+    plain = "".join(c for c in unicodedata.normalize("NFD", name.lower()) if not unicodedata.combining(c))
+    return re.sub(r"\bsaint\b", "st", re.sub(r"[^a-z0-9]+", " ", re.sub(r"['\u2019]", "", plain)).strip())
+
+
+def landmark(el):
+    """[name, lat, lon, kind, other names] for a place people search for by name, or None."""
+    t = el.get("tags", {})
+    kind = (t.get("place") if t.get("place") in TOWNS else "island" if t.get("place") == "island" else
+            "station" if t.get("railway") == "station" else "beach" if t.get("natural") == "beach" else
+            "viewpoint" if t.get("tourism") == "viewpoint" else "sight" if t.get("tourism") == "attraction" else None)
+    if not kind or t.get("attraction") or t.get("zoo") or (kind == "station" and t.get("usage") == "tourism"):  # zoo animals and rides
+        return None
+    if kind == "viewpoint" or kind == "beach":
+        v = scenic(el)
+        lat, lon = v[2:4] if v else (None, None)
+    else:
+        lat, lon = (el["lat"], el["lon"]) if "lat" in el else (el.get("center", {}).get("lat"), el.get("center", {}).get("lon"))
+    name = clean_name(t.get("name"))
+    if lat is None or len(fold(name)) < 3:
+        return None
+    if kind == "station" and "station" not in fold(name):
+        name += " station"
+    other = {clean_name(t.get(k)) for k in ("name:en", "name:ga", "alt_name") if t.get(k)}
+    other = sorted(o for o in other if o and fold(o) not in fold(name))
+    return [name, round(lat, 4), round(lon, 4), kind] + ([" / ".join(other)] if other else [])
+
+
+def search_list(els):
+    """The places the search box knows, each once: a sight with a town's name next to that town adds nothing."""
+    order = {k: i for i, k in enumerate(TOWNS + ("island", "station", "beach", "sight", "viewpoint"))}
+    seen, out = {}, []
+    for p in sorted((p for p in map(landmark, els) if p), key=lambda p: (order[p[3]], p[0], p[1])):
+        near = seen.setdefault(fold(p[0]), [])
+        if not any(metres(p[1], p[2], y, x) < 3000 for y, x in near):
+            near.append((p[1], p[2]))
+            out.append(p)
+    return out
 
 
 def clean_name(name):
@@ -428,10 +505,10 @@ TOWNS = ("city", "town", "suburb", "village")
 
 
 def split(els):
-    """One Overpass answer sorted into car parks, towns for the search box, and viewpoints and beaches."""
+    """One Overpass answer sorted into car parks, named things for the search box, and viewpoints and beaches."""
     tag = lambda e, k: e.get("tags", {}).get(k)  # noqa: E731
     return ([e for e in els if tag(e, "amenity") == "parking"],
-            [e for e in els if e["type"] == "node" and tag(e, "place") in TOWNS and tag(e, "name")],
+            [e for e in els if tag(e, "name") and (e["type"] == "node" or tag(e, "place") not in TOWNS)],
             [e for e in els if tag(e, "tourism") == "viewpoint" or tag(e, "natural") == "beach"])
 
 
@@ -439,17 +516,21 @@ def build_osm():
     # One request, not one per kind: the server often refuses a second request right after a big one.
     q = ('[out:json][timeout:360];area["ISO3166-1"="IE"][admin_level=2]->.a;'
          f'(nwr["amenity"="parking"](area.a);node["place"~"^({"|".join(TOWNS)})$"](area.a);'
-         'nwr["tourism"="viewpoint"](area.a);nwr["natural"="beach"](area.a););out center meta;')
-    parking, towns, views = split(overpass(q)["elements"])
+         'nwr["tourism"="viewpoint"](area.a);nwr["tourism"="attraction"]["name"](area.a);'
+         'nwr["railway"="station"]["name"](area.a);nwr["place"="island"]["name"](area.a););out center meta;'
+         'nwr["natural"="beach"](area.a);out geom;')  # beaches with their outlines
+    parking, named, views = split(overpass(q)["elements"])
     spots = [s for s in (spot(e) for e in parking) if s]
-    places = sorted({(clean_name(t["tags"]["name"]), round(t["lat"], 4), round(t["lon"], 4), t["tags"]["place"]) for t in towns})
+    places = search_list(named)
     views = [v for v in (scenic(e) for e in views) if v]
     left_out = {}
     for e in parking:
         cat, reason = classify(e.get("tags", {}))
         if not cat:
             left_out[reason] = left_out.get(reason, 0) + 1
-    return len(parking), spots, [list(p) for p in places if p[0]], views, left_out
+    single = joined(spots)
+    left_out["double_entries"] = len(spots) - len(single)
+    return len(parking), single, places, views, left_out
 
 
 def same_records(a, b):
@@ -512,8 +593,9 @@ def check(total, spots, places, official, sets, views):
         problems.append(f"only {total} car parks came back from OpenStreetMap (about 35,000 expected)")
     if free < MIN_FREE:
         problems.append(f"only {free} car parks with no charge (at least {MIN_FREE} expected)")
-    if len(places) < 200:
-        problems.append(f"only {len(places)} towns for the search box (several hundred expected)")
+    towns = sum(p[3] in TOWNS for p in places)
+    if towns < 200 or len(places) - towns < 200:
+        problems.append(f"only {towns} towns and {len(places) - towns} landmarks for the search box (several hundred expected)")
     bad = [s for s in spots + official if not inside_ireland(s["y"], s["x"])]
     if bad:
         problems.append(f"{len(bad)} spots fall outside Ireland, e.g. {bad[0]}")
@@ -544,6 +626,7 @@ def main():
                "accessible": len(official),
                "scenic": {"free_near_view": scenic_n, "view_direction_recorded": scenic_dir,
                           "viewpoints": sum(v[0] == "viewpoint" for v in views), "beaches": sum(v[0] == "beach" for v in views)},
+               "places": {k: sum(p[3] == k for p in places) for k in sorted({p[3] for p in places})},
                "dublin": {c: sum(s["c"] == c for s in dublin) for c in CATEGORIES}, "datasets": sets}
     OUT.mkdir(parents=True, exist_ok=True)
     write = lambda p, d: p.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")  # noqa: E731
@@ -650,8 +733,8 @@ def self_test():
     assert text_of("Sráid".encode("utf-8")) == "Sráid" and text_of("Sráid".encode("cp1252")) == "Sráid"
     assert inside_ireland(53.35, -6.26) and not inside_ireland(706000, 734000)       # Irish Grid metres aren't lat/lon
     # the checks stop a broken download from replacing good data
-    ok, towns = [{"y": 53.3, "x": -6.2, "c": "free"}] * 5000, [["Cork", 51.9, -8.47, "city"]] * 300
-    sets, views = [{"id": "a", "count": 3}], [("beach", "", 53.3, -6.2, None)] * 600
+    ok, towns = [{"y": 53.3, "x": -6.2, "c": "free"}] * 5000, [["Cork", 51.9, -8.47, "city"], ["Inch", 52.1, -9.9, "beach"]] * 300
+    sets, views = [{"id": "a", "count": 3}], [("beach", "", 53.3, -6.2, None, [(53.3, -6.2)])] * 600
     assert check(35000, ok, towns, [], sets, views) == []
     assert check(35000, ok[:900], towns, [], sets, views)                                          # too few
     assert check(500, ok, [], [{"y": 0, "x": 0, "c": "accessible"}], [{"id": "a", "count": 0}], views)
@@ -666,6 +749,24 @@ def self_test():
     els = [node(1, amenity="parking"), node(2, place="town", name="Cobh"), node(3, place="town"), node(4, natural="beach"),
            {"type": "way", "id": 5, "tags": {"place": "village", "name": "Area"}}, node(6, amenity="parking", tourism="viewpoint"), {"type": "node", "id": 7}]
     assert [[e["id"] for e in part] for part in split(els)] == [[1, 6], [2], [4, 6]]
+    # a 4 km strand: its middle is 2 km from the car park at its end, its edge is 100 m away
+    strand = scenic({"type": "way", "id": 8, "bounds": {"minlat": 52.1, "maxlat": 52.136, "minlon": -9.98, "maxlon": -9.978},
+                     "geometry": [{"lat": 52.1, "lon": -9.98}, {"lat": 52.136, "lon": -9.98}, {"lat": 52.136, "lon": -9.978}, {"lat": 52.1, "lon": -9.978}],
+                     "tags": {"natural": "beach", "name": "Inch"}})
+    lot = [{"y": 52.1354, "x": -9.98146, "c": "free"}, {"y": 52.118, "x": -9.98146, "c": "free"}]  # beside its end, and beside a long straight side
+    assert strand[2:4] == (52.118, -9.979) and add_scenic(lot, [strand]) == 2 and lot[0]["v"][2] == lot[1]["v"][2] == 100
+    # double entries: a point and an outline of one car park become one; different kinds or names stay apart
+    a = {"y": 53.1382, "x": -6.441, "c": "free", "id": "n1", "n": "Sorrel Hill Car Park", "k": "6"}
+    b = {"y": 53.13822, "x": -6.44097, "c": "free", "id": "w1", "w": "1"}
+    assert joined([dict(a), dict(b)]) == [{**a, "w": "1"}] and len(joined([dict(a), {**b, "c": "paid"}])) == 2
+    assert len(joined([dict(a), {**b, "n": "Other"}])) == 2 and len(joined([dict(a), {**b, "y": 53.1384}])) == 2
+    # the search list: names people type, one entry per place
+    assert fold("D\u00fan Laoghaire") == "dun laoghaire" and fold("Saint Stephen\u2019s Green") == "st stephens green"
+    at = lambda i, y, **t: {"type": "node", "id": i, "lat": y, "lon": -9.0, "tags": t}  # noqa: E731
+    found = search_list([at(1, 53.0, place="village", name="Inch", **{"name:ga": "An Inse"}), at(2, 53.001, tourism="attraction", name="Inch"),
+                         at(3, 52.0, natural="beach", name="Inch"), at(4, 53.0, railway="station", name="Bray"),
+                         at(5, 53.0, tourism="attraction", name="Red Panda", attraction="animal"), at(6, 53.0, tourism="viewpoint")])
+    assert found == [["Inch", 53.0, -9.0, "village", "An Inse"], ["Bray station", 53.0, -9.0, "station"], ["Inch", 52.0, -9.0, "beach"]]
     # which way a viewpoint looks: only what OpenStreetMap records, never guessed
     assert view_dirs("W") == [[225, 315]] and view_dirs("270") == [[225, 315]] and view_dirs("n") == [[315, 45]]
     assert view_dirs("200-340") == [[200, 340]] and view_dirs("SW-NW") == [[225, 315]] and view_dirs("300-60") == [[300, 60]]
@@ -673,15 +774,15 @@ def self_test():
     assert view_dirs(None) is None and view_dirs("") is None and view_dirs("sea") is None and view_dirs("400") is None
     assert view_dirs("1-2-3") is None and view_dirs("E;up") is None
     assert scenic({"type": "node", "id": 1, "lat": 53.3, "lon": -9.0, "tags": {"tourism": "viewpoint", "direction": "W"}}) \
-        == ("viewpoint", "", 53.3, -9.0, [[225, 315]])
+        == ("viewpoint", "", 53.3, -9.0, [[225, 315]], [(53.3, -9.0)])
     assert scenic({"type": "way", "id": 2, "center": {"lat": 53.3, "lon": -9.0}, "tags": {"natural": "beach", "name": "Silver Strand",
-                   "direction": "W"}}) == ("beach", "Silver Strand", 53.3, -9.0, None)      # a beach's direction isn't read
+                   "direction": "W"}}) == ("beach", "Silver Strand", 53.3, -9.0, None, [(53.3, -9.0)])      # a beach's direction isn't read
     assert scenic({"type": "node", "id": 3, "lat": 53.3, "lon": -9.0, "tags": {"tourism": "hotel"}}) is None
     # the nearest viewpoint within 400 m wins over a nearer beach; paid car parks and far views get nothing
     lots = [{"y": 53.3, "x": -9.0, "c": "free"}, {"y": 53.3, "x": -9.0, "c": "paid"}, {"y": 53.4, "x": -9.0, "c": "free"},
             {"y": 53.5, "x": -9.0, "c": "check"}]
-    vs = [("beach", "Strand", 53.3005, -9.0, None), ("viewpoint", "Head", 53.302, -9.0, [[225, 315]]),
-          ("viewpoint", "Far", 53.406, -9.0, None), ("beach", "Bay", 53.5009, -9.0, None)]
+    vs = [v + ([v[2:4]],) for v in (("beach", "Strand", 53.3005, -9.0, None), ("viewpoint", "Head", 53.302, -9.0, [[225, 315]]),
+          ("viewpoint", "Far", 53.406, -9.0, None), ("beach", "Bay", 53.5009, -9.0, None))]
     assert add_scenic(lots, vs) == 2
     assert lots[0]["v"] == ["viewpoint", "Head", 220, [[225, 315]]] and "v" not in lots[1] and "v" not in lots[2]
     assert lots[3]["v"] == ["beach", "Bay", 100, None]
