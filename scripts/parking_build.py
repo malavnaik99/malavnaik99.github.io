@@ -38,6 +38,7 @@ SUMMARY = ROOT / "_data/parking_summary.json"
 UA = {"User-Agent": "malavnaik.com parking map builder (+https://malavnaik.com/contact/)"}
 OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter",
             "https://overpass.private.coffee/api/interpreter"]
+MAX_AGE_DAYS = 3  # a server whose copy of the map is older than this is skipped
 TRIES = 7  # about 21 minutes of waiting in all before the run gives up and keeps last week's data
 IE_BOX = (51.3, -10.7, 55.5, -5.9)  # the island of Ireland, to catch coordinates that went wrong
 # Council datasets on data.gov.ie (CC BY 4.0): accessible parking bays, the official layer shown at launch.
@@ -359,12 +360,19 @@ def get(url, data=None, timeout=180):
         return r.read()
 
 
-def whole(answer):
-    """An Overpass answer, or an error if it's partial: a server that runs out of time or memory still answers "OK",
-    with only part of the data and a note ("remark") saying so."""
+def whole(answer, now=None):
+    """An Overpass answer, or an error if it's partial or old. A server that runs out of time or memory still answers "OK",
+    with only part of the data and a note ("remark") saying so; and a backup server can be weeks behind the real map."""
     remark = answer.get("remark") or ""
     if re.search(r"error|timed out|out of memory", remark, re.I):
         raise RuntimeError(f"partial answer: {remark[:150]}")
+    as_of = (answer.get("osm3s") or {}).get("timestamp_osm_base") or ""
+    try:
+        age = (now or dt.datetime.now(dt.timezone.utc)) - dt.datetime.fromisoformat(as_of.replace("Z", "+00:00"))
+    except ValueError:
+        raise RuntimeError(f"no readable date for its copy of the map ({as_of[:40]!r})") from None
+    if age > dt.timedelta(days=MAX_AGE_DAYS):
+        raise RuntimeError(f"its copy of the map is {age.days} days old")
     return answer
 
 
@@ -379,7 +387,7 @@ def overpass(query):
             except ValueError:  # an error page instead of data: show its error, so the log says what the server said
                 page = re.sub(r"<[^>]+>|\s+", " ", body[:4000].decode("utf-8", "replace"))
                 raise RuntimeError("not data: " + re.sub(r"^.*?(?=Error)", "", page).strip()[:200])
-            print(f"Overpass: {server} answered with {len(answer.get('elements', []))} items", flush=True)
+            print(f"Overpass: {server} answered with {len(answer.get('elements', []))} items, map as of {answer['osm3s']['timestamp_osm_base']}", flush=True)
             return answer
         except Exception as e:  # busy, down or a partial answer: wait and try the next server
             err = f"{server}: {type(e).__name__}: {e}"
@@ -625,12 +633,16 @@ def self_test():
     assert centre({"type": "Polygon", "coordinates": [[[0, 0], [2, 0], [2, 2], [0, 2]]]}) == [1, 1]
     assert centre({"type": "MultiPoint", "coordinates": []}) is None
     assert street({"OBJECTID": 4, "Street_Name": "Dame Street"}) == "Dame Street"
-    assert whole({"elements": [1]}) == {"elements": [1]}
-    try:
-        whole({"elements": [], "remark": "runtime error: Query timed out in \"query\" at line 1 after 361 seconds."})
-        raise AssertionError("a partial answer must be refused")
-    except RuntimeError:
-        pass
+    day = dt.datetime(2026, 12, 23, 12, tzinfo=dt.timezone.utc)
+    good = {"elements": [1], "osm3s": {"timestamp_osm_base": "2026-12-23T09:00:00Z"}}
+    assert whole(good, day) is good
+    for refused in ({**good, "remark": "runtime error: Query timed out in \"query\" at line 1 after 361 seconds."},
+                    {**good, "osm3s": {"timestamp_osm_base": "2026-11-01T09:00:00Z"}}, {"elements": [1]}):
+        try:
+            whole(refused, day)
+        except RuntimeError:
+            continue
+        raise AssertionError(f"a partial, old or undated answer must be refused: {refused}")
     assert street({"ID": 1, "WHERE_": "CHAPEL STREET"}) == "Chapel Street"
     assert spaces({"No_of_Spaces": 3}) == 3 and spaces({"No_Of_Spaces": 0}) is None and spaces({}) is None
     assert text_of("Sráid".encode("utf-8")) == "Sráid" and text_of("Sráid".encode("cp1252")) == "Sráid"
