@@ -17,8 +17,8 @@ copy of every edition, and turns them into the figures on /employment-permits/.
 
 ## The tidy figures
 
-After a good save, `scripts/permits_data.py` rebuilds these from the saved editions. The page /employment-permits/ shows them after the
-next deploy.
+After a good save, `scripts/permits_data.py` rebuilds these from the saved editions. If they changed, the
+job starts **Deploy site to Pages** by itself, and /employment-permits/ shows them a few minutes later.
 
 - `_data/permits.json`: everything the page shows. Every year since 2011 with its months, sectors since 2020, counties, nationalities,
   the newest year against earlier ones **over the same months only**, and which published months changed in a later edition.
@@ -45,6 +45,19 @@ or there is a new sector code.
 
 Follow the issue "Employment permits: monthly save failed". It gives the reason and the next step, and closes itself after a
 good run. Workbooks that could be downloaded are saved even when a check fails.
+
+## Take back a bad edition
+
+If figures are live and turn out to be wrong, tell Claude Code: "Hold the newest employment permits edition, the figures are wrong."
+It sets that edition's `status` to `held` in `data/permits/editions.json`, runs `python3 scripts/permits_data.py` and publishes. The page
+goes back to the edition before it. The workbooks stay in the archive, and the monthly job doesn't bring the held edition back; a
+corrected edition from the Department is picked up as usual. Undoing the commit instead is not enough: the next run would save the
+same files again.
+
+## Nothing happened this month
+
+Every Monday, and after each deploy, **Site health** checks two things: that the newest month ended no more than 45 days ago, and that
+the live page shows the newest saved figures. If not, it opens the issue "Site health: Employment permit figures are old".
 
 ## Known faults in the Department's older workbooks
 

@@ -26,7 +26,7 @@ const now = P.years[P.years.length - 1], n = now.months.length;
   const figures = async () => {
     const p = await open({ javaScriptEnabled: false }); await go(p); await p.waitForLoadState("load");  // on a real connection the stylesheet arrives after the HTML
     const find = await text(p, ".pm-find");
-    ok(find.startsWith(num(sum(now.months)) + " permits") && P.same_months.against.slice(0, 2).every((a) => find.includes(String(a.year)) && find.includes(Math.abs(a.change_pct) + "%")), "the finding matches the data: " + find);
+    ok(find.startsWith(num(sum(now.months)) + " permits") && P.same_months.against.slice(0, 2).every((a) => find.includes(String(a.year)) && (a.change_pct ? find.includes(Math.abs(a.change_pct) + "%") : find.includes("the same as"))), "the finding matches the data: " + find);
     const years = await p.$$eval(".pm-years tbody tr", (t) => t.map((r) => [...r.cells].map((c) => c.textContent.trim())));
     ok(years.length === P.years.length && P.years.every((y, i) => { const r = years[years.length - 1 - i]; return r[0].startsWith(String(y.year)) && r[2] === num(y.issued) && r[4] === num(y.refused) && (y.renewal ? r[3] === num(y.renewal) : r[3].startsWith("–")); }), "every year is right");
     const sect = await p.$$eval("[aria-labelledby=sectors] tbody tr", (t) => t.map((r) => [...r.cells].map((c) => c.textContent.trim())));

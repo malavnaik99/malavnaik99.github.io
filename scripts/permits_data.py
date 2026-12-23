@@ -10,7 +10,8 @@ Writes:
   data/permits/totals.csv, sectors.csv, counties.csv, nationalities.csv   the same figures as plain tables, with the official labels
   data/permits/employers.json   every employer name since 2020. Not kept in git (.gitignore): it names private people
 
-Rules: only editions that passed their checks are used (2020 has a known fault, see labels.json). Totals start in 2011, because the
+Rules: only editions that passed their checks are used (2020 has a known fault, see labels.json). To take an edition back, set its
+"status" to "held" in editions.json and run this again: the page returns to the edition before it, and the monthly job leaves it alone. Totals start in 2011, because the
 2009 and 2010 workbooks disagree with each other. Sectors and employers start in 2020 and are never joined to older ones. Nothing is
 estimated: a figure the Department doesn't publish is empty. Every label that is changed is listed in data/permits/labels.json.
 If anything doesn't add up, it stops and leaves the last good files as they were.

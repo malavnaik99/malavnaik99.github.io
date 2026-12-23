@@ -2071,4 +2071,5 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, summary:focus-visible
   .pm .pm-bar { display: none; } .pm th, .pm td { padding-right: 10px; } .pm .ch { white-space: normal; } .pm table { font-size: .875rem; } .pm .pm-part { margin-top: 44px; }
   .pm-x span:nth-child(even) { visibility: hidden; } .pm-x span { white-space: nowrap; min-width: 0; } .pm-plot, .pm-x { margin-left: 2.6rem; } .pm-pick label { font-size: .875rem; gap: 6px; } .pm-mark { height: 22%; } .pm-mark span { width: 11em; }
 }
+@media (max-width: 360px) { .pm th, .pm td { padding-right: 6px; } .pm table { font-size: .8125rem; } }
 @media (forced-colors: active) { .pm .pm-bar i { background: CanvasText; } }

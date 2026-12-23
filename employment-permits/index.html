@@ -51,7 +51,7 @@ faq:
 <div class="pm-head">
   <h1>Employment permits in Ireland</h1>
   <p class="pm-find"><b>{% include num.html n=S.issued %}</b> permits were issued {{ span }}. That is
-    {% for a in S.against limit: 2 %}{% if a.change_pct == 0 %}the same as{% else %}{{ a.change_pct | abs }}% {% if a.change_pct > 0 %}more{% else %}fewer{% endif %} than{% endif %} {% if S.months < 12 %}in the same months of {% else %}in {% endif %}{{ a.year }}{% unless forloop.last %} and {% endunless %}{% endfor %}.</p>
+    {% for a in S.against limit: 2 %}{% if a.change_pct == 0 %}the same as{% else %}{{ a.change_pct | abs }}% {% if a.change_pct > 0 %}more{% else %}fewer{% endif %} than{% endif %} {% if S.months == 12 %}in {% elsif S.months == 1 %}in January {% else %}in the same months of {% endif %}{{ a.year }}{% unless forloop.last %} and {% endunless %}{% endfor %}.</p>
   <p class="small muted">Official figures to the end of {{ m_end }} {{ now.year }}, published on {{ P.published | date: "%-d %B %Y" }} by the <a href="{{ P.source }}">Department of Enterprise, Tourism and Employment</a>.</p>
 </div>
 
@@ -120,7 +120,7 @@ faq:
   <table class="pm-t"><thead><tr><th scope="col">Sector</th><th class="pm-bar" aria-hidden="true"></th><th scope="col" class="r">{{ short }}</th>{% if y1 %}<th scope="col" class="r">{{ short1 }}</th><th scope="col" class="r">Change</th>{% endif %}</tr></thead><tbody>
   {% for s in P.sectors %}<tr><th scope="row">{{ s.name }}</th><td class="pm-bar" aria-hidden="true"><i style="width:{{ s.now | times: 100.0 | divided_by: most | round: 1 }}%"></i></td><td class="r">{% include num.html n=s.now %}</td><td class="r">{% include num.html n=s.before %}</td><td class="r ch">{{ s.change }}</td></tr>
   {% endfor %}</tbody></table>
-  <p class="small muted">The same months of both years. These are the Department's own sectors, with shorter names. Before 2020 it used a different set, so there is no longer trend. A percentage is shown only where the earlier figure is 100 or more.</p>
+  <p class="small muted">{% if S.months < 12 %}The same {% if S.months == 1 %}month{% else %}months{% endif %} of both years. {% endif %}These are the Department's own sectors, with shorter names. Before 2020 it used a different set, so there is no longer trend. A percentage is shown only where the earlier figure is 100 or more.</p>
 </section>
 
 <div class="pm-two">
