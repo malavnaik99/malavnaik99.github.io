@@ -63,7 +63,7 @@
       {%- assign phone = page.screenshots | first %}
       <li class="cs-phone"><figure><img src="{{ phone.src | relative_url }}" width="{{ phone.width }}" height="{{ phone.height }}" alt="{{ phone.alt }}" loading="lazy" decoding="async"><figcaption>{{ phone.caption }}</figcaption></figure></li>
     </ul>
-    <p class="small muted">Real screenshots of the live pages, taken by a script on 22 December 2026.</p>
+    <p class="small muted">Real screenshots of the live pages, taken by a script on 23 December 2026.</p>
   </div>
 </section>
 
@@ -95,8 +95,8 @@
     <h3>Live from the guide</h3>
     <p>These two cards aren't pictures: they're built from the same data file as the guide, so they always show its current figures.</p>
     <ul class="tr-cards cs-cards">
-      {%- assign c1 = T.sectors.cards | where: "direction", "in-eu" | where: "sector", "textiles" | first %}{% include trade/card.html c=c1 applies=applies leads=false %}
-      {%- assign c2 = T.sectors.cards | where: "direction", "eu-in" | where: "sector", "machinery" | first %}{% include trade/card.html c=c2 applies=applies leads=false %}
+      {%- assign c1 = T.sectors.cards | where: "direction", "in-eu" | where: "sector", "textiles" | first %}{% include trade/card.html c=c1 leads=false %}
+      {%- assign c2 = T.sectors.cards | where: "direction", "eu-in" | where: "sector", "machinery" | first %}{% include trade/card.html c=c2 leads=false %}
     </ul>
   </div>
 </section>
@@ -135,9 +135,9 @@
     <h2 id="cs-arch-h">Architecture</h2>
     <p>The real setup, end to end. There's no server and no database: the site is rebuilt from data files and published as static pages on GitHub Pages.</p>
     <ol class="cs-pipe" aria-label="From official source to published page">
-      <li><span class="cs-pipe-k">Source</span><b>Official pages</b><span>European Commission press releases, Q&amp;A and factsheets; India's Ministry of Commerce factsheet and press release.</span></li>
+      <li><span class="cs-pipe-k">Source</span><b>Official pages</b><span>The agreement's text and tariff schedules; European Commission press releases, Q&amp;A and factsheets; India's Ministry of Commerce factsheet and FAQ.</span></li>
       <li><span class="cs-pipe-k">Data</span><b>4 JSON files</b><span>status, sectors, sources, questions. Every record has its source link and checked date.</span></li>
-      <li class="cs-pipe-gate"><span class="cs-pipe-k">Validate</span><b>Checks on every deploy</b><span>Python checks fields, figures and dates; Node tests all {{ combos }} Lead Finder choices. A failure stops the deploy.</span></li>
+      <li class="cs-pipe-gate"><span class="cs-pipe-k">Validate</span><b>Checks on every deploy</b><span>Python checks fields, figures and dates, and that no final duty lacks its timing; Node tests all {{ combos }} Lead Finder choices. A failure stops the deploy.</span></li>
       <li><span class="cs-pipe-k">Publish</span><b>Jekyll → static HTML</b><span>Built by GitHub Actions and served by GitHub Pages: plain pages whose content reads without JavaScript.</span></li>
       <li><span class="cs-pipe-k">Use</span><b>Guide and Lead Finder</b><span>{{ n_roles | plus: 1 }} pages, a few KB of JavaScript that ranks sources in the browser, PDF and share links.</span></li>
     </ol>

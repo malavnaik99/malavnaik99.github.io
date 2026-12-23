@@ -10,8 +10,18 @@
     ]
   },
   {
+    "q": "When exactly do the duty cuts start, and what is \"year 1\"?",
+    "a": "The deal applies from the first day of the month after both sides confirm they're ready, unless they agree another date ([Council decision](https://data.consilium.europa.eu/doc/document/ST-13080-2026-INIT/en/pdf)). Year 1 runs from that day to 31 December of the same year, and each later cut comes on 1 January ([treaty, Annex 2-A](https://data.consilium.europa.eu/doc/document/ST-13088-2026-ADD-1/en/pdf)). So if it started in summer 2027, the second cut would come on 1 January 2028.",
+    "roles": [
+      "in-exporter",
+      "in-importer",
+      "eu-buyer",
+      "eu-exporter"
+    ]
+  },
+  {
     "q": "Do I need to do anything now?",
-    "a": "Nothing is required yet. It's a good time to check your product's duty and rules of origin in [Access2Markets](https://trade.ec.europa.eu/access-to-markets/en/my-trade-assistant), and to start finding partners with the Lead Finder on this page, so you're ready when the cuts start.",
+    "a": "Nothing is required yet. It's a good time to check your product's duty in [Access2Markets](https://trade.ec.europa.eu/access-to-markets/en/my-trade-assistant) and its origin rule in the [agreement text](https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/text-agreements_en), and to start finding partners with the Lead Finder on this page, so you're ready when the cuts start.",
     "roles": [
       "in-exporter",
       "eu-exporter"
@@ -19,7 +29,7 @@
   },
   {
     "q": "What are rules of origin, simply?",
-    "a": "They decide whether a product counts as made in India or made in the EU. Only goods that were [significantly processed in India or the EU](https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185) get the lower duty, so simply passing goods through doesn't count. Exporters can prove origin themselves with a Statement on Origin, according to [India's factsheet of 27 January 2026](https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf).",
+    "a": "They decide whether a product counts as made in India or made in the EU. Only goods that were [significantly processed in India or the EU](https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185) get the lower duty, so simply passing goods through doesn't count. Each product has its own rule in the [agreement text](https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/text-agreements_en). The exporter writes a Statement on Origin for each shipment, and Indian exporters must [register with DGFT](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2350894) to do it. The importer makes the claim and is responsible for it.",
     "roles": [
       "in-exporter",
       "eu-buyer"
@@ -27,7 +37,7 @@
   },
   {
     "q": "Where do I check my product's exact duty?",
-    "a": "Use the European Commission's free-to-browse [Access2Markets My Trade Assistant](https://trade.ec.europa.eu/access-to-markets/en/my-trade-assistant): it shows duties, taxes and rules for a product on a given route. Sector figures on this page are the headline rates; your exact product can differ.",
+    "a": "For today's duty, use the European Commission's free-to-browse [Access2Markets My Trade Assistant](https://trade.ec.europa.eu/access-to-markets/en/my-trade-assistant). For the duty in each year of the deal, use the [Indo-French Chamber's tariff explorer](https://aws-a.medias-ccifi.org/fileadmin/cru-1791996931/inde/EU-India_FTA__Tariff_Explorer/IFCCI_-_EU-India_FTA_-_Tariff_Explorer.html), then confirm it in the [treaty's own schedules](https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/text-agreements_en), which are what counts. Sector figures on this page are headline rates; your exact product can differ.",
     "roles": [
       "in-importer",
       "eu-buyer"
@@ -35,7 +45,7 @@
   },
   {
     "q": "Do all duties drop to zero on day one?",
-    "a": "No. For Indian goods, EU tariff lines covering 90.7% of India's exports go to 0% at once and others over 3 or 5 years. For EU goods, about half of India's tariff lines (49.6%) go to 0% at once and 39.5% over 5, 7 or 10 years ([India's factsheet of 27 January 2026, when talks ended](https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf)).",
+    "a": "No. For Indian goods, EU tariff lines covering 90.7% of India's exports go to 0% at once and others in yearly steps. For EU goods, 49.6% of India's tariff lines go to 0% at once, covering 30.6% of the trade, and 39.5% over 5, 7 or 10 years ([Government of India FAQ, 17 December 2026](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2350894)). Some duties never reach zero: wine stops at 20% or 30% and spirits at 40% ([treaty, Annex 2-A](https://data.consilium.europa.eu/doc/document/ST-13088-2026-ADD-1/en/pdf)).",
     "roles": [
       "in-importer",
       "eu-exporter"
@@ -43,7 +53,7 @@
   },
   {
     "q": "Which products are left out?",
-    "a": "The EU keeps its duties on products such as beef, poultry, rice and sugar ([EU factsheet](https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/factsheet-eu-india-free-trade-agreement-main-benefits_en)). India protects dairy, cereals, poultry, soymeal and certain fruits and vegetables ([India's factsheet](https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf)).",
+    "a": "The EU keeps its duties on beef, chicken, sugar, rice, milk powder, honey, bananas, soft wheat, garlic and ethanol ([EU factsheet](https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/factsheet-eu-india-free-trade-agreement-eu-agri-food-exports_en)). India protects dairy, cereals, beef and poultry, and some fish, fruit, vegetables, nuts and edible oils ([Government of India FAQ](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2350894)).",
     "roles": [
       "in-importer",
       "eu-buyer"
@@ -64,21 +74,21 @@
   },
   {
     "q": "Which Indian exports get 0% EU duty from day one?",
-    "a": "Textiles, clothing, leather and footwear go to 0% from day one, once the deal starts to apply. Overall, EU tariff lines covering 90.7% of India's exports go to 0% at once and others over 3 or 5 years ([India's factsheet of 27 January 2026](https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf)).",
+    "a": "Textiles, clothing, leather, footwear, toys and sports goods: every tariff line, once the deal starts to apply. Most lines for seafood, furniture, gems, chemicals, plastics and rubber also start at 0%, and the rest follow in yearly steps ([Government of India FAQ, 17 December 2026](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2350894)).",
     "roles": [
       "in-exporter"
     ]
   },
   {
     "q": "Will EU goods be cheaper to import into India straight away?",
-    "a": "Not all of them, and not before the deal starts to apply (the EU's target is around summer 2027). About half of India's tariff lines (49.6%) go to 0% at once and 39.5% over 5, 7 or 10 years ([India's factsheet of 27 January 2026](https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf)). Cars only get the lower duty within a quota ([EU factsheet](https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/factsheet-eu-india-free-trade-agreement-main-benefits_en)).",
+    "a": "Not all of them, and not before the deal starts to apply (the EU's target is around summer 2027). 49.6% of India's tariff lines go to 0% at once, covering 30.6% of the trade ([Government of India FAQ](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2350894)). Cars fall to 30% or 35% in year 1 and 10% in year 5, only within a quota and only above €15,000. Wine falls to 75% in year 1, and not at all under €2.50 a bottle ([treaty, Annex 2-A](https://data.consilium.europa.eu/doc/document/ST-13088-2026-ADD-1/en/pdf)). India's import GST is charged on top.",
     "roles": [
       "in-importer"
     ]
   },
   {
     "q": "When can I buy from India at the lower duty?",
-    "a": "Only once the deal starts to apply. The EU's target is around summer 2027, after the European Parliament's vote and India's own approval ([Commission Q&A](https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185)). Until then, today's EU duties apply, and goods must meet the rules of origin to qualify.",
+    "a": "Only once the deal starts to apply. The EU's target is around summer 2027, after the European Parliament's vote and India's own approval ([Commission Q&A](https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185)). Until then, today's EU duties apply. Afterwards, you as the importer make the claim, and the goods must meet the rules of origin.",
     "roles": [
       "eu-buyer"
     ]

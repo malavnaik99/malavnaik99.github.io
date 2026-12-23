@@ -174,10 +174,12 @@ def trade_images(identity):
         # Name the exact product the figure is for, and keep any limit on it ("97.5% of exports by value") in the words.
         what = c["title"] if r["label"] == "EU duty" else r["label"].removeprefix("EU duty on ")
         limit = f" ({r['duty_after'].split(' (')[1]}" if " (" in r["duty_after"] else ""
-        phase = f", {r['phasing']}" if r.get("phasing") else ""   # cuts phased over years must say so
+        full = r["full_from"]   # a final duty never goes out without when it's reached, and the year 1 duty where there is one
+        first = f"{r['year1']} in year 1, then " if r.get("year1") else ""
+        phase = f": {first}{r['duty_after'].split(' (')[0]} " + (f"between {full.replace(' to ', ' and ')}" if " to " in full else f"from {full}")
         made.append(("(share image only)",) + card(f"trade-{c['direction']}-{c['sector']}", f"{who} {what[0].lower() + what[1:]} {into[c['direction']]}",
-                                                   f"Duty under the India–EU trade deal{limit}{phase}. {when}",
-                                                   {"value": r["duty_after"].split(" (")[0], "label": f"duty, down from {r['duty_today']}"}, [], identity))
+                                                   f"India–EU trade deal{limit}{phase}. {when}",
+                                                   {"value": r["duty_after"].split(" (")[0], "label": f"final duty, down from {r['duty_today']}"}, [], identity))
     return made
 
 

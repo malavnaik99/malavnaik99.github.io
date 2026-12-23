@@ -48,10 +48,12 @@ the page text in the run log. You can do the same with the button.
 ### A scheme file
 Facts only, no copied text. Required: `title`, `description`, `name`, `place`, `county`, `provider`, `rents`,
 `apply_url`, `source_url`, `verified`, `added`. Optional: `opens`, `closes`, `homes`, `council`, `rent_place`,
-`allocation_plan`, `note`, `status`, `history`, `rents_from`, `auto` (set only by the robot: see 2 above).
+`allocation_plan`, `note`, `status`, `history`, `rents_from`, `available`, `ber`, `auto` (set only by the robot: see 2 above).
 
 - `rents`: `studio`, `1-bed` … `4-bed`, a number in euro a month (cents allowed: `1346.59`). If a landlord gives "from"
   prices or a range, use the lowest, add `rents_from: true` (the table then says "From"), and give the details in `note`.
+- `available`: when people can move in, as the landlord words it: `immediately`, `early January`, `late February 2027`.
+  `ber`: the energy rating, like `A2`, when every home has the same one.
 - `opens` / `closes`: Irish time with its offset, in quotes: `"2026-12-09T12:00:00+00:00"` in winter, `+01:00` in summer.
   A date alone (`2026-12-09`) means the end of that day. No `closes` = "no closing date published".
 - `county`: decides the income limit (Dublin: €66,000, as County Dublin is exactly the four Dublin council areas; anywhere
@@ -67,6 +69,14 @@ Facts only, no copied text. Required: `title`, `description`, `name`, `place`, `
   `added`: the day it was first listed.
 - **A re-let** (the same development advertised again later): give it a new file or a new `added` date, so the alert goes
   out again.
+
+### The home list (/cost-rental/)
+- **The sentence at the top** ("1 scheme is taking applications. It closes today at 14:00.") is written by `answer()` in
+  `scripts/cost_rental.py` and kept current by `answerText()` in `assets/cost-rental.js`. The deploy stops if it disagrees with the list.
+- **"Official listing read today at 10:00"** comes from `_data/cost_rental_read.json`, which the robot saves at its first good
+  read each day (one small commit and rebuild a day). After two days without one, the page itself warns visitors.
+- County and size filters appear with two or more current schemes, sorting with four. Closed schemes are folded away, never filtered.
+- Apply links that serve several schemes tell people which scheme to look for (worked out from the scheme files).
 
 ### The six statuses
 | Status | When |

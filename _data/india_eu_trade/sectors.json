@@ -1,5 +1,5 @@
 {
-  "_help": "What changes for each sector. direction \"in-eu\" = Indian goods going into the EU (the EU's duty); \"eu-in\" = EU goods going into India (India's duty). A duty bar shows only when both today_pct and after_pct are filled in with figures from source_url; otherwise the card shows text only. status: \"pending\" until the deal takes effect, then \"confirmed\". Guide: india-eu-trade/README.md \"excluded\": what each side leaves out of the deal (shown as a \"Not covered\" card at the end of each direction).",
+  "_help": "What changes for each sector. direction \"in-eu\" = Indian goods going into the EU (the EU's duty); \"eu-in\" = EU goods going into India (India's duty). Every rate needs: duty_today and duty_after (words), today_pct and after_pct (numbers, for the bars), full_from (when duty_after is reached: \"day one\", \"year 8\" or \"day one to year 11\") and phasing (the same in words). If full_from is a single later year, year1 and year1_pct are needed too, so a final rate never shows without the first one. If the rate has a quota or a price floor, say so in \"limit\" (required when duty_after says quota). Year 1 runs from the day the deal starts to apply to 31 December; each later step comes on 1 January. status: \"pending\" until the deal applies, then \"confirmed\". \"excluded\": what each side leaves out. \"lookup\": the links on every card for checking one exact product. \"claim\": the steps to claim the lower duty, by direction. \"beyond\": rules and charges that stay even at 0% duty. Guide: india-eu-trade/README.md",
   "sectors": [
     {
       "id": "textiles",
@@ -51,12 +51,12 @@
       "sector": "all",
       "direction": "in-eu",
       "title": "All Indian goods",
-      "summary": "Preferential access on 97% of the EU's tariff lines, covering 99.5% of India's exports by value. Lines covering 90.7% of exports go to 0% from day one; others go to 0% over 3 or 5 years, or get a cut or a quota.",
+      "summary": "The EU gives lower-duty access on almost 97% of its tariff lines. Lines covering 90.7% of India's exports go to 0% from day one. Another 20.3% of lines go to 0% in yearly steps, and the rest get a cut or a quota.",
       "rates": [],
-      "timing": "Mostly from day one",
+      "timing": "Day one to year 8",
       "status": "pending",
-      "source_url": "https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf",
-      "verified_on": "2026-12-17"
+      "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2350894",
+      "verified_on": "2026-12-23"
     },
     {
       "sector": "textiles",
@@ -70,13 +70,14 @@
           "duty_after": "0%",
           "today_pct": 12,
           "after_pct": 0,
+          "full_from": "day one",
           "phasing": "from day one"
         }
       ],
       "timing": "From day one",
       "status": "pending",
-      "source_url": "https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf",
-      "verified_on": "2026-12-17"
+      "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2350894",
+      "verified_on": "2026-12-23"
     },
     {
       "sector": "leather",
@@ -90,19 +91,20 @@
           "duty_after": "0%",
           "today_pct": 17,
           "after_pct": 0,
+          "full_from": "day one",
           "phasing": "from day one"
         }
       ],
       "timing": "From day one",
       "status": "pending",
-      "source_url": "https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf",
-      "verified_on": "2026-12-17"
+      "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2350894",
+      "verified_on": "2026-12-23"
     },
     {
       "sector": "gems",
       "direction": "in-eu",
       "title": "Gems and jewellery",
-      "summary": "EU duty on Indian gems and jewellery goes to 0%.",
+      "summary": "EU duty goes to 0% from day one on 96.6% of gems and jewellery lines, and by year 4 on the rest.",
       "rates": [
         {
           "label": "EU duty",
@@ -110,166 +112,396 @@
           "duty_after": "0%",
           "today_pct": 4,
           "after_pct": 0,
-          "phasing": "from day one"
+          "full_from": "day one to year 4",
+          "phasing": "96.6% of lines from day one"
         }
       ],
-      "timing": "From day one",
+      "timing": "Day one to year 4",
       "status": "pending",
-      "source_url": "https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf",
-      "verified_on": "2026-12-17"
+      "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2350894",
+      "verified_on": "2026-12-23"
     },
     {
       "sector": "marine",
       "direction": "in-eu",
       "title": "Fish and seafood",
-      "summary": "EU duties of up to 26% are cut. Many seafood products go to 0% from day one, others over 3 or 5 years, and some shrimp and prawn products get a lower duty within a quota.",
-      "rates": [],
-      "timing": "Day one to 5 years",
+      "summary": "94.4% of seafood lines go to 0% from day one, but most of today's trade is in the lines cut in steps: $673 million of exports in 2024, against $239 million in the day-one lines. Frozen shrimp of the genus Penaeus reaches 0% in year 4; prepared shrimp in year 6.",
+      "rates": [
+        {
+          "label": "EU duty",
+          "duty_today": "up to 26%",
+          "duty_after": "0% (almost all lines)",
+          "today_pct": 26,
+          "after_pct": 0,
+          "full_from": "day one to year 6",
+          "phasing": "most lines from day one, most trade in steps"
+        }
+      ],
+      "timing": "Day one to year 6",
       "status": "pending",
-      "source_url": "https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf",
-      "verified_on": "2026-12-17"
+      "note": "The treaty's yearly shrimp quotas (6,300 and 660 tonnes) are about using shrimp from other countries and still counting as Indian. They don't limit the lower duty. See the rules of origin in the [agreement text](https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/text-agreements_en).",
+      "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2350894",
+      "verified_on": "2026-12-23"
     },
     {
       "sector": "food",
       "direction": "in-eu",
       "title": "Tea, coffee, spices and food",
-      "summary": "Tea, coffee and spices go to 0% from day one. Some processed foods go to 0% over 3 or 5 years; some bakery products and preserved vegetables get a lower duty. Fresh fruit and vegetables, grapes, gherkins and dried onion also get better access.",
+      "summary": "Tea, unroasted coffee and most spices enter at 0% from day one. Roasted coffee, vanilla, cloves and some ground spices are cut in steps, as are most preserved fruit and vegetables (0% by year 6 or 8).",
       "rates": [],
-      "timing": "Day one to 5 years",
+      "timing": "Day one to year 8",
       "status": "pending",
-      "source_url": "https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf",
-      "verified_on": "2026-12-17"
+      "note": "Some foods get the lower duty only within a yearly quota: table grapes 85,000 tonnes (not from 21 July to 30 November), gherkins and cucumbers 25,000 and 35,000 tonnes, and dried onions 15,000 tonnes in year 1.",
+      "source_url": "https://data.consilium.europa.eu/doc/document/ST-13088-2026-ADD-1/en/pdf",
+      "verified_on": "2026-12-23"
     },
     {
       "sector": "chemicals",
       "direction": "in-eu",
       "title": "Chemicals, plastics and rubber",
-      "summary": "EU duty goes to 0% on 97.5% of India's chemical exports by value. Plastics and rubber also go to 0% from day one.",
+      "summary": "Not everything is free from day one: 59.3% of chemical lines and 62.7% of plastics and rubber lines are, and almost all the others are cut in steps. The day-one lines carry most of the trade.",
       "rates": [
         {
-          "label": "EU duty on chemicals",
+          "label": "Chemicals",
           "duty_today": "up to 12.8%",
           "duty_after": "0% (97.5% of exports by value)",
           "today_pct": 12.8,
           "after_pct": 0,
-          "phasing": "from day one"
+          "full_from": "day one to year 8",
+          "phasing": "59.3% of lines from day one, most others by year 6"
+        },
+        {
+          "label": "Plastics and rubber",
+          "duty_today": "up to 6.5%",
+          "duty_after": "0%",
+          "today_pct": 6.5,
+          "after_pct": 0,
+          "full_from": "day one to year 8",
+          "phasing": "62.7% of lines from day one, most others by year 6"
         }
       ],
-      "timing": "From day one",
+      "timing": "Day one to year 8",
       "status": "pending",
-      "source_url": "https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf",
-      "verified_on": "2026-12-17"
+      "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2350894",
+      "verified_on": "2026-12-23"
     },
     {
       "sector": "pharma",
       "direction": "in-eu",
-      "title": "Medical instruments and devices",
-      "summary": "EU duties of up to 6.7% are removed on 99.1% of tariff lines for medical instruments, lenses, spectacles and testing equipment.",
+      "title": "Medical devices and medicines",
+      "summary": "EU duties of up to 6.7% are removed on 99.1% of tariff lines for medical instruments, lenses, spectacles and testing equipment, almost all from day one. Medicines already enter the EU at 0%.",
       "rates": [
         {
-          "label": "EU duty",
+          "label": "Medical instruments and devices",
           "duty_today": "up to 6.7%",
           "duty_after": "0% (99.1% of lines)",
           "today_pct": 6.7,
           "after_pct": 0,
-          "phasing": ""
+          "full_from": "day one to year 6",
+          "phasing": "almost all lines from day one"
         }
       ],
-      "timing": "",
+      "timing": "Day one to year 6",
       "status": "pending",
       "source_url": "https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf",
-      "verified_on": "2026-12-17"
+      "verified_on": "2026-12-23"
     },
     {
       "sector": "machinery",
       "direction": "in-eu",
-      "title": "Engineering goods",
-      "summary": "Indian engineering goods face EU duties as high as 22% today and get lower-duty access under the deal.",
-      "rates": [],
-      "timing": "",
+      "title": "Machinery, metals and steel",
+      "summary": "EU duty on Indian machinery and electrical goods goes to 0%, mostly from day one. Steel is different: it stays under EU quotas, and the deal gives India its own share of them (Annex 2-B).",
+      "rates": [
+        {
+          "label": "Machinery and electrical goods",
+          "duty_today": "up to 14%",
+          "duty_after": "0%",
+          "today_pct": 14,
+          "after_pct": 0,
+          "full_from": "day one to year 8",
+          "phasing": "most lines from day one"
+        }
+      ],
+      "timing": "Day one to year 8",
       "status": "pending",
-      "source_url": "https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf",
-      "verified_on": "2026-12-17"
+      "note": "Selling steel or aluminium? The EU's [50% duty on steel above quota](https://policy.trade.ec.europa.eu/enforcement-and-protection/protecting-eu-steelmaking_en) has applied since 1 July 2026 and its [carbon border charge](https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism_en) since 1 January 2026. Some Indian steel also pays [anti-dumping duty](https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india_en). The deal doesn't remove any of these.",
+      "source_url": "https://data.consilium.europa.eu/doc/document/ST-13088-2026-ADD-1/en/pdf",
+      "verified_on": "2026-12-23"
     },
     {
       "sector": "auto",
       "direction": "in-eu",
-      "title": "Cars",
-      "summary": "Indian-made cars get lower EU duty within a quota.",
-      "rates": [],
-      "timing": "",
+      "title": "Cars and parts",
+      "summary": "EU duty on Indian-made cars falls from 10% to 0% by year 5. Most parts go to 0% from day one.",
+      "rates": [
+        {
+          "label": "Petrol, diesel and hybrid cars",
+          "duty_today": "10%",
+          "duty_after": "0% (within the quota)",
+          "today_pct": 10,
+          "after_pct": 0,
+          "full_from": "year 5",
+          "phasing": "in yearly steps",
+          "year1": "8%",
+          "year1_pct": 8,
+          "limit": "Cars worth up to €50,000: 250,000 in year 1, rising to 400,000 a year. Dearer cars have no quota."
+        },
+        {
+          "label": "Electric and plug-in cars",
+          "duty_today": "10%",
+          "duty_after": "0% (within the quota)",
+          "today_pct": 10,
+          "after_pct": 0,
+          "full_from": "year 9",
+          "phasing": "no cut in years 1 to 4, then in steps",
+          "year1": "10% (no cut)",
+          "year1_pct": 10,
+          "limit": "Quotas open in year 5: 50,000 cars, in three price bands."
+        },
+        {
+          "label": "Car parts",
+          "duty_today": "up to 4.5%",
+          "duty_after": "0%",
+          "today_pct": 4.5,
+          "after_pct": 0,
+          "full_from": "day one",
+          "phasing": "from day one"
+        }
+      ],
+      "timing": "Day one to year 9",
       "status": "pending",
-      "source_url": "https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf",
-      "verified_on": "2026-12-17"
+      "source_url": "https://data.consilium.europa.eu/doc/document/ST-13088-2026-ADD-1/en/pdf",
+      "verified_on": "2026-12-23"
     },
     {
       "sector": "home",
       "direction": "in-eu",
       "title": "Home décor, wooden crafts and furniture",
-      "summary": "EU duties of up to 10.5% on wooden, bamboo and handcrafted furniture and home décor are lowered.",
-      "rates": [],
-      "timing": "",
+      "summary": "EU duty on furniture, lighting and similar consumer goods goes to 0% from day one on 94.2% of lines, and in steps on the rest.",
+      "rates": [
+        {
+          "label": "EU duty",
+          "duty_today": "up to 10.5%",
+          "duty_after": "0%",
+          "today_pct": 10.5,
+          "after_pct": 0,
+          "full_from": "day one to year 8",
+          "phasing": "94.2% of lines from day one"
+        }
+      ],
+      "timing": "Day one to year 8",
       "status": "pending",
-      "source_url": "https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf",
-      "verified_on": "2026-12-17"
+      "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2350894",
+      "verified_on": "2026-12-23"
     },
     {
       "sector": "toys",
       "direction": "in-eu",
       "title": "Sports goods and toys",
-      "summary": "EU duty on Indian sports goods and toys goes to 0%.",
-      "rates": [],
+      "summary": "EU duty on Indian sports goods and toys goes to 0% on every tariff line.",
+      "rates": [
+        {
+          "label": "EU duty",
+          "duty_today": "up to 4.7%",
+          "duty_after": "0%",
+          "today_pct": 4.7,
+          "after_pct": 0,
+          "full_from": "day one",
+          "phasing": "from day one"
+        }
+      ],
       "timing": "From day one",
       "status": "pending",
-      "source_url": "https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf",
-      "verified_on": "2026-12-17"
+      "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2350894",
+      "verified_on": "2026-12-23"
     },
     {
       "sector": "all",
       "direction": "eu-in",
       "title": "All EU goods",
-      "summary": "About half of India's tariff lines (49.6%) go to 0% at once; 39.5% go to 0% over 5, 7 or 10 years; 3% get a partial cut. Apples, pears, peaches and kiwi fruit get quotas.",
+      "summary": "49.6% of India's tariff lines go to 0% from day one, but they cover only 30.6% of today's trade. Another 39.5% of lines, covering 63.1% of trade, go to 0% over 5, 7 or 10 years. A few products get a smaller cut or a quota, such as apples, pears, peaches and kiwi fruit.",
       "rates": [],
-      "timing": "Day one to 10 years",
+      "timing": "Day one to year 11",
       "status": "pending",
-      "source_url": "https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf",
-      "verified_on": "2026-12-17"
+      "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2350894",
+      "verified_on": "2026-12-23"
     },
     {
-      "sector": "machinery",
+      "sector": "textiles",
       "direction": "eu-in",
-      "title": "Machinery, aircraft and steel",
-      "summary": "India's duties on EU machinery, aircraft and iron and steel go to 0% for almost all products.",
+      "title": "Textiles and clothing",
+      "summary": "India's duty on EU textiles and clothing goes to 0% from day one on almost every tariff line.",
       "rates": [
         {
-          "label": "Machinery and electrical equipment",
-          "duty_today": "up to 44%",
-          "duty_after": "0% (almost all products)",
-          "today_pct": 44,
+          "label": "India's duty",
+          "duty_today": "up to 33%",
+          "duty_after": "0% (almost all lines)",
+          "today_pct": 33,
           "after_pct": 0,
-          "phasing": "over up to 10 years, mostly 5 to 7"
-        },
-        {
-          "label": "Aircraft and spacecraft",
-          "duty_today": "up to 11%",
-          "duty_after": "0% (almost all products)",
-          "today_pct": 11,
-          "after_pct": 0,
-          "phasing": "over up to 10 years, mostly 5"
-        },
-        {
-          "label": "Iron and steel",
-          "duty_today": "up to 22%",
-          "duty_after": "0% (almost all products)",
-          "today_pct": 22,
-          "after_pct": 0,
-          "phasing": "mostly from day one, or over 5 or 7 years"
+          "full_from": "day one",
+          "phasing": "from day one",
+          "limit": "Many fabrics and garments pay a minimum amount per metre, kilo or piece today, so the duty paid can work out higher than the percentage."
         }
       ],
-      "timing": "Day one to 10 years",
+      "timing": "From day one",
+      "status": "pending",
+      "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/text-agreements_en",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "sector": "leather",
+      "direction": "eu-in",
+      "title": "Leather and footwear",
+      "summary": "India's duty on EU shoes, bags and leather goods goes to 0%, mostly in yearly steps that end in year 8.",
+      "rates": [
+        {
+          "label": "Footwear",
+          "duty_today": "up to 38.5%",
+          "duty_after": "0%",
+          "today_pct": 38.5,
+          "after_pct": 0,
+          "full_from": "year 8",
+          "phasing": "in 8 equal yearly steps",
+          "year1": "up to 33.7%",
+          "year1_pct": 33.7
+        },
+        {
+          "label": "Bags and leather goods",
+          "duty_today": "up to 16.5%",
+          "duty_after": "0%",
+          "today_pct": 16.5,
+          "after_pct": 0,
+          "full_from": "year 8",
+          "phasing": "in 8 equal yearly steps",
+          "year1": "up to 14.4%",
+          "year1_pct": 14.4
+        }
+      ],
+      "timing": "Mostly year 8",
+      "status": "pending",
+      "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/text-agreements_en",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "sector": "gems",
+      "direction": "eu-in",
+      "title": "Pearls, precious stones and metals",
+      "summary": "India's duties of up to 22.5% go to 0% for 20% of these products and are cut for another 36%. The rest keep today's duty.",
+      "rates": [],
+      "timing": "Over up to 10 years, mostly 5",
       "status": "pending",
       "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/factsheet-eu-india-free-trade-agreement-main-benefits_en",
-      "verified_on": "2026-12-17"
+      "verified_on": "2026-12-23"
+    },
+    {
+      "sector": "marine",
+      "direction": "eu-in",
+      "title": "Fish and seafood",
+      "summary": "About half of India's fish and seafood lines go to 0% from day one and others in steps of up to 10 years. About a quarter are left out, including fresh Atlantic salmon.",
+      "rates": [
+        {
+          "label": "India's duty",
+          "duty_today": "33%",
+          "duty_after": "0% (about 7 in 10 lines)",
+          "today_pct": 33,
+          "after_pct": 0,
+          "full_from": "day one to year 11",
+          "phasing": "half the lines from day one"
+        }
+      ],
+      "timing": "Day one to year 11",
+      "status": "pending",
+      "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/text-agreements_en",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "sector": "food",
+      "direction": "eu-in",
+      "title": "Wine, spirits, olive oil and food",
+      "summary": "India cuts its duties on EU wine, spirits, beer, olive oil and processed food, most of them over several years.",
+      "rates": [
+        {
+          "label": "Wine worth €10 or more a bottle",
+          "duty_today": "150%",
+          "duty_after": "20%",
+          "today_pct": 150,
+          "after_pct": 20,
+          "full_from": "year 8",
+          "phasing": "in yearly steps",
+          "year1": "75%",
+          "year1_pct": 75,
+          "limit": "Prices are the import value per 750 ml."
+        },
+        {
+          "label": "Wine worth €2.50 to €10 a bottle",
+          "duty_today": "150%",
+          "duty_after": "30%",
+          "today_pct": 150,
+          "after_pct": 30,
+          "full_from": "year 8",
+          "phasing": "in yearly steps",
+          "year1": "75%",
+          "year1_pct": 75,
+          "limit": "Wine worth under €2.50 per 750 ml gets no cut at all: 150% stays."
+        },
+        {
+          "label": "Spirits",
+          "duty_today": "150%",
+          "duty_after": "40%",
+          "today_pct": 150,
+          "after_pct": 40,
+          "full_from": "year 8",
+          "phasing": "in yearly steps",
+          "year1": "75%",
+          "year1_pct": 75
+        },
+        {
+          "label": "Scotch whisky and gin",
+          "duty_today": "150%",
+          "duty_after": "40%",
+          "today_pct": 150,
+          "after_pct": 40,
+          "full_from": "year 11",
+          "phasing": "in yearly steps",
+          "year1": "75%",
+          "year1_pct": 75
+        },
+        {
+          "label": "Beer",
+          "duty_today": "110%",
+          "duty_after": "50%",
+          "today_pct": 110,
+          "after_pct": 50,
+          "full_from": "year 11",
+          "phasing": "in 11 equal yearly steps",
+          "year1": "104.5%",
+          "year1_pct": 104.5
+        },
+        {
+          "label": "Olive oil",
+          "duty_today": "up to 45%",
+          "duty_after": "0%",
+          "today_pct": 45,
+          "after_pct": 0,
+          "full_from": "day one to year 6",
+          "phasing": "virgin oil from day one; extra virgin and edible-grade oil by year 6"
+        },
+        {
+          "label": "Processed food (bread, biscuits, pasta, chocolate)",
+          "duty_today": "up to 50%",
+          "duty_after": "0% (most products)",
+          "today_pct": 50,
+          "after_pct": 0,
+          "full_from": "day one to year 8",
+          "phasing": "mostly by year 6",
+          "limit": "A few products, such as some sweets and baked goods, stop at 10% or 15%."
+        }
+      ],
+      "timing": "Day one to year 11",
+      "status": "pending",
+      "note": "Official pages give different figures for today's duty because they count different products. Olive oil: [40%](https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/factsheet-eu-india-free-trade-agreement-main-benefits_en) or [up to 45%](https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185); the treaty's schedule has 38.5%, 40% and 45%, depending on the type. Processed food: [up to 30%](https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/factsheet-eu-india-free-trade-agreement-main-benefits_en), [33%](https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/memo-eu-india-free-trade-agreement-chapter-chapter-summary_en) or [up to 50%](https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185); in the schedule most of these products are at 33%.",
+      "source_url": "https://data.consilium.europa.eu/doc/document/ST-13088-2026-ADD-1/en/pdf",
+      "verified_on": "2026-12-23"
     },
     {
       "sector": "chemicals",
@@ -283,6 +515,7 @@
           "duty_after": "0% (almost all products)",
           "today_pct": 22,
           "after_pct": 0,
+          "full_from": "day one to year 11",
           "phasing": "mostly from day one"
         },
         {
@@ -291,13 +524,14 @@
           "duty_after": "0% (almost all products)",
           "today_pct": 16.5,
           "after_pct": 0,
+          "full_from": "day one to year 11",
           "phasing": "mostly over 7 years"
         }
       ],
-      "timing": "Day one to 10 years",
+      "timing": "Day one to year 11",
       "status": "pending",
       "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/factsheet-eu-india-free-trade-agreement-main-benefits_en",
-      "verified_on": "2026-12-17"
+      "verified_on": "2026-12-23"
     },
     {
       "sector": "pharma",
@@ -311,6 +545,7 @@
           "duty_after": "0% (almost all products)",
           "today_pct": 11,
           "after_pct": 0,
+          "full_from": "day one to year 11",
           "phasing": "mostly over 5 or 7 years"
         },
         {
@@ -319,119 +554,298 @@
           "duty_after": "0% (90% of products)",
           "today_pct": 27.5,
           "after_pct": 0,
+          "full_from": "day one to year 11",
           "phasing": "mostly from day one, or over 5 or 7 years"
         }
       ],
-      "timing": "Day one to 10 years",
+      "timing": "Day one to year 11",
       "status": "pending",
       "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/factsheet-eu-india-free-trade-agreement-main-benefits_en",
-      "verified_on": "2026-12-17"
+      "verified_on": "2026-12-23"
+    },
+    {
+      "sector": "machinery",
+      "direction": "eu-in",
+      "title": "Machinery, aircraft and steel",
+      "summary": "India's duties on EU machinery, aircraft and iron and steel go to 0% for almost all products, most of them in yearly steps.",
+      "rates": [
+        {
+          "label": "Machinery and electrical equipment",
+          "duty_today": "up to 44%",
+          "duty_after": "0% (almost all products)",
+          "today_pct": 44,
+          "after_pct": 0,
+          "full_from": "day one to year 11",
+          "phasing": "over up to 10 years, mostly 5 to 7"
+        },
+        {
+          "label": "Aircraft and spacecraft",
+          "duty_today": "up to 11%",
+          "duty_after": "0% (almost all products)",
+          "today_pct": 11,
+          "after_pct": 0,
+          "full_from": "day one to year 11",
+          "phasing": "over up to 10 years, mostly 5"
+        },
+        {
+          "label": "Iron and steel",
+          "duty_today": "up to 22%",
+          "duty_after": "0% (almost all products)",
+          "today_pct": 22,
+          "after_pct": 0,
+          "full_from": "day one to year 11",
+          "phasing": "mostly from day one, or over 5 or 7 years"
+        }
+      ],
+      "timing": "Day one to year 11",
+      "status": "pending",
+      "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/factsheet-eu-india-free-trade-agreement-main-benefits_en",
+      "verified_on": "2026-12-23"
     },
     {
       "sector": "auto",
       "direction": "eu-in",
-      "title": "Cars",
-      "summary": "India's duty on EU cars falls step by step from 110% to 10%, for up to 250,000 vehicles a year (a quota).",
+      "title": "Cars and parts",
+      "summary": "India's duty on EU cars falls from 110% to 10%, but in steps, within a yearly quota, and not for the cheapest cars.",
       "rates": [
         {
-          "label": "Cars",
+          "label": "Petrol, diesel and hybrid cars",
           "duty_today": "110%",
           "duty_after": "10% (within the quota)",
           "today_pct": 110,
           "after_pct": 10,
-          "phasing": "gradually"
+          "full_from": "year 5",
+          "phasing": "in yearly steps",
+          "year1": "30% to 35%",
+          "year1_pct": 35,
+          "limit": "No cut for cars worth under €15,000 on import. The quota for built-up cars is 100,000 in year 1, rising to 160,000 by year 10. Above it, the cut is smaller and slower."
+        },
+        {
+          "label": "Electric and plug-in cars",
+          "duty_today": "110%",
+          "duty_after": "10% (within the quota)",
+          "today_pct": 110,
+          "after_pct": 10,
+          "full_from": "year 10",
+          "phasing": "no cut in years 1 to 4, 30% in year 5, then in steps",
+          "year1": "110% (no cut)",
+          "year1_pct": 110,
+          "limit": "No cut for cars worth under €20,000 on import. The quota is 20,000 in year 5, rising to 90,000 by year 14."
+        },
+        {
+          "label": "Car parts",
+          "duty_today": "up to 16.5%",
+          "duty_after": "0%",
+          "today_pct": 16.5,
+          "after_pct": 0,
+          "full_from": "year 8 to year 11",
+          "phasing": "in yearly steps, mostly over 10 years",
+          "year1": "up to 15%",
+          "year1_pct": 15
         }
       ],
-      "timing": "Gradually",
+      "timing": "Year 5 to year 11",
       "status": "pending",
-      "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185",
-      "verified_on": "2026-12-17"
+      "note": "The often-quoted 250,000 cars a year is the two quotas added together once both are full, in year 14.",
+      "source_url": "https://data.consilium.europa.eu/doc/document/ST-13088-2026-ADD-1/en/pdf",
+      "verified_on": "2026-12-23"
     },
     {
-      "sector": "food",
+      "sector": "home",
       "direction": "eu-in",
-      "title": "Wine, spirits, olive oil and food",
-      "summary": "India cuts its duties on EU wine, spirits, beer, olive oil and processed food.",
+      "title": "Furniture and lighting",
+      "summary": "India's duty on EU furniture and lighting goes to 0% on almost every line, almost half of them from day one.",
       "rates": [
         {
-          "label": "Wine (premium)",
-          "duty_today": "150%",
-          "duty_after": "20%",
-          "today_pct": 150,
-          "after_pct": 20,
-          "phasing": ""
-        },
-        {
-          "label": "Wine (medium)",
-          "duty_today": "150%",
-          "duty_after": "30%",
-          "today_pct": 150,
-          "after_pct": 30,
-          "phasing": ""
-        },
-        {
-          "label": "Spirits",
-          "duty_today": "up to 150%",
-          "duty_after": "40%",
-          "today_pct": 150,
-          "after_pct": 40,
-          "phasing": ""
-        },
-        {
-          "label": "Beer",
-          "duty_today": "110%",
-          "duty_after": "50%",
-          "today_pct": 110,
-          "after_pct": 50,
-          "phasing": ""
-        },
-        {
-          "label": "Olive oil and other vegetable oils",
-          "duty_today": "up to 45%",
-          "duty_after": "0%",
-          "today_pct": 45,
+          "label": "India's duty",
+          "duty_today": "up to 27.5%",
+          "duty_after": "0% (almost all lines)",
+          "today_pct": 27.5,
           "after_pct": 0,
-          "phasing": ""
-        },
-        {
-          "label": "Processed food (bread, biscuits, pasta, chocolate)",
-          "duty_today": "up to 50%",
-          "duty_after": "0%",
-          "today_pct": 50,
-          "after_pct": 0,
-          "phasing": ""
+          "full_from": "day one to year 11",
+          "phasing": "almost half the lines from day one, most others by year 8"
         }
       ],
-      "timing": "",
+      "timing": "Day one to year 11",
       "status": "pending",
-      "note": "These figures are from the Commission's Q&A (updated 16 December 2026). The Commission's [factsheet](https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/factsheet-eu-india-free-trade-agreement-main-benefits_en) gives different figures for two of them: olive oil 40% (not up to 45%) and processed food up to 30% (not up to 50%) today, both going to 0%. Check your exact product in Access2Markets.",
-      "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185",
-      "verified_on": "2026-12-18"
+      "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/text-agreements_en",
+      "verified_on": "2026-12-23"
     },
     {
-      "sector": "gems",
+      "sector": "toys",
       "direction": "eu-in",
-      "title": "Pearls, precious stones and metals",
-      "summary": "India's duties of up to 22.5% go to 0% for 20% of these products and are cut for another 36%.",
-      "rates": [],
-      "timing": "Over up to 10 years, mostly 5",
+      "title": "Toys and sports goods",
+      "summary": "India's duty on EU toys and sports goods goes to 0% on every line: about half from day one, the rest in steps.",
+      "rates": [
+        {
+          "label": "Toys",
+          "duty_today": "66%",
+          "duty_after": "0%",
+          "today_pct": 66,
+          "after_pct": 0,
+          "full_from": "year 8",
+          "phasing": "in 8 equal yearly steps",
+          "year1": "57.8%",
+          "year1_pct": 57.8
+        },
+        {
+          "label": "Sports goods",
+          "duty_today": "up to 22%",
+          "duty_after": "0%",
+          "today_pct": 22,
+          "after_pct": 0,
+          "full_from": "day one to year 8",
+          "phasing": "many lines from day one"
+        }
+      ],
+      "timing": "Day one to year 8",
       "status": "pending",
-      "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/factsheet-eu-india-free-trade-agreement-main-benefits_en",
-      "verified_on": "2026-12-17"
+      "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/text-agreements_en",
+      "verified_on": "2026-12-23"
     }
   ],
   "excluded": [
     {
       "direction": "in-eu",
-      "text": "The EU keeps its duties on its most sensitive farm products, such as sugar, rice, beef, chicken meat and honey.",
-      "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/ip_26_2838",
-      "verified_on": "2026-12-18"
+      "text": "The EU keeps its duties on its most sensitive farm products: beef, chicken, sugar, rice, milk powder, honey, bananas, soft wheat, garlic and ethanol.",
+      "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/factsheet-eu-india-free-trade-agreement-eu-agri-food-exports_en",
+      "verified_on": "2026-12-23"
     },
     {
       "direction": "eu-in",
-      "text": "India keeps its duties on sensitive products such as dairy, cereals, poultry, soymeal and certain fruits and vegetables.",
-      "source_url": "https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf",
-      "verified_on": "2026-12-17"
+      "text": "India keeps its duties on sensitive products such as dairy (including cheese), cereals, beef and poultry, and some fish, fruit, vegetables, nuts and edible oils.",
+      "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2350894",
+      "verified_on": "2026-12-23"
+    }
+  ],
+  "lookup": {
+    "today": {
+      "name": "Today's duty (Access2Markets)",
+      "url": "https://trade.ec.europa.eu/access-to-markets/en/my-trade-assistant"
+    },
+    "years": {
+      "name": "Year by year (IFCCI explorer)",
+      "url": "https://aws-a.medias-ccifi.org/fileadmin/cru-1791996931/inde/EU-India_FTA__Tariff_Explorer/IFCCI_-_EU-India_FTA_-_Tariff_Explorer.html"
+    },
+    "treaty": {
+      "name": "Treaty schedules",
+      "url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/text-agreements_en"
+    },
+    "note": "The IFCCI explorer is made by the Indo-French Chamber of Commerce from the published schedules. It is clear and complete, but the treaty text decides.",
+    "source_url": "https://www.ifcci.org.in/",
+    "verified_on": "2026-12-23"
+  },
+  "gsp": {
+    "text": "These are the EU's standard duties. Many Indian products already pay less through the EU's GSP scheme for developing countries: about 38% of India's exports to the EU qualify. Check what you pay today before working out your saving.",
+    "source_url": "https://data.consilium.europa.eu/doc/document/ST-13066-2026-INIT/en/pdf",
+    "verified_on": "2026-12-23"
+  },
+  "claim": [
+    {
+      "direction": "in-eu",
+      "verified_on": "2026-12-23",
+      "steps": [
+        {
+          "text": "Find the origin rule for your exact product code (Annex 3-B). Packing, labelling or simple assembly never makes a product Indian or European.",
+          "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/text-agreements_en"
+        },
+        {
+          "text": "Indian exporters: register on DGFT's Common Digital Platform. That's where you issue your Statement on Origin.",
+          "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2350894"
+        },
+        {
+          "text": "Write one statement for each shipment, in English. It's valid for 12 months. Keep your proof for at least 5 years.",
+          "source_url": "https://data.consilium.europa.eu/doc/document/ST-13088-2026-INIT/en/pdf"
+        },
+        {
+          "text": "EU importers: you claim the lower duty and you're responsible for it being right. Have the statement when you claim, or solid knowledge of the origin, and keep records for at least 3 years.",
+          "source_url": "https://data.consilium.europa.eu/doc/document/ST-13088-2026-INIT/en/pdf"
+        },
+        {
+          "text": "Ship directly. Goods may pass through another country only under customs control, and only for things like storage, reloading or relabelling.",
+          "source_url": "https://data.consilium.europa.eu/doc/document/ST-13088-2026-INIT/en/pdf"
+        }
+      ]
+    },
+    {
+      "direction": "eu-in",
+      "verified_on": "2026-12-23",
+      "steps": [
+        {
+          "text": "Find the origin rule for your exact product code (Annex 3-B). Packing, labelling or simple assembly never makes a product Indian or European.",
+          "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/text-agreements_en"
+        },
+        {
+          "text": "EU exporters: make out a Statement on Origin and upload it to the official portal, so India's customs can check it's genuine.",
+          "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/memo-eu-india-free-trade-agreement-chapter-chapter-summary_en"
+        },
+        {
+          "text": "Write one statement for each shipment, in English. It's valid for 12 months. Keep your proof for at least 5 years.",
+          "source_url": "https://data.consilium.europa.eu/doc/document/ST-13088-2026-INIT/en/pdf"
+        },
+        {
+          "text": "Indian importers: you claim the lower duty and you're responsible for it being right. Have the statement when you claim, enter its details in the bill of entry, and keep records for at least 3 years.",
+          "source_url": "https://data.consilium.europa.eu/doc/document/ST-13088-2026-INIT/en/pdf"
+        },
+        {
+          "text": "Ship directly. Goods may pass through another country only under customs control, and only for things like storage, reloading or relabelling.",
+          "source_url": "https://data.consilium.europa.eu/doc/document/ST-13088-2026-INIT/en/pdf"
+        }
+      ]
+    }
+  ],
+  "beyond": [
+    {
+      "direction": "in-eu",
+      "verified_on": "2026-12-23",
+      "items": [
+        {
+          "text": "Import VAT is still charged. The deal cuts customs duty, not internal taxes.",
+          "source_url": "https://data.consilium.europa.eu/doc/document/ST-13088-2026-INIT/en/pdf"
+        },
+        {
+          "text": "EU health, food and product safety rules apply in full, with no exceptions.",
+          "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185"
+        },
+        {
+          "text": "Steel: the EU charges 50% on imports above its quotas, since 1 July 2026.",
+          "source_url": "https://policy.trade.ec.europa.eu/enforcement-and-protection/protecting-eu-steelmaking_en"
+        },
+        {
+          "text": "Steel, aluminium, cement, fertilisers and some other goods: EU importers must pay the carbon border charge (CBAM), since 1 January 2026.",
+          "source_url": "https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism_en"
+        },
+        {
+          "text": "Anti-dumping duties can apply on top, as on some cold-rolled Indian steel since November 2026.",
+          "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india_en"
+        },
+        {
+          "text": "Duties can come back for a time if imports surge because of the deal and harm local industry.",
+          "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/memo-eu-india-free-trade-agreement-chapter-chapter-summary_en"
+        }
+      ]
+    },
+    {
+      "direction": "eu-in",
+      "verified_on": "2026-12-23",
+      "items": [
+        {
+          "text": "India's import GST (IGST) is still charged. The deal cuts customs duty, not internal taxes.",
+          "source_url": "https://data.consilium.europa.eu/doc/document/ST-13088-2026-INIT/en/pdf"
+        },
+        {
+          "text": "Indian product standards still apply, including Quality Control Orders, which make approval compulsory for some products. The deal sets up a working group on them.",
+          "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/memo-eu-india-free-trade-agreement-chapter-chapter-summary_en"
+        },
+        {
+          "text": "Anti-dumping duties can still be charged on top by either side.",
+          "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/memo-eu-india-free-trade-agreement-chapter-chapter-summary_en"
+        },
+        {
+          "text": "Duties can come back for a time if imports surge because of the deal and harm local industry.",
+          "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/memo-eu-india-free-trade-agreement-chapter-chapter-summary_en"
+        }
+      ]
     }
   ]
 }

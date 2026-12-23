@@ -7,7 +7,7 @@
     <h4><a href="{{ s.url }}" rel="noopener">{{ s.name }}</a></h4>
     <span class="tr-cost tr-cost-{{ s.cost }}">{% case s.cost %}{% when "free" %}Free{% when "browse" %}Free to browse{% when "membership" %}Membership body{% when "paid" %}Paid{% else %}Check cost on site{% endcase %}</span>
   </div>
-  <p>{{ s.what }}{% if s.next_edition %} <b class="tr-when">Next: {{ s.next_edition }}</b>{% endif %}</p>
+  <p>{{ s.what }}{% if s.starts %}{% assign ends = s.ends | date: "%Y%m%d" | plus: 0 %}{% assign now = site.time | date: "%Y%m%d" | plus: 0 %}{% assign m1 = s.starts | date: "%b" %}{% assign m2 = s.ends | date: "%b" %}{% if ends >= now %} <b class="tr-when">Next: {{ s.starts | date: "%-d" }}{% if m1 == m2 %}–{% else %} {{ m1 }} – {% endif %}{{ s.ends | date: "%-d %b %Y" }}</b>{% endif %}{% endif %}</p>
   <p class="tr-for small">For: {% for rid in s.roles %}{% assign rr = site.data.india_eu_trade.sources.roles | where: "id", rid | first %}{{ rr.name }}{% unless forloop.last %}, {% endunless %}{% endfor %}</p>
   <ol class="tr-howto">{% for step in s.steps %}<li>{{ step }}</li>{% endfor %}</ol>
   <p class="tr-src-foot small"><a class="btn small" href="{{ s.url }}" rel="noopener">Open <span aria-hidden="true">↗</span><span class="sr-only">{{ s.name }}</span></a> <span class="tr-url">{{ s.url | remove_first: "https://" | remove_first: "www." }}</span> <span>{% include trade/fresh.html d=s.verified_on %}</span></p>

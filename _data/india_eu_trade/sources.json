@@ -1,5 +1,5 @@
 {
-  "_help": "Every place the Lead Finder can point to. roles, sectors and needs use the ids listed below (sectors: ids from sectors.json, or \"all\"). cost: free (the source itself says it's free), browse (free to look through, no sign-up), membership (a members' body: joining usually costs money), check (cost not published: check on the site). Fairs have need \"fair\" and an optional next_edition, filled in only when the fair's own site publishes the dates. Guide: india-eu-trade/README.md Each role's \"get_ready\" list is the short \"Get ready\" checklist on its own page (every line needs a source_url). \"group\": what kind of place a source is (one of the \"groups\" ids); the Resources section sorts the sources by it.",
+  "_help": "Every place the Lead Finder can point to. roles, sectors and needs use the ids listed below (sectors: ids from sectors.json, or \"all\"). cost: free (the source itself says it's free), browse (free to look through, no sign-up), membership (a members' body: joining usually costs money), check (cost not published: check on the site). Fairs have need \"fair\" and optional starts and ends dates (YYYY-MM-DD), filled in only when the fair's own site publishes them; past dates stop showing and go in the monthly issue. Guide: india-eu-trade/README.md Each role's \"get_ready\" list is the short \"Get ready\" checklist on its own page (every line needs a source_url). \"group\": what kind of place a source is (one of the \"groups\" ids); the Resources section sorts the sources by it.",
   "roles": [
     {
       "id": "in-exporter",
@@ -11,7 +11,7 @@
         {
           "icon": "tag",
           "text": "0% EU duty on textiles, clothing, leather and footwear from day one",
-          "source_url": "https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf"
+          "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2350894"
         },
         {
           "icon": "globe",
@@ -20,8 +20,8 @@
         },
         {
           "icon": "doc",
-          "text": "Prove where goods are made yourself, with a Statement on Origin",
-          "source_url": "https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf"
+          "text": "Prove origin with your own Statement on Origin, once you've registered with DGFT",
+          "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2350894"
         }
       ],
       "get_ready": [
@@ -30,12 +30,12 @@
           "source_url": "https://trade.ec.europa.eu/access-to-markets/en/my-trade-assistant"
         },
         {
-          "text": "Check the rules of origin: only goods significantly processed in India get the lower duty.",
-          "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185"
+          "text": "Check your product's own origin rule in the agreement text (Annex 3-B).",
+          "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/text-agreements_en"
         },
         {
-          "text": "Get ready to prove origin yourself, with a Statement on Origin.",
-          "source_url": "https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf"
+          "text": "Register on DGFT's Common Digital Platform, where Indian exporters issue the Statement on Origin.",
+          "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2350894"
         },
         {
           "text": "Plan for the date: today's duties apply until the deal starts to apply. The EU's target is around summer 2027.",
@@ -62,8 +62,8 @@
         },
         {
           "icon": "clock",
-          "text": "Many cuts are phased in, some over up to 10 years: plan for the steps",
-          "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/factsheet-eu-india-free-trade-agreement-main-benefits_en"
+          "text": "Year 1 matters: wine starts at 75% and cars at 30–35%, and only above set prices",
+          "source_url": "https://data.consilium.europa.eu/doc/document/ST-13088-2026-ADD-1/en/pdf"
         }
       ],
       "get_ready": [
@@ -76,8 +76,8 @@
           "source_url": "https://trade.ec.europa.eu/access-to-markets/en/my-trade-assistant"
         },
         {
-          "text": "Check the phasing: about half of India's tariff lines (49.6%) go to 0% at once, and 39.5% over 5, 7 or 10 years.",
-          "source_url": "https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf"
+          "text": "Check the timing: 49.6% of India's tariff lines go to 0% at once, and 39.5% over 5, 7 or 10 years.",
+          "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2350894"
         },
         {
           "text": "Plan for the date: today's duties apply until the deal starts to apply. The EU's target is around summer 2027.",
@@ -94,13 +94,13 @@
       "benefits": [
         {
           "icon": "tag",
-          "text": "No EU duty on Indian textiles, leather, footwear, gems and jewellery from day one",
-          "source_url": "https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf"
+          "text": "No EU duty on Indian textiles, clothing, leather and footwear from day one",
+          "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2350894"
         },
         {
           "icon": "flask",
-          "text": "0% on 97.5% of India's chemical exports by value",
-          "source_url": "https://www.commerce.gov.in/files/2026-01/Factsheet-on-India-EU-trade-deal-27.1.2026_1.pdf"
+          "text": "0% on 97.5% of India's chemical exports by value, most of it from day one",
+          "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2350894"
         },
         {
           "icon": "shield",
@@ -114,8 +114,8 @@
           "source_url": "https://trade.ec.europa.eu/access-to-markets/en/my-trade-assistant"
         },
         {
-          "text": "Ask suppliers about rules of origin: only goods significantly processed in India get the lower duty.",
-          "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185"
+          "text": "Ask suppliers for their product's origin rule and proof: as the importer, you're responsible for the claim.",
+          "source_url": "https://data.consilium.europa.eu/doc/document/ST-13088-2026-INIT/en/pdf"
         },
         {
           "text": "Indian goods must still meet the EU's health and food safety rules, so check them with your supplier.",
@@ -136,13 +136,13 @@
       "benefits": [
         {
           "icon": "car",
-          "text": "Car duty falls gradually from 110% to 10%, within a quota of 250,000 a year",
-          "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/factsheet-eu-india-free-trade-agreement-main-benefits_en"
+          "text": "Car duty from 110% to 30–35% in year 1 and 10% in year 5, within a quota and above €15,000",
+          "source_url": "https://data.consilium.europa.eu/doc/document/ST-13088-2026-ADD-1/en/pdf"
         },
         {
           "icon": "glass",
-          "text": "Wine from 150% to 20–30%; olive oil and processed food to 0% (two official EU pages give different rates for today)",
-          "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185"
+          "text": "Wine from 150% to 75% in year 1 and 20–30% in year 8; olive oil and most processed food to 0% by year 8",
+          "source_url": "https://data.consilium.europa.eu/doc/document/ST-13088-2026-ADD-1/en/pdf"
         },
         {
           "icon": "globe",
@@ -160,8 +160,8 @@
           "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/factsheet-eu-india-free-trade-agreement-main-benefits_en"
         },
         {
-          "text": "Check the rules of origin: only goods significantly processed in the EU get the lower duty.",
-          "source_url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_185"
+          "text": "Check your product's own origin rule in the agreement text (Annex 3-B).",
+          "source_url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/text-agreements_en"
         },
         {
           "text": "Plan for the date: today's duties apply until the deal starts to apply. The EU's target is around summer 2027.",
@@ -660,11 +660,13 @@
       ],
       "cost": "check",
       "steps": [
-        "Check the dates and exhibitor search for Heimtextil 2027.",
+        "Use the exhibitor search for Heimtextil 2027.",
         "Plan to visit or exhibit."
       ],
       "source_url": "https://heimtextil.messefrankfurt.com/frankfurt/en.html",
-      "verified_on": "2026-12-17"
+      "verified_on": "2026-12-23",
+      "starts": "2027-01-12",
+      "ends": "2027-01-15"
     },
     {
       "id": "fair-ambiente",
@@ -688,8 +690,9 @@
         "Buy a ticket or apply to exhibit."
       ],
       "source_url": "https://ambiente.messefrankfurt.com/frankfurt/en.html",
-      "verified_on": "2026-12-17",
-      "next_edition": "29 Jan – 2 Feb 2027"
+      "verified_on": "2026-12-23",
+      "starts": "2027-01-29",
+      "ends": "2027-02-02"
     },
     {
       "id": "fair-seafood",
@@ -713,8 +716,9 @@
         "See the Key Buyer Program."
       ],
       "source_url": "https://www.seafoodexpo.com/global/",
-      "verified_on": "2026-12-17",
-      "next_edition": "20–22 Apr 2027"
+      "verified_on": "2026-12-23",
+      "starts": "2027-04-20",
+      "ends": "2027-04-22"
     },
     {
       "id": "fair-anuga",
@@ -738,8 +742,9 @@
         "Apply to exhibit or plan your visit."
       ],
       "source_url": "https://www.anuga.com/",
-      "verified_on": "2026-12-17",
-      "next_edition": "9–13 Oct 2027"
+      "verified_on": "2026-12-23",
+      "starts": "2027-10-09",
+      "ends": "2027-10-13"
     },
     {
       "id": "fair-cphi-eu",
@@ -760,11 +765,13 @@
       ],
       "cost": "check",
       "steps": [
-        "Check the 2027 dates on the official site.",
+        "See the floor plan and exhibitors on the official site.",
         "Register to visit or exhibit."
       ],
       "source_url": "https://www.cphi.com/europe/",
-      "verified_on": "2026-12-17"
+      "verified_on": "2026-12-23",
+      "starts": "2027-11-09",
+      "ends": "2027-11-11"
     },
     {
       "id": "fair-spielwarenmesse",
@@ -787,8 +794,9 @@
         "Get a trade ticket, or see the exhibitor list."
       ],
       "source_url": "https://www.spielwarenmesse.de/en",
-      "verified_on": "2026-12-17",
-      "next_edition": "2–6 Feb 2027"
+      "verified_on": "2026-12-23",
+      "starts": "2027-02-02",
+      "ends": "2027-02-06"
     },
     {
       "id": "fair-ispo",
@@ -811,8 +819,9 @@
         "Register to attend, or apply to exhibit."
       ],
       "source_url": "https://www.ispo.com/",
-      "verified_on": "2026-12-17",
-      "next_edition": "3–4 Nov 2027"
+      "verified_on": "2026-12-23",
+      "starts": "2027-11-03",
+      "ends": "2027-11-04"
     },
     {
       "id": "fair-medica",
@@ -835,8 +844,9 @@
         "Save the date and plan your visit or stand."
       ],
       "source_url": "https://www.medica-tradefair.com/",
-      "verified_on": "2026-12-17",
-      "next_edition": "15–18 Nov 2027"
+      "verified_on": "2026-12-23",
+      "starts": "2027-11-15",
+      "ends": "2027-11-18"
     },
     {
       "id": "fair-hannover",
@@ -861,8 +871,9 @@
         "Plan your visit to meet manufacturers, or apply to exhibit."
       ],
       "source_url": "https://www.hannovermesse.de/en/",
-      "verified_on": "2026-12-17",
-      "next_edition": "5–8 Apr 2027"
+      "verified_on": "2026-12-23",
+      "starts": "2027-04-05",
+      "ends": "2027-04-08"
     },
     {
       "id": "fair-ihgf",
@@ -887,14 +898,15 @@
       ],
       "source_url": "https://www.epch.in/",
       "verified_on": "2026-12-17",
-      "next_edition": "15–19 Mar 2027"
+      "starts": "2027-03-15",
+      "ends": "2027-03-19"
     },
     {
       "id": "fair-cphi-india",
       "name": "CPHI & PMEC India, Delhi",
       "url": "https://www.cphi.com/india/",
       "group": "fair",
-      "what": "Pharma trade show in Delhi, 2027 edition.",
+      "what": "Pharma trade show in Delhi, 2027 edition: medicines and ingredients (CPHI) at IICC Delhi from 22 to 24 November, machinery (PMEC) at IEML Greater Noida from 24 to 26 November.",
       "roles": [
         "eu-exporter",
         "in-importer",
@@ -909,11 +921,13 @@
       ],
       "cost": "check",
       "steps": [
-        "Check the 2027 dates on the official site.",
+        "Pick the show that fits: ingredients or machinery.",
         "Register to visit or exhibit."
       ],
       "source_url": "https://www.cphi.com/india/",
-      "verified_on": "2026-12-17"
+      "verified_on": "2026-12-23",
+      "starts": "2027-11-22",
+      "ends": "2027-11-26"
     }
   ]
 }

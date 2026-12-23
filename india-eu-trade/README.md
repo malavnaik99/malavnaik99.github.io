@@ -6,7 +6,7 @@ Every fact on those pages comes from four small files in `_data/india_eu_trade/`
 | File | What it holds |
 |---|---|
 | `status.json` | Where the deal stands (the status bar and timeline), and the "In 30 seconds" summary |
-| `sectors.json` | What changes for each sector: the duty today, the duty after, the timing |
+| `sectors.json` | What changes for each sector: the duty today, in year 1 and at the end, when it's reached, and its limits. Also the steps to claim the lower duty (`claim`), what stays at 0% duty (`beyond`), and the links on every card for checking one product (`lookup`) |
 | `sources.json` | Every place the Lead Finder points to, plus the visitor types and the "What do you need?" choices |
 | `faq.json` | The questions and answers |
 
@@ -47,8 +47,23 @@ Official places to watch:
   - `needs`: `buyer`, `supplier`, `agent`, `distributor`, `fair`, `market`.
   - `cost`: `free` (only if the source itself says it's free), `browse` (free to look through, no sign-up), `membership`, `paid`, or `check` (price not published).
   - `steps`: 1 to 4 short "how to use it" steps, using the names of the buttons and menus the site really has.
-  - `verified_on`: today's date. For a trade fair, `next_edition` only if the fair's own site publishes the dates.
+  - `verified_on`: today's date. For a trade fair, `starts` and `ends` (`2027-01-12`) only if the fair's own site publishes the dates. Once `ends` has passed, the date stops showing and the monthly issue asks for the next edition.
 - Only add official or well-established sources, and only facts you read on their own site. The page links out; it never copies contact lists.
+
+## The rule for duty figures
+
+A final duty must never show without its timing (EU wine ends at 20% in India, but only in year 8, and starts at 75%). Every rate in `sectors.json` therefore needs:
+
+- `full_from`: when the final duty is reached. `day one`, a year (`year 8`), or a range when the products in the group differ (`day one to year 11`).
+- `phasing`: the same in words.
+- `year1` and `year1_pct`: the duty in year 1, whenever `full_from` is a later year.
+- `limit`: the size of a quota or the price below which there's no cut. Required when `duty_after` mentions a quota.
+
+The deploy stops if one is missing. Year 1 runs from the day the deal starts to apply to 31 December; every later step comes on 1 January. "In 8 equal steps" means 0% from year 8.
+
+**Where to check a figure:** the agreement decides. The Commission's [text page](https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/india/eu-india-agreements/text-agreements_en) lists every chapter and both schedules. The same documents are easier to download from the Council: [main text](https://data.consilium.europa.eu/doc/document/ST-13088-2026-INIT/en/pdf), then ADD-1 to ADD-3 (Annex 2-A and the EU's schedule), ADD-4 and ADD-5 (India's schedule, and steel quotas at the end) and ADD-6 (origin rules). ADD-4 is 20 MB and its download often breaks: try again. On 23 Dec 2026 the Indo-French Chamber's explorer was compared with these: all 9,613 EU lines and all 11,950 Indian percentage rates that could be read matched.
+
+When official figures disagree, add a line to `differs` in `status.json` with both sources instead of picking one.
 
 ## When the monthly issue appears
 
@@ -70,13 +85,15 @@ The pictures that LinkedIn and messaging apps show for these pages are in `image
 
 ## What was checked, and what was left out (17 Dec 2026)
 
-Left out because their facts couldn't be checked from their own sites at the time: Indian Trade Portal (refuses automated visits), FIEO (its security certificate had expired), Council for Leather Exports (site didn't answer), EEPC India (pages only load with JavaScript), Sports Goods EPC (security certificate didn't match its address), and the Lineapelle, IMTEX, AAHAR, Inhorgenta and Bharat Tex trade fair sites. The Council of the EU's 9 December 2026 decision date is not shown, because the Council's site refuses automated visits; the step is marked done without a date (the Commission's Q&A confirms the decision). Any of these can be added once checked by hand.
+Left out because their facts couldn't be checked from their own sites at the time: Indian Trade Portal (refuses automated visits), FIEO (its security certificate had expired), Council for Leather Exports (site didn't answer), EEPC India (pages only load with JavaScript), Sports Goods EPC (security certificate didn't match its address), and the Lineapelle, IMTEX, AAHAR, Inhorgenta and Bharat Tex trade fair sites. Any of these can be added once checked by hand.
 
-## Re-checked 18 Dec 2026, and two official pages that disagree
+## Re-checked 23 Dec 2026 against the agreement itself
 
-Status re-checked on the Commission's press release (IP/26/2838) and Q&A (QANDA/26/185): signed 16 Dec 2026, the European Parliament's consent comes next, and "the objective is to provisionally apply the EU-India agreement around the summer of 2027". The guide now says the deal **starts to apply** (provisionally), the Commission's own words, rather than "takes effect".
+Every duty card was checked against the agreement's tariff schedules, not only the factsheets. What changed: wine, spirits, beer, cars, shoes and toys now show their year 1 duty and the year the final one is reached; plastics, chemicals, gems and seafood no longer say "from day one" for everything; the shrimp quota is described as a rule-of-origin quota (it isn't about the duty); five missing cards for EU goods going into India were added, and car parts; steel, the carbon border charge and anti-dumping duties are flagged; and the steps to claim the lower duty were added.
 
-The Commission's Q&A (updated 16 Dec 2026) and its EU factsheet give different figures for two EU foods going into India: olive oil "up to 45%" (Q&A) or "40%" (factsheet), processed food "up to 50%" (Q&A) or "up to 30%" (factsheet). The guide keeps the Q&A figures, which are newer and more detailed, and its card says so in a note (`"note"` in `sectors.json`). When one of the two pages is corrected, update the figure and delete the note.
+The Council's approval date (9 December 2026) comes from the Council's own press release, whose site refuses robots: its title and address were confirmed through a search engine, and the decision's text was read on the Council's document server.
+
+The guide says the deal **starts to apply** (provisionally), the Commission's own words. It then enters fully into force later: two separate steps in `status.json` (`applies` and `in_force`).
 
 ## Tests, and how the numbers on the case study were measured
 
@@ -88,4 +105,4 @@ The Commission's Q&A (updated 16 Dec 2026) and its EU factsheet give different f
 
 ## Design (second redesign, 18 Dec 2026)
 
-The six pages (the guide, the four role pages and the case study) share one look, "trade intelligence" (redesigned Dec 2026, `docs/redesign/DESIGN-BRIEF.md`): deep navy, warm ivory and muted amber, light only (`theme: light` in each page's front matter hides the theme button), Newsreader for headings (32 KB, only on these pages), square corners, thin rules and tabular figures. Navy blue means the EU and amber means India, as on the map. It is switched on by `body_class: tr-page` and lives in one block near the end of `assets/site.css`, so no other page changes. Page order: navy hero with the corridor map and the agreement status card (every step in `status.json`, with its source; `statusbar.html`) → the key figures (`"figures"` in `status.json`, each labelled with what kind of number it is) → the four journeys (role pages: "Get ready") → Lead Finder (on phones one step at a time) → duties by sector (main page: the duty chart and the sector overview table, `matrix.html`, then the sector cards with a filter) → resources sorted by kind (`"group"` on each source, the kinds in `"groups"` in `sources.json`) → sources & method → questions → next steps. The duty chart and maps are drawn from the data files by `scripts/make_art.mjs` at each deploy (`assets/art/`). Section ids (`#journeys`, `#finder`, `#understand`, `#timeline`, `#sectors`, `#resources`, `#trust`, `#faq`) are linked from other pages and share links: keep them.
+The six pages (the guide, the four role pages and the case study) follow the site's shared design (light ivory or dark, `docs/redesign/DESIGN-SYSTEM.md`), with extra pieces switched on by `body_class: tr-page` and kept in one block of `assets/site.css`. Blue means the EU and amber means India, as on the map. Page order: navy hero with the corridor map and the agreement status card (every step in `status.json`, with its source; `statusbar.html`) → the key figures (`"figures"` in `status.json`, each labelled with what kind of number it is) → the four journeys (role pages: "Get ready") → Lead Finder (on phones one step at a time) → duties by sector (main page: the duty chart and the sector overview table, `matrix.html`, then the sector cards with a filter) → how to claim the lower duty, and what stays at 0% (`claim.html`) → resources sorted by kind (`"group"` on each source, the kinds in `"groups"` in `sources.json`) → sources & method → questions → next steps. The duty chart and maps are drawn from the data files by `scripts/make_art.mjs` at each deploy (`assets/art/`). Section ids (`#journeys`, `#finder`, `#understand`, `#timeline`, `#sectors`, `#claim`, `#resources`, `#trust`, `#faq`) are linked from other pages and share links: keep them.
