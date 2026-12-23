@@ -5,7 +5,8 @@
 # 2. Checks them. If a check fails, the workbooks are still saved, this run goes red (GitHub emails you) and the issue
 #    "Employment permits: monthly save failed" explains why. It closes itself after the next good run.
 # 3. If they pass, rebuilds the figures of /employment-permits/ from every saved edition (scripts/permits_data.py).
-# 4. Doesn't start a deploy: the new figures show after the next one.
+# 4. If those figures changed, starts "Deploy site to Pages" (a bot's push doesn't start it by itself). An edition that failed a
+#    check changes no figures, so it is saved but never published.
 name: Employment permits save
 
 on:
@@ -22,6 +23,7 @@ on:
 permissions:
   contents: write   # commit the saved workbooks
   issues: write     # open / close the alert issue
+  actions: write    # start the deploy workflow
 
 concurrency:
   group: permits-refresh
@@ -63,9 +65,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/permits _data/permits.json
-          git commit -m "Employment permits: saved the newest official workbooks"
+          figures=$(git diff --cached --quiet -- _data/permits.json && echo same || echo new)
+          git commit -m "Employment permits: saved the newest official workbooks ($figures figures)"
           git pull --rebase origin main   # another automatic update may have landed meanwhile
           git push origin HEAD:main
+          if [ "$figures" = "new" ]; then gh workflow run static.yml --ref main; echo "New figures: started the deploy." | tee -a "$GITHUB_STEP_SUMMARY"; fi
 
       - name: Close the failure issue after a good run
         shell: bash

@@ -25,7 +25,7 @@
   function thisYear() { return D.to < 12 ? D.now + " so far" : "" + D.now; }
   function item(r) {
     var li = el("li"), d = el("details"), s = el("summary"), t = el("table"), b = el("tbody"), most = Math.max.apply(null, r[1]);
-    s.append(el("span", r[0], "nm"), el("b", num(r[1][E.last])), el("span", "last issued " + when(r[2]), "small muted"));
+    s.append(el("span", r[0], "nm"), el("b", num(r[1][E.last])), el("span", " permits in " + thisYear() + ", ", "sr-only"), el("span", "last issued " + when(r[2]), "small muted"));
     d.append(s);
     var h = el("tr"); h.append(el("th", "Year"), el("th", null, "pm-bar"), el("th", "Permits", "r")); h.children[0].scope = h.children[2].scope = "col"; h.children[1].setAttribute("aria-hidden", "true");
     var head = el("thead"); head.append(h);
@@ -36,7 +36,7 @@
     });
     t.className = "pm-t"; t.append(head, b);
     var after = [t];
-    if (D.to < 12 && (r[3] || r[1][E.last])) after.push(el("p", "January to " + MONTHS[D.to - 1] + ": " + num(r[1][E.last]) + " in " + D.now + ", " + num(r[3]) + " in the same months of " + (D.now - 1) + ".", "small"));
+    if (D.to < 12 && (r[3] || r[1][E.last])) after.push(el("p", (D.to === 1 ? "January" : "January to " + MONTHS[D.to - 1]) + ": " + num(r[1][E.last]) + " in " + D.now + ", " + num(r[3]) + (D.to === 1 ? " in January " : " in the same months of ") + (D.now - 1) + ".", "small"));
     if (r.like) {
       d.append(el("p", "The files also have similar names. They may be the same employer under another spelling, or a different one:", "small"));
       var u = el("ul", null, "small");
@@ -64,7 +64,7 @@
     var key = plain(q.value), words = key.split(" ");
     if (key.length < 2) { show([], key ? "Type at least two letters." : ""); return; }
     var all = E.rows.filter(function (r) { return words.every(function (w) { return r.key.indexOf(w) >= 0; }); });
-    if (all.length) { show(rank(all, key), num(all.length) + (all.length === 1 ? " name matches." : " names match.") + " The bold figure is " + thisYear() + "."); return; }
+    if (all.length) { show(rank(all, key), num(all.length) + (all.length === 1 ? " name matches." : " names match.") + " The figures are permits in " + thisYear() + "."); return; }
     // Then the first of the words, longest first, that any name has.
     var one = words.length > 1 && words.slice().sort(function (a, b) { return b.length - a.length; }).find(function (w) { return w.length > 2 && E.rows.some(function (r) { return r.key.indexOf(w) >= 0; }); });
     all = one ? E.rows.filter(function (r) { return r.key.indexOf(one) >= 0; }) : [];
