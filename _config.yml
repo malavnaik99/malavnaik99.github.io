@@ -20,6 +20,7 @@ exclude:
   - docs/
   - seo/          # private SEO notes and outreach drafts, never published
   - REVIEW-living-in-ireland.md   # Malav's review list for the Living in Ireland guide, never published
+  - REVIEW-translations.md   # the side-by-side list for whoever checks the Gujarati and Hindi pages (scripts/i18n_check.py), never published
   - share-kits/   # monthly Reddit and email drafts (scripts/share_kit.py), never published
   - assets/fonts/README.md   # notes for maintainers; GitHub Pages would otherwise publish it as a page at /assets/fonts/
   - india-eu-trade/README.md   # how to update the India–EU trade guide; not a page
@@ -45,6 +46,11 @@ defaults:
     values: { layout: project }
   - scope: { path: "", type: cost_rental }
     values: { layout: scheme, wide: true }
+  # Gujarati and Hindi pages (words: _data/i18n/, how it works: docs/MULTILINGUAL_GUIDE.md). locale: for share previews.
+  - scope: { path: "gu" }
+    values: { layout: default, wide: true, lang: gu, locale: gu_IN }
+  - scope: { path: "hi" }
+    values: { layout: default, wide: true, lang: hi, locale: hi_IN }
 twitter:
   username: malavnaik99
   card: summary_large_image

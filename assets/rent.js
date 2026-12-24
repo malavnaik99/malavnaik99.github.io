@@ -385,7 +385,7 @@
   $("csvBtn").onclick = function () { save(new Blob([csv()], { type: "text/csv;charset=utf-8" }), "irish-rent-" + shown().join("-vs-") + "-" + state.beds + ".csv"); };
 
   // ---- Share image: a 1200×630 PNG of the current view, in the page's light colours whatever the theme, so it looks the same everywhere ----
-  var INK = { bg: "#F1EEE7", text: "#171A20", muted: "#5F5B55", line: "#D6D0C4", caution: "#8A4B00", accent: "#1F5A40", lines: ["#0B6E3D", "#CF7200", "#5A5FD0"] };
+  var INK = { bg: "#F7F8F5", text: "#111815", muted: "#55625B", line: "#D5DBD3", caution: "#8A4B00", accent: "#087A50", lines: ["#087A50", "#CF7200", "#5A5FD0"] };
   function fit(g, text, max) { while (g.measureText(text).width > max && text.length > 4) text = text.slice(0, -2) + "…"; return text; }
   // opts: { title, big, sub, old, lines: [{ name, data }] }; old: the figure isn't current. Also used once to make the site's default share image (images/rent/og.png).
   window.rentShareImage = function (opts) {

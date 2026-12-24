@@ -1,0 +1,25 @@
+{%- comment -%}
+  A tool explained in Gujarati or Hindi: gu/rent/index.html and so on ({% include i18n/guide.html id="rent" %}). The tool itself is in English, and the
+  page says so. Words: _data/i18n/<language>.yml, "guides". scripts/i18n_check.py checks every number here is on the English pages too.
+{%- endcomment -%}
+{%- assign lang = page.lang -%}{%- assign L = site.data.i18n[lang] -%}{%- assign U = L.guide -%}{%- assign G = L.guides[include.id] -%}{%- capture url -%}/{{ include.id }}/{%- endcapture -%}
+<article class="lx">
+  <p class="eyebrow"><a href="/{{ lang }}/">{{ U.home }}</a></p>
+  <h1>{{ G.h1 }}</h1>
+  <p class="lead">{{ G.lead }}</p>
+  {%- if G.pending %}{% assign applies = site.data.india_eu_trade.status.milestones | where: "id", "applies" | first %}{% if applies.state != "done" %}
+  <p class="lx-now"><b>{{ G.pending }}</b></p>{% endif %}{% endif %}
+  <p class="actions"><a class="btn btn-accent" href="{{ url | relative_url }}" hreflang="en">{{ U.open }} ({{ L.in_english }})</a> <a class="btn" href="https://malavnaik-com.translate.goog{{ url }}?_x_tr_sl=en&amp;_x_tr_tl={{ lang }}&amp;_x_tr_hl={{ lang }}" rel="nofollow">{{ U.auto }}</a></p>
+  <p class="small muted">{{ U.auto_note }}</p>
+  {% include i18n/notice.html %}
+  <p class="hm-figure lx-fig">{% include tool-figure.html id=include.id L=L %}</p>
+  <div class="lx-two">
+    <section aria-labelledby="can"><h2 id="can">{{ U.can }}</h2><ul>{% for x in G.can %}<li>{{ x }}</li>{% endfor %}</ul></section>
+    <section aria-labelledby="steps"><h2 id="steps">{{ U.steps }}</h2><ol>{% for x in G.steps %}<li>{{ x }}</li>{% endfor %}</ol></section>
+  </div>
+  <section class="lx-know" aria-labelledby="know"><h2 id="know">{{ U.know }}</h2><ul>{% for x in G.know %}<li>{{ x }}</li>{% endfor %}</ul></section>
+  <section aria-labelledby="words"><h2 id="words">{{ U.words }}</h2><p>{{ U.words_p }}</p>
+    <dl class="lx-words">{% for w in G.words %}<div><dt lang="en">{{ w[0] }}</dt><dd>{{ w[1] }}</dd></div>{% endfor %}</dl></section>
+  <section aria-labelledby="source"><h2 id="source">{{ U.source }}</h2><p>{{ G.source }}</p></section>
+  <section aria-labelledby="others"><h2 id="others">{{ U.others }}</h2>{% include tools-list.html L=L lang=lang skip=include.id %}</section>
+</article>

@@ -1,0 +1,12 @@
+{%- comment -%} One live figure for a tool, from the tool's own data file: {% include tool-figure.html id="rent" L=L %}. Its words come from _data/i18n. {%- endcomment -%}
+{%- assign f_text = include.L.tools[include.id].figure -%}
+{%- case include.id -%}
+{%- when "rent" -%}{% assign N = site.data.rent_national %}{% assign y = N.period | slice: 0, 4 %}{% assign q = N.period | slice: 6, 1 | minus: 1 %}{% capture when %}{{ include.L.quarters[q] }} {{ y }}{% endcapture -%}
+<b>{{ N.rent_eur }}</b> {{ f_text | replace: "[when]", when }}
+{%- when "cost-rental" -%}<b>25%</b> {{ f_text }}
+{%- when "employment-permits" -%}{% assign E = site.data.permits %}{% assign e = E.years | last %}{% assign m = E.to | slice: 5, 2 | plus: 0 | minus: 1 -%}
+<b>{% include num.html n=e.issued %}</b> {{ f_text | replace: "[year]", e.year | replace: "[month]", include.L.months[m] }}
+{%- when "free-parking" -%}{% assign P = site.data.parking_summary.counts %}{% assign free = P.free | plus: P.free-limited -%}
+<b>{% include num.html n=free %}</b> {{ f_text }}
+{%- when "india-eu-trade" -%}<b>{{ site.data.india_eu_trade.sources.sources | size }}</b> {{ f_text }}
+{%- endcase -%}

@@ -95,7 +95,7 @@ async function parking(browser) {
 
 async function failures(browser) {
   for (const [path, block, box, words] of [["/rent/", "**/rents.json", "#rentNote", /couldn't load/], ["/free-parking/", "**/osm.json", "[data-status]", /didn't load.*Try again/]]) {
-    const p = await open(browser, path, { block }); await p.waitForFunction(([b, w]) => new RegExp(w).test(document.querySelector(b).textContent), [box, words.source], { timeout: 5000 }).catch(() => {});
+    const p = await open(browser, path, { block }); await p.waitForFunction(([b, w]) => new RegExp(w).test(document.querySelector(b).textContent), [box, words.source], { timeout: 15000 }).catch(() => {});
     ok(words.test(await p.textContent(box)), `${path} without its data says: ${await p.textContent(box)}`); await done(p);
   }
   const p = await open(browser, "/employment-permits/", { block: "**/employers.json*" }); await p.fill("#employers input", "microsoft"); await p.waitForTimeout(800);

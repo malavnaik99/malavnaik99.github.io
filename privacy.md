@@ -8,7 +8,7 @@ description: "Privacy notice for malavnaik.com: no cookies, no accounts and no f
 # Privacy
 
 <p class="lead">This site has no accounts, no sign-up forms and no cookies. The tools run in your browser, and what you type into them never leaves your device.</p>
-<p class="small muted">Updated 23 December 2026 · Run by {{ site.data.identity.name | default: "Malav Naik" }}, Dublin, Ireland · <a href="mailto:{{ site.data.identity.email }}">{{ site.data.identity.email }}</a></p>
+<p class="small muted">Updated 24 December 2026 · Run by {{ site.data.identity.name | default: "Malav Naik" }}, Dublin, Ireland · <a href="mailto:{{ site.data.identity.email }}">{{ site.data.identity.email }}</a></p>
 
 ## Visit counting
 
@@ -34,6 +34,7 @@ Like any website, these receive your IP address when your browser loads somethin
 - **Launch badge:** the "Established online" badge at the bottom of every page is a picture loaded from websitelaunches.com.
 - **Pipeline status:** the home page asks GitHub when the Dublin bikes data collector last ran.
 - **SQL console:** its query engine (DuckDB) loads from jsDelivr, and its file reader from DuckDB (extensions.duckdb.org), when you run a query or open a link to a shared query.
+- **Automatic translation:** if you choose Gujarati or Hindi on a page that says "Automatic, by Google", Google Translate opens a copy of the page, so Google sees your visit under its own privacy policy. The pages under /gu/ and /hi/ are this site's own.
 - **Map images:** OpenStreetMap, only when you open a map.
 - **Videos:** YouTube's privacy-enhanced mode, loaded when you scroll to a video.
 - **Live data:** Hugging Face, on the Dublin Bikes and data project pages.

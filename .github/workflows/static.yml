@@ -38,6 +38,11 @@ jobs:
         run: |
           python3 scripts/check_tokens.py --self-test
           python3 scripts/check_tokens.py
+      - name: Check the Gujarati and Hindi texts say everything the English does, with the same numbers
+        run: |
+          python3 -c "import yaml" 2>/dev/null || python3 -m pip install --quiet pyyaml==6.0.3  # GitHub's machines already have it
+          python3 scripts/i18n_check.py --self-test
+          python3 scripts/i18n_check.py
       - name: Check the Living in Ireland data (quotes word for word, wording rule)
         run: |
           python3 -c "import yaml" 2>/dev/null || python3 -m pip install --quiet pyyaml==6.0.3  # GitHub's machines already have it
@@ -84,6 +89,8 @@ jobs:
       - uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697  # v1.0.13
       - name: Check the built Cost Rental pages agree with the scheme files (counts, cards, messages, official links)
         run: python3 scripts/cost_rental.py check-pages _site
+      - name: Check the built Gujarati and Hindi pages (language, titles, and only checked pages reach Google)
+        run: python3 scripts/i18n_check.py _site
       - name: Check the résumé PDF was re-printed after the last change to the résumé page
         run: python3 scripts/resume_check.py _site
       - name: Check every image has alt text

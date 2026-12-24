@@ -16,7 +16,7 @@ const OUT = 'assets/art/';
 fs.mkdirSync(OUT, { recursive: true });
 const written = [];
 const C = { ivory: '#F1EEE7', ink: '#171A20', cobalt: '#315BEA', stone: '#B7A58B', grey: '#77736D', text2: '#5F5B55' };
-const T = { navy: '#142238', ivory: '#F4F1EA', amber: '#B88B50', amberText: '#8A6430', slate: '#526174', charcoal: '#202630', green: '#2F6B4F' };
+const T = { navy: '#073B2E', ivory: '#EEF3EE', amber: '#F28C28', amberText: '#8A6430', slate: '#526174', charcoal: '#202630', green: '#2F6B4F' };
 const SANS = 'Inter, Arial, sans-serif', MONO = "'JetBrains Mono', ui-monospace, monospace";
 const r1 = (n) => Math.round(n * 10) / 10;
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -79,23 +79,23 @@ if (d3) {
   proj.clipExtent([[0, 0], [W, H]]);
   const path = d3.geoPath(proj).digits(1);
   const feats = topojson.feature(world, world.objects.countries).features;
-  let b = ''; // transparent: the map sits on the page\'s ink band
+  let b = ''; // transparent: the map sits on the page\'s forest band
   const grat = d3.geoGraticule().step([10, 10])();
-  b += `<path d="${path(grat)}" fill="none" stroke="#F4F1EA" stroke-opacity=".06"/>`;
+  b += `<path d="${path(grat)}" fill="none" stroke="#EEF3EE" stroke-opacity=".06"/>`;
   for (const f of feats) {
     const c = d3.geoCentroid(f); if (c[0] < -30 || c[0] > 120 || c[1] < -5 || c[1] > 80) continue;
     const p = path(f); if (!p) continue;
     const eu = EU.has(f.id), ind = f.id === '356';
-    b += `<path d="${p}" fill="${ind ? T.amber : eu ? '#3A5480' : '#2A2F3A'}" stroke="#171A20" stroke-width=".6"/>`;
+    b += `<path d="${p}" fill="${ind ? T.amber : eu ? '#3E9C78' : '#0F4A3B'}" stroke="#073B2E" stroke-width=".6"/>`;
   }
   const bru = proj([4.35, 50.85]), del = proj([77.21, 28.61]);
   const mx = (bru[0] + del[0]) / 2, my = Math.min(bru[1], del[1]) - 130;
   b += `<path d="M${r1(bru[0])} ${r1(bru[1])} Q ${r1(mx)} ${r1(my)} ${r1(del[0])} ${r1(del[1])}" fill="none" stroke="${T.ivory}" stroke-width="1.5" stroke-dasharray="1 5" stroke-linecap="round"/>`;
   for (const [p, n, a] of [[bru, 'Brussels', 'end'], [del, 'New Delhi', 'start']]) b += `<circle cx="${r1(p[0])}" cy="${r1(p[1])}" r="4" fill="${T.ivory}"/>` + txt(p[0] + (a === 'end' ? -10 : 10), p[1] + 4, n, { mono: 1, size: 16, fill: a === 'end' ? T.ivory : T.navy, anchor: a, weight: a === 'end' ? undefined : 600 });
-  b += txt(proj([14, 36.5])[0], proj([14, 36.5])[1], 'EUROPEAN UNION · 27', { mono: 1, size: 16, fill: '#C9D3E6', ls: '.1em', anchor: 'middle' });
+  b += txt(proj([14, 36.5])[0], proj([14, 36.5])[1], 'EUROPEAN UNION · 27', { mono: 1, size: 16, fill: '#C9D6CE', ls: '.1em', anchor: 'middle' });
   b += txt(proj([78, 22])[0], proj([78, 22])[1] + 4, 'INDIA', { mono: 1, size: 16, fill: T.navy, ls: '.1em', anchor: 'middle', weight: 600 });
-  b += txt(20, H - 16, 'Borders: Natural Earth 1:110m. The line marks the agreement (signed in Brussels), not a shipping route.', { mono: 1, size: 13, fill: '#9AA6B8' });
-  svg('corridor', W, H, 'Map of Europe to India: the 27 EU countries shaded blue, India shaded amber, joined by a dotted line from Brussels to New Delhi.', b);
+  b += txt(20, H - 16, 'Borders: Natural Earth 1:110m. The line marks the agreement (signed in Brussels), not a shipping route.', { mono: 1, size: 13, fill: '#A3B5AA' });
+  svg('corridor', W, H, 'Map of Europe to India: the 27 EU countries shaded green, India shaded orange, joined by a dotted line from Brussels to New Delhi.', b);
 }
 
 if (process.argv.includes('--test')) {

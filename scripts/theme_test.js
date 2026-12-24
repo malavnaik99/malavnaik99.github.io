@@ -11,7 +11,7 @@ const BASE = (process.argv[2] || "http://localhost:4000").replace(/\/$/, "");
 const PAGES = ["/", "/work/", "/labs/", "/writing/", "/ireland-guides/", "/about/", "/resume/", "/blog/azure-sql-migration-25-percent/", "/blog/dublin-bikes-data-pipeline/",
   "/projects/india-eu-trade/", "/projects/dublin-bikes-pipeline/", "/projects/moderation-classifier/", "/projects/ask-the-dsa/", "/projects/skillbot/", "/projects/irish-rents/", "/projects/gmail-auto-reply/", "/projects/bounce-chef/", "/india-eu-trade/", "/cost-rental/", "/free-parking/", "/labs/rsa/", "/rent/", "/employment-permits/", "/now/", "/projects/blog-automation-bot/", "/rent-tax-credit/"];
 const WIDTHS = [375, 768, 1280, 1680];
-const BG = { light: "rgb(241, 238, 231)", dark: "rgb(18, 20, 24)" };
+const BG = { light: "rgb(247, 248, 245)", dark: "rgb(15, 22, 19)" };
 // Requests this test can't control (outside hosts blocked in some networks): not site errors.
 const IGNORE = /Failed to load resource|ERR_|net::|gc\.zgo\.at|websitelaunches|cloudflareinsights|tile\.openstreetmap|jsdelivr|youtube/i;
 
@@ -62,7 +62,7 @@ const contrast = (a, b) => {
         check(r.theme === theme && r.bg === BG[theme], `${where}: page background is the ${theme} one (${r.bg})`);
         check(r.overflow <= 1, `${where}: nothing sticks out sideways (${r.overflow}px)`);
         check(errors.length === 0, `${where}: no script errors ${errors.join(" | ")}`);
-        check(r.bar === (theme === "light" ? "#F1EEE7" : "#121418"), `${where}: phone browser bar colour (${r.bar})`);
+        check(r.bar === (theme === "light" ? "#F7F8F5" : "#0F1613"), `${where}: phone browser bar colour (${r.bar})`);
         for (const [name, p] of Object.entries(r.pairs)) if (p) {
           const c = contrast(p[0], p[1]);
           check(c >= 4.5, `${where}: ${name} readable (contrast ${c.toFixed(1)}:1)`);

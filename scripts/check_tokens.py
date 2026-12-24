@@ -9,6 +9,7 @@ browser bar colours in _layouts/default.html (meta theme-color) match the page b
 Usage: python3 scripts/check_tokens.py            (exit 1 with a plain-English message if something drifted)
        python3 scripts/check_tokens.py --self-test
 """
+import glob
 import re
 import sys
 
@@ -69,7 +70,7 @@ if __name__ == "__main__":
     if "--self-test" in sys.argv:
         self_test()
         sys.exit(0)
-    found = problems(open("assets/site.css", encoding="utf-8").read(), open("_layouts/default.html", encoding="utf-8").read())
+    found = problems("\n".join(open(f, encoding="utf-8").read() for f in ["assets/site.css"] + sorted(set(glob.glob("assets/*.css")) - {"assets/site.css"})), open("_layouts/default.html", encoding="utf-8").read())
     for p in found:
         print("THEME COLOURS:", p)
     if found:

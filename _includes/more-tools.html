@@ -1,8 +1,8 @@
-{%- comment -%} The other four tools, at the end of each tool's page. include.here is the first part of this page's address, e.g. "rent". {%- endcomment -%}
-{%- assign tools = "rent|Irish Rent Reality Check|What a new tenancy costs in every county, town and Dublin district.;cost-rental|Cost Rental homes|Homes let at least 25% below market rents: which are open, and whether you qualify.;free-parking|Free Parking Ireland|Free car parks near any town, beach or station, and what is recorded about each one.;employment-permits|Employment permits in Ireland|Which employers were issued permits since 2020, and the trends since 2011.;india-eu-trade|India–EU trade deal|How duties change for your sector, and official places to find partners." | split: ";" -%}
+{%- comment -%} The other four tools, at the end of each tool's page. include.here is the first part of this page's address, e.g. "rent". Names: _data/i18n/en.yml. {%- endcomment -%}
+{%- assign en = site.data.i18n.en -%}
 <nav class="more-tools noprint" aria-labelledby="more-tools-h">
-  <h2 id="more-tools-h">More free tools</h2>
-  <ul>{% for t in tools %}{% assign p = t | split: "|" %}{% if p[0] != include.here %}
-    <li><a href="{{ '/' | append: p[0] | append: '/' | relative_url }}">{{ p[1] }}</a><p>{{ p[2] }}</p></li>{% endif %}{% endfor %}
+  <h2 id="more-tools-h">{{ en.more_tools }}</h2>
+  <ul>{% for t in en.tools %}{% if t[0] != include.here %}
+    <li><a href="{{ '/' | append: t[0] | append: '/' | relative_url }}">{{ t[1].name }}</a><p>{{ t[1].line }}</p></li>{% endif %}{% endfor %}
   </ul>
 </nav>

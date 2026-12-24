@@ -18,12 +18,12 @@
     <p class="tr-cta">{% if role %}<a class="btn btn-accent" href="#finder">Find partners</a> <a class="btn" href="#sectors">See what changes</a>{% else %}<a class="btn btn-accent" href="#finder">Open the Partner Finder</a> <a class="btn" href="#sectors">What changes for my sector</a>{% endif %}</p>
   </div>
   <figure class="tr-hero-fig">
-    {% include art.html name="corridor" w=960 h=560 one=true alt="Map from Europe to India: the 27 EU countries shaded blue, India shaded amber, joined by a dotted line from Brussels, where the deal was signed, to New Delhi." %}
+    {% include art.html name="corridor" w=960 h=560 one=true alt="Map from Europe to India: the 27 EU countries shaded green, India shaded orange, joined by a dotted line from Brussels, where the deal was signed, to New Delhi." %}
   </figure>
   {% include trade/statusbar.html %}
 </section>
 
-<nav class="tr-onpage noprint" aria-label="On this page"><a href="#finder" class="tr-onpage-lf">Partner Finder</a>{% unless role %}<a href="#journeys">Your direction</a>{% endunless %}<a href="#sectors">Duties by sector</a><a href="#claim">Claim it</a><a href="#resources">Resources</a><a href="#trust">Sources &amp; method</a><a href="#faq">Questions</a></nav>
+<nav class="tr-onpage noprint" aria-label="On this page" data-spy><a href="#finder" class="tr-onpage-lf">Partner Finder</a>{% unless role %}<a href="#journeys">Your direction</a>{% endunless %}<a href="#sectors">Duties by sector</a><a href="#claim">Claim it</a><a href="#resources">Resources</a><a href="#trust">Sources &amp; method</a><a href="#faq">Questions</a></nav>
 
 <section class="tr-part tr-numbers" id="understand" aria-labelledby="understand-h">
   <h2 id="understand-h" class="sr-only">The deal in numbers</h2>

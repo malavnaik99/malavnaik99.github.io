@@ -30,30 +30,39 @@
     commands.push({ k: "Command", t: "Switch between dark and light theme", x: "mode colour color appearance", run: function () { themeBtn.click(); } });
   }
 
-  // Gujarati button: on Google Translate's copy of the site it becomes "English" and goes back to the same page on malavnaik.com.
-  var langBtn = $(".lang-btn");
-  if (langBtn && /\.translate\.goog$/.test(location.hostname)) {
-    var original = "https://malavnaik.com" + location.pathname + location.hash;
-    langBtn.textContent = "English"; langBtn.lang = "en"; langBtn.hreflang = "en"; langBtn.title = "Back to the English page";
-    langBtn.href = original;
-    langBtn.addEventListener("click", function (e) { e.preventDefault(); location.href = original.split("#")[0] + location.hash; });
-    // Malav's own spelling of his name is માલવ નાયક: correct Google's "નાઈક" wherever it translates the name.
-    var fixName = function () {
-      var walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
-      while ((n = walk.nextNode())) if (/નાઈક/.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/નાઈક/g, "નાયક");
-    };
-    fixName();
-    new MutationObserver(fixName).observe(document.body, { childList: true, subtree: true, characterData: true });
-  } else if (langBtn) langBtn.addEventListener("click", function () {  // keep the page's "#..." part (the checker's answers)
-    langBtn.href = langBtn.href.split("#")[0] + location.hash;
-  });
-  if (langBtn) commands.push({ k: "Command", t: langBtn.lang === "en" ? "Back to the English page" : "Read this page in Gujarati (ગુજરાતી)",
-    x: "language translate gujarati english ગુજરાતી", run: function () { langBtn.click(); } });
+  // Language menu (_includes/lang-menu.html): works without this; here it closes on Escape or a click elsewhere, keeps the page's
+  // "#..." part, and on Google Translate's copy of the site (*.translate.goog) leads back to the real address.
+  var lang = $(".lang-menu");
+  if (lang) {
+    var langBtn = $("summary", lang), onGoogle = /\.translate\.goog$/.test(location.hostname);
+    document.addEventListener("click", function (e) { if (lang.open && !lang.contains(e.target)) lang.open = false; });
+    lang.addEventListener("keydown", function (e) { if (e.key === "Escape" && lang.open) { lang.open = false; langBtn.focus(); } });
+    if (onGoogle) {
+      $(".lang-full", lang).textContent = $(".lang-short", lang).textContent = "English";
+      var back = $('a[lang="en"]', lang); back.removeAttribute("aria-current"); lang.open = false;
+      // Malav's own spelling of his name is માલવ નાયક: correct Google's "નાઈક" wherever it translates the name.
+      var fixName = function () {
+        var walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
+        while ((n = walk.nextNode())) if (/નાઈક/.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/નાઈક/g, "નાયક");
+      };
+      fixName();
+      new MutationObserver(fixName).observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+    $$("a", lang).forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        if (onGoogle && !a.hasAttribute("data-auto")) {  // Google rewrites links to stay in its copy
+          e.preventDefault(); location.href = "https://malavnaik.com" + (a.lang === "en" ? "" : "/" + a.lang) + root.dataset.path + location.hash;
+        } else if (location.hash) a.href = a.href.split("#")[0] + location.hash;
+      });
+      if (!a.hasAttribute("aria-current")) commands.push({ k: "Command", t: "Read this page in " + { en: "English", gu: "Gujarati", hi: "Hindi" }[a.lang] + " (" + a.firstChild.textContent.trim() + ")",
+        x: "language translate", run: function () { a.click(); } });
+    });
+  }
 
   var menuBtn = $(".menu-btn"), nav = $("#site-nav");
   if (menuBtn && nav) {
     // Phone menu: the button says "Close" while open; Escape, choosing a link or widening the window past the fold closes it.
-    var setMenu = function (open) { nav.classList.toggle("open", open); menuBtn.setAttribute("aria-expanded", String(open)); menuBtn.textContent = open ? "Close" : "Menu"; };
+    var setMenu = function (open) { nav.classList.toggle("open", open); menuBtn.setAttribute("aria-expanded", String(open)); menuBtn.textContent = open ? menuBtn.dataset.close : menuBtn.dataset.open; };
     menuBtn.addEventListener("click", function () { setMenu(!nav.classList.contains("open")); });
     nav.addEventListener("click", function (e) { if (e.target.closest("a")) setMenu(false); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && nav.classList.contains("open")) { setMenu(false); menuBtn.focus(); } });
@@ -65,6 +74,24 @@
   // instead of one long one keeps the page responsive while it loads (and Lighthouse's blocking time near zero).
   setTimeout(rest, 0);
   function rest() {
+  // Section bars ([data-spy], on the permits and trade pages): mark the section on screen and keep its link in view.
+  $$("[data-spy]").forEach(function (bar) {
+    var links = $$("a", bar).filter(function (a) { return $(a.hash); }), parts = links.map(function (a) { return $(a.hash); }), current, waiting;
+    function spy() {
+      waiting = false;
+      var line = bar.getBoundingClientRect().bottom + 120, i = -1, top = -Infinity;
+      parts.forEach(function (s, n) { var t = s.getBoundingClientRect().top; if (t <= line && t > top) { i = n; top = t; } });  // the links needn't be in page order
+      if (i < 0 && bar.dataset.spy === "first") i = 0;
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) i = parts.length - 1;
+      if (links[i] === current) return;
+      if (current) current.removeAttribute("aria-current");
+      current = links[i]; if (!current) return;
+      current.setAttribute("aria-current", "true");
+      bar.scrollLeft = current.offsetLeft - (bar.clientWidth - current.offsetWidth) / 2;
+    }
+    addEventListener("scroll", function () { if (!waiting) { waiting = true; requestAnimationFrame(spy); } }, { passive: true }); spy();
+  });
+
   // Toolkit constellation: label each node with the matching tool from its tab panel.
   $$(".constellation .area").forEach(function (g) {
     var tools = $$("#" + g.dataset.panel + " li");

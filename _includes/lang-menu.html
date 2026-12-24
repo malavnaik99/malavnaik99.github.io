@@ -1,0 +1,15 @@
+{%- comment -%}
+  Language menu (header): English, ગુજરાતી, हिन्दी. A plain list of links in a <details>, so it works without JavaScript and by keyboard.
+  A page listed in _data/translations.yml links to its own /gu/ or /hi/ page. Any other page links to Google's automatic
+  translation, and says so. Needs lang, L and tr from _layouts/default.html. site.js closes it on Escape or a click elsewhere.
+{%- endcomment -%}
+<details class="lang-menu notranslate" translate="no">
+  <summary class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.8 5.7 3.8 9s-1.2 6.3-3.8 9c-2.6-2.7-3.8-5.7-3.8-9S9.4 5.7 12 3z"/></svg><span class="sr-only">{{ L.language }}: {{ L.name }}</span><span class="lang-full" aria-hidden="true">{{ L.name }}</span><span class="lang-short" aria-hidden="true">{{ L.short }}</span></summary>
+  <ul>
+    {%- assign codes = "en,gu,hi" | split: "," -%}
+    {%- for c in codes %}{% assign C = site.data.i18n[c] %}{% capture own %}{% if c == "en" %}{{ en_path }}{% else %}/{{ c }}{{ en_path }}{% endif %}{% endcapture %}
+    <li>{% if c == "en" or tr %}<a href="{{ own | relative_url }}" lang="{{ c }}" hreflang="{{ c }}"{% if c == lang %} aria-current="true"{% endif %}>{{ C.name }}</a>
+      {%- else %}<a href="https://malavnaik-com.translate.goog{{ en_path }}?_x_tr_sl=en&amp;_x_tr_tl={{ c }}&amp;_x_tr_hl={{ c }}" lang="{{ c }}" hreflang="{{ c }}" rel="nofollow" data-auto>{{ C.name }} <small>{{ C.auto }}</small></a>{% endif %}</li>
+    {%- endfor %}
+  </ul>
+</details>

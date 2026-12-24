@@ -18,7 +18,7 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "images/og"
 W, H, M = 1200, 630, 80          # size, and the margin kept clear (LinkedIn and messaging apps crop the edges)
-BG, TEXT, SUB, MUTED, EM, ACCENT, LINE = "#05060A", "#E9ECF5", "#B4BBCB", "#8C94A8", "#A9B8FF", "#5B7CFF", "#1E2130"
+BG, TEXT, SUB, MUTED, EM, ACCENT, LINE = "#073B2E", "#EEF3EE", "#C9D6CE", "#A3B5AA", "#6FD6A9", "#6FD6A9", "#2A5A4B"   # the site's forest band (--band-* in assets/site.css)
 HEAD = ROOT / "assets/fonts/inter-tight-latin-wght-normal.woff2"   # the site's own fonts
 BODY = ROOT / "assets/fonts/inter-latin-wght-normal.woff2"
 
@@ -121,7 +121,7 @@ def card(name, title, tagline, stat, icons, identity):
     d = ImageDraw.Draw(img)
     for x in range(0, W, 24):                      # faint dot grid, as in the Work page's icon box
         for y in range(0, H, 24):
-            d.point((x, y), fill="#14161F")
+            d.point((x, y), fill="#0D4838")
     # Icons, top left
     size = 96 if len(icons) == 1 else 72 if len(icons) <= 4 else 60 if len(icons) <= 8 else 48
     for i, slug in enumerate(icons):

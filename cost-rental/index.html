@@ -61,7 +61,7 @@ scheme fits the household entered in the eligibility checker (kept in their own 
   </div>
   <dl class="crx-facts">
     <div><dt>Schemes open now</dt><dd data-fact="open">{{ K.lists.open.size }}</dd></div>
-    <div><dt>Counties with open homes</dt><dd data-fact="counties">{{ open_in.size }}</dd></div>
+    <div data-if-any{% if none %} hidden{% endif %}><dt>Counties with open homes</dt><dd data-fact="counties">{{ open_in.size }}</dd></div>
     {%- if K.read_ms > 0 %}
     <div><dt>Official listing last read</dt><dd data-read="{{ K.read_ms }}">{{ K.read_label }}</dd></div>{% endif %}
   </dl>
@@ -99,7 +99,7 @@ scheme fits the household entered in the eligibility checker (kept in their own 
   <details class="crx-group crx-closed" data-fold="closed"><summary><h2 id="closed">{{ p[1] }} <span class="crx-count" data-count="closed">{{ slugs.size }}</span></h2><span class="crx-dim">For typical rents and areas</span></summary>
   {%- else %}
   <div class="crx-group" data-group="{{ key }}"{% if slugs.size == 0 and p.size < 3 %} hidden{% endif %}>
-    <h2 id="{{ key }}">{{ p[1] }} <span class="crx-count" data-count="{{ key }}">{{ slugs.size }}</span></h2>
+    <h2 id="{{ key }}">{{ p[1] }} <span class="crx-count"{% if slugs.size == 0 %} hidden{% endif %} data-count="{{ key }}">{{ slugs.size }}</span></h2>
     {%- if key == "check" %}
     <p class="crx-reason">These may or may not still be open. They stay here until the official page has been checked again.</p>{% endif %}
     <p class="crx-empty" data-empty="{{ key }}" data-none="{{ p[2] }}"{% if slugs.size > 0 or p.size < 3 %} hidden></p>{% else %}>{{ p[2] }}</p>{% endif %}

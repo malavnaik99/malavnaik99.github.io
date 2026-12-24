@@ -50,7 +50,7 @@ faq:
 {%- assign s1 = P.sectors[0] %}{% assign s1_pct = s1.now | times: 100.0 | divided_by: S.issued | round: 1 %}{% assign s1_was = s1.before | times: 100.0 | divided_by: y1.issued | round: 1 -%}
 {%- capture same_as %}{% if S.months == 12 %}{{ y1.year }}{% elsif S.months == 1 %}January {{ y1.year }}{% else %}the same months of {{ y1.year }}{% endif %}{% endcapture -%}
 <div class="pm">
-<nav class="pm-nav" aria-label="On this page"><ul>
+<nav class="pm-nav" aria-label="On this page"><ul data-spy="first">
   <li><a href="#overview">Overview</a></li><li><a href="#employers">Employers</a></li><li><a href="#years">Yearly trends</a></li><li><a href="#sectors">Sectors</a></li><li><a href="#counties">Counties</a></li><li><a href="#nationalities">Nationalities</a></li><li><a href="#changes">Corrections</a></li><li><a href="#method">Methodology</a></li><li><a href="#downloads">Downloads</a></li>
 </ul></nav>
 

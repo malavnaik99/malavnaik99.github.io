@@ -1,0 +1,3 @@
+{%- comment -%} Shown until a person has checked this translation (_data/translations.yml). {%- endcomment -%}
+{%- assign n_L = site.data.i18n[page.lang] -%}{%- capture n_path -%}{{ page.url | slice: 3, 200 }}{%- endcapture -%}{%- assign n_tr = site.data.translations | where: "path", n_path | first -%}
+{%- if n_tr[page.lang] == "" %}<p class="lx-draft" role="note">{{ n_L.draft }}</p>{% endif -%}

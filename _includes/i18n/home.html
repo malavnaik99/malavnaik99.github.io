@@ -1,0 +1,35 @@
+{%- comment -%} The Gujarati and Hindi home page (gu/index.html, hi/index.html). Words: _data/i18n/<language>.yml, "home". Figures: the same data files as the English page. {%- endcomment -%}
+{%- assign lang = page.lang -%}{%- assign L = site.data.i18n[lang] -%}{%- assign H = L.home -%}{%- assign id = site.data.identity -%}{%- assign g = site.data.moderation_groups.all -%}
+{%- assign urls = "/projects/moderation-classifier/,/projects/dublin-bikes-pipeline/,/projects/ask-the-dsa/" | split: "," -%}
+<section class="hm-hero lx-hero" aria-labelledby="hero-title">
+  <div>
+    <p class="hm-id">{{ H.role }}</p>
+    <h1 id="hero-title">{{ H.h1 }}</h1>
+    <p class="hm-lede">{{ H.lede }}</p>
+    <p class="hm-actions"><a class="btn btn-accent" href="#tools">{{ H.see_tools }}</a> <a class="btn" href="#work">{{ H.see_work }}</a></p>
+    {% include i18n/notice.html %}
+  </div>
+  <img src="{{ '/images/malav-naik-portrait.jpg' | relative_url }}" alt="{{ page.photo_alt | escape }}" width="480" height="480" decoding="async">
+</section>
+<section id="tools" class="hm-sec hm-paper" aria-labelledby="tools-title">
+  <h2 id="tools-title">{{ H.tools_h }}</h2>
+  <p class="hm-lede">{{ H.tools_p }}</p>
+  {% include tools-list.html L=L lang=lang %}
+</section>
+<section id="work" class="hm-sec" aria-labelledby="work-title">
+  <h2 id="work-title">{{ H.work_h }}</h2>
+  <p class="hm-lede">{{ H.work_p }}</p>
+  <ul class="tl">
+    {%- for w in H.work %}
+    <li><h3>{{ w.name }}</h3><p>{{ w.text | replace: "[before]", g.baseline | replace: "[after]", g.model | replace: "[dsa]", site.data.home.dsa.vector.pct }}</p><p><a href="{{ urls[forloop.index0] | relative_url }}" hreflang="en">{{ H.read }}<span class="sr-only">: {{ w.name }}</span></a></p></li>
+    {%- endfor %}
+  </ul>
+</section>
+<section id="about" class="hm-sec hm-paper" aria-labelledby="about-title">
+  <h2 id="about-title">{{ H.about_h }}</h2>
+  <div class="lx-read">{% for p in H.about %}<p>{{ p }}</p>{% endfor %}</div>
+</section>
+<section id="contact" class="hm-sec hm-contact" aria-labelledby="contact-title">
+  <h2 id="contact-title">{{ H.contact_h }}</h2>
+  <div><p>{{ H.contact_p }}</p><a class="hm-mail" href="mailto:{{ id.email }}">{{ id.email }}</a></div>
+</section>

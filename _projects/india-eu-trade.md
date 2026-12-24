@@ -1,4 +1,5 @@
 ---
+css: india-eu-trade
 title: "India–EU Trade Deal: simple guide and Partner Finder"
 headline: "Building a smarter gateway to India–EU trade"   # the case study's h1 (the title stays the name of the product on /work/)
 launched: 2026-12-17

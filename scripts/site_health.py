@@ -259,7 +259,18 @@ def check_pipeline_tests():
     return [] if int(shown.group(1)) == want else [f"The home page says {shown.group(1)} data tests; the pipeline's run log says {want}."]
 
 
+def check_translations():
+    """The Gujarati and Hindi guides repeat a few numbers and labels from the English tools; those must still be there."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import i18n_check
+    return i18n_check.drift(i18n_check.load("en"), lambda p: fetch(SITE + "/" + p.removesuffix("index.html"))[3])
+
+
 CHECKS = [
+    ("Translated guides differ from the English tools", check_translations,
+     "A Gujarati or Hindi guide mentions a number or a button that the English tool no longer shows.",
+     "The English tool changed (a new income limit, a renamed button, one more council), and the guides are written separately.",
+     "1. Ask Claude: \"Site health says the translated guides differ from the English tools: <paste the list>. Please update _data/i18n/en.yml, gu.yml and hi.yml.\"\n2. If the change is in a rule or an amount, read the Gujarati and Hindi lines yourself before saying publish."),
     ("Site not loading", check_https,
      "malavnaik.com didn't load over HTTPS, or the http:// / www addresses don't forward to it.",
      "GitHub Pages is down or re-deploying, the custom domain was removed in GitHub → Settings → Pages, or a Cloudflare DNS setting changed.",

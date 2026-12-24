@@ -28,7 +28,7 @@ wide: true
   <thead><tr><th scope="col">Stamp</th>{% for t in D.topics %}<th scope="col">{{ t.short }}</th>{% endfor %}</tr></thead>
   <tbody>{% for s in D.stamps %}{% assign rows = D.rows | where: "stamp", s.id %}
     <tr><th scope="row"><a href="{{ '/living-in-ireland/stamp-' | append: s.id | append: '/' | relative_url }}">{{ s.name }}</a></th>{% for t in D.topics %}{% assign r = rows | where: "topic", t.id | first %}
-      <td>{% if r and r.reviewed %}{{ r.summary | split: ". " | first | remove: "." }}. {% endif %}{% if r and r.official_url != "" %}<a href="{{ r.official_url }}" aria-label="{{ s.name }}, {{ t.title }}: official page">Check ↗</a>{% else %}<span class="muted">—</span>{% endif %}</td>{% endfor %}
+      <td>{% if r and r.reviewed %}{{ r.summary | split: ". " | first | remove: "." }}. {% endif %}{% if r and r.official_url != "" %}<a href="{{ r.official_url }}" aria-label="Check {{ s.name }}, {{ t.title }}: official page">Check <span aria-hidden="true">↗</span></a>{% else %}<span class="muted">—</span>{% endif %}</td>{% endfor %}
     </tr>{% endfor %}
   </tbody>
 </table>

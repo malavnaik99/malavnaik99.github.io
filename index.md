@@ -4,11 +4,11 @@ layout: default
 title: "Malav Naik | Data & GenAI Engineer | Dublin, Ireland"
 wide: true
 body_class: hm-page   # home page design: fonts and colours scoped to .hm-page in assets/site.css
-description: "Malav Naik, Data & GenAI Engineer in Dublin, Ireland: tested data pipelines with dbt and DuckDB, GenAI and AI automation, and writing on data engineering and trust & safety."
+description: "Malav Naik, Data & GenAI Engineer in Dublin, Ireland: tested data pipelines, GenAI systems, and five free public tools for renting, parking, working and trading."
 ---
 {%- comment -%}
   Home page (Phase 2, Dec 2026; why each section is where it is: docs/redesign/HOME-PAGE.md). Order: hero with the threshold
-  field → measured results → three main projects → three more → method → career → Labs → apps and games → writing → own products → contact.
+  field → measured results → five free tools → three main projects → three more → method → career → Labs → apps and games → writing → contact.
   The bigger graphics are in _includes/home/; their numbers come from data files, so nothing here is typed twice.
   Keep: `<b>N</b> <span class="k">automatic data tests` (read by scripts/site_health.py), the ids #work #live-map
   #journey #toolkit (linked from elsewhere), and data-sky-root around the bike map (assets/islands/hero-map.js, sky.js).
@@ -23,7 +23,7 @@ description: "Malav Naik, Data & GenAI Engineer in Dublin, Ireland: tested data 
   <div>
     <p class="hm-id"><b>{{ id.job_title | escape }}</b> in {{ id.location.city }}, {{ id.location.country }}</p>
     <h1 id="hero-title">I build data pipelines and GenAI systems, and prove they work.</h1>
-    <p class="hm-lede">About 10 years in data, from ETL at S&amp;P Global Market Intelligence to dbt, DuckDB and LLM tools today. The three main projects link to their code and show how they were measured.</p>
+    <p class="hm-lede">About 10 years in data, from ETL at S&amp;P Global Market Intelligence to dbt, DuckDB and LLM tools today. I also run <a href="#tools">five free public tools</a> for renting, parking, working and trading.</p>
     <p class="hm-actions"><a class="btn btn-accent" href="#work">See selected work</a> <a class="btn" href="{{ '/resume/' | relative_url }}">Résumé</a></p>
     <p class="hm-open">{{ id.open_to | escape }} <a href="mailto:{{ id.email }}">{{ id.email }}</a></p>
   </div>
@@ -32,6 +32,13 @@ description: "Malav Naik, Data & GenAI Engineer in Dublin, Ireland: tested data 
 
 <section class="hm-sec hm-ruled hm-results" aria-label="Measured results">
   {% include home/proof.html %}
+</section>
+
+{%- comment -%} The five public tools: names and lines from _data/i18n/en.yml, each figure from its tool's own data file. {%- endcomment %}
+<section id="tools" class="hm-sec hm-paper" aria-labelledby="tools-title">
+  <div class="tl-head"><h2 id="tools-title">Five free tools, open to everyone</h2><p>For renting, parking, working and trading. Each one names its source and the date of its data.</p></div>
+  {% include tools-list.html L=site.data.i18n.en lang="en" %}
+  <p class="hm-links"><a href="{{ '/ireland-guides/' | relative_url }}">All Ireland guides</a></p>
 </section>
 
 <section id="work" class="hm-ruled hm-work" aria-labelledby="work-title">
@@ -181,24 +188,6 @@ description: "Malav Naik, Data & GenAI Engineer in Dublin, Ireland: tested data 
     {%- for key in wanted %}{% assign post = site.posts | where: "series", key | first %}{% assign series = site.data.series | where: "id", key | first %}{% assign minutes = post.content | number_of_words | divided_by: 200 | at_least: 1 %}
     <article><p class="hm-note">{{ series.name | escape }}, <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%-d %b %Y" }}</time>, {{ post.minutes | default: minutes }} min read</p><h3><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h3><p>{{ post.description | escape }}</p></article>
     {%- endfor %}
-  </div>
-</section>
-
-{%- assign counties = site.data.rent_summary.counties | sort: "share_pct" | reverse %}
-<section class="hm-sec hm-more hm-tools" aria-labelledby="tools-title">
-  <div><h2 id="tools-title" class="hm-h3">Independent products, open to everyone</h2></div>
-  <div class="hm-cards">
-    <article class="hm-guides">
-      <h3><a href="{{ '/ireland-guides/' | relative_url }}">Ireland Guides</a></h3>
-      <p>Rents in every county, Cost Rental homes, free parking and Dublin Bikes, from official and open data.</p>
-      <p class="hm-figure"><b>{{ counties[0].share_pct }}%</b> of typical take-home pay goes on an average new rent in {{ counties[0].name }}</p>
-    </article>
-    <article class="hm-trade">
-      <img src="{{ '/assets/art/corridor.svg' | relative_url }}" alt="" width="960" height="560" loading="lazy" decoding="async">
-      <h3><a href="{{ '/india-eu-trade/' | relative_url }}">India–EU Trade Deal guide</a></h3>
-      <p>What changes for each sector, and where to find partners.</p>
-      <p><a href="{{ '/india-eu-trade/' | relative_url }}#finder">Try the Partner Finder</a></p>
-    </article>
   </div>
 </section>
 

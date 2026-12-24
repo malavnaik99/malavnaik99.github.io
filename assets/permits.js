@@ -41,7 +41,9 @@
   function item(r) {
     var li = el("li"), d = el("details"), s = el("summary", null, "pm-row"), t = el("table"), b = el("tbody"), most = Math.max.apply(null, r[1]), yrs = el("span", null, "yrs");
     yrs.setAttribute("aria-hidden", "true"); r[1].slice(0, -1).forEach(function (n) { yrs.append(el("span", num(n), n ? "" : "nil")); });
-    s.append(named(r[0]), yrs, mini(r[1], most), el("b", num(r[1][E.last])), el("span", " permits in " + thisYear() + ", ", "sr-only"), el("span", "last issued " + when(r[2]), "small muted"));
+    // Phones: last year's figure in words, as the yearly columns don't fit.
+    var info = el("span", "last issued " + when(r[2]), "small muted"); info.prepend(el("span", num(r[1][E.last - 1]) + " in " + E.years[E.last - 1] + ", ", "pm-prev"));
+    s.append(named(r[0]), yrs, mini(r[1], most), el("b", num(r[1][E.last])), el("span", " permits in " + thisYear() + ", ", "sr-only"), info);
     d.append(s);
     // The rest is made when a row is first opened: most rows never are.
     d.addEventListener("toggle", function () { if (d.open && !d.children[1]) d.append(record()); });
@@ -174,18 +176,4 @@
     var set = function (open) { rows.forEach(function (r) { r.hidden = !open; }); b.setAttribute("aria-expanded", open); b.textContent = open ? "Show fewer" : "Show all " + t.tBodies[0].rows.length; };
     b.addEventListener("click", function () { set(b.getAttribute("aria-expanded") !== "true"); }); set(false); t.after(b);
   });
-
-  // ---- Section bar: marks the section on screen ----
-  var bar = document.querySelector(".pm-nav ul"), links = Array.from(bar.querySelectorAll("a")), parts = links.map(function (a) { return $(a.hash.slice(1)); }), current, waiting;
-  function spy() {
-    waiting = false;
-    var line = bar.getBoundingClientRect().bottom + 80, i = 0;
-    parts.forEach(function (s, n) { if (s.getBoundingClientRect().top <= line) i = n; });
-    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) i = parts.length - 1;
-    if (links[i] === current) return;
-    if (current) current.removeAttribute("aria-current");
-    current = links[i]; current.setAttribute("aria-current", "true");
-    bar.scrollLeft = current.offsetLeft - (bar.clientWidth - current.offsetWidth) / 2;
-  }
-  addEventListener("scroll", function () { if (!waiting) { waiting = true; requestAnimationFrame(spy); } }, { passive: true }); spy();
 })();

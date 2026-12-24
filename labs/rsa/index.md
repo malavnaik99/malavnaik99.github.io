@@ -1,4 +1,5 @@
 ---
+css: rsa
 layout: default
 title: "BREAK RSA: the encryption challenge"
 seo_title: "BREAK RSA: an encryption game"

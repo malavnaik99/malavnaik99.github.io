@@ -1,0 +1,6 @@
+{%- comment -%} The five tools as a list with one live figure each (home page in every language, and the guides): {% include tools-list.html L=L lang=lang skip="rent" %}. {%- endcomment -%}
+<ul class="tl">
+  {%- for t in include.L.tools %}{% assign t_id = t[0] %}{% if t_id == include.skip %}{% continue %}{% endif %}
+  <li><h3><a href="{% if include.lang != "en" %}/{{ include.lang }}{% endif %}/{{ t_id }}/">{{ t[1].name }}</a></h3><p>{{ t[1].line }}</p><p class="hm-figure">{% include tool-figure.html id=t_id L=include.L %}</p></li>
+  {%- endfor %}
+</ul>

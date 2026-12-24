@@ -1,0 +1,205 @@
+# Words shared by every page (header, footer, tool names), and the English original of everything translated in gu.yml and hi.yml.
+# "home" and "guides" are not shown in English anywhere: they are what the translations are checked against (scripts/i18n_check.py).
+# [..] is filled in with a live figure. Words in “ ” are labels as the English tool shows them, so they stay in English in every language.
+name: English
+short: EN
+language: Language
+auto: "Automatic, by Google"
+months: [January, February, March, April, May, June, July, August, September, October, November, December]
+quarters: [January–March, April–June, July–September, October–December]
+chrome:
+  skip: Skip to content
+  menu: Menu
+  close: Close
+  main_nav: Main
+  search: Search
+  theme: Dark theme
+  resume: Résumé
+  contact: Contact
+  site: Site
+  tools: Free tools
+  elsewhere: Elsewhere
+  more: More
+  now: Now
+  terms: Terms
+  privacy: Privacy
+  rights: Data under its own licences
+nav: []
+more_tools: More free tools
+# Order here = order on the home page, in the footer and under each tool.
+tools:
+  rent:
+    name: Rent Reality Check
+    line: What a new tenancy costs in every county, town and Dublin district.
+    figure: average new rent a month, [when]
+  cost-rental:
+    name: Cost Rental Ireland
+    line: "Homes let at least 25% below market rents: which are open, and whether you qualify."
+    figure: or more below market rent, for every Cost Rental home
+  employment-permits:
+    name: Employment Permits Ireland
+    line: Which employers were issued permits since 2020, and the trends since 2011.
+    figure: permits issued in [year], to the end of [month]
+  free-parking:
+    name: Free Parking Ireland
+    line: Free car parks near any town, beach or station, and what is recorded about each one.
+    figure: free car parks with public access recorded
+  india-eu-trade:
+    name: India–EU Trade
+    line: How duties change for your sector, and official places to find partners.
+    figure: checked places to find buyers and suppliers
+draft: "This translation has not been checked by a person yet. If anything here differs from the English page, the English page is right."
+in_english: in English
+home:
+  role: Data & GenAI Engineer in Dublin, Ireland
+  h1: I build data pipelines and GenAI systems, and prove they work.
+  lede: About 10 years in data, across India and Ireland. I also run five free public tools for renting, parking, working and trading.
+  see_tools: See the five tools
+  see_work: See selected work
+  tools_h: Five free tools for everyone
+  tools_p: Each tool has a short guide in your language. The tools themselves are in English.
+  work_h: Selected work
+  work_p: Three projects I built outside my job. The case studies are in English.
+  work:
+    - name: Content moderation classifier
+      text: It finds toxic comments, then checks who it gets wrong. Among comments checked for identity, harmless ones wrongly flagged fell from [before]% to [after]%.
+    - name: Dublin bikes pipeline
+      text: It saves every bike station every 15 minutes, tests the data every hour and publishes it for anyone to use, for €0 a month.
+    - name: Ask the EU Digital Services Act
+      text: You ask in everyday words and it finds the right article of the law. The right article was in the top three for [dsa]% of test questions.
+  read: Read the case study
+  about_h: About me
+  about:
+    - I'm Malav Naik. I work as an Escalation Operations Analyst at Accenture, working with a global technology client.
+    - Before that I was a Data Analyst & ETL Developer at S&P Global Market Intelligence (2019–2024) and a Data Analyst at Bright Info Solutions (2015–2019). I have an MSc in Data Analytics from the National College of Ireland (2025).
+    - I'm open to AI Engineer, Applied AI Engineer and Forward Deployed Engineer roles in Dublin.
+  contact_h: Get in touch
+  contact_p: A question, a correction or a job? Send me an email.
+guide:
+  home: Home
+  open: Open the tool
+  auto: Open it translated by Google
+  auto_note: Google's translation is automatic and can be wrong. Check dates, amounts and rules on the English page.
+  can: What you can do
+  steps: How to use it
+  words: English words you will see
+  words_p: The tool is in English. This is what its main words mean.
+  know: Before you rely on it
+  source: Where the data comes from
+  others: The other free tools
+guides:
+  rent:
+    h1: What does renting really cost in Ireland?
+    lead: Official average rents for every county, town and Dublin area. See the average, how it has changed and how much of your pay it would take.
+    can:
+      - See the average monthly rent in a place, for all homes or by number of bedrooms.
+      - Compare up to three places, with rents since 2008.
+      - Enter your take-home pay to see how much of it the rent would take. Your pay stays on your device.
+    steps:
+      - Type a place in “County, town or area”, or choose “Browse by county”.
+      - Choose the number of “Bedrooms” and press “Show rent”.
+      - Under “Can you afford it?”, enter your monthly pay after tax.
+    words:
+      - [New tenancy, "A rental agreement that has just started. The averages cover only these, not what every tenant pays."]
+      - [Take-home pay, The pay that reaches you after tax.]
+      - [1 bed, A home with 1 bedroom.]
+      - [RTB, "Residential Tenancies Board, the public body where tenancies in Ireland are registered."]
+    know:
+      - These are averages. Some homes cost more and some cost less, and none of this shows which homes are available now.
+      - The tool starts at 30% of your pay. That is a common rule of thumb, not an official limit.
+      - It is an estimate, not financial advice.
+    source: Average rents from the Residential Tenancies Board, published by Ireland's Central Statistics Office (CSO).
+  cost-rental:
+    h1: Cost Rental homes in Ireland
+    lead: Cost Rental homes are let at least 25% below market rents. The tool shows which schemes are taking applications, and compares your household with the usual rules.
+    can:
+      - See which schemes are open or opening soon, with their rents and closing times.
+      - Compare your household with the usual rules in six questions. Your answers stay in your browser.
+      - Read each landlord's own rules and the documents it asks for.
+    steps:
+      - Open “Homes” to see the schemes.
+      - Open “Do I qualify?” and answer the six questions.
+      - Open “Prepare to apply” and gather your documents. Some landlords want them before the lottery, and others give you only 48 hours after it.
+      - Apply on the landlord's official page. You can't apply on this website.
+    words:
+      - [Net household income, "Income after income tax, USC, PRSI and pension contributions, for every adult in the household, added together."]
+      - [Lottery, "A draw that decides the order in which applicants are considered."]
+      - [HAP, "Housing Assistance Payment, a kind of social housing support."]
+      - [Accepting applications, You can apply now.]
+      - [Closed, You can no longer apply.]
+    know:
+      - "Income limit: the household's net income can be no more than €66,000 a year for a home in the four Dublin council areas, or €59,000 anywhere else in Ireland."
+      - Everyone in the household must be living in Ireland at the time of applying.
+      - Landlords ask that the household gets no social housing support, such as HAP or Rent Supplement, and owns no property.
+      - The tool's result is a guide, not a decision. The landlord decides.
+    source: The official regulations, the Housing Agency and each landlord's own page.
+  employment-permits:
+    h1: Employment permits in Ireland
+    lead: See how many employment permits were issued, by month, sector, county and nationality, and look up the employers they were issued to.
+    can:
+      - Look up employers issued at least one permit since 2020.
+      - See the permits issued each year since 2011, and compare the same months of each year.
+      - See which sectors, counties and nationalities they went to.
+    steps:
+      - Under “Look up an employer”, type any part of the employer's name.
+      - Look at the number of permits for each year beside the name.
+      - Use the bar at the top to open “Sectors”, “Counties” or “Nationalities”.
+    words:
+      - [Employment permit, "The official permission that many people from outside the European Economic Area need to work in Ireland."]
+      - [Issued, The permit was given.]
+      - [Refused, The application was turned down.]
+      - [Renewal, An existing permit was extended.]
+      - [Sector, "The kind of work, such as health or IT."]
+    know:
+      - These are past permits, not job openings. They don't show that an employer is hiring now or will support your application.
+      - The number refused is not anyone's own chance of being refused.
+      - Names that may belong to a private person are not listed.
+      - This is not immigration advice. For the rules, use the Department's official website.
+    source: The official files of Ireland's Department of Enterprise, Tourism and Employment.
+  free-parking:
+    h1: Free parking in Ireland
+    lead: Find free car parks near where you're going, and see what is known about each one. Signs on the street always come first.
+    can:
+      - Search any town, beach, station or well-known sight in the Republic of Ireland.
+      - Find a car park near a viewpoint or beach for the sunrise or sunset.
+      - See the accessible bays that 6 councils publish.
+    steps:
+      - Type a place in “Where to?” and press “Find”, or choose “Use my location”.
+      - Read the label on each car park. The words are explained below.
+      - Open directions in Google Maps or Apple Maps.
+      - When you arrive, read the sign before you leave the car.
+    words:
+      - [Free, "The map says there is no charge, and somebody recorded that the public may park there."]
+      - ["Free, time-limited", "Free, but you may stay only for a limited time."]
+      - [Check who may park, "No charge is recorded, but nobody recorded who may park. It may be only for customers, staff or residents."]
+      - [Paid, "There is a charge, at least at some times."]
+      - [Accessible bay, "Only for a vehicle showing a Disabled Person's Parking Permit, parked for the permit holder."]
+    know:
+      - This is data from volunteers and councils. It is not live and can be out of date.
+      - It can't tell you whether a space is empty right now.
+      - If a sign or road marking says something different, the sign is what counts.
+      - Your location is used only if you ask for it. Your exact position is never sent or stored.
+    source: OpenStreetMap, the map anyone can edit, and open data from the councils.
+  india-eu-trade:
+    h1: "India–EU trade deal: what changes for your business"
+    lead: India and the EU have signed a free trade deal that cuts or removes duties on most goods traded between them.
+    pending: "It isn't in force yet. The duty cuts start only when the deal starts to apply. The EU aims for around summer 2027: a target, not a fixed date."
+    can:
+      - See how the duty on your product changes, year by year.
+      - Read a guide for your side of the trade, in India or in the EU.
+      - Find official places to meet buyers and suppliers.
+    steps:
+      - Under “Which way are you trading?”, choose your side.
+      - Open “Duties by sector” and find your product.
+      - Open the “Partner Finder”, then choose who you are, your sector and what you need.
+    words:
+      - [Duty, The tax paid when goods enter a country.]
+      - [Exporter, Someone who sells goods to another country.]
+      - [Importer, Someone who buys goods from another country.]
+      - [Statement on Origin, "The exporter's own statement of where the goods were made. It is needed to get the lower duty."]
+      - [DGFT, "Directorate General of Foreign Trade, the Indian government office where exporters register."]
+    know:
+      - Many cuts come step by step, over up to 10 years. The final rate is not the first year's rate.
+      - Some farm products, such as beef, rice and sugar going into the EU, are left out of the deal.
+      - This is information, not legal, customs or tax advice. Check the official sources and your exact product code before pricing or shipping.
+    source: Official pages of the European Commission and the Government of India, and the text of the deal.

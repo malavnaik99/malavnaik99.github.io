@@ -1,17 +1,28 @@
+{%- comment -%} lang: the page's language (gu and hi are set by folder in _config.yml); L: its words (_data/i18n); en_path: the English
+  address of the same page; tr: its row in _data/translations.yml, if it has Gujarati and Hindi versions. {%- endcomment -%}
+{%- assign lang = page.lang | default: "en" -%}{%- assign L = site.data.i18n[lang] -%}
+{%- assign en_path = page.url -%}{%- assign pre = "" -%}{%- if lang != "en" -%}{%- assign en_path = page.url | slice: 3, 200 -%}{%- capture pre -%}/{{ lang }}{%- endcapture -%}{%- endif -%}
+{%- assign tr = site.data.translations | where: "path", en_path | first -%}
 <!doctype html>
-<html lang="en">
+<html lang="{{ lang }}" data-path="{{ en_path }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 {%- comment -%} The one theme controller, part 1 (part 2 is the button in assets/site.js). Runs before anything paints, so a page never
   flashes the wrong theme: the visitor's saved choice, else their system setting. {%- endcomment %}
   {%- comment -%} Phone browser bar colour = the page background (--bg in assets/site.css; scripts/check_tokens.py checks they match). {%- endcomment %}
-  <meta name="theme-color" content="#F1EEE7" data-light="#F1EEE7" data-dark="#121418">
+  <meta name="theme-color" content="#F7F8F5" data-light="#F7F8F5" data-dark="#0F1613">
   <script>(function(d){var t;try{t=localStorage.getItem("theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");var m=d.querySelector('meta[name="theme-color"]');m.content=m.dataset[t]})(document.documentElement)</script>
   {%- comment -%} jekyll-seo-tag's own JSON-LD is cut off here; _includes/schema.html writes the structured data instead. {%- endcomment -%}
   {%- comment -%} <title> is written here, not by the plugin: exactly the full branding title on the home and About pages (Malav's fixed rule in CLAUDE.md), "<page> | Malav Naik" elsewhere (short enough not to be cut off in Google). A post can set seo_title for a shorter tab/Google title. {%- endcomment %}
-  <title>{% if page.url == "/" or page.url == "/about/" %}{{ site.title | escape }}{% else %}{{ page.seo_title | default: page.title | escape }} | Malav Naik{% endif %}</title>
+  <title>{% if page.url == "/" or page.url == "/about/" %}{{ site.title | escape }}{% elsif en_path == "/" %}{{ page.title | escape }}{% else %}{{ page.seo_title | default: page.title | escape }} | Malav Naik{% endif %}</title>
   {%- comment -%} Living in Ireland pages stay out of Google until at least one of their rows has been reviewed. {%- endcomment %}
+  {% if tr %}{% unless tr[lang] == "" %}{% if tr.gu != "" or tr.hi != "" %}
+  <link rel="alternate" hreflang="x-default" href="{{ en_path | absolute_url }}">
+  <link rel="alternate" hreflang="en" href="{{ en_path | absolute_url }}">{% if tr.gu != "" %}
+  <link rel="alternate" hreflang="gu" href="{{ '/gu' | append: en_path | absolute_url }}">{% endif %}{% if tr.hi != "" %}
+  <link rel="alternate" hreflang="hi" href="{{ '/hi' | append: en_path | absolute_url }}">{% endif %}{% endif %}{% endunless %}
+  {% if lang != "en" and tr[lang] == "" %}<meta name="robots" content="noindex">{% endif %}{% endif %}
   {% if page.stamp_guide %}{% include stamps-live.html stamp=page.stamp %}{% unless stamps_live %}<meta name="robots" content="noindex">{% endunless %}{% endif %}
   {% capture seo_tags %}{% seo title=false %}{% endcapture %}{% assign seo_tags = seo_tags | split: '<script type="application/ld+json">' | first %}
   {%- comment -%} The plugin runs site.title through Markdown, which reads "A | B" as a table and drops the pipe (same filters as jekyll-seo-tag 2.8); put the real title back. {%- endcomment -%}
@@ -44,19 +55,24 @@
   Not preloaded on purpose: tested, preloading them delays the first paint on slow phone connections. {%- endcomment %}
   {%- comment -%} ?v= is this build's time: after a deploy, browsers and Cloudflare fetch the new files instead of a cached older copy. {%- endcomment %}
   <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+  {%- comment -%} Styles only one product needs, by the first part of the address, so other pages don't download them. {%- endcomment -%}
+  {%- assign url_parts = page.url | split: "/" -%}{%- assign css = page.css -%}
+  {%- case url_parts[1] -%}{%- when "cost-rental" or "free-parking" or "india-eu-trade" -%}{%- assign css = url_parts[1] -%}{%- when "employment-permits" -%}{%- assign css = "permits" -%}{%- endcase -%}
+  {%- if css %}
+  <link rel="stylesheet" href="{{ '/assets/' | append: css | append: '.css' | relative_url }}?v={{ site.time | date: '%s' }}">{% endif %}
   {% include schema.html %}
   <noscript><style>[role="tabpanel"][hidden]{display:block}</style></noscript>
 </head>
 <body{% if page.body_class %} class="{{ page.body_class }}"{% endif %}>
   {%- comment -%} email_off: Cloudflare otherwise swaps every address for "[email protected]" until a script runs, so tools that don't run scripts never see it. {%- endcomment %}
   <!--email_off-->
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip" href="#main">{{ L.chrome.skip }}</a>
   <header class="site-header">
     <div class="container">
-      <a class="brand" href="{{ '/' | relative_url }}"><span class="avatar"><img src="{{ '/images/malav-naik-avatar.jpg' | relative_url }}" alt="" width="36" height="36"></span><span class="brand-name">Malav Naik</span></a>
+      <a class="brand" href="{{ pre }}/"><span class="avatar"><img src="{{ '/images/malav-naik-avatar.jpg' | relative_url }}" alt="" width="36" height="36"></span><span class="brand-name">Malav Naik</span></a>
       {%- comment -%} Menu button before the menu in the page order, so Tab goes from it straight into the open menu (CSS shows it on the right). {%- endcomment %}
-      <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-      <nav class="site-nav" id="site-nav" aria-label="Main">
+      <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-open="{{ L.chrome.menu }}" data-close="{{ L.chrome.close }}">{{ L.chrome.menu }}</button>
+      <nav class="site-nav" id="site-nav" aria-label="{{ L.chrome.main_nav }}">
         <ul>
         {%- comment -%} Toolkit and Journey stay on the home page (/#toolkit, /#journey still work); they are no longer menu items. {%- endcomment %}
         {% assign nav = "/work/|Work,/labs/|Labs,/writing/|Writing,/ireland-guides/|Ireland Guides,/about/|About" | split: "," %}
@@ -64,42 +80,44 @@
           Projects with their own pages (India–EU guide) are Work; the Ireland tools are Ireland Guides. {%- endcomment %}
         {%- assign sect_key = page.url | split: "/" %}{% assign sect_key = "," | append: sect_key[1] | append: "," %}
         {%- assign work_sects = ",india-eu-trade," %}{% assign guide_sects = ",rent,dublin-bikes,living-in-ireland,cost-rental,free-parking,rent-tax-credit,rent-vs-minimum-wage,employment-permits," %}
-        {% for item in nav %}{% assign p = item | split: "|" %}{% assign cur = false %}
+        {% for item in L.nav %}<li><a href="{{ item[0] }}">{{ item[1] }}</a></li>{% endfor %}
+        {% if lang == "en" %}{% for item in nav %}{% assign p = item | split: "|" %}{% assign cur = false %}
           {% if page.url == p[0] %}{% assign cur = true %}{% elsif p[0] == "/work/" %}{% if page.collection == "projects" or work_sects contains sect_key %}{% assign cur = true %}{% endif %}{% elsif p[0] == "/writing/" and sect_key == ",blog," %}{% assign cur = true %}{% elsif p[0] == "/labs/" and sect_key == ",labs," %}{% assign cur = true %}{% elsif p[0] == "/ireland-guides/" and guide_sects contains sect_key %}{% assign cur = true %}{% endif %}
           <li><a href="{{ p[0] | relative_url }}"{% if cur %} aria-current="page"{% endif %}>{{ p[1] }}</a></li>
-        {% endfor %}
-          <li class="nav-resume"><a href="{{ '/resume/' | relative_url }}"{% if page.url == "/resume/" %} aria-current="page"{% endif %}>Résumé</a></li>
+        {% endfor %}{% endif %}
+          <li class="nav-resume"><a href="{{ '/resume/' | relative_url }}"{% if page.url == "/resume/" %} aria-current="page"{% endif %}{% if lang != "en" %} hreflang="en"{% endif %}>{{ L.chrome.resume }}</a></li>
         </ul>
         {%- comment -%} Inside the nav so it folds into "Menu" on phones; the "Ctrl K" hint is CSS-only. {%- endcomment %}
-        <button class="icon-btn search-btn no-js-hide" type="button" aria-label="Search (Ctrl+K)" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="search-label">Search</span></button>
+        {%- comment -%} The search covers the English pages, so the Gujarati and Hindi pages leave it out. {%- endcomment %}
+        {% if lang == "en" %}<button class="icon-btn search-btn no-js-hide" type="button" aria-label="Search (Ctrl+K)" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="search-label">{{ L.chrome.search }}</span></button>{% endif %}
       </nav>
-      <button class="icon-btn theme-btn no-js-hide" type="button" aria-label="Dark theme" aria-pressed="false">
+      <button class="icon-btn theme-btn no-js-hide" type="button" aria-label="{{ L.chrome.theme }}" aria-pressed="false">
         <svg class="theme-dark-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
         <svg class="theme-light-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
       </button>
-      {%- comment -%} Google Translate's proxy shows this same page in Gujarati: no script or cookies on this site. {%- endcomment %}
-      <a class="icon-btn lang-btn notranslate" translate="no" href="https://malavnaik-com.translate.goog{{ page.url }}?_x_tr_sl=en&amp;_x_tr_tl=gu&amp;_x_tr_hl=gu" lang="gu" hreflang="gu" rel="nofollow" title="Read this page in Gujarati (Google Translate)">ગુજરાતી</a>
-      <a class="btn btn-accent header-resume" href="{{ '/resume/' | relative_url }}"{% if page.url == "/resume/" %} aria-current="page"{% endif %}>Résumé</a>
+      {% include lang-menu.html %}
+      <a class="btn btn-accent header-resume" href="{{ '/resume/' | relative_url }}"{% if page.url == "/resume/" %} aria-current="page"{% endif %}{% if lang != "en" %} hreflang="en"{% endif %}>{{ L.chrome.resume }}</a>
     </div>
   </header>
   <main id="main">
-    {% if page.wide %}<div class="container{% unless page.url == "/" %} page{% endunless %}">{{ content }}</div>{% else %}<div class="container page"><div class="prose">{{ content }}</div></div>{% endif %}
+    {% if page.wide %}<div class="container{% unless en_path == "/" %} page{% endunless %}">{{ content }}</div>{% else %}<div class="container page"><div class="prose">{{ content }}</div></div>{% endif %}
   </main>
   <footer class="site-footer">
     <div class="container">
       {%- comment -%} The home page ends with its own contact section, right above the footer. {%- endcomment %}
-      {% unless page.url == "/" %}<p class="label">Contact</p>
+      {% unless en_path == "/" %}<p class="label">{{ L.chrome.contact }}</p>
       <a class="email" href="mailto:{{ site.data.identity.email }}">{{ site.data.identity.email }}</a>
-      <p class="footer-id">{{ site.data.identity.job_title }} · {{ site.data.identity.location.city }}, {{ site.data.identity.location.country }}</p>{% endunless %}
+      <p class="footer-id">{% if lang == "en" %}{{ site.data.identity.job_title }} · {{ site.data.identity.location.city }}, {{ site.data.identity.location.country }}{% else %}{{ L.home.role }}{% endif %}</p>{% endunless %}
       {%- comment -%} "Site" reuses the header's list (nav, above), so the two menus can't drift apart. Profiles appear once, here. {%- endcomment %}
       <div class="footer-cols">
-        <nav aria-label="Footer"><p class="label">Site</p><ul>{% for item in nav %}{% assign p = item | split: "|" %}<li><a href="{{ p[0] | relative_url }}">{{ p[1] }}</a></li>{% endfor %}<li><a href="{{ '/resume/' | relative_url }}">Résumé</a></li></ul></nav>
-        <div><p class="label">Elsewhere</p><ul>{% include profile-links.html %}</ul></div>
-        <div><p class="label">More</p><ul><li><a href="{{ '/contact/' | relative_url }}">Contact</a></li><li><a href="{{ '/now/' | relative_url }}">Now</a></li><li><a href="{{ '/feed.xml' | relative_url }}">RSS</a></li><li><a href="{{ '/terms/' | relative_url }}">Terms</a></li><li><a href="{{ '/privacy/' | relative_url }}">Privacy</a></li></ul></div>
+        <div><p class="label">{{ L.chrome.tools }}</p><ul>{% for t in L.tools %}<li><a href="{{ pre }}/{{ t[0] }}/">{{ t[1].name }}</a></li>{% endfor %}</ul></div>
+        <nav aria-label="{{ L.chrome.site }}"><p class="label">{{ L.chrome.site }}</p><ul>{% for item in L.nav %}<li><a href="{{ item[0] }}">{{ item[1] }}</a></li>{% endfor %}{% if lang == "en" %}{% for item in nav %}{% assign p = item | split: "|" %}<li><a href="{{ p[0] | relative_url }}">{{ p[1] }}</a></li>{% endfor %}{% endif %}<li><a href="{{ '/resume/' | relative_url }}">{{ L.chrome.resume }}</a></li></ul></nav>
+        <div><p class="label">{{ L.chrome.elsewhere }}</p><ul>{% include profile-links.html %}</ul></div>
+        <div><p class="label">{{ L.chrome.more }}</p><ul><li><a href="{{ '/contact/' | relative_url }}">{{ L.chrome.contact }}</a></li><li><a href="{{ '/now/' | relative_url }}">{{ L.chrome.now }}</a></li><li><a href="{{ '/feed.xml' | relative_url }}">RSS</a></li><li><a href="{{ '/terms/' | relative_url }}">{{ L.chrome.terms }}</a></li><li><a href="{{ '/privacy/' | relative_url }}">{{ L.chrome.privacy }}</a></li></ul></div>
       </div>
       <div class="footer-base">
-        <p>© {{ site.time | date: "%Y" }} Malav Naik · Data under its own licences</p>
-        <p class="launch-badge"><a href="https://websitelaunches.com/site/malavnaik.com" target="_blank" rel="noopener"><img src="https://websitelaunches.com/badge/malavnaik.com.svg?theme=dark" alt="Established online - Public launch record" width="255" height="55" loading="lazy" onerror="this.parentNode.classList.add('badge-off')"><span class="badge-text">Established online · Public launch record ↗</span></a></p>
+        <p>© {{ site.time | date: "%Y" }} Malav Naik · {{ L.chrome.rights }}</p>
+        <p class="launch-badge" lang="en"><a href="https://websitelaunches.com/site/malavnaik.com" target="_blank" rel="noopener"><img src="https://websitelaunches.com/badge/malavnaik.com.svg?theme=dark" alt="Established online - Public launch record" width="255" height="55" loading="lazy" onerror="this.parentNode.classList.add('badge-off')"><span class="badge-text">Established online · Public launch record ↗</span></a></p>
       </div>
     </div>
   </footer>

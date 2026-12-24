@@ -634,6 +634,7 @@ if (typeof module !== "undefined" && process.argv.indexOf("--test") > -1) {
       if (!old) all.sort(order).forEach(function (li, i) { if (lists[k].children[i] !== li) lists[k].insertBefore(li, lists[k].children[i] || null); });
       all.forEach(function (li) { li.hidden = (!!c && li.dataset.county !== c) || (!!z && (" " + li.dataset.sizes + " ").indexOf(" " + z + " ") < 0); });
       total[k] = all.length; seen[k] = all.filter(function (li) { return !li.hidden; }).length;
+      document.querySelector('[data-count="' + k + '"]').hidden = !all.length;  // the sentence below already says there are none
       put(document.querySelector('[data-count="' + k + '"]'), seen[k] < all.length ? seen[k] + " of " + all.length : String(all.length));
     });
     var closed = seen.closed + seen.archive;
@@ -683,7 +684,7 @@ if (typeof module !== "undefined" && process.argv.indexOf("--test") > -1) {
     put(document.querySelector('[data-fact="open"]'), String(rows("open").length)); put(document.querySelector('[data-fact="counties"]'), String(Object.keys(counties).length));
     put(box.querySelector("strong"), text[0]); put(box.lastChild, " " + text[1]);
     var cta = document.querySelector("[data-cta]"), none = !rows("open").length;  // nothing open: the checker is the main button
-    cta.querySelector("[data-if-open]").hidden = none; cta.querySelector("[data-if-none]").hidden = !none; cta.querySelector("[data-cta-check]").classList.toggle("btn-accent", none);
+    document.querySelector("[data-if-any]").hidden = none; cta.querySelector("[data-if-open]").hidden = none; cta.querySelector("[data-if-none]").hidden = !none; cta.querySelector("[data-cta-check]").classList.toggle("btn-accent", none);
     if (read) {
       var at = +read.dataset.read, day = dayText(irishDay(at), now);
       put(read, day.replace(/^on /, "").replace(/^[ty]/, function (x) { return x.toUpperCase(); }) + " at " + new Intl.DateTimeFormat("en-IE", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Europe/Dublin" }).format(at));
