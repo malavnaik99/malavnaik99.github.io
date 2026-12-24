@@ -10,7 +10,7 @@ Live site, version `5b043f3`. Chromium with phone settings (touch, phone browser
 | Every sitemap page at 320 px | 489 of 489 load, fit the width and have one main heading |
 | axe accessibility rules, 50 pages at 320 and 390 px, light theme | No violations. The checker was proven by planting a fault, which it caught |
 | axe again, 10 pages, light and dark, with expandable rows open | No violations. Some contrast checks were inconclusive, mostly on Permits and India–EU Trade |
-| Larger text, 10 pages at 200%; Rent and Free Parking also at 115, 130 and 150% | **Fails:** see M3 |
+| Larger text, 10 pages at 200%; Rent and Free Parking also at 115, 130 and 150% | **Fails:** see M3, which includes a correction |
 | WCAG text spacing, 10 pages | **Fails:** the name in the header is cut at 390 px (M17). No other loss found |
 | Reduced motion, 10 pages | No endless animations |
 | Text boxes smaller than 16 px (these make iPhones zoom in) | None found |

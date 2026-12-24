@@ -82,6 +82,7 @@ Screen widths (CSS can't hold these in variables, so use these numbers): **480**
 | Small button | `.btn.small` | 36 px tall |
 | Icon button | `.icon-btn` | 40 px square, hairline border |
 | Link | `a` | Accent, 1 px underline, 2 px on hover |
+| Tools in the phone menu | `.nav-tools` | English pages, below 881 px: the five tools first, the other pages under them in two columns. A menu taller than the screen scrolls inside itself |
 | Menu item | `.site-nav a` | Secondary text; current page: text colour + 2 px signal underline (left bar on phones) |
 | Card | `.card` / `--card` | Surface colour, hairline border, square |
 | Badge / tag | `.tag`, `.chips li` | Mono, small, accent on tint / hairline |

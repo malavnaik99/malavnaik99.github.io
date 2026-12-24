@@ -51,6 +51,11 @@ groups:
         fig: permits
         name: "Employment permits in Ireland"
         text: "How many work permits are issued, by month, sector, county and nationality since 2011, and a search of employers since 2020. Past permits, not job openings."
+  - name: "Trading with India"
+    guides:
+      - url: /india-eu-trade/
+        name: "India–EU Trade Deal guide"
+        text: "How duties change for your sector, year by year, and official places to find buyers and suppliers."
   - name: "Arriving in Ireland"
     guides:
       - url: /living-in-ireland/first-30-days/

@@ -52,7 +52,7 @@ const contrast = (a, b) => {
           return {
             atBody: window.__themeAtBody, theme: document.documentElement.dataset.theme,
             bg: cs("body", "backgroundColor"), overflow: document.documentElement.scrollWidth - innerWidth,
-            current: [...document.querySelectorAll(".site-nav a[aria-current]")].map((a) => a.getAttribute("href")),
+            current: [...document.querySelectorAll(".site-nav ul:not(.nav-tools) a[aria-current]")].map((a) => a.getAttribute("href")),
             pairs: { "header name": pair(".brand-name"), "menu link": pair(".site-nav a"), "footer link": pair(".site-footer ul a"),
               "footer label": pair(".site-footer .label"), "body text": pair("main p") },
             bar: (document.querySelector('meta[name="theme-color"]') || {}).content,
@@ -219,7 +219,19 @@ const contrast = (a, b) => {
   await menu.focus(); await page.keyboard.press("Enter");
   await page.keyboard.press("Tab");
   check(await page.evaluate(() => !!document.activeElement.closest(".site-nav")), "keyboard: Enter opens the menu, Tab moves into it");
+  check(await page.locator(".nav-tools a:visible").count() === 5, "phone menu lists the five tools");
   await ctx.close();
+  // Text enlarged to 200% on the narrowest phones: no page wider than the screen (a phone zooms out to fit, so innerWidth grows too), and never half a name.
+  for (const width of [320, 390]) {
+    const c = await browser.newContext({ viewport: { width, height: 800 }, isMobile: true, hasTouch: true }), pg = await c.newPage();
+    for (const path of ["/", "/rent/", "/cost-rental/", "/cost-rental/eligibility/", "/employment-permits/", "/free-parking/", "/india-eu-trade/", "/hi/rent/"]) {
+      await pg.goto(BASE + path);
+      await pg.evaluate(() => document.documentElement.style.setProperty("font-size", "200%", "important")); await pg.waitForTimeout(400);
+      const [wide, cut] = await pg.evaluate(() => { const n = document.querySelector(".brand-name"); return [Math.max(document.documentElement.scrollWidth, innerWidth), !n.closest(".brand-tight") && n.scrollWidth > n.clientWidth + 1]; });
+      check(wide === width && !cut, `${path} ${width}px, text at 200%: fits the screen (${wide}px), name whole or hidden`);
+    }
+    await c.close();
+  }
   await browser.close();
   console.log(failed ? `\n${failed} check(s) FAILED` : "\nAll theme, header and footer checks passed.");
   process.exit(failed ? 1 : 0);

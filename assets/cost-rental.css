@@ -24,7 +24,7 @@
 
 /* The product's own menu: the rent tool's bar */
 .cr-bar a[aria-current] { border-color: var(--signal); font-weight: 600; }
-@media (max-width: 640px) { .rr-bar.cr-bar b { display: none; } .rr-bar.cr-bar nav { margin: 0; gap: clamp(12px, 5vw, 20px); } .cr-bar a { white-space: nowrap; } }
+@media (max-width: 640px) { .rr-bar.cr-bar b { display: none; } .rr-bar.cr-bar nav { margin: 0; gap: 0 clamp(8px, 13vw - 32px, 20px); } .cr-bar a { white-space: nowrap; } }
 
 /* The top of the home list: what it is, the answer, two actions, and the live figures beside them */
 .crx-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 300px); gap: 1rem 4rem; align-items: end; }
@@ -60,7 +60,7 @@ html:not(.js) :is(.crx-filters, .crx-found) { display: none; }
 
 /* One home as a card. Cards share the row's width, so a single open home gets all of it and lies on its side (container query). */
 .crx-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1.25rem; list-style: none; margin: 0; padding: 0; }
-.crx-row { container-type: inline-size; display: grid; margin: 0; }
+.crx-row { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; overflow-wrap: anywhere; }
 .crx-card { display: flex; flex-direction: column; gap: 1rem; padding: 1.25rem 1.35rem 1.1rem; border: 1px solid var(--line); background: var(--card); transition: border-color .2s; }
 .crx-card:hover { border-color: var(--line-strong); }
 .crx-row p { margin: 0; line-height: 1.5; }
@@ -221,8 +221,8 @@ html:not(.js) :is(.crx-filters, .crx-found) { display: none; }
   .crx-step { padding: 0 0 1.2rem; } .crx-step::before, .crx-num { display: none; }
   .crx-step > legend { font-size: 1.35rem; } .crx-step > legend:focus { outline: none; }
   .js .crx-step:not(.is-now), .js .crx-submit, .js .crx-form[data-at="done"] .crx-steps, .js .crx-form:not([data-at="done"]) .crx-result { display: none; }
-  .js .crx-stepnav { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .75rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; text-align: center; }
-  .crx-stepnav .btn { min-height: 48px; } .crx-stepnav .btn:disabled { visibility: hidden; }
+  .js .crx-stepnav { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; text-align: center; }
+  .crx-stepnav > :not(.btn) { flex: 1 1 0; min-width: 0; } .crx-stepnav .btn { min-height: 48px; } .crx-stepnav .btn:disabled { visibility: hidden; }
 }
 
 /* Each landlord's rules and papers (/cost-rental/how-to-apply/): one fold-out each */

@@ -60,11 +60,12 @@ Check a change with scripts/rent_test.js. Design: docs/DESIGN_SYSTEM.md, "Rent".
 <section class="rr-afford rr-part rr-js" id="afford" aria-labelledby="afford-title">
   <div class="in"><h2 id="afford-title" style="margin:0">Can you afford it?</h2>
     <div><label for="myPay">Your take-home pay a month, after tax</label><div class="rr-money"><input type="text" id="myPay" inputmode="numeric" placeholder="e.g. 2,800" autocomplete="off" aria-describedby="payError payHint"></div>
-      <p class="rr-error" id="payError" hidden></p><p class="small" id="payHint" style="margin:6px 0 0">Stays on your device: never sent anywhere or saved in the page link.</p></div>
+      <p class="rr-error" id="payError" hidden></p><p class="small" id="payHint" style="margin:6px 0 0">Stays on your device: never sent anywhere or saved in the page link.</p>
+      <p id="affordText"></p></div>
     <fieldset id="people"><legend>People sharing the rent equally</legend><div class="rr-seg"><label><input type="radio" name="people" value="1" checked><span>1</span></label><label><input type="radio" name="people" value="2"><span>2</span></label><label><input type="radio" name="people" value="3"><span>3</span></label><label><input type="radio" name="people" value="4"><span>4</span></label></div></fieldset>
     <div><label for="limit">Most I want to spend on rent: <span id="limitOut">30%</span> of pay</label><input type="range" id="limit" min="20" max="50" step="1" value="30" aria-describedby="limitHint"><p class="small" id="limitHint" style="margin:0">30% is a common budgeting rule of thumb, not an official limit.</p></div>
   </div>
-  <div><p class="rr-tag" id="paySource" style="margin:0 0 10px"></p><p id="affordText"></p>
+  <div><p class="rr-tag" id="paySource" style="margin:0 0 10px"></p>
     <div id="affordMeter"><div class="rr-split" aria-hidden="true"><div><span id="barRent"></span><span id="barLeft"></span></div><i id="barMark"></i><em id="barLimit"></em></div>
       <ul class="rr-three"><li><b id="affPct"></b><span>of take-home pay</span></li><li><b id="affLeft"></b><span id="affLeftText"></span></li><li><b id="affMax"></b><span id="affMaxText"></span></li></ul></div>
     <details><summary>How this is worked out</summary><p class="small" id="affordHow"></p></details>
@@ -86,12 +87,12 @@ Check a change with scripts/rent_test.js. Design: docs/DESIGN_SYSTEM.md, "Rent".
   <h2 id="finder-title">Where is the average within your budget?</h2>
   <div class="rr-two">
     <div><label for="budget">My budget a month</label><div class="rr-money"><input type="text" id="budget" inputmode="numeric" placeholder="e.g. 1,500" autocomplete="off" aria-describedby="budgetError"></div><p class="rr-error" id="budgetError" hidden></p></div>
+    <p id="finderCount"></p>
     <div><label for="fbeds">Bedrooms</label><select id="fbeds"><option value="all">All homes</option><option value="1">1 bed</option><option value="2">2 beds</option><option value="3">3 beds</option><option value="4">4 or more beds</option></select></div>
     <div><label for="fcounty">Where</label><select id="fcounty"><option value="">All of Ireland</option><option value="*">Whole counties</option></select></div>
     <div><label for="fsort">Order</label><select id="fsort"><option value="high">Closest to my budget first</option><option value="low">Cheapest first</option><option value="name">A to Z</option></select></div>
   </div>
   <label class="rr-tick"><input type="checkbox" id="fold"> Include places whose latest figure is up to two years old</label>
-  <p id="finderCount"></p>
   <ol class="rr-finds" id="finderList" aria-labelledby="finder-title"></ol>
   <p id="finderMore" hidden><button type="button" class="btn">Show more</button></p>
   <p class="small">These are averages: some homes in each place cost more, some less, and none of this shows what is available now.</p>

@@ -60,7 +60,13 @@
     });
   }
 
-  var menuBtn = $(".menu-btn"), nav = $("#site-nav");
+  var menuBtn = $(".menu-btn"), nav = $("#site-nav"), brand = $(".brand");
+  // Enlarged text can leave no room for the whole name: show the photo alone, never half a name. The button grows with the text, so watch it too.
+  if (brand && menuBtn && window.ResizeObserver) {
+    var fitName = function () { brand.classList.remove("brand-tight"); var n = $(".brand-name"); brand.classList.toggle("brand-tight", n.scrollWidth > n.clientWidth + 1); };
+    var sizes = new ResizeObserver(fitName); sizes.observe(menuBtn); sizes.observe(brand.parentNode);
+    if (document.fonts) document.fonts.ready.then(fitName);
+  }
   if (menuBtn && nav) {
     // Phone menu: the button says "Close" while open; Escape, choosing a link or widening the window past the fold closes it.
     var setMenu = function (open) { nav.classList.toggle("open", open); menuBtn.setAttribute("aria-expanded", String(open)); menuBtn.textContent = open ? menuBtn.dataset.close : menuBtn.dataset.open; };

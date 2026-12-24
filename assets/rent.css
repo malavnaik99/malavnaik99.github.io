@@ -15,13 +15,15 @@ html:not(.js) .rr-js, .rr-failed .rr-js { display: none; }
 .rr-list ul { list-style: none; margin: 0; padding: 0; } .rr-list .g, .rr-list .m { padding: 10px 14px 4px; font-size: .8125rem; font-weight: 600; color: var(--muted); }
 .rr-list .o { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding: 11px 14px; min-height: 44px; cursor: pointer; } .rr-list .o span { color: var(--muted); font-size: .875rem; }
 .rr-list .o:hover, .rr-list .o.at { background: var(--tint); } .rr-list .o.at { outline: 2px solid var(--accent); outline-offset: -2px; }
-.rr-seg { display: flex; border: 1px solid var(--field); } .rr .rr-seg label { flex: 1; margin: 0; position: relative; border-right: 1px solid var(--field); } .rr .rr-seg label:last-child { border-right: 0; }
+.rr-seg { display: flex; flex-wrap: wrap; border: 1px solid var(--field); } .rr .rr-seg label { flex: 1; margin: 0; position: relative; border-right: 1px solid var(--field); } .rr .rr-seg label:last-child { border-right: 0; }
 .rr-seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .rr-seg span { display: grid; place-items: center; min-height: 46px; padding: 0 8px; background: var(--card); font-size: .9375rem; font-weight: 500; }
 .rr-seg input:hover + span { background: var(--tint); } .rr-seg input:checked + span { background: var(--accent); color: var(--on-accent); font-weight: 600; } .rr-seg input:focus-visible + span { outline: var(--focus); outline-offset: 2px; position: relative; z-index: 1; }
 .rr-seg .none span { text-decoration: line-through; color: var(--muted); } .rr-seg .none input:checked + span { color: var(--on-accent); }
 @media (forced-colors: active) { .rr-seg input:checked + span { outline: 3px solid Highlight; outline-offset: -4px; } }
-.rr-find { position: relative; } .rr .rr-browse > summary { position: absolute; top: -3px; right: 0; min-height: 28px; font-size: .875rem; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; } .rr .rr-find > .rr-browse > summary::before { content: none; } .rr-browse[open] { padding-top: 14px; }
+.rr .rr-browse > summary { width: max-content; max-width: 100%; min-height: 36px; font-size: .875rem; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; } .rr .rr-find > .rr-browse > summary::before { content: none; }
+/* The two calculators' answers sit right under their boxes, so a phone keyboard doesn't cover them. Where the budget row is wide, its answer goes below the row. */
+.rr #affordText { margin: 10px 0 0; } .rr #finderCount { grid-column: 1 / -1; margin: 0; } @media (min-width: 536px) { .rr #finderCount { order: 1; } }
 .rr-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 16px; padding-bottom: 14px; }
 .rr-answer { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 40px; }
 .rr-snap p { margin: 0; }

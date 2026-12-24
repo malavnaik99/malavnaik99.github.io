@@ -22,7 +22,7 @@
 /* Employer search */
 .pm-search { padding-block: clamp(28px, 4vw, 52px); }
 .pm-ask { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 0 clamp(32px, 6vw, 96px); align-items: end; margin-bottom: var(--space-4); } .pm-ask h2 { margin: 0; }
-.pm-warn { font-size: .9375rem; line-height: 1.5; margin: 0; color: var(--sub); } .pm-warn b { color: var(--text); }
+.pm-warn { font-size: .9375rem; line-height: 1.5; margin: 0; color: var(--sub); } .pm-warn b { color: var(--text); } #pm-warn-more { margin-top: 18px; max-width: var(--read); }
 .pm-search label { display: block; font-weight: 500; font-size: .9375rem; margin-bottom: 8px; }
 .pm-field { position: relative; color: var(--page-text); } .pm-field svg { position: absolute; left: 20px; top: 50%; width: 22px; height: 22px; margin-top: -11px; pointer-events: none; }
 .pm-search input { width: 100%; height: 68px; padding: 0 16px 0 58px; border: 1.5px solid var(--band-muted); border-radius: 0; background: var(--page-card); color: var(--page-text); font: 400 1.375rem var(--font); }
@@ -90,9 +90,11 @@
   .pm-search input { height: 58px; padding-left: 48px; font-size: 1.125rem; } .pm-field svg { left: 15px; } .pm-record { grid-template-columns: minmax(0, 1fr); }
   .pm .pm-bar, .pm .pm-mini, .pm-mini-note { display: none; } .pm th, .pm td { padding-right: 10px; } .pm .ch { white-space: normal; } .pm table { font-size: .875rem; }
   .pm tr[style] { background: linear-gradient(var(--accent) 0 0) 0 100% / var(--w) 3px no-repeat; } .pm-legend:has(.t) { display: none; }
-  .pm-x span:nth-child(even) { visibility: hidden; } .pm-x span { white-space: nowrap; min-width: 0; } .pm-plot, .pm-x { margin-left: 2.6rem; } .pm-read { margin-left: 0; } .pm-pick label { font-size: .875rem; gap: 6px; } .pm-mark { height: 22%; } .pm-mark span { width: 11em; }
+  .pm-x { overflow-x: clip; } .pm-x span:nth-child(even) { visibility: hidden; } .pm-x span { white-space: nowrap; min-width: 0; } .pm-plot, .pm-x { margin-left: 2.6rem; } .pm-read { margin-left: 0; } .pm-pick label { font-size: .875rem; gap: 6px; } .pm-mark { height: 22%; } .pm-mark span { width: min(11em, 44vw); }
   .pm-files li { grid-template-columns: minmax(0, 1fr); padding: 4px 0 10px; } .pm-facts div { grid-template-columns: minmax(0, 1fr); } .pm-facts dd + dd { grid-column: 1; margin-top: 4px; }
 }
+/* With enlarged text a table can need more room than the phone has: it scrolls inside its own box, not the whole page. (The 4px keep focus outlines whole.) */
+@media (max-width: 700px) { .pm :is(div, details):has(> table) { overflow-x: auto; margin-inline: -4px; padding-inline: 4px; } }
 @media (max-width: 360px) { .pm th, .pm td { padding-right: 6px; } .pm table { font-size: .8125rem; } }
 @media (forced-colors: active) { .pm .pm-bar i, .pm-yearbars i { background: CanvasText !important; } }
 /* The section bar scrolls sideways on small screens: its right edge fades, so it shows that there is more */

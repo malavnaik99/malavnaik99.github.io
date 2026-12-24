@@ -64,17 +64,18 @@ faq:
 <section class="pm-search hm-ink" id="employers" aria-labelledby="h-employers">
   <div class="pm-ask">
     <h2 id="h-employers">Look up an employer</h2>
-    <p id="pm-warn" class="pm-warn"><b>Past permits, not job openings.</b> They don't show that an employer is hiring now or will support your application. Names that may belong to a private person are not listed. Their permits still count in every total on this page.</p>
+    <p id="pm-warn" class="pm-warn"><b>Past permits, not job openings.</b></p>
   </div>
   <div class="no-js-hide">
     <label for="pm-q">Any part of the employer's name</label>
-    <div class="pm-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="pm-q" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-describedby="pm-warn"></div>
+    <div class="pm-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="pm-q" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-describedby="pm-warn pm-warn-more"></div>
   </div>
   <noscript><p>The search needs JavaScript. The names are also in the <a href="{{ P.source }}">Department's employer workbooks</a>.</p></noscript>
   <p id="pm-say" class="pm-say" role="status"></p>
   <div id="pm-cols" class="pm-row pm-cols" aria-hidden="true" hidden></div>
   <ul id="pm-results" class="pm-results"></ul>
   <p class="pm-more no-js-hide"><button type="button" class="btn small" id="pm-next" hidden>Show 25 more</button> <button type="button" class="btn small" id="pm-top">Show the 25 with the most permits</button></p>
+  <p id="pm-warn-more" class="pm-warn">They don't show that an employer is hiring now or will support your application. Names that may belong to a private person are not listed. Their permits still count in every total on this page.</p>
 </section>
 
 <ul class="pm-kpis" aria-label="Key figures">

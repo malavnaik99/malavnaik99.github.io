@@ -1,6 +1,6 @@
 # What to fix, in order
 
-Nothing here has been started. "Size" is relative: Small is a contained change to one part, Medium touches several parts, Large is a project of its own.
+**Status, 24 December 2026: Release 1 is built and tested on the working branch, waiting for Malav's word to publish. Releases 2 and 3 have not been started.** "Size" is relative: Small is a contained change to one part, Medium touches several parts, Large is a project of its own.
 The numbers (M1 and so on) refer to [MOBILE_UX_AUDIT.md](MOBILE_UX_AUDIT.md).
 
 ## Release 1: findable and readable (recommended first)
@@ -15,6 +15,9 @@ The numbers (M1 and so on) refer to [MOBILE_UX_AUDIT.md](MOBILE_UX_AUDIT.md).
 
 **Done when:** all five products are in the menu; the Permits box is fully visible at 390 × 664 and 320 × 720; both Rent answers show at 390 × 500;
 nothing overlaps, is cut or scrolls sideways at 200% text at 320 and 390 px.
+
+**Result on the preview:** every condition above is met, in all three languages where they apply. All seven of the site's browser tests pass, and so does every page at 320 px.
+`scripts/theme_test.js` now also checks the five products in the menu and eight pages with text at 200%.
 
 ## Release 2: easier choices
 

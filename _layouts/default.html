@@ -73,6 +73,9 @@
       {%- comment -%} Menu button before the menu in the page order, so Tab goes from it straight into the open menu (CSS shows it on the right). {%- endcomment %}
       <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-open="{{ L.chrome.menu }}" data-close="{{ L.chrome.close }}">{{ L.chrome.menu }}</button>
       <nav class="site-nav" id="site-nav" aria-label="{{ L.chrome.main_nav }}">
+        {%- comment -%} The five tools, in the phone menu only (CSS hides them where the menu is one line). Gujarati and Hindi have their own "Tools" item. {%- endcomment %}
+        {% if lang == "en" %}<p class="label nav-tools-label" id="nav-tools">{{ L.chrome.tools }}</p>
+        <ul class="nav-tools" aria-labelledby="nav-tools">{% assign here = page.url | split: "/" %}{% for t in L.tools %}<li><a href="/{{ t[0] }}/"{% if here[1] == t[0] %} aria-current="page"{% endif %}>{{ t[1].name }}</a></li>{% endfor %}</ul>{% endif %}
         <ul>
         {%- comment -%} Toolkit and Journey stay on the home page (/#toolkit, /#journey still work); they are no longer menu items. {%- endcomment %}
         {% assign nav = "/work/|Work,/labs/|Labs,/writing/|Writing,/ireland-guides/|Ireland Guides,/about/|About" | split: "," %}

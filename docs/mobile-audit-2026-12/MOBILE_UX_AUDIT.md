@@ -1,6 +1,8 @@
 # Mobile UX audit of malavnaik.com, 24 December 2026
 
-Tested on the live site, version `5b043f3`. Nothing on the site was changed.
+Tested on the live site, version `5b043f3`. Nothing on the site was changed during the audit.
+
+**Since then:** M1 to M5 and M17 are fixed in Release 1 (see the plan). The findings and scores below describe the site before it.
 
 - Scores: [MOBILE_UX_SCORECARD.md](MOBILE_UX_SCORECARD.md)
 - What to fix, in order: [MOBILE_UX_PRIORITY_PLAN.md](MOBILE_UX_PRIORITY_PLAN.md)
@@ -57,6 +59,8 @@ No P0 (critical failure) was found. There are six P1 issues.
 - **Fix:** let the Rent label and link stack, let the parking row wrap, and let the name shrink or hide in full instead of being cut.
 - **Benefit:** the site works for people with low vision, and the AA claim becomes defensible.
 - **Evidence:** `rent-text-150-label-overlap.jpg`, `parking-text-200-map-button-off-screen.jpg`, `parking-320-text-130.jpg`, `home-text-200-name-cut.jpg`.
+- **Correction, added while building Release 1:** the first version of this report said only these places failed. The home page, Permits, Cost Rental and India–EU Trade
+  could also scroll sideways with larger text (Permits and Cost Rental from 130%). The first measurement missed it, because a phone browser zooms out to fit a page that is too wide.
 - **Limit:** text was enlarged through the page's base size. Each phone enlarges text in its own way, so the exact point where it breaks can differ.
 
 ### M4. Rent: calculator answers appear out of sight (defect)
@@ -153,7 +157,7 @@ The benchmark pages themselves are blocked from this environment, so these point
 | Search | GOV.UK built and tested its [own suggestion list](https://designnotes.blog.gov.uk/2017/04/20/were-building-an-autocomplete) for accessibility | Rent is close to this standard; Free Parking isn't |
 | Expandable rows | Research favours a [visible arrow or plus](https://www.nngroup.com/articles/accordion-icons/), used the same way everywhere | Consistent, except the nine rows in M5 |
 | Results | Parking apps such as Parkopedia show the [list and map together](https://www.parksy.com/blog/parkopedia-global-parking-review) | List or map, with a privacy step first |
-| Larger text | W3C treats [cut or covered text at 200%](https://www.w3.org/WAI/WCAG21/Techniques/failures/F69) as a failure | Fails in three places (M3) |
+| Larger text | W3C treats [cut or covered text at 200%](https://www.w3.org/WAI/WCAG21/Techniques/failures/F69) as a failure | Failed on several pages (M3) |
 
 **Where this site can win:** naming the source and date beside every number, and saying what is not known. Protect it, but keep it shorter on phones.
 
