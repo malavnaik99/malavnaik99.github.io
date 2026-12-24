@@ -1,6 +1,6 @@
 # What to fix, in order
 
-**Status, 24 December 2026: Release 1 is built and tested on the working branch, waiting for Malav's word to publish. Releases 2 and 3 have not been started.** "Size" is relative: Small is a contained change to one part, Medium touches several parts, Large is a project of its own.
+**Status, 24 December 2026: Release 1 is published. Releases 2 and 3 have not been started.** "Size" is relative: Small is a contained change to one part, Medium touches several parts, Large is a project of its own.
 The numbers (M1 and so on) refer to [MOBILE_UX_AUDIT.md](MOBILE_UX_AUDIT.md).
 
 ## Release 1: findable and readable (recommended first)
