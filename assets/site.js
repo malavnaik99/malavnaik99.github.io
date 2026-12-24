@@ -52,7 +52,8 @@
       a.addEventListener("click", function (e) {
         if (onGoogle && !a.hasAttribute("data-auto")) {  // Google rewrites links to stay in its copy
           e.preventDefault(); location.href = "https://malavnaik.com" + (a.lang === "en" ? "" : "/" + a.lang) + root.dataset.path + location.hash;
-        } else if (location.hash) a.href = a.href.split("#")[0] + location.hash;
+        } else if (a.hasAttribute("data-auto")) a.href = a.href.split("#")[0] + location.hash;
+        else a.href = a.pathname + location.search + location.hash;  // the same place, bedrooms and budget in the rent tool
       });
       if (!a.hasAttribute("aria-current")) commands.push({ k: "Command", t: "Read this page in " + { en: "English", gu: "Gujarati", hi: "Hindi" }[a.lang] + " (" + a.firstChild.textContent.trim() + ")",
         x: "language translate", run: function () { a.click(); } });

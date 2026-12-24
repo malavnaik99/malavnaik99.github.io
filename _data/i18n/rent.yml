@@ -1,0 +1,279 @@
+# The rent tool in Gujarati and Hindi. "en" is copied exactly from the English tool; change it there first, then here.
+# Checked by scripts/i18n_check.py in every deploy: nothing missing, nothing left over, same numbers, same [..] and {0} places.
+# Place names, RTB, CSO, PAYE and file names stay in English letters: that is how people meet them on leases, signs and forms.
+#
+# page: the words in _includes/rent-tool.html, with the tags around a short word, so it is only changed there. Longer phrases come
+#       before shorter ones they contain.
+page:
+  - { en: "<b>Rent Reality Check</b>", gu: "<b>આયર્લેન્ડમાં ઘરનું ભાડું</b>", hi: "<b>आयरलैंड में घर का किराया</b>" }
+  - { en: 'aria-label="On this page"', gu: 'aria-label="આ પેજ પર"', hi: 'aria-label="इस पेज पर"' }
+  - { en: ">Explore<", gu: ">ભાડું જુઓ<", hi: ">किराया देखें<" }
+  - { en: ">Compare<", gu: ">સરખામણી<", hi: ">तुलना<" }
+  - { en: ">Methodology<", gu: ">આંકડા કેવી રીતે બને છે<", hi: ">आँकड़े कैसे बनते हैं<" }
+  - { en: "What does renting really cost in Ireland?", gu: "આયર્લેન્ડમાં ભાડે રહેવાનો ખરો ખર્ચ કેટલો છે?", hi: "आयरलैंड में किराए पर रहने का असली ख़र्च कितना है?" }
+  - { en: "Official average rents for every county, town and Dublin neighbourhood.", gu: "દરેક કાઉન્ટી, શહેર અને ડબ્લિનના વિસ્તારનું સત્તાવાર સરેરાશ ભાડું.", hi: "हर काउंटी, शहर और डबलिन के इलाके का आधिकारिक औसत किराया।" }
+  - { en: "County, town or area", gu: "કાઉન્ટી, શહેર કે વિસ્તાર", hi: "काउंटी, शहर या इलाका" }
+  - { en: "Loading places", gu: "જગ્યાઓ લોડ થઈ રહી છે", hi: "जगहें लोड हो रही हैं" }
+  - { en: 'aria-label="Places"', gu: 'aria-label="જગ્યાઓ"', hi: 'aria-label="जगहें"' }
+  - { en: "Browse by county", gu: "કાઉન્ટી પ્રમાણે જુઓ", hi: "काउंटी के हिसाब से देखें" }
+  - { en: ">County<", gu: ">કાઉન્ટી<", hi: ">काउंटी<" }
+  - { en: ">Town or area<", gu: ">શહેર કે વિસ્તાર<", hi: ">शहर या इलाका<" }
+  - { en: ">Bedrooms<", gu: ">બેડરૂમ<", hi: ">बेडरूम<" }
+  - { en: "<span>All</span>", gu: "<span>બધાં</span>", hi: "<span>सभी</span>" }
+  - { en: ">Show rent<", gu: ">ભાડું બતાવો<", hi: ">किराया दिखाएँ<" }
+  - { en: "Co. Dublin, all homes", gu: "Co. Dublin, બધાં ઘરો", hi: "Co. Dublin, सभी घर" }
+  - { en: "<small> a month</small>", gu: "<small> દર મહિને</small>", hi: "<small> हर महीने</small>" }
+  - { en: ", latest from the CSO", gu: ", CSOનો સૌથી નવો આંકડો", hi: ", CSO का सबसे नया आँकड़ा" }
+  - { en: ">Try again<", gu: ">ફરી પ્રયાસ કરો<", hi: ">फिर कोशिश करें<" }
+  - { en: "Change in average rent", gu: "સરેરાશ ભાડામાં ફેરફાર", hi: "औसत किराए में बदलाव" }
+  - { en: "The RTB's plain average for <strong>new</strong> tenancies, not what every tenant pays. It moves when the mix of homes let changes, not only when rents do, so pick a number of bedrooms for a fairer comparison over time. Not adjusted for inflation.", gu: "આ RTBની સાદી સરેરાશ છે, ફક્ત <strong>નવા</strong> ભાડા-કરાર માટે. દરેક ભાડૂત આટલું ભાડું ભરે છે એવું નથી. ભાડું ન બદલાય તો પણ, કેવાં ઘરો ભાડે અપાયાં તે બદલાય ત્યારે સરેરાશ બદલાય છે. તેથી વર્ષોની સાચી સરખામણી માટે બેડરૂમની સંખ્યા પસંદ કરો. મોંઘવારી પ્રમાણે સુધારો કર્યો નથી.", hi: "यह RTB का सादा औसत है, सिर्फ़ <strong>नए</strong> किराया समझौतों के लिए। हर किराएदार इतना किराया देता है, ऐसा नहीं है। किराया न बदले तब भी, किस तरह के घर किराए पर दिए गए यह बदलने से औसत बदलता है। इसलिए सालों की सही तुलना के लिए बेडरूम की संख्या चुनें। महँगाई के हिसाब से सुधार नहीं किया गया है।" }
+  - { en: ">Rent over time<", gu: ">સમય સાથે ભાડું<", hi: ">समय के साथ किराया<" }
+  - { en: "Years shown", gu: "કેટલાં વર્ષ બતાવવાં", hi: "कितने साल दिखाने हैं" }
+  - { en: "<span>5 years</span>", gu: "<span>5 વર્ષ</span>", hi: "<span>5 साल</span>" }
+  - { en: "<span>10 years</span>", gu: "<span>10 વર્ષ</span>", hi: "<span>10 साल</span>" }
+  - { en: "Places on the chart", gu: "આલેખમાં બતાવેલી જગ્યાઓ", hi: "चार्ट में दिखाई गई जगहें" }
+  - { en: "Line chart of average monthly rent over time.", gu: "સમય સાથે મહિનાના સરેરાશ ભાડાનો આલેખ.", hi: "समय के साथ महीने के औसत किराए का चार्ट।" }
+  - { en: "Slide to read any half-year", gu: "કોઈ પણ અર્ધવર્ષનો આંકડો વાંચવા ખસેડો", hi: "किसी भी छमाही का आँकड़ा पढ़ने के लिए खिसकाएँ" }
+  - { en: "Compare with another place", gu: "બીજી જગ્યા સાથે સરખાવો", hi: "दूसरी जगह से तुलना करें" }
+  - { en: "Download picture", gu: "ચિત્ર ડાઉનલોડ કરો (અંગ્રેજીમાં)", hi: "तस्वीर डाउनलोड करें (अंग्रेज़ी में)" }
+  - { en: "Download CSV", gu: "CSV ડાઉનલોડ કરો (અંગ્રેજીમાં)", hi: "CSV डाउनलोड करें (अंग्रेज़ी में)" }
+  - { en: "Show the numbers in a table", gu: "આંકડા કોષ્ટકમાં બતાવો", hi: "आँकड़े तालिका में दिखाएँ" }
+  - { en: "Can you afford it?", gu: "શું તમને આ ભાડું પોસાશે?", hi: "क्या आप यह किराया उठा सकते हैं?" }
+  - { en: "Your take-home pay a month, after tax", gu: "ટેક્સ પછી તમારા હાથમાં આવતો મહિનાનો પગાર", hi: "टैक्स के बाद आपके हाथ में आने वाला महीने का वेतन" }
+  - { en: "e.g. 2,800", gu: "જેમ કે 2,800", hi: "जैसे 2,800" }
+  - { en: "Stays on your device: never sent anywhere or saved in the page link.", gu: "આ માહિતી તમારા ફોન કે કમ્પ્યુટરમાં જ રહે છે. તે ક્યાંય મોકલાતી નથી અને પેજની લિંકમાં સચવાતી નથી.", hi: "यह जानकारी आपके फ़ोन या कंप्यूटर में ही रहती है। यह कहीं भेजी नहीं जाती और पेज के लिंक में सहेजी नहीं जाती।" }
+  - { en: "People sharing the rent equally", gu: "ભાડું સરખે ભાગે વહેંચનારા લોકો", hi: "किराया बराबर बाँटने वाले लोग" }
+  - { en: 'Most I want to spend on rent: <span id="limitOut">30%</span> of pay', gu: 'ભાડા પાછળ વધુમાં વધુ કેટલો ખર્ચ કરવો છે: પગારના <span id="limitOut">30%</span>', hi: 'किराए पर ज़्यादा से ज़्यादा कितना ख़र्च करना है: वेतन का <span id="limitOut">30%</span>' }
+  - { en: "30% is a common budgeting rule of thumb, not an official limit.", gu: "30% એ લોકોમાં પ્રચલિત અંદાજ છે, સત્તાવાર મર્યાદા નથી.", hi: "30% एक आम अंदाज़ा है, आधिकारिक सीमा नहीं।" }
+  - { en: ">of take-home pay<", gu: ">હાથમાં આવતા પગારનો ભાગ<", hi: ">हाथ में आने वाले वेतन का हिस्सा<" }
+  - { en: "<summary>How this is worked out</summary>", gu: "<summary>આ ગણતરી કેવી રીતે થઈ</summary>", hi: "<summary>यह हिसाब कैसे लगाया गया</summary>" }
+  - { en: "An estimate, not financial advice.", gu: "આ એક અંદાજ છે, આર્થિક સલાહ નથી.", hi: "यह एक अनुमान है, वित्तीय सलाह नहीं।" }
+  - { en: "Compare places", gu: "જગ્યાઓની સરખામણી કરો", hi: "जगहों की तुलना करें" }
+  - { en: "Add a place (three at most)", gu: "જગ્યા ઉમેરો (વધુમાં વધુ ત્રણ)", hi: "जगह जोड़ें (ज़्यादा से ज़्यादा तीन)" }
+  - { en: "Places to compare", gu: "સરખામણી માટેની જગ્યાઓ", hi: "तुलना के लिए जगहें" }
+  - { en: "Where is the average within your budget?", gu: "સરેરાશ ભાડું તમારા બજેટમાં ક્યાં છે?", hi: "औसत किराया आपके बजट में कहाँ है?" }
+  - { en: "My budget a month", gu: "મારું મહિનાનું બજેટ", hi: "मेरा महीने का बजट" }
+  - { en: "e.g. 1,500", gu: "જેમ કે 1,500", hi: "जैसे 1,500" }
+  - { en: ">All homes<", gu: ">બધાં ઘરો<", hi: ">सभी घर<" }
+  - { en: ">1 bed<", gu: ">1 બેડરૂમ<", hi: ">1 बेडरूम<" }
+  - { en: ">2 beds<", gu: ">2 બેડરૂમ<", hi: ">2 बेडरूम<" }
+  - { en: ">3 beds<", gu: ">3 બેડરૂમ<", hi: ">3 बेडरूम<" }
+  - { en: ">4 or more beds<", gu: ">4 કે વધુ બેડરૂમ<", hi: ">4 या ज़्यादा बेडरूम<" }
+  - { en: ">Where<", gu: ">ક્યાં<", hi: ">कहाँ<" }
+  - { en: ">All of Ireland<", gu: ">આખું આયર્લેન્ડ<", hi: ">पूरा आयरलैंड<" }
+  - { en: ">Whole counties<", gu: ">આખી કાઉન્ટીઓ<", hi: ">पूरी काउंटियाँ<" }
+  - { en: ">Order<", gu: ">ક્રમ<", hi: ">क्रम<" }
+  - { en: "Closest to my budget first", gu: "મારા બજેટની સૌથી નજીકની પહેલાં", hi: "मेरे बजट के सबसे क़रीब वाली पहले" }
+  - { en: "Cheapest first", gu: "સૌથી સસ્તી પહેલાં", hi: "सबसे सस्ती पहले" }
+  - { en: "A to Z", gu: "A થી Z", hi: "A से Z" }
+  - { en: "Include places whose latest figure is up to two years old", gu: "જેનો છેલ્લો આંકડો બે વર્ષ સુધી જૂનો હોય તેવી જગ્યાઓ પણ બતાવો", hi: "ऐसी जगहें भी दिखाएँ जिनका आख़िरी आँकड़ा दो साल तक पुराना है" }
+  - { en: ">Show more<", gu: ">વધુ બતાવો<", hi: ">और दिखाएँ<" }
+  - { en: "These are averages: some homes in each place cost more, some less, and none of this shows what is available now.", gu: "આ સરેરાશ આંકડા છે: દરેક જગ્યાએ કેટલાંક ઘરોનું ભાડું વધુ અને કેટલાંકનું ઓછું હોય છે. હાલ કયાં ઘરો ખાલી છે તે અહીં દેખાતું નથી.", hi: "ये औसत आँकड़े हैं: हर जगह कुछ घरों का किराया ज़्यादा और कुछ का कम होता है। अभी कौन-से घर ख़ाली हैं, यह यहाँ नहीं दिखता।" }
+  - { en: "Rent by county", gu: "કાઉન્ટી પ્રમાણે ભાડું", hi: "काउंटी के हिसाब से किराया" }
+  - { en: "Find a county", gu: "કાઉન્ટી શોધો (અંગ્રેજી અક્ષરોમાં)", hi: "काउंटी खोजें (अंग्रेज़ी अक्षरों में)" }
+  - { en: ">Average rent<", gu: ">સરેરાશ ભાડું<", hi: ">औसत किराया<" }
+  - { en: ">Change on a year<", gu: ">એક વર્ષમાં ફેરફાર<", hi: ">एक साल में बदलाव<" }
+  - { en: ">Share of pay<", gu: ">પગારનો ભાગ<", hi: ">वेतन का हिस्सा<" }
+  - { en: "No county matches.", gu: "આ નામની કોઈ કાઉન્ટી મળી નથી.", hi: "इस नाम की कोई काउंटी नहीं मिली।" }
+  - { en: "New tenancies, all homes, ", gu: "નવા ભાડા-કરાર, બધાં ઘરો, ", hi: "नए किराया समझौते, सभी घर, " }
+  - { en: ": plain averages, not adjusted for the mix of homes, so not comparable with the national figure at the top. Share of pay: the whole rent as a share of one person's estimated take-home pay on the county's median wage (", gu: ": આ સાદી સરેરાશ છે. કેવાં ઘરો ભાડે અપાયાં તે પ્રમાણે સુધારો કર્યો નથી, તેથી ઉપરના આખા દેશના આંકડા સાથે સરખાવી શકાય નહીં. પગારનો ભાગ: કાઉન્ટીના મધ્યક પગાર પર એક વ્યક્તિના હાથમાં આવતા અંદાજિત પગારમાંથી આખા ભાડામાં જતો ભાગ (", hi: ": ये सादे औसत हैं। किस तरह के घर किराए पर दिए गए, इसके हिसाब से सुधार नहीं किया गया है, इसलिए ऊपर के पूरे देश के आँकड़े से इनकी तुलना नहीं हो सकती। वेतन का हिस्सा: काउंटी के माध्यिका वेतन पर एक व्यक्ति के हाथ में आने वाले अनुमानित वेतन में से पूरे किराए में जाने वाला हिस्सा (" }
+  - { en: "). Select a column heading to sort.", gu: "). ક્રમ બદલવા કોલમનું મથાળું દબાવો.", hi: ")। क्रम बदलने के लिए कॉलम का शीर्षक दबाएँ।" }
+  - { en: "Data updated: ", gu: "ડેટા સુધાર્યાની તારીખ: ", hi: "डेटा अपडेट की तारीख़: " }
+  - { en: " · latest figures: ", gu: " · સૌથી નવા આંકડા: ", hi: " · सबसे नए आँकड़े: " }
+  - { en: " · Source: RTB via CSO (", gu: " · સ્રોત: CSO મારફતે RTB (", hi: " · स्रोत: CSO के ज़रिए RTB (" }
+  - { en: "), earnings CSO (", gu: "), પગારના આંકડા CSO (", hi: "), वेतन के आँकड़े CSO (" }
+  - { en: ") · Licence <a", gu: ") · લાઇસન્સ <a", hi: ") · लाइसेंस <a" }
+  - { en: "Which averages are these?", gu: "આ કઈ સરેરાશ છે?", hi: "ये कौन-से औसत हैं?" }
+  - { en: "Two official averages appear on this page. Both come from new tenancies registered with the Residential Tenancies Board (RTB), but they are worked out differently, so don't compare one with the other.", gu: "આ પેજ પર બે સત્તાવાર સરેરાશ છે. બંને Residential Tenancies Board (RTB)માં નોંધાયેલા નવા ભાડા-કરાર પરથી બને છે, પણ તેમની ગણતરીની રીત જુદી છે. તેથી એકને બીજી સાથે સરખાવશો નહીં.", hi: "इस पेज पर दो आधिकारिक औसत हैं। दोनों Residential Tenancies Board (RTB) में दर्ज नए किराया समझौतों से बनते हैं, लेकिन इन्हें निकालने का तरीक़ा अलग है। इसलिए एक की तुलना दूसरे से न करें।" }
+  - { en: "The two official averages", gu: "બે સત્તાવાર સરેરાશ", hi: "दो आधिकारिक औसत" }
+  - { en: ">County and town rents<", gu: ">કાઉન્ટી અને શહેરનું ભાડું<", hi: ">काउंटी और शहर का किराया<" }
+  - { en: ">Average rent in Ireland<", gu: ">આયર્લેન્ડનું સરેરાશ ભાડું<", hi: ">आयरलैंड का औसत किराया<" }
+  - { en: ">What it is<", gu: ">આ શું છે<", hi: ">यह क्या है<" }
+  - { en: "Plain average of the rents registered", gu: "નોંધાયેલા ભાડાની સાદી સરેરાશ", hi: "दर्ज किरायों का सादा औसत" }
+  - { en: "Average adjusted for the mix of homes let (“standardised”)", gu: "કેવાં ઘરો ભાડે અપાયાં તે પ્રમાણે સુધારેલી સરેરાશ (“standardised”)", hi: "किस तरह के घर किराए पर दिए गए, उसके हिसाब से सुधारा गया औसत (“standardised”)" }
+  - { en: ">Period<", gu: ">સમયગાળો<", hi: ">अवधि<" }
+  - { en: ", every half-year<", gu: ", દર છ મહિને<", hi: ", हर छह महीने में<" }
+  - { en: ", every quarter<", gu: ", દર ત્રણ મહિને<", hi: ", हर तीन महीने में<" }
+  - { en: ">Published by<", gu: ">પ્રકાશિત કરનાર<", hi: ">प्रकाशित करने वाला<" }
+  - { en: '<td>CSO table <a href="https://data.cso.ie/table/RIH02">RIH02</a>, for the RTB</td>', gu: '<td>RTB માટે CSO, કોષ્ટક <a href="https://data.cso.ie/table/RIH02">RIH02</a></td>', hi: '<td>RTB के लिए CSO, तालिका <a href="https://data.cso.ie/table/RIH02">RIH02</a></td>' }
+  - { en: "What the rents leave out", gu: "આ આંકડામાં શું નથી", hi: "इन आँकड़ों में क्या नहीं है" }
+  - { en: "They cover new tenancies only: people in long-running tenancies usually pay less. They are not adjusted for inflation. The RTB doesn't publish an average when too few new tenancies were registered, so some places and bedroom counts have gaps. Nothing is filled in or guessed.", gu: "તેમાં ફક્ત નવા ભાડા-કરાર છે: લાંબા સમયથી ભાડે રહેતા લોકો સામાન્ય રીતે ઓછું ભાડું ભરે છે. મોંઘવારી પ્રમાણે સુધારો કર્યો નથી. બહુ ઓછા નવા ભાડા-કરાર નોંધાયા હોય ત્યારે RTB સરેરાશ પ્રકાશિત કરતું નથી, તેથી કેટલીક જગ્યાઓ અને બેડરૂમની સંખ્યા માટે આંકડા ખૂટે છે. ખૂટતા આંકડા અંદાજથી ભર્યા નથી.", hi: "इनमें सिर्फ़ नए किराया समझौते हैं: लंबे समय से किराए पर रहने वाले लोग आम तौर पर कम किराया देते हैं। महँगाई के हिसाब से सुधार नहीं किया गया है। जब बहुत कम नए समझौते दर्ज होते हैं, तब RTB औसत प्रकाशित नहीं करता, इसलिए कुछ जगहों और बेडरूम की संख्या के लिए आँकड़े नहीं हैं। छूटे हुए आँकड़े अंदाज़े से नहीं भरे गए हैं।" }
+  - { en: "Pay and take-home pay", gu: "પગાર અને હાથમાં આવતો પગાર", hi: "वेतन और हाथ में आने वाला वेतन" }
+  - { en: 'Pay is the median weekly earnings of employees in each county, from <a href="https://data.cso.ie/table/DEA05">CSO table DEA05</a>. Take-home pay is an estimate for one person on PAYE; “How this is worked out” under the calculator lists the tax rates.', gu: 'પગાર એટલે દરેક કાઉન્ટીના કર્મચારીઓની અઠવાડિયાની મધ્યક કમાણી, જે <a href="https://data.cso.ie/table/DEA05">CSOના કોષ્ટક DEA05</a>માંથી લીધી છે. હાથમાં આવતો પગાર PAYE પર કામ કરતી એક વ્યક્તિ માટેનો અંદાજ છે. ટેક્સના દર ગણતરી નીચે “આ ગણતરી કેવી રીતે થઈ”માં આપ્યા છે.', hi: 'वेतन का मतलब है हर काउंटी के कर्मचारियों की हफ़्ते की माध्यिका कमाई, जो <a href="https://data.cso.ie/table/DEA05">CSO की तालिका DEA05</a> से ली गई है। हाथ में आने वाला वेतन PAYE पर काम करने वाले एक व्यक्ति के लिए अनुमान है। टैक्स की दरें हिसाब के नीचे “यह हिसाब कैसे लगाया गया” में दी हैं।' }
+  - { en: "How often it updates", gu: "આંકડા ક્યારે સુધરે છે", hi: "आँकड़े कब अपडेट होते हैं" }
+  - { en: "The site checks the CSO and the RTB for new figures every week. If a check fails, the last good figures stay up. ", gu: "આ વેબસાઇટ દર અઠવાડિયે CSO અને RTBના નવા આંકડા તપાસે છે. તપાસ નિષ્ફળ જાય તો છેલ્લા સાચા આંકડા દેખાતા રહે છે. ", hi: "यह वेबसाइट हर हफ़्ते CSO और RTB के नए आँकड़े देखती है। जाँच विफल हो जाए तो पिछले सही आँकड़े दिखते रहते हैं। " }
+  - { en: "How this tool was built and updates itself", gu: "આ સાધન કેવી રીતે બન્યું અને જાતે કેવી રીતે સુધરે છે (અંગ્રેજીમાં)", hi: "यह टूल कैसे बना और अपने-आप कैसे अपडेट होता है (अंग्रेज़ी में)" }
+  - { en: "Use the data", gu: "ડેટા વાપરો", hi: "डेटा इस्तेमाल करें" }
+  - { en: "<strong>Free rent box for your website:</strong> every county and town page has an “Add this rent box to your website” section with code to copy, for example the ", gu: "<strong>તમારી વેબસાઇટ માટે ભાડાનું મફત બોક્સ:</strong> દરેક કાઉન્ટી અને શહેરના અંગ્રેજી પેજ પર “Add this rent box to your website” નામનો વિભાગ છે, જેમાં કોપી કરવાનો કોડ છે. દાખલા તરીકે, ", hi: "<strong>आपकी वेबसाइट के लिए किराए का मुफ़्त बॉक्स:</strong> हर काउंटी और शहर के अंग्रेज़ी पेज पर “Add this rent box to your website” नाम का हिस्सा है, जिसमें कॉपी करने का कोड है। जैसे, " }
+  - { en: ">Galway page</a>. The box updates itself.", gu: ">Galwayનું પેજ</a>. બોક્સ જાતે સુધરતું રહે છે.", hi: ">Galway का पेज</a>। बॉक्स अपने-आप अपडेट होता रहता है।" }
+  - { en: "<strong>The full cleaned dataset</strong> (every property type and bedroom count): ", gu: "<strong>આખો સાફ કરેલો ડેટા</strong> (દરેક પ્રકારનાં ઘર અને બેડરૂમની સંખ્યા માટે): ", hi: "<strong>पूरा साफ़ किया हुआ डेटा</strong> (हर तरह के घर और बेडरूम की संख्या के लिए): " }
+  - { en: ">project write-up<", gu: ">પ્રોજેક્ટની માહિતી (અંગ્રેજીમાં)<", hi: ">प्रोजेक्ट की जानकारी (अंग्रेज़ी में)<" }
+  - { en: "<strong>Licence:</strong>", gu: "<strong>લાઇસન્સ:</strong>", hi: "<strong>लाइसेंस:</strong>" }
+  - { en: "You may reuse the official figures with credit. This page's text, design and code are covered by the ", gu: "સ્રોતનું નામ આપીને તમે સત્તાવાર આંકડા વાપરી શકો છો. આ પેજનું લખાણ, ડિઝાઇન અને કોડ આ શરતો હેઠળ છે: ", hi: "स्रोत का नाम देकर आप आधिकारिक आँकड़े इस्तेमाल कर सकते हैं। इस पेज का लेख, डिज़ाइन और कोड इन शर्तों के तहत हैं: " }
+  - { en: ">terms of use<", gu: ">ઉપયોગની શરતો (અંગ્રેજીમાં)<", hi: ">इस्तेमाल की शर्तें (अंग्रेज़ी में)<" }
+  - { en: "Built by <a", gu: "બનાવનાર: <a", hi: "बनाने वाले: <a" }
+  - { en: "</a>, Data &amp; GenAI Engineer in Dublin.", gu: "</a>, ડબ્લિનમાં Data &amp; GenAI Engineer.", hi: "</a>, डबलिन में Data &amp; GenAI Engineer।" }
+  - { en: "Frequently asked questions", gu: "વારંવાર પુછાતા પ્રશ્નો", hi: "अक्सर पूछे जाने वाले सवाल" }
+  - { en: ">Sources<", gu: ">સ્રોત<", hi: ">स्रोत<" }
+  - { en: "January–June", gu: "જાન્યુઆરી–જૂન", hi: "जनवरी–जून" }
+  - { en: "July–December", gu: "જુલાઈ–ડિસેમ્બર", hi: "जुलाई–दिसंबर" }
+  - { en: "January–March", gu: "જાન્યુઆરી–માર્ચ", hi: "जनवरी–मार्च" }
+  - { en: "April–June", gu: "એપ્રિલ–જૂન", hi: "अप्रैल–जून" }
+  - { en: "July–September", gu: "જુલાઈ–સપ્ટેમ્બર", hi: "जुलाई–सितंबर" }
+  - { en: "October–December", gu: "ઑક્ટોબર–ડિસેમ્બર", hi: "अक्टूबर–दिसंबर" }
+
+# fill: sentences built around live figures. The English page uses these too.
+fill:
+  national_up:
+    en: "<strong>Average rent in Ireland: [rent] a month</strong> for a new tenancy in [when], up [pct]% on a year (<a href=\"[url]\">RTB/ESRI Rent Index</a>). This is a different measure: <a href=\"#methodology\">why the two don't match</a>."
+    gu: "<strong>આયર્લેન્ડનું સરેરાશ ભાડું: દર મહિને [rent]</strong>, [when]ના નવા ભાડા-કરાર માટે. એક વર્ષમાં [pct]% વધ્યું (<a href=\"[url]\">RTB/ESRI Rent Index</a>). આ જુદી રીતે ગણેલો આંકડો છે: <a href=\"#methodology\">બંને કેમ મળતા નથી</a>."
+    hi: "<strong>आयरलैंड का औसत किराया: हर महीने [rent]</strong>, [when] के नए किराया समझौतों के लिए। एक साल में [pct]% बढ़ा (<a href=\"[url]\">RTB/ESRI Rent Index</a>)। यह अलग तरीक़े से निकाला गया आँकड़ा है: <a href=\"#methodology\">दोनों क्यों नहीं मिलते</a>।"
+  national_down:
+    en: "<strong>Average rent in Ireland: [rent] a month</strong> for a new tenancy in [when], down [pct]% on a year (<a href=\"[url]\">RTB/ESRI Rent Index</a>). This is a different measure: <a href=\"#methodology\">why the two don't match</a>."
+    gu: "<strong>આયર્લેન્ડનું સરેરાશ ભાડું: દર મહિને [rent]</strong>, [when]ના નવા ભાડા-કરાર માટે. એક વર્ષમાં [pct]% ઘટ્યું (<a href=\"[url]\">RTB/ESRI Rent Index</a>). આ જુદી રીતે ગણેલો આંકડો છે: <a href=\"#methodology\">બંને કેમ મળતા નથી</a>."
+    hi: "<strong>आयरलैंड का औसत किराया: हर महीने [rent]</strong>, [when] के नए किराया समझौतों के लिए। एक साल में [pct]% घटा (<a href=\"[url]\">RTB/ESRI Rent Index</a>)। यह अलग तरीक़े से निकाला गया आँकड़ा है: <a href=\"#methodology\">दोनों क्यों नहीं मिलते</a>।"
+  range:
+    en: "The average monthly rent for a new tenancy ranges from <strong>[low]</strong> in [low_name] to <strong>[top]</strong> in [top_name] ([when])."
+    gu: "નવા ભાડા-કરારનું મહિનાનું સરેરાશ ભાડું [low_name]માં <strong>[low]</strong>થી લઈને [top_name]માં <strong>[top]</strong> સુધી છે ([when])."
+    hi: "नए किराया समझौते का महीने का औसत किराया [low_name] में <strong>[low]</strong> से लेकर [top_name] में <strong>[top]</strong> तक है ([when])।"
+  cheapest:
+    en: "<strong>Cheapest county to rent in:</strong> [name], average [rent] a month."
+    gu: "<strong>ભાડે રહેવા માટે સૌથી સસ્તી કાઉન્ટી:</strong> [name], સરેરાશ દર મહિને [rent]."
+    hi: "<strong>किराए पर रहने के लिए सबसे सस्ती काउंटी:</strong> [name], औसत हर महीने [rent]।"
+  dearest:
+    en: "<strong>Most expensive county:</strong> [name], average [rent] a month, about [pct]% of typical take-home pay there."
+    gu: "<strong>સૌથી મોંઘી કાઉન્ટી:</strong> [name], સરેરાશ દર મહિને [rent], જે ત્યાંના સામાન્ય હાથમાં આવતા પગારના આશરે [pct]% છે."
+    hi: "<strong>सबसे महँगी काउंटी:</strong> [name], औसत हर महीने [rent], जो वहाँ के आम हाथ में आने वाले वेतन का लगभग [pct]% है।"
+  middle:
+    en: "<strong>The middle county</strong> (median) is [rent] a month."
+    gu: "<strong>વચ્ચેની કાઉન્ટી</strong> (મધ્યક): દર મહિને [rent]."
+    hi: "<strong>बीच की काउंटी</strong> (माध्यिका): हर महीने [rent]।"
+
+# faq: the questions of the English page, in its order (hub_faq in scripts/rent_build.py writes those every week).
+faq:
+  - en: "What is the average rent in Ireland?"
+    gu: { q: "આયર્લેન્ડમાં સરેરાશ ભાડું કેટલું છે?", a: "[when]ના નવા ભાડા-કરાર માટે દર મહિને [rent]. એક વર્ષમાં ફેરફાર: [pct]%. આ <a href=\"[url]\">RTB/ESRI Rent Index</a>ની આખા દેશની સરેરાશ છે, જે કેવાં ઘરો ભાડે અપાયાં તે પ્રમાણે સુધારેલી છે. નવા ભાડા માટે સૌથી સસ્તી કાઉન્ટી [low_name] અને સૌથી મોંઘી [top_name] છે." }
+    hi: { q: "आयरलैंड में औसत किराया कितना है?", a: "[when] के नए किराया समझौतों के लिए हर महीने [rent]। एक साल में बदलाव: [pct]%। यह <a href=\"[url]\">RTB/ESRI Rent Index</a> का पूरे देश का औसत है, जिसे किस तरह के घर किराए पर दिए गए उसके हिसाब से सुधारा गया है। नए किराए के लिए सबसे सस्ती काउंटी [low_name] और सबसे महँगी [top_name] है।" }
+  - en: "What is the average rent in Dublin?"
+    gu: { q: "ડબ્લિનમાં સરેરાશ ભાડું કેટલું છે?", a: "[period]ના નવા ભાડા-કરાર માટે દર મહિને [dublin], બધાં ઘરોની સરેરાશ (CSOએ પ્રકાશિત કરેલા RTBના આંકડા). <a href=\"/rent/dublin/\">બેડરૂમ, ઘરના પ્રકાર અને વિસ્તાર પ્રમાણે ડબ્લિનનું ભાડું (અંગ્રેજીમાં)</a>." }
+    hi: { q: "डबलिन में औसत किराया कितना है?", a: "[period] के नए किराया समझौतों के लिए हर महीने [dublin], सभी घरों का औसत (CSO के प्रकाशित RTB के आँकड़े)। <a href=\"/rent/dublin/\">बेडरूम, घर के प्रकार और इलाके के हिसाब से डबलिन का किराया (अंग्रेज़ी में)</a>।" }
+  - en: "Which county is the cheapest to rent in Ireland?"
+    gu: { q: "આયર્લેન્ડમાં ભાડે રહેવા માટે સૌથી સસ્તી કાઉન્ટી કઈ છે?", a: "[low_name], જ્યાં સરેરાશ નવું ભાડું દર મહિને [low] છે ([period]). સૌથી મોંઘી કાઉન્ટી [top_name] છે, [top]." }
+    hi: { q: "आयरलैंड में किराए पर रहने के लिए सबसे सस्ती काउंटी कौन-सी है?", a: "[low_name], जहाँ औसत नया किराया हर महीने [low] है ([period])। सबसे महँगी काउंटी [top_name] है, [top]।" }
+  - en: "Where does this rent data come from?"
+    gu: { q: "ભાડાનો આ ડેટા ક્યાંથી આવે છે?", a: "નવા ભાડા-કરાર માટે Residential Tenancies Boardના મહિનાના સરેરાશ ભાડાના આંકડામાંથી, જે Central Statistics Office <a href=\"https://data.cso.ie/table/RIH02\">કોષ્ટક RIH02</a>માં પ્રકાશિત કરે છે. પગારના આંકડા કાઉન્ટી પ્રમાણે અઠવાડિયાની મધ્યક કમાણી છે, <a href=\"https://data.cso.ie/table/DEA05\">CSOના કોષ્ટક DEA05</a>માંથી. બંનેનું લાઇસન્સ CC BY 4.0 છે." }
+    hi: { q: "किराए का यह डेटा कहाँ से आता है?", a: "नए किराया समझौतों के लिए Residential Tenancies Board के महीने के औसत किराए के आँकड़ों से, जिन्हें Central Statistics Office <a href=\"https://data.cso.ie/table/RIH02\">तालिका RIH02</a> में प्रकाशित करता है। वेतन के आँकड़े काउंटी के हिसाब से हफ़्ते की माध्यिका कमाई हैं, <a href=\"https://data.cso.ie/table/DEA05\">CSO की तालिका DEA05</a> से। दोनों का लाइसेंस CC BY 4.0 है।" }
+  - en: "How often is the rent data updated?"
+    gu: { q: "ભાડાનો ડેટા ક્યારે સુધરે છે?", a: "RTB દર છ મહિના માટે એક સરેરાશ પ્રકાશિત કરે છે. આ વેબસાઇટ દર અઠવાડિયે CSOના નવા આંકડા તપાસે છે અને તે બદલાય ત્યારે જાતે સુધરે છે. સૌથી નવા આંકડા [period]ના છે; CSOએ તે છેલ્લે [updated]ના રોજ સુધાર્યા હતા." }
+    hi: { q: "किराए का डेटा कब अपडेट होता है?", a: "RTB हर छह महीने के लिए एक औसत प्रकाशित करता है। यह वेबसाइट हर हफ़्ते CSO के नए आँकड़े देखती है और उनके बदलने पर अपने-आप अपडेट होती है। सबसे नए आँकड़े [period] के हैं; CSO ने उन्हें आख़िरी बार [updated] को अपडेट किया था।" }
+  - en: "Is this what every tenant pays?"
+    gu: { q: "શું દરેક ભાડૂત આટલું જ ભાડું ભરે છે?", a: "ના. આ ફક્ત નવા ભાડા-કરારની સરેરાશ છે. લાંબા સમયથી ભાડે રહેતા લોકો સામાન્ય રીતે ઓછું ભરે છે, અને આંકડામાં મોંઘવારી પ્રમાણે સુધારો કર્યો નથી." }
+    hi: { q: "क्या हर किराएदार इतना ही किराया देता है?", a: "नहीं। ये सिर्फ़ नए किराया समझौतों के औसत हैं। लंबे समय से किराए पर रहने वाले लोग आम तौर पर कम देते हैं, और आँकड़ों में महँगाई के हिसाब से सुधार नहीं किया गया है।" }
+
+# js: the phrases assets/rent.js writes. {0}, {1}... are filled in by the script; every language must use the same ones, in any order.
+js:
+  - { en: "all homes", gu: "બધાં ઘરો", hi: "सभी घर" }
+  - { en: "1-bed homes", gu: "1 બેડરૂમનાં ઘરો", hi: "1 बेडरूम वाले घर" }
+  - { en: "2-bed homes", gu: "2 બેડરૂમનાં ઘરો", hi: "2 बेडरूम वाले घर" }
+  - { en: "3-bed homes", gu: "3 બેડરૂમનાં ઘરો", hi: "3 बेडरूम वाले घर" }
+  - { en: "homes with 4+ beds", gu: "4 કે વધુ બેડરૂમનાં ઘરો", hi: "4 या ज़्यादा बेडरूम वाले घर" }
+  - { en: "January–June {0}", gu: "જાન્યુઆરી–જૂન {0}", hi: "जनवरी–जून {0}" }
+  - { en: "July–December {0}", gu: "જુલાઈ–ડિસેમ્બર {0}", hi: "जुलाई–दिसंबर {0}" }
+  - { en: "H1 {0}", gu: "જાન્યુ–જૂન {0}", hi: "जन–जून {0}" }
+  - { en: "H2 {0}", gu: "જુલાઈ–ડિસે {0}", hi: "जुल–दिस {0}" }
+  - { en: "Counties", gu: "કાઉન્ટીઓ", hi: "काउंटियाँ" }
+  - { en: "Towns and cities", gu: "શહેરો અને નગરો", hi: "शहर और क़स्बे" }
+  - { en: "Neighbourhoods and smaller areas", gu: "મહોલ્લા અને નાના વિસ્તારો", hi: "मोहल्ले और छोटे इलाके" }
+  - { en: "Whole Dublin districts (no current figure)", gu: "ડબ્લિનના આખા ડિસ્ટ્રિક્ટ (હાલનો આંકડો નથી)", hi: "डबलिन के पूरे डिस्ट्रिक्ट (मौजूदा आँकड़ा नहीं)" }
+  - { en: "figures end {0}", gu: "આંકડા {0} સુધીના", hi: "आँकड़े {0} तक के" }
+  - { en: "Keep typing to see more places", gu: "વધુ જગ્યાઓ જોવા આગળ લખો", hi: "और जगहें देखने के लिए आगे लिखें" }
+  - { en: "No places found", gu: "કોઈ જગ્યા મળી નથી", hi: "कोई जगह नहीं मिली" }
+  - { en: "{0} place", gu: "{0} જગ્યા", hi: "{0} जगह" }
+  - { en: "{0} places", gu: "{0} જગ્યાઓ", hi: "{0} जगहें" }
+  - { en: "{0} or more places", gu: "{0} કે વધુ જગ્યાઓ", hi: "{0} या ज़्यादा जगहें" }
+  - { en: "No place called “{0}”. Try the county instead.", gu: "“{0}” નામની કોઈ જગ્યા મળી નથી. નામ અંગ્રેજી અક્ષરોમાં લખો, અથવા કાઉન્ટીનું નામ અજમાવો.", hi: "“{0}” नाम की कोई जगह नहीं मिली। नाम अंग्रेज़ी अक्षरों में लिखें, या काउंटी का नाम आज़माएँ।" }
+  - { en: "Towns and areas in {0}", gu: "{0}નાં શહેરો અને વિસ્તારો", hi: "{0} के शहर और इलाके" }
+  - { en: "All of County {0}", gu: "આખી કાઉન્ટી {0}", hi: "पूरी काउंटी {0}" }
+  - { en: "{0}, no figure published", gu: "{0}, કોઈ આંકડો પ્રકાશિત નથી", hi: "{0}, कोई आँकड़ा प्रकाशित नहीं" }
+  - { en: "Not published", gu: "પ્રકાશિત નથી", hi: "प्रकाशित नहीं" }
+  - { en: "not published", gu: "પ્રકાશિત નથી", hi: "प्रकाशित नहीं" }
+  - { en: "The RTB has never published an average for {0} here, usually because too few new tenancies were registered. Try “All” bedrooms or a bigger area.", gu: "RTBએ અહીં આ માટે ક્યારેય સરેરાશ પ્રકાશિત કરી નથી: {0}. સામાન્ય રીતે તેનું કારણ એ છે કે બહુ ઓછા નવા ભાડા-કરાર નોંધાયા હતા. બેડરૂમમાં “બધાં” પસંદ કરો, અથવા મોટો વિસ્તાર અજમાવો.", hi: "RTB ने यहाँ इसके लिए कभी औसत प्रकाशित नहीं किया: {0}। आम तौर पर इसकी वजह यह है कि बहुत कम नए किराया समझौते दर्ज हुए थे। बेडरूम में “सभी” चुनें, या बड़ा इलाका आज़माएँ।" }
+  - { en: "a month", gu: "દર મહિને", hi: "हर महीने" }
+  - { en: ", not current", gu: ", હાલનો આંકડો નથી", hi: ", मौजूदा आँकड़ा नहीं" }
+  - { en: ", latest published", gu: ", છેલ્લો પ્રકાશિત આંકડો", hi: ", आख़िरी प्रकाशित आँकड़ा" }
+  - { en: ", latest from the CSO", gu: ", CSOનો સૌથી નવો આંકડો", hi: ", CSO का सबसे नया आँकड़ा" }
+  - { en: "1 year, from {1}", gu: "1 વર્ષમાં, {1}થી", hi: "1 साल में, {1} से" }
+  - { en: "{0} years, from {1}", gu: "{0} વર્ષમાં, {1}થી", hi: "{0} साल में, {1} से" }
+  - { en: "1 year: no figure for {1}", gu: "1 વર્ષ: {1}નો આંકડો નથી", hi: "1 साल: {1} का आँकड़ा नहीं है" }
+  - { en: "{0} years: no figure for {1}", gu: "{0} વર્ષ: {1}નો આંકડો નથી", hi: "{0} साल: {1} का आँकड़ा नहीं है" }
+  - { en: "then", gu: "તે સમય", hi: "उस समय" }
+  - { en: "See every neighbourhood", gu: "દરેક વિસ્તાર જુઓ (અંગ્રેજીમાં)", hi: "हर इलाका देखें (अंग्रेज़ी में)" }
+  - { en: "Not a current figure. The RTB no longer publishes one average for all of {0}: its last was for {1}.", gu: "આ હાલનો આંકડો નથી. RTB હવે આખા {0} માટે એક સરેરાશ પ્રકાશિત કરતું નથી: છેલ્લી સરેરાશ {1}ની હતી.", hi: "यह मौजूदा आँकड़ा नहीं है। RTB अब पूरे {0} के लिए एक औसत प्रकाशित नहीं करता: आख़िरी औसत {1} का था।" }
+  - { en: "In {0}, its neighbourhoods averaged from {1} ({2}) to {3} ({4}) for {5}.", gu: "{0}માં તેના વિસ્તારોનું સરેરાશ ભાડું {1} ({2})થી {3} ({4}) સુધી હતું, {5} માટે.", hi: "{0} में इसके इलाकों का औसत किराया {1} ({2}) से {3} ({4}) तक था ({5})।" }
+  - { en: "No average was published for {0} here, usually because too few new tenancies were registered, so this is the latest figure available, from {1}.", gu: "અહીં {0} માટે સરેરાશ પ્રકાશિત થઈ નથી. સામાન્ય રીતે તેનું કારણ એ છે કે બહુ ઓછા નવા ભાડા-કરાર નોંધાયા હતા. તેથી આ ઉપલબ્ધ સૌથી નવો આંકડો છે, {1}નો.", hi: "यहाँ {0} के लिए औसत प्रकाशित नहीं हुआ। आम तौर पर इसकी वजह यह है कि बहुत कम नए किराया समझौते दर्ज हुए थे। इसलिए यह उपलब्ध सबसे नया आँकड़ा है, {1} का।" }
+  - { en: "Remove {0} from the comparison", gu: "{0}ને સરખામણીમાંથી કાઢો", hi: "{0} को तुलना से हटाएँ" }
+  - { en: "Remove", gu: "કાઢો", hi: "हटाएँ" }
+  - { en: "Remove one to add another", gu: "બીજી ઉમેરવા માટે એક કાઢો", hi: "दूसरी जोड़ने के लिए एक हटाएँ" }
+  - { en: "Type a county, town or area", gu: "નામ લખો, જેમ કે Cork", hi: "नाम लिखें, जैसे Cork" }
+  - { en: "Half-year", gu: "અર્ધવર્ષ", hi: "छमाही" }
+  - { en: "Line chart of average monthly rent for new tenancies, {0}.", gu: "નવા ભાડા-કરારના મહિનાના સરેરાશ ભાડાનો આલેખ, {0}.", hi: "नए किराया समझौतों के महीने के औसत किराए का चार्ट, {0}।" }
+  - { en: "{0}: no figures published.", gu: "{0}: કોઈ આંકડા પ્રકાશિત નથી.", hi: "{0}: कोई आँकड़े प्रकाशित नहीं।" }
+  - { en: "{0}: {1} in {2}, {3} in {4}.", gu: "{0}: {2}માં {1}, {4}માં {3}.", hi: "{0}: {2} में {1}, {4} में {3}।" }
+  - { en: "The numbers are also in the table below the chart.", gu: "આ આંકડા આલેખ નીચેના કોષ્ટકમાં પણ છે.", hi: "ये आँकड़े चार्ट के नीचे की तालिका में भी हैं।" }
+  - { en: "Enter a monthly amount above €0, in numbers, such as 2,800.", gu: "મહિનાની રકમ આંકડામાં લખો, €0થી વધુ, જેમ કે 2,800.", hi: "महीने की रक़म अंकों में लिखें, €0 से ज़्यादा, जैसे 2,800।" }
+  - { en: "Your own pay", gu: "તમારો પોતાનો પગાર", hi: "आपका अपना वेतन" }
+  - { en: "Our estimate from Co. {0} pay", gu: "Co. {0}ના પગાર પરથી અમારો અંદાજ", hi: "Co. {0} के वेतन से हमारा अनुमान" }
+  - { en: "Typical pay is the median weekly earnings of employees living in Co. {0} in {1} (€{2} a week, before tax), from CSO table DEA05. Half of employees earn more and half less; part-time jobs are included.", gu: "સામાન્ય પગાર એટલે {1}માં Co. {0}માં રહેતા કર્મચારીઓની અઠવાડિયાની મધ્યક કમાણી (ટેક્સ પહેલાં અઠવાડિયે €{2}), CSOના કોષ્ટક DEA05માંથી. અડધા કર્મચારીઓ આનાથી વધુ અને અડધા ઓછું કમાય છે; પાર્ટ-ટાઇમ નોકરીઓ પણ ગણી છે.", hi: "आम वेतन का मतलब है {1} में Co. {0} में रहने वाले कर्मचारियों की हफ़्ते की माध्यिका कमाई (टैक्स से पहले हर हफ़्ते €{2}), CSO की तालिका DEA05 से। आधे कर्मचारी इससे ज़्यादा और आधे कम कमाते हैं; पार्ट-टाइम नौकरियाँ भी शामिल हैं।" }
+  - { en: "Take-home pay is our estimate for a single person paying tax through PAYE, {0} Your own situation (pension, partner, credits) will differ.", gu: "હાથમાં આવતો પગાર એ PAYE દ્વારા ટેક્સ ભરતી એકલી વ્યક્તિ માટે અમારો અંદાજ છે, {0} તમારી પોતાની સ્થિતિ (પેન્શન, જીવનસાથી, ટેક્સ ક્રેડિટ) જુદી હશે.", hi: "हाथ में आने वाला वेतन PAYE के ज़रिए टैक्स देने वाले अकेले व्यक्ति के लिए हमारा अनुमान है, {0} आपकी अपनी स्थिति (पेंशन, जीवनसाथी, टैक्स क्रेडिट) अलग होगी।" }
+  - { en: "at {0} rates: income tax {1}% up to €{2} and {3}% above, minus €{4} of tax credits; USC {5}%, {6}%, {7}% and {8}% bands; PRSI {9}%.", gu: "{0}ના દર પ્રમાણે: €{2} સુધી {1}% અને તેનાથી ઉપર {3}% ઇન્કમ ટેક્સ, તેમાંથી €{4} ટેક્સ ક્રેડિટ બાદ; USCના {5}%, {6}%, {7}% અને {8}%ના સ્તર; PRSI {9}%.", hi: "{0} की दरों पर: €{2} तक {1}% और उससे ऊपर {3}% इनकम टैक्स, उसमें से €{4} टैक्स क्रेडिट घटाकर; USC के {5}%, {6}%, {7}% और {8}% के स्तर; PRSI {9}%।" }
+  - { en: "No average rent is published for this choice, so there is nothing to compare.", gu: "આ પસંદગી માટે કોઈ સરેરાશ ભાડું પ્રકાશિત નથી, તેથી સરખામણી થઈ શકતી નથી.", hi: "इस चुनाव के लिए कोई औसत किराया प्रकाशित नहीं है, इसलिए तुलना नहीं हो सकती।" }
+  - { en: "The latest rent published here is from {0}, too old to compare with today's pay.", gu: "અહીં છેલ્લે પ્રકાશિત થયેલું ભાડું {0}નું છે. આજના પગાર સાથે સરખાવવા માટે તે બહુ જૂનું છે.", hi: "यहाँ आख़िरी प्रकाशित किराया {0} का है। आज के वेतन से तुलना के लिए यह बहुत पुराना है।" }
+  - { en: "{0} is {1}% of your take-home pay ({2} a month).", gu: "{0} એ તમારા હાથમાં આવતા પગારના {1}% છે (દર મહિને {2}).", hi: "{0} आपके हाथ में आने वाले वेतन का {1}% है (हर महीने {2})।" }
+  - { en: "Your share of {0} is {1}: {2}% of your take-home pay ({3} a month).", gu: "{0}માં તમારો ભાગ {1} છે: તમારા હાથમાં આવતા પગારના {2}% (દર મહિને {3}).", hi: "{0} में आपका हिस्सा {1} है: आपके हाथ में आने वाले वेतन का {2}% (हर महीने {3})।" }
+  - { en: "{0} is {1}% of typical take-home pay in Co. {2} (about {3} a month after tax, for one person on the county's median pay, paying the whole rent).", gu: "{0} એ Co. {2}માં સામાન્ય હાથમાં આવતા પગારના {1}% છે (ટેક્સ પછી દર મહિને આશરે {3}, કાઉન્ટીનો મધ્યક પગાર મેળવતી અને આખું ભાડું ભરતી એક વ્યક્તિ માટે).", hi: "{0} Co. {2} में आम हाथ में आने वाले वेतन का {1}% है (टैक्स के बाद हर महीने लगभग {3}, काउंटी का माध्यिका वेतन पाने वाले और पूरा किराया देने वाले एक व्यक्ति के लिए)।" }
+  - { en: "Your share of {0} is {1}: {2}% of typical take-home pay in Co. {3} (about {4} a month after tax, for one person on the county's median pay, paying an equal share).", gu: "{0}માં તમારો ભાગ {1} છે: Co. {3}માં સામાન્ય હાથમાં આવતા પગારના {2}% (ટેક્સ પછી દર મહિને આશરે {4}, કાઉન્ટીનો મધ્યક પગાર મેળવતી અને સરખો ભાગ ભરતી એક વ્યક્તિ માટે).", hi: "{0} में आपका हिस्सा {1} है: Co. {3} में आम हाथ में आने वाले वेतन का {2}% (टैक्स के बाद हर महीने लगभग {4}, काउंटी का माध्यिका वेतन पाने वाले और बराबर हिस्सा देने वाले एक व्यक्ति के लिए)।" }
+  - { en: "The rent is from {0}.", gu: "આ ભાડું {0}નું છે.", hi: "यह किराया {0} का है।" }
+  - { en: "Rent {0}", gu: "ભાડું {0}", hi: "किराया {0}" }
+  - { en: "{0} left", gu: "{0} બચે", hi: "{0} बचे" }
+  - { en: "your {0}% limit", gu: "તમારી {0}% મર્યાદા", hi: "आपकी {0}% सीमा" }
+  - { en: "left after rent", gu: "ભાડું ભર્યા પછી બચે", hi: "किराया देने के बाद बचे" }
+  - { en: "short every month", gu: "દર મહિને ખૂટે", hi: "हर महीने कम पड़ें" }
+  - { en: "your share at your {0}% limit", gu: "તમારી {0}% મર્યાદા પ્રમાણે તમારો ભાગ", hi: "आपकी {0}% सीमा पर आपका हिस्सा" }
+  - { en: "rent at your {0}% limit", gu: "તમારી {0}% મર્યાદા પ્રમાણે ભાડું", hi: "आपकी {0}% सीमा पर किराया" }
+  - { en: "no figure", gu: "આંકડો નથી", hi: "आँकड़ा नहीं" }
+  - { en: "too old to say", gu: "આંકડો બહુ જૂનો છે", hi: "आँकड़ा बहुत पुराना है" }
+  - { en: "Add a place to see it side by side with {0}, for {1}.", gu: "{0} સાથે બાજુબાજુમાં જોવા માટે એક જગ્યા ઉમેરો ({1}).", hi: "{0} के साथ अगल-बगल देखने के लिए एक जगह जोड़ें ({1})।" }
+  - { en: "For {0}:", gu: "{0}:", hi: "{0}:" }
+  - { en: "there is only one published figure, so there is nothing to compare.", gu: "ફક્ત એક જ આંકડો પ્રકાશિત છે, તેથી સરખામણી થઈ શકતી નથી.", hi: "सिर्फ़ एक ही आँकड़ा प्रकाशित है, इसलिए तुलना नहीं हो सकती।" }
+  - { en: "the figures are from different half-years, so no difference is shown.", gu: "આંકડા જુદા જુદા અર્ધવર્ષના છે, તેથી તફાવત બતાવ્યો નથી.", hi: "आँकड़े अलग-अलग छमाही के हैं, इसलिए अंतर नहीं दिखाया गया है।" }
+  - { en: "the averages are the same.", gu: "બંનેની સરેરાશ સરખી છે.", hi: "औसत बराबर हैं।" }
+  - { en: "{0} is the cheapest, {1} a month less than {2}.", gu: "{0} સૌથી સસ્તું છે, {2} કરતાં દર મહિને {1} ઓછું.", hi: "{0} सबसे सस्ता है, {2} से हर महीने {1} कम।" }
+  - { en: "{0} is cheaper, {1} a month less than {2}.", gu: "{0} વધુ સસ્તું છે, {2} કરતાં દર મહિને {1} ઓછું.", hi: "{0} ज़्यादा सस्ता है, {2} से हर महीने {1} कम।" }
+  - { en: "Rents from different half-years can't be compared fairly: part of any gap is only time passing. Check “Figure from” below.", gu: "જુદા જુદા અર્ધવર્ષના ભાડાની સાચી સરખામણી થઈ શકતી નથી: તફાવતનો થોડો ભાગ ફક્ત સમય વીત્યાને કારણે હોય છે. નીચે “આંકડો ક્યારનો” જુઓ.", hi: "अलग-अलग छमाही के किरायों की सही तुलना नहीं हो सकती: अंतर का कुछ हिस्सा सिर्फ़ समय बीतने की वजह से होता है। नीचे “आँकड़ा कब का” देखें।" }
+  - { en: "Average rent a month", gu: "મહિનાનું સરેરાશ ભાડું", hi: "महीने का औसत किराया" }
+  - { en: "Compared with {0}", gu: "{0}ની સરખામણીમાં", hi: "{0} की तुलना में" }
+  - { en: "the same", gu: "સરખું", hi: "बराबर" }
+  - { en: "Change on a year", gu: "એક વર્ષમાં ફેરફાર", hi: "एक साल में बदलाव" }
+  - { en: "Change in ten years", gu: "દસ વર્ષમાં ફેરફાર", hi: "दस साल में बदलाव" }
+  - { en: "Share of your pay", gu: "તમારા પગારનો ભાગ", hi: "आपके वेतन का हिस्सा" }
+  - { en: "Share of typical pay there", gu: "ત્યાંના સામાન્ય પગારનો ભાગ", hi: "वहाँ के आम वेतन का हिस्सा" }
+  - { en: ", rent split by {0}", gu: ", ભાડું {0} લોકો વચ્ચે", hi: ", किराया {0} लोगों में" }
+  - { en: "Figure from", gu: "આંકડો ક્યારનો", hi: "आँकड़ा कब का" }
+  - { en: "Enter a budget to see the places where the average new rent is at or under it.", gu: "બજેટ લખો, એટલે તે કે તેનાથી ઓછું સરેરાશ નવું ભાડું ધરાવતી જગ્યાઓ દેખાશે.", hi: "बजट लिखें, तो वे जगहें दिखेंगी जहाँ औसत नया किराया उतना या उससे कम है।" }
+  - { en: "No", gu: "0", hi: "0" }
+  - { en: "{0} whole county averages {1} a month or less for {2}.", gu: "{0} આખી કાઉન્ટીમાં સરેરાશ ભાડું દર મહિને {1} કે ઓછું છે ({2}).", hi: "{0} पूरी काउंटी में औसत किराया हर महीने {1} या कम है ({2})।" }
+  - { en: "{0} whole counties average {1} a month or less for {2}.", gu: "{0} આખી કાઉન્ટીઓમાં સરેરાશ ભાડું દર મહિને {1} કે ઓછું છે ({2}).", hi: "{0} पूरी काउंटियों में औसत किराया हर महीने {1} या कम है ({2})।" }
+  - { en: "{0} town or area averages {1} a month or less for {2}.", gu: "{0} શહેર કે વિસ્તારમાં સરેરાશ ભાડું દર મહિને {1} કે ઓછું છે ({2}).", hi: "{0} शहर या इलाके में औसत किराया हर महीने {1} या कम है ({2})।" }
+  - { en: "{0} towns and areas average {1} a month or less for {2}.", gu: "{0} શહેરો અને વિસ્તારોમાં સરેરાશ ભાડું દર મહિને {1} કે ઓછું છે ({2}).", hi: "{0} शहरों और इलाकों में औसत किराया हर महीने {1} या कम है ({2})।" }
+  - { en: "{0} town or area averages {1} a month or less for {2} in Co. {3}.", gu: "Co. {3}ના {0} શહેર કે વિસ્તારમાં સરેરાશ ભાડું દર મહિને {1} કે ઓછું છે ({2}).", hi: "Co. {3} के {0} शहर या इलाके में औसत किराया हर महीने {1} या कम है ({2})।" }
+  - { en: "{0} towns and areas average {1} a month or less for {2} in Co. {3}.", gu: "Co. {3}નાં {0} શહેરો અને વિસ્તારોમાં સરેરાશ ભાડું દર મહિને {1} કે ઓછું છે ({2}).", hi: "Co. {3} के {0} शहरों और इलाकों में औसत किराया हर महीने {1} या कम है ({2})।" }
+  - { en: "{0} under", gu: "બજેટથી {0} ઓછું", hi: "बजट से {0} कम" }
+  - { en: "exactly your budget", gu: "બરાબર તમારા બજેટ જેટલું", hi: "ठीक आपके बजट जितना" }
+  - { en: "figure from {0}", gu: "{0}નો આંકડો", hi: "{0} का आँकड़ा" }
+  - { en: "The lowest average is {0}, in {1}.", gu: "સૌથી ઓછી સરેરાશ {0} છે, {1}માં.", hi: "सबसे कम औसत {0} है, {1} में।" }
+  - { en: "{0} more has only an older figure.", gu: "બીજી {0} જગ્યા માટે ફક્ત જૂનો આંકડો છે.", hi: "{0} और जगह का सिर्फ़ पुराना आँकड़ा है।" }
+  - { en: "{0} more have only an older figure.", gu: "બીજી {0} જગ્યાઓ માટે ફક્ત જૂના આંકડા છે.", hi: "{0} और जगहों के सिर्फ़ पुराने आँकड़े हैं।" }
+  - { en: "Show more ({0} left)", gu: "વધુ બતાવો ({0} બાકી)", hi: "और दिखाएँ ({0} बाक़ी)" }
+  - { en: "{0} is already in your comparison.", gu: "{0} તમારી સરખામણીમાં પહેલેથી છે.", hi: "{0} आपकी तुलना में पहले से है।" }
+  - { en: "Enter a monthly amount from €1 to €20,000, in numbers.", gu: "મહિનાની રકમ આંકડામાં લખો, €1થી €20,000 સુધી.", hi: "महीने की रक़म अंकों में लिखें, €1 से €20,000 तक।" }
+  - { en: "The search couldn't load. This is the figure for Co. Dublin; every county is in the table below.", gu: "શોધ લોડ થઈ શકી નથી. આ Co. Dublinનો આંકડો છે; દરેક કાઉન્ટી નીચેના કોષ્ટકમાં છે.", hi: "खोज लोड नहीं हो सकी। यह Co. Dublin का आँकड़ा है; हर काउंटी नीचे की तालिका में है।" }

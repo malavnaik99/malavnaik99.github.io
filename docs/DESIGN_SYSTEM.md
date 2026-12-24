@@ -131,7 +131,7 @@ Classes prefixed `ig-`: `.ig` (one group, on `.hm-list` with a dated `.hm-figure
 `body_class: rr-page` on /rent/ and its 382 place pages. The site's own colours since 24 December 2026, plus: `--tint` (sage panel), `--field`
 (borders of inputs, 3:1), `--caution` / `--caution-bg` (amber, only for "this figure has a catch"), `--line-1` to `--line-3` (chart lines, checked for colour blindness). Serif headings at
 28px and up, Inter below; figures in Inter with equal-width digits. Classes prefixed `rr-`: what all these pages share is at the end of
-`assets/site.css`, the tool's own layout is in `rent/index.html` and its behaviour in `assets/rent.js`. The place pages are
+`assets/site.css`, the tool's own layout is in `assets/rent.css`, its page in `_includes/rent-tool.html` and its behaviour in `assets/rent.js`. The place pages are
 written by `scripts/rent_build.py`; their top bar is `_includes/rent-bar.html`.
 
 ## Employment permits (Dec 2026)
@@ -165,10 +165,10 @@ India–EU Trade (`body.tr-page`, inherits the tokens and names the two sides), 
 Free Parking (Irish road-sign colours), Cost Rental, and the embeddable rent box `rent/embed/` (system theme only,
 it lives inside other people's pages).
 
-## One stylesheet, five small extras
+## One stylesheet, six small extras
 
 `assets/site.css` is on every page (23 KB sent). Styles only one product needs are in `cost-rental.css`, `free-parking.css`, `india-eu-trade.css`,
-`permits.css` and `rsa.css`; `_layouts/default.html` adds the right one by the page's address, or by `css:` in the page's front matter.
+`permits.css`, `rent.css` and `rsa.css`; `_layouts/default.html` adds the right one by the page's address, or by `css:` in the page's front matter.
 
 ## Tests
 

@@ -57,7 +57,7 @@ home:
   see_tools: See the five tools
   see_work: See selected work
   tools_h: Five free tools for everyone
-  tools_p: Each tool has a short guide in your language. The tools themselves are in English.
+  tools_p: The Rent tool works in your language. The other four have a short guide in it, and the tools themselves are in English.
   work_h: Selected work
   work_p: Three projects I built outside my job. The case studies are in English.
   work:
@@ -88,27 +88,6 @@ guide:
   source: Where the data comes from
   others: The other free tools
 guides:
-  rent:
-    h1: What does renting really cost in Ireland?
-    lead: Official average rents for every county, town and Dublin area. See the average, how it has changed and how much of your pay it would take.
-    can:
-      - See the average monthly rent in a place, for all homes or by number of bedrooms.
-      - Compare up to three places, with rents since 2008.
-      - Enter your take-home pay to see how much of it the rent would take. Your pay stays on your device.
-    steps:
-      - Type a place in “County, town or area”, or choose “Browse by county”.
-      - Choose the number of “Bedrooms” and press “Show rent”.
-      - Under “Can you afford it?”, enter your monthly pay after tax.
-    words:
-      - [New tenancy, "A rental agreement that has just started. The averages cover only these, not what every tenant pays."]
-      - [Take-home pay, The pay that reaches you after tax.]
-      - [1 bed, A home with 1 bedroom.]
-      - [RTB, "Residential Tenancies Board, the public body where tenancies in Ireland are registered."]
-    know:
-      - These are averages. Some homes cost more and some cost less, and none of this shows which homes are available now.
-      - The tool starts at 30% of your pay. That is a common rule of thumb, not an official limit.
-      - It is an estimate, not financial advice.
-    source: Average rents from the Residential Tenancies Board, published by Ireland's Central Statistics Office (CSO).
   cost-rental:
     h1: Cost Rental homes in Ireland
     lead: Cost Rental homes are let at least 25% below market rents. The tool shows which schemes are taking applications, and compares your household with the usual rules.

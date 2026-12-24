@@ -22,7 +22,7 @@ re-run it, and how to undo a bad update. You never need to edit code to follow i
   4. If the data didn't change (most weeks: the CSO only publishes new rents a few times a year), it does nothing.
 - **Where things live:**
   - `data/rent/rents.json`: all the numbers the page uses;
-  - `rent/index.html` and `assets/rent.js`: the page and its script (search, rent, chart, affordability, comparison, budget list, CSV);
+  - `_includes/rent-tool.html`, `assets/rent.css` and `assets/rent.js`: the page (in all three languages), its layout and its script (search, rent, chart, affordability, comparison, budget list, CSV);
   - `images/rent/og.png`: the picture shown when a rent page is shared. It has no figures in words, so it doesn't go out of date
     quickly; to redraw it, ask Claude to "remake images/rent/og.png with rentShareImage in assets/rent.js";
   - `data/rent/meta.json`: source, latest half-year, and the date the data last changed;

@@ -1,0 +1,6 @@
+{%- comment -%} The questions of the English page (_data/rent_summary.json, written weekly by scripts/rent_build.py), translated in _data/i18n/rent.yml, with the same live figures. {%- endcomment -%}
+{%- capture signed %}{% if N.yoy_pct >= 0 %}+{% else %}−{% endif %}{{ N.yoy_pct | abs }}{% endcapture %}
+<section class="faq" aria-labelledby="faq">
+  <h2 id="faq">Frequently asked questions</h2>
+  {% for f in site.data.i18n.rent.faq %}<details><summary><h3>{{ f[lang].q }}</h3></summary><p>{{ f[lang].a | replace: "[rent]", N.rent_eur | replace: "[when]", N.label | replace: "[pct]", signed | replace: "[url]", N.report_url | replace: "[low]", low.rent_eur | replace: "[low_name]", low.name | replace: "[top]", top.rent_eur | replace: "[top_name]", top.name | replace: "[dublin]", dub.rent_eur | replace: "[period]", R.latest_label | replace: "[updated]", updated }}</p></details>{% endfor %}
+</section>

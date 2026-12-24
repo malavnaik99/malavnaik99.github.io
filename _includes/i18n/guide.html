@@ -1,5 +1,5 @@
 {%- comment -%}
-  A tool explained in Gujarati or Hindi: gu/rent/index.html and so on ({% include i18n/guide.html id="rent" %}). The tool itself is in English, and the
+  A tool explained in Gujarati or Hindi: gu/cost-rental/index.html and so on ({% include i18n/guide.html id="cost-rental" %}). The tool itself is in English, and the
   page says so. Words: _data/i18n/<language>.yml, "guides". scripts/i18n_check.py checks every number here is on the English pages too.
 {%- endcomment -%}
 {%- assign lang = page.lang -%}{%- assign L = site.data.i18n[lang] -%}{%- assign U = L.guide -%}{%- assign G = L.guides[include.id] -%}{%- capture url -%}/{{ include.id }}/{%- endcapture -%}

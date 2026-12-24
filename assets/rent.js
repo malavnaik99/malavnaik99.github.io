@@ -2,16 +2,21 @@
 // The page (rent/index.html) already holds Dublin's figure and the county table; this takes over once /data/rent/rents.json arrives.
 // All place names are inserted as text, never as HTML. Checked by scripts/rent_test.js.
 (function () {
+  var $ = function (id) { return document.getElementById(id); };
+  // Words. English is written here; the Gujarati and Hindi pages carry a list of the same phrases (<script id="rrWords">, from
+  // _data/i18n/rent.yml). {0}, {1}... are filled in, so each language can put them in its own order. Whole sentences only.
+  var T = $("rrWords") ? JSON.parse($("rrWords").textContent) : {};
+  function t(s) { var a = arguments; return (T[s] || s).replace(/\{(\d)\}/g, function (m, i) { return a[+i + 1]; }); }
   var BEDS = { all: "all homes", "1": "1-bed homes", "2": "2-bed homes", "3": "3-bed homes", "4": "homes with 4+ beds" };
   var MAX = 3, OLD = 5;  // OLD: a figure more than this many half-years from the end is over two years old
   var DISTRICT = /^Dublin \d+W?$/;  // the RTB stopped publishing these totals after 2021 (same rule as scripts/rent_build.py)
   var eur = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
-  var $ = function (id) { return document.getElementById(id); };
   var D, byId = {}, chart, ready = false, state = { area: "dublin", beds: "all", compare: [], budget: "" };
 
   // "2025H2" -> "July–December 2025"
-  function when(p) { return (p.slice(-1) === "1" ? "January–June " : "July–December ") + p.slice(0, 4); }
-  function short(p) { return (p.slice(-1) === "1" ? "H1 " : "H2 ") + p.slice(0, 4); }
+  function when(p) { return t(p.slice(-1) === "1" ? "January–June {0}" : "July–December {0}", p.slice(0, 4)); }
+  function short(p) { return t(p.slice(-1) === "1" ? "H1 {0}" : "H2 {0}", p.slice(0, 4)); }
+  function beds(b) { return t(BEDS[b || state.beds]); }
   function series(id) { return (D.rent[id] || {})[state.beds] || []; }
   function lastIndex(s) { for (var i = s.length - 1; i >= 0; i--) if (s[i] != null) return i; return -1; }
   function label(p) { return p.level === "county" ? "Co. " + p.name : p.name; }
@@ -100,26 +105,26 @@
       found.forEach(function (p) {
         if (p.group !== last) {
           last = p.group; n = 0;
-          box = el("div"); box.setAttribute("role", "group"); box.setAttribute("aria-label", GROUPS[last]);
-          var g = el("div", GROUPS[last], "g"); g.setAttribute("aria-hidden", "true"); box.append(g); list.append(box);
+          box = el("div"); box.setAttribute("role", "group"); box.setAttribute("aria-label", t(GROUPS[last]));
+          var g = el("div", t(GROUPS[last]), "g"); g.setAttribute("aria-hidden", "true"); box.append(g); list.append(box);
         }
         if (++n > 12) { more = true; return; }  // enough to choose from; typing more narrows it
         var li = el("div", label(p), "o"), k = opts.length;
         li.id = list.id + k; li.setAttribute("role", "option"); li.setAttribute("aria-selected", "false");
-        li.append(el("span", p.last < D.periods.length - OLD ? "figures end " + D.periods[Math.max(p.last, 0)].slice(0, 4) : p.level === "county" || p.name.indexOf(p.county) >= 0 ? "" : "Co. " + p.county));
+        li.append(el("span", p.last < D.periods.length - OLD ? t("figures end {0}", D.periods[Math.max(p.last, 0)].slice(0, 4)) : p.level === "county" || p.name.indexOf(p.county) >= 0 ? "" : "Co. " + p.county));
         li.onclick = function () { choose(p); };
         opts.push({ p: p, li: li }); box.append(li);
       });
-      if (more) list.append(el("div", "Keep typing to see more places", "m"));
+      if (more) list.append(el("div", t("Keep typing to see more places"), "m"));
       list.hidden = !opts.length; input.setAttribute("aria-expanded", String(!!opts.length)); mark(-1);
-      if (typed) say(opts.length ? opts.length + (more ? " or more" : "") + (opts.length === 1 ? " place" : " places") : "No places found");
+      if (typed) say(!opts.length ? t("No places found") : t(more ? "{0} or more places" : opts.length === 1 ? "{0} place" : "{0} places", opts.length));
     }
     function choose(p) { typed = false; close(); error(input, err, ""); f.choose(p); }
     function submit() {  // the typed text, or nothing typed: true when there is a place to show
-      if (!typed || !norm(input.value)) { typed = false; input.value = f.rest(); close(); return true; }
-      var p = at >= 0 ? opts[at].p : find(input.value)[0];
+      if (!typed || !input.value.trim()) { typed = false; input.value = f.rest(); close(); return true; }
+      var p = at >= 0 ? opts[at].p : norm(input.value) && find(input.value)[0];  // no Latin letters or digits: nothing to look up
       if (p) { choose(p); return true; }
-      close(); error(input, err, "No place called “" + input.value.trim() + "”. Try the county instead."); return false;
+      close(); error(input, err, t("No place called “{0}”. Try the county instead.", input.value.trim())); return false;
     }
     input.addEventListener("focus", function () { if (!typed) input.select(); if (innerWidth <= 640) input.scrollIntoView({ block: "start" }); open(); });
     input.addEventListener("click", function () { if (list.hidden) open(); });
@@ -138,7 +143,7 @@
 
   // ---- Browse by county ----
   function fillCounties() {
-    D.places.filter(function (p) { return p.level === "county"; }).forEach(function (p) { $("county").add(new Option(p.name, p.county)); $("fcounty").add(new Option("Towns and areas in " + p.name, p.county)); });
+    D.places.filter(function (p) { return p.level === "county"; }).forEach(function (p) { $("county").add(new Option(p.name, p.county)); $("fcounty").add(new Option(t("Towns and areas in {0}", p.name), p.county)); });
   }
   function fillAreas(county) {
     var sel = $("area"); sel.textContent = "";
@@ -146,8 +151,8 @@
       var list = D.places.filter(function (p) { return p.county === county && p.group === g; });
       if (!list.length) return;
       var parent = sel;
-      if (g) { parent = document.createElement("optgroup"); parent.label = GROUPS[g]; sel.appendChild(parent); }
-      list.forEach(function (p) { parent.appendChild(new Option(g ? p.name : "All of County " + p.name, p.id)); });
+      if (g) { parent = document.createElement("optgroup"); parent.label = t(GROUPS[g]); sel.appendChild(parent); }
+      list.forEach(function (p) { parent.appendChild(new Option(g ? p.name : t("All of County {0}", p.name), p.id)); });
     });
   }
 
@@ -155,39 +160,39 @@
   function renderCard() {
     var p = byId[state.area], s = series(state.area), i = lastIndex(s), P = D.periods, old = i < P.length - OLD;
     var note = $("rentNote"), ul = $("rentChanges");
-    $("rentWhere").textContent = label(p) + ", " + BEDS[state.beds];
+    $("rentWhere").textContent = label(p) + ", " + beds();
     $("rentTag").hidden = i < 0; $("rentNow").classList.toggle("words", i < 0); $("snap").classList.toggle("old", i >= 0 && old);
     document.querySelectorAll('input[name="beds"]').forEach(function (r) {
       var none = lastIndex((D.rent[p.id] || {})[r.value] || []) < 0;
       r.parentNode.classList.toggle("none", none);
-      if (none) r.setAttribute("aria-label", BEDS[r.value] + ", no figure published"); else r.setAttribute("aria-label", BEDS[r.value]);
+      r.setAttribute("aria-label", none ? t("{0}, no figure published", beds(r.value)) : beds(r.value));
     });
     ul.textContent = "";
     if (i < 0) {
-      $("rentNow").textContent = "Not published";
+      $("rentNow").textContent = t("Not published");
       note.hidden = false;
-      note.textContent = "The RTB has never published an average for " + BEDS[state.beds] + " here, usually because too few new tenancies were registered. Try “All” bedrooms or a bigger area.";
+      note.textContent = t("The RTB has never published an average for {0} here, usually because too few new tenancies were registered. Try “All” bedrooms or a bigger area.", beds());
       return;
     }
-    $("rentNow").textContent = ""; $("rentNow").append(eur.format(s[i]), el("small", " a month"));
+    $("rentNow").textContent = ""; $("rentNow").append(eur.format(s[i]), el("small", " " + t("a month")));
     $("rentWhen").textContent = when(P[i]);
-    $("rentFresh").textContent = old ? ", not current" : i < P.length - 1 ? ", latest published" : ", latest from the CSO";
+    $("rentFresh").textContent = t(old ? ", not current" : i < P.length - 1 ? ", latest published" : ", latest from the CSO");
     [1, 5, 10].forEach(function (y) {
-      var j = i - 2 * y, li = el("li"), years = y + (y === 1 ? " year" : " years"), has = j >= 0 && s[j] != null, d = has && s[i] - s[j];
-      if (has) li.append(el("span", years + ", from " + eur.format(s[j])), eur.format(d).charAt(0) === "-" ? "−" + eur.format(-d) : "+" + eur.format(d), el("b", signed(d, Math.abs(Math.round((s[i] / s[j] - 1) * 100)) + "%")));
-      else li.append(el("span", years + ": no figure for " + (j >= 0 ? short(P[j]) : "then")));
+      var j = i - 2 * y, li = el("li"), has = j >= 0 && s[j] != null, d = has && s[i] - s[j];
+      if (has) li.append(el("span", t(y === 1 ? "1 year, from {1}" : "{0} years, from {1}", y, eur.format(s[j]))), eur.format(d).charAt(0) === "-" ? "−" + eur.format(-d) : "+" + eur.format(d), el("b", signed(d, Math.abs(Math.round((s[i] / s[j] - 1) * 100)) + "%")));
+      else li.append(el("span", t(y === 1 ? "1 year: no figure for {1}" : "{0} years: no figure for {1}", y, j >= 0 ? short(P[j]) : t("then"))));
       ul.appendChild(li);
     });
     note.hidden = i === P.length - 1;
     if (note.hidden) return;
     if (DISTRICT.test(p.name)) {
-      var a = el("a", "See every neighbourhood"), now = D.places.filter(function (q) { return q.name.slice(-p.name.length - 2) === ", " + p.name && series(q.id)[P.length - 1] != null; })
+      var a = el("a", t("See every neighbourhood")), now = D.places.filter(function (q) { return q.name.slice(-p.name.length - 2) === ", " + p.name && series(q.id)[P.length - 1] != null; })
         .map(function (q) { return { v: series(q.id)[P.length - 1], n: q.name.split(",")[0] }; }).sort(function (x, y) { return x.v - y.v; });
       a.href = "/rent/" + p.id + "/";
-      note.textContent = "Not a current figure. The RTB no longer publishes one average for all of " + p.name + ": its last was for " + when(P[i]) + ". " +
-        (now.length > 1 ? "In " + when(P[P.length - 1]) + ", its neighbourhoods averaged from " + eur.format(now[0].v) + " (" + now[0].n + ") to " + eur.format(now[now.length - 1].v) + " (" + now[now.length - 1].n + ") for " + BEDS[state.beds] + ". " : "");
+      note.textContent = t("Not a current figure. The RTB no longer publishes one average for all of {0}: its last was for {1}.", p.name, when(P[i])) + " " +
+        (now.length > 1 ? t("In {0}, its neighbourhoods averaged from {1} ({2}) to {3} ({4}) for {5}.", when(P[P.length - 1]), eur.format(now[0].v), now[0].n, eur.format(now[now.length - 1].v), now[now.length - 1].n, beds()) + " " : "");
       note.append(a, ".");
-    } else note.textContent = "No average was published for " + when(P[P.length - 1]) + " here, usually because too few new tenancies were registered, so this is the latest figure available, from " + when(P[i]) + ".";
+    } else note.textContent = t("No average was published for {0} here, usually because too few new tenancies were registered, so this is the latest figure available, from {1}.", when(P[P.length - 1]), when(P[i]));
   }
 
   // ---- Chart, its places and its table ----
@@ -196,7 +201,7 @@
   function shown() { return [state.area].concat(state.compare); }
   function remover(id, text) {
     var b = el("button", text);
-    b.type = "button"; b.setAttribute("aria-label", "Remove " + label(byId[id]) + " from the comparison");
+    b.type = "button"; b.setAttribute("aria-label", t("Remove {0} from the comparison", label(byId[id])));
     b.onclick = function () { state.compare = state.compare.filter(function (x) { return x !== id; }); update(); $("addPlace").focus({ preventScroll: true }); };
     return b;
   }
@@ -211,29 +216,29 @@
       }
       ul.appendChild(li);
     });
-    $("addPlace").disabled = full; $("addPlace").placeholder = full ? "Remove one to add another" : "Type a county, town or area";
+    $("addPlace").disabled = full; $("addPlace").placeholder = t(full ? "Remove one to add another" : "Type a county, town or area");
   }
   function renderTable() {
-    var ids = shown(), t = el("table"), head = t.createTHead().insertRow(), body = t.createTBody();
-    ["Half-year"].concat(ids.map(function (id) { return label(byId[id]); })).forEach(function (h) { var th = el("th", h); th.scope = "col"; head.appendChild(th); });
+    var ids = shown(), table = el("table"), head = table.createTHead().insertRow(), body = table.createTBody();
+    [t("Half-year")].concat(ids.map(function (id) { return label(byId[id]); })).forEach(function (h) { var th = el("th", h); th.scope = "col"; head.appendChild(th); });
     for (var i = D.periods.length - 1; i >= 0; i--) {  // newest first
       var r = body.insertRow(); r.insertCell().textContent = short(D.periods[i]);
       ids.forEach(function (id) { var v = series(id)[i]; r.insertCell().textContent = v == null ? "–" : eur.format(v); });
     }
-    $("trendTable").textContent = ""; $("trendTable").appendChild(t);
+    $("trendTable").textContent = ""; $("trendTable").appendChild(table);
   }
   function describe() {
     // Text alternative for the chart: first and latest published figure for each area.
-    return "Line chart of average monthly rent for new tenancies, " + BEDS[state.beds] + ". " + shown().map(function (id) {
+    return t("Line chart of average monthly rent for new tenancies, {0}.", beds()) + " " + shown().map(function (id) {
       var s = series(id), i = lastIndex(s), f = s.findIndex(function (v) { return v != null; });
-      return i < 0 ? label(byId[id]) + ": no figures published." : label(byId[id]) + ": " + eur.format(s[f]) + " in " + short(D.periods[f]) + ", " + eur.format(s[i]) + " in " + short(D.periods[i]) + ".";
-    }).join(" ") + " The numbers are also in the table below the chart.";
+      return i < 0 ? t("{0}: no figures published.", label(byId[id])) : t("{0}: {1} in {2}, {3} in {4}.", label(byId[id]), eur.format(s[f]), short(D.periods[f]), eur.format(s[i]), short(D.periods[i]));
+    }).join(" ") + " " + t("The numbers are also in the table below the chart.");
   }
   // The half-year being read: the line above the chart, moved by the slider under it (arrow keys work) or by sliding on the chart.
   function readAt(i, hovering) {
     var from = D.periods.length - $("readAt").max - 1, at = +i + from;
     $("readAt").value = i;
-    $("readOut").textContent = when(D.periods[at]) + ": " + shown().map(function (id) { var v = series(id)[at]; return label(byId[id]) + " " + (v == null ? "not published" : eur.format(v)); }).join(" · ");
+    $("readOut").textContent = when(D.periods[at]) + ": " + shown().map(function (id) { var v = series(id)[at]; return label(byId[id]) + " " + (v == null ? t("not published") : eur.format(v)); }).join(" · ");
     $("readAt").setAttribute("aria-valuetext", $("readOut").textContent);
     if (chart && !hovering) { chart.setActiveElements(+i === +$("readAt").max ? [] : chart.data.datasets.map(function (d, k) { return { datasetIndex: k, index: +i }; })); chart.draw(); }
   }
@@ -264,11 +269,11 @@
         responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: "index", intersect: false },
         onHover: function (e, els) { if (els.length) readAt(els[0].index, true); },
         layout: { padding: { right: function (c) { return c.chart.data.datasets.length > 1 && c.chart.width >= 560 ? 140 : 8; } } },
-        plugins: { legend: { display: false }, tooltip: { enabled: matchMedia("(hover: hover)").matches, callbacks: { label: function (c) { return c.dataset.label + ": " + (c.parsed.y == null ? "not published" : eur.format(c.parsed.y)); } } } },
+        plugins: { legend: { display: false }, tooltip: { enabled: matchMedia("(hover: hover)").matches, callbacks: { label: function (c) { return c.dataset.label + ": " + (c.parsed.y == null ? t("not published") : eur.format(c.parsed.y)); } } } },
         scales: { x: { ticks: { autoSkip: false, maxRotation: 0, callback: function (v, i) {
                     // January–June points only: every year for 5 years, else every 2 (every 4 for all years on phones)
-                    var l = this.chart.data.labels[i], y = +l.slice(3), step = range === 10 ? 1 : !range && this.chart.width < 600 ? 4 : 2;
-                    return l.slice(0, 2) === "H1" && y % step === 0 ? String(y) : null;
+                    var p = D.periods[D.periods.length - this.chart.data.labels.length + i], y = +p.slice(0, 4), step = range === 10 ? 1 : !range && this.chart.width < 600 ? 4 : 2;
+                    return p.slice(-1) === "1" && y % step === 0 ? String(y) : null;
                   } }, grid: { display: false } },
                   y: { beginAtZero: true, ticks: { maxTicksLimit: 6, callback: function (v) { return eur.format(v); } } } }
       } });
@@ -282,70 +287,74 @@
     var s = series(state.area), i = lastIndex(s), c = byId[state.area].county, inc = D.income.counties[c], P = D.periods;
     var mine = money($("myPay"), 100000), pay = mine || inc.take_home, box = $("affordMeter"), text = $("affordText");
     var people = +document.querySelector('input[name="people"]:checked').value, limit = +$("limit").value;
-    error($("myPay"), "payError", mine !== mine ? "Enter a monthly amount above €0, in numbers, such as 2,800." : "");
+    error($("myPay"), "payError", mine !== mine ? t("Enter a monthly amount above €0, in numbers, such as 2,800.") : "");
     $("limitOut").textContent = limit + "%"; $("limit").setAttribute("aria-valuetext", limit + "%");
-    $("paySource").textContent = mine ? "Your own pay" : "Our estimate from Co. " + c + " pay";
-    $("affordHow").textContent = "Typical pay is the median weekly earnings of employees living in Co. " + c + " in " + D.income.year +
-      " (€" + inc.weekly.toFixed(2) + " a week, before tax), from CSO table DEA05. Half of employees earn more and half less; part-time jobs are included. " +
-      "Take-home pay is our estimate for a single person paying tax through PAYE, " + D.income.tax_text + " Your own situation (pension, partner, credits) will differ.";
+    $("paySource").textContent = mine ? t("Your own pay") : t("Our estimate from Co. {0} pay", c);
+    // The tax sentence comes from the data file, in English: its numbers are lifted out, so the rest can be translated.
+    var rates = [], tax = D.income.tax_text.replace(/\d[\d,.]*\d|\d/g, function (n) { rates.push(n); return "{" + (rates.length - 1) + "}"; });
+    $("affordHow").textContent = t("Typical pay is the median weekly earnings of employees living in Co. {0} in {1} (€{2} a week, before tax), from CSO table DEA05. Half of employees earn more and half less; part-time jobs are included.", c, D.income.year, inc.weekly.toFixed(2)) + " " +
+      t("Take-home pay is our estimate for a single person paying tax through PAYE, {0} Your own situation (pension, partner, credits) will differ.", t.apply(null, [tax].concat(rates)));
     box.hidden = i < P.length - OLD;
-    if (i < 0) { text.textContent = "No average rent is published for this choice, so there is nothing to compare."; return; }
-    if (box.hidden) { text.textContent = "The latest rent published here is from " + when(P[i]) + ", too old to compare with today's pay."; return; }
+    if (i < 0) { text.textContent = t("No average rent is published for this choice, so there is nothing to compare."); return; }
+    if (box.hidden) { text.textContent = t("The latest rent published here is from {0}, too old to compare with today's pay.", when(P[i])); return; }
     var rent = s[i] / people, pct = Math.round(rent / pay * 100), left = pay - rent;
-    text.textContent = (people > 1 ? "Your share of " + eur.format(s[i]) + " is " + eur.format(rent) + ": " : eur.format(rent) + " is ") + pct + "% of " +
-      (mine ? "your take-home pay (" + eur.format(mine) + " a month)." :
-        "typical take-home pay in Co. " + c + " (about " + eur.format(inc.take_home) + " a month after tax, for one person on the county's median pay, " + (people > 1 ? "paying an equal share" : "paying the whole rent") + ").") +
-      (i < P.length - 1 ? " The rent is from " + when(P[i]) + "." : "");
-    $("barRent").style.width = Math.min(pct, 100) + "%"; $("barRent").textContent = pct >= 25 ? "Rent " + eur.format(rent) : "";
-    $("barLeft").textContent = left > 0 && pct <= 80 ? eur.format(left) + " left" : "";
-    $("barMark").style.left = $("barLimit").style.left = limit + "%"; $("barLimit").textContent = "your " + limit + "% limit";
+    var whole = eur.format(s[i]), part = eur.format(rent);
+    text.textContent = (mine ? (people > 1 ? t("Your share of {0} is {1}: {2}% of your take-home pay ({3} a month).", whole, part, pct, eur.format(mine)) : t("{0} is {1}% of your take-home pay ({2} a month).", part, pct, eur.format(mine))) :
+      people > 1 ? t("Your share of {0} is {1}: {2}% of typical take-home pay in Co. {3} (about {4} a month after tax, for one person on the county's median pay, paying an equal share).", whole, part, pct, c, eur.format(inc.take_home)) :
+        t("{0} is {1}% of typical take-home pay in Co. {2} (about {3} a month after tax, for one person on the county's median pay, paying the whole rent).", part, pct, c, eur.format(inc.take_home))) +
+      (i < P.length - 1 ? " " + t("The rent is from {0}.", when(P[i])) : "");
+    $("barRent").style.width = Math.min(pct, 100) + "%"; $("barRent").textContent = pct >= 25 ? t("Rent {0}", part) : "";
+    $("barLeft").textContent = left > 0 && pct <= 80 ? t("{0} left", eur.format(left)) : "";
+    $("barMark").style.left = $("barLimit").style.left = limit + "%"; $("barLimit").textContent = t("your {0}% limit", limit);
     $("affPct").textContent = pct + "%";
-    $("affLeft").textContent = eur.format(Math.abs(left)); $("affLeftText").textContent = left >= 0 ? "left after rent" : "short every month";
-    $("affMax").textContent = eur.format(pay * limit / 100); $("affMaxText").textContent = (people > 1 ? "your share" : "rent") + " at your " + limit + "% limit";
+    $("affLeft").textContent = eur.format(Math.abs(left)); $("affLeftText").textContent = t(left >= 0 ? "left after rent" : "short every month");
+    $("affMax").textContent = eur.format(pay * limit / 100); $("affMaxText").textContent = t(people > 1 ? "your share at your {0}% limit" : "rent at your {0}% limit", limit);
   }
 
   // ---- Up to three places side by side, for the same bedrooms ----
   function renderCompare() {
     var ids = shown(), P = D.periods, mine = money($("myPay"), 100000), people = +document.querySelector('input[name="people"]:checked').value;
     var F = ids.map(function (id) {
-      var s = series(id), i = lastIndex(s), c = byId[id].county, pc = function (y) { var j = i - 2 * y; return i < 0 || j < 0 || s[j] == null ? "no figure" : signed(s[i] - s[j], Math.abs(Math.round((s[i] / s[j] - 1) * 100)) + "%"); };
-      return { id: id, i: i, v: s[i], y1: pc(1), y10: pc(10), share: i < 0 ? "–" : i < P.length - OLD ? "too old to say" : Math.round(s[i] / people / (mine || D.income.counties[c].take_home) * 100) + "%" };
+      var s = series(id), i = lastIndex(s), c = byId[id].county, pc = function (y) { var j = i - 2 * y; return i < 0 || j < 0 || s[j] == null ? t("no figure") : signed(s[i] - s[j], Math.abs(Math.round((s[i] / s[j] - 1) * 100)) + "%"); };
+      return { id: id, i: i, v: s[i], y1: pc(1), y10: pc(10), share: i < 0 ? "–" : i < P.length - OLD ? t("too old to say") : Math.round(s[i] / people / (mine || D.income.counties[c].take_home) * 100) + "%" };
     });
     $("compareTable").textContent = ""; $("compareNote").hidden = true;
-    if (ids.length < 2) { $("compareSum").textContent = "Add a place to see it side by side with " + label(byId[state.area]) + ", for " + BEDS[state.beds] + "."; return; }
+    if (ids.length < 2) { $("compareSum").textContent = t("Add a place to see it side by side with {0}, for {1}.", label(byId[state.area]), beds()); return; }
     var known = F.filter(function (f) { return f.i >= 0; }), same = known.every(function (f) { return f.i === known[0].i; });
     var byRent = known.slice().sort(function (a, b) { return a.v - b.v; }), lo = byRent[0], hi = byRent[byRent.length - 1];
-    $("compareSum").textContent = "For " + BEDS[state.beds] + ": " + (known.length < 2 ? "there is only one published figure, so there is nothing to compare." :
-      !same ? "the figures are from different half-years, so no difference is shown." :
-      lo.v === hi.v ? "the averages are the same." : label(byId[lo.id]) + (known.length > 2 ? " is the cheapest, " : " is cheaper, ") + eur.format(hi.v - lo.v) + " a month less than " + label(byId[hi.id]) + ".");
-    if (!same) { $("compareNote").hidden = false; $("compareNote").textContent = "Rents from different half-years can't be compared fairly: part of any gap is only time passing. Check “Figure from” below."; }
+    $("compareSum").textContent = t("For {0}:", beds()) + " " + (known.length < 2 ? t("there is only one published figure, so there is nothing to compare.") :
+      !same ? t("the figures are from different half-years, so no difference is shown.") :
+      lo.v === hi.v ? t("the averages are the same.") : t(known.length > 2 ? "{0} is the cheapest, {1} a month less than {2}." : "{0} is cheaper, {1} a month less than {2}.", label(byId[lo.id]), eur.format(hi.v - lo.v), label(byId[hi.id])));
+    if (!same) { $("compareNote").hidden = false; $("compareNote").textContent = t("Rents from different half-years can't be compared fairly: part of any gap is only time passing. Check “Figure from” below."); }
     // Roles are written out because the phone layout shows the table as a grid, which makes some browsers forget it is a table.
-    var t = el("table"), cell = function (row, tag, role, text, cls) { var c = el(tag, text, cls); c.setAttribute("role", role); if (tag === "th") c.scope = role === "columnheader" ? "col" : "row"; row.append(c); return c; };
+    var table = el("table"), cell = function (row, tag, role, text, cls) { var c = el(tag, text, cls); c.setAttribute("role", role); if (tag === "th") c.scope = role === "columnheader" ? "col" : "row"; row.append(c); return c; };
     var line = function (part) { var tr = el("tr"); tr.setAttribute("role", "row"); part.append(tr); return tr; };
-    t.setAttribute("role", "table"); t.setAttribute("aria-labelledby", "compare-title"); t.style.setProperty("--n", ids.length);
-    var head = line(t.createTHead()); cell(head, "th", "columnheader", "");
+    table.setAttribute("role", "table"); table.setAttribute("aria-labelledby", "compare-title"); table.style.setProperty("--n", ids.length);
+    var head = line(table.createTHead()); cell(head, "th", "columnheader", "");
     F.forEach(function (f, k) {
       var th = cell(head, "th", "columnheader", ""), sw = el("i");
       sw.style.borderColor = css(COLOURS[k]); sw.style.borderTopStyle = k === 0 ? "solid" : k === 1 ? "dashed" : "dotted";
-      th.append(sw, label(byId[f.id])); if (k) th.append(document.createElement("br"), remover(f.id, "Remove"));
+      th.append(sw, label(byId[f.id])); if (k) th.append(document.createElement("br"), remover(f.id, t("Remove")));
     });
-    var body = t.createTBody();
-    [["Average rent a month", function (f) { return f.i < 0 ? "Not published" : eur.format(f.v); }, "v"],
-      ["Compared with " + label(byId[state.area]), function (f, k) { var d = f.v - F[0].v; return !k || f.i < 0 || F[0].i < 0 || f.i !== F[0].i ? "–" : (d === 0 ? "the same" : signed(d, eur.format(Math.abs(d))) + " (" + signed(d, Math.abs(Math.round(d / F[0].v * 100)) + "%") + ")"); }],
-      ["Change on a year", function (f) { return f.y1; }], ["Change in ten years", function (f) { return f.y10; }],
-      [(mine ? "Share of your pay" : "Share of typical pay there") + (people > 1 ? ", rent split by " + people : ""), function (f) { return f.share; }],
-      ["Figure from", function (f) { return f.i < 0 ? "–" : when(P[f.i]); }]
+    var body = table.createTBody();
+    [[t("Average rent a month"), function (f) { return f.i < 0 ? t("Not published") : eur.format(f.v); }, "v"],
+      [t("Compared with {0}", label(byId[state.area])), function (f, k) { var d = f.v - F[0].v; return !k || f.i < 0 || F[0].i < 0 || f.i !== F[0].i ? "–" : (d === 0 ? t("the same") : signed(d, eur.format(Math.abs(d))) + " (" + signed(d, Math.abs(Math.round(d / F[0].v * 100)) + "%") + ")"); }],
+      [t("Change on a year"), function (f) { return f.y1; }], [t("Change in ten years"), function (f) { return f.y10; }],
+      [t(mine ? "Share of your pay" : "Share of typical pay there") + (people > 1 ? t(", rent split by {0}", people) : ""), function (f) { return f.share; }],
+      [t("Figure from"), function (f) { return f.i < 0 ? "–" : when(P[f.i]); }]
     ].forEach(function (m) { var tr = line(body); cell(tr, "th", "rowheader", m[0]); F.forEach(function (f, k) { cell(tr, "td", "cell", m[1](f, k), m[2]); }); });
-    $("compareTable").append(t);
+    $("compareTable").append(table);
   }
 
   // ---- Budget: places whose latest average is within it, 20 at a time ----
   var show20 = 20;
   function renderFinder() {
     var list = $("finderList"), budget = parseInt(state.budget, 10), P = D.periods, last = P.length - 1, where = $("fcounty").value, sort = $("fsort").value;
-    var kind = where === "*" ? ["whole county averages", "whole counties average"] : ["town or area averages", "towns and areas average"], suffix = where && where !== "*" ? " in Co. " + where : "";
+    var kind = where === "*" ? ["{0} whole county averages {1} a month or less for {2}.", "{0} whole counties average {1} a month or less for {2}."] :
+      where ? ["{0} town or area averages {1} a month or less for {2} in Co. {3}.", "{0} towns and areas average {1} a month or less for {2} in Co. {3}."] :
+        ["{0} town or area averages {1} a month or less for {2}.", "{0} towns and areas average {1} a month or less for {2}."];
     list.textContent = ""; $("finderMore").hidden = true;
-    if (!(budget > 0)) { $("finderCount").textContent = "Enter a budget to see the places where the average new rent is at or under it."; return; }
+    if (!(budget > 0)) { $("finderCount").textContent = t("Enter a budget to see the places where the average new rent is at or under it."); return; }
     var all = [], old = 0;
     D.places.forEach(function (p) {
       if (where === "*" ? p.level !== "county" : p.level === "county" || (where && p.county !== where)) return;
@@ -359,14 +368,14 @@
     fits.slice(0, show20).forEach(function (f) {
       var li = el("li"), a = el("a", label(f.p)), gap = budget - f.rent;
       a.href = "?area=" + f.p.id + "&beds=" + state.beds + "&budget=" + budget;
-      li.append(a, el("b", eur.format(f.rent)), el("span", (f.p.level === "county" ? "" : "Co. " + f.p.county + " · ") + (gap ? eur.format(gap) + " under" : "exactly your budget") + (f.i < last ? " · figure from " + when(P[f.i]) : ""))); list.appendChild(li);
+      li.append(a, el("b", eur.format(f.rent)), el("span", (f.p.level === "county" ? "" : "Co. " + f.p.county + " · ") + (gap ? t("{0} under", eur.format(gap)) : t("exactly your budget")) + (f.i < last ? " · " + t("figure from {0}", when(P[f.i])) : ""))); list.appendChild(li);
     });
     var low = all.sort(function (a, b) { return a.rent - b.rent || name(a, b); })[0];
-    $("finderCount").textContent = (fits.length || "No") + " " + (fits.length === 1 ? kind[0] : kind[1]) + " " + eur.format(budget) + " a month or less for " + BEDS[state.beds] + suffix + "." +
-      (!fits.length && low ? " The lowest average is " + eur.format(low.rent) + ", in " + label(low.p) + "." : "") +
-      (old ? " " + old + " more " + (old === 1 ? "has" : "have") + " only an older figure." : "");
+    $("finderCount").textContent = t(fits.length === 1 ? kind[0] : kind[1], fits.length || t("No"), eur.format(budget), beds(), where) +
+      (!fits.length && low ? " " + t("The lowest average is {0}, in {1}.", eur.format(low.rent), label(low.p)) : "") +
+      (old ? " " + t(old === 1 ? "{0} more has only an older figure." : "{0} more have only an older figure.", old) : "");
     $("finderMore").hidden = fits.length <= show20;
-    if (!$("finderMore").hidden) $("finderMore").firstChild.textContent = "Show more (" + (fits.length - show20) + " left)";
+    if (!$("finderMore").hidden) $("finderMore").firstChild.textContent = t("Show more ({0} left)", fits.length - show20);
   }
 
   function save(blob, name) {
@@ -416,16 +425,19 @@
     g.fillStyle = INK.muted; g.font = "500 18px Inter, sans-serif"; g.textAlign = "right"; g.fillText("Source: CSO / RTB, new tenancies, CC BY 4.0", X1, 598);
     return c;
   };
+  // The picture and the CSV file are in English in every language: they are passed on, and the picture's fonts have only Latin letters.
   function downloadShare() {
+    var words = T; T = {};
     var s = series(state.area), i = lastIndex(s), P = D.periods, j = i - 20;
     var change = i >= 0 && j >= 0 && s[j] != null ? " · " + (s[i] >= s[j] ? "up " : "down ") + Math.abs(Math.round((s[i] / s[j] - 1) * 100)) + "% in 10 years" : "";
     var c = rentShareImage({
-      title: label(byId[state.area]) + ", " + BEDS[state.beds],
+      title: label(byId[state.area]) + ", " + beds(),
       big: i < 0 ? "Not published" : eur.format(s[i]) + " a month",
       sub: i < 0 ? "No average has been published here" : (i < P.length - OLD ? "Not current. Last published: " : "") + when(P[i]) + change,
       old: i >= 0 && i < P.length - OLD,
       lines: shown().map(function (id) { return { name: label(byId[id]), data: series(id) }; })
     });
+    T = words;
     c.toBlob(function (blob) { save(blob, "irish-rent-" + state.area + "-" + state.beds + ".png"); }, "image/png");
   }
   $("shareBtn").onclick = function () {
@@ -457,10 +469,10 @@
     D.places.forEach(function (p) { byId[p.id] = p; p.key = norm(p.name); p.group = groupOf(p); p.last = lastIndex((D.rent[p.id] || {}).all || []); });
     readUrl(); fillCounties(); fillAreas(byId[state.area].county);
     if (state.budget) $("budget").value = (+state.budget).toLocaleString("en-IE");
-    $("place").disabled = false; $("place").placeholder = "Type a county, town or area";
+    $("place").disabled = false; $("place").placeholder = t("Type a county, town or area");
     search = searchBox($("place"), $("placeList"), "placeError", { rest: function () { return label(byId[state.area]); }, choose: function (p) { show(p.id); } });
     add = searchBox($("addPlace"), $("addList"), "addError", { rest: function () { return ""; }, choose: function (p) {
-      if (shown().indexOf(p.id) >= 0) { $("addPlace").value = ""; error($("addPlace"), "addError", label(p) + " is already in your comparison."); return; }
+      if (shown().indexOf(p.id) >= 0) { $("addPlace").value = ""; error($("addPlace"), "addError", t("{0} is already in your comparison.", label(p))); return; }
       state.compare.push(p.id); update();
     } });
 
@@ -478,7 +490,7 @@
     $("limit").onchange = function () { if (!$("affordMeter").hidden) say($("affMax").textContent + " " + $("affMaxText").textContent); };
     $("budget").oninput = function () {
       var b = money(this, 20000);
-      error(this, "budgetError", b !== b ? "Enter a monthly amount from €1 to €20,000, in numbers." : "");
+      error(this, "budgetError", b !== b ? t("Enter a monthly amount from €1 to €20,000, in numbers.") : "");
       state.budget = b ? String(Math.floor(b)) : ""; writeUrl(); newFinder();
     };
     $("fcounty").onchange = $("fsort").onchange = $("fold").onchange = function () { newFinder(); say($("finderCount").textContent); };
@@ -506,7 +518,7 @@
   }).then(start).catch(function (e) {
     if (D) throw e;  // a fault in this script, not a missing file: leave it visible in the console
     $("rr").classList.add("rr-failed");  // hides everything that needs the file; Dublin's figure and the county table stay
-    $("rentNote").hidden = false; $("rentNote").textContent = "The search couldn't load. This is the figure for Co. Dublin; every county is in the table below.";
+    $("rentNote").hidden = false; $("rentNote").textContent = t("The search couldn't load. This is the figure for Co. Dublin; every county is in the table below.");
     $("retry").hidden = false; $("retry").firstChild.onclick = function () { location.reload(); };
   });
 })();

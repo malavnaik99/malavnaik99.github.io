@@ -1,0 +1,155 @@
+{%- assign R = site.data.rent_summary %}{% assign top = R.counties | first %}{% assign low = R.counties | last %}{% assign dub = R.counties | where: "id", "dublin" | first %}{% assign N = site.data.rent_national %}
+{%- assign lang = page.lang | default: "en" %}{% assign F = site.data.i18n.rent.fill -%}
+{%- assign updated = site.data.rent_summary.data_updated %}{% if lang != "en" %}{% assign u = site.data.rent_summary.data_updated_iso | split: "-" %}{% assign m = u[1] | minus: 1 %}{% capture updated %}{{ u[2] | plus: 0 }} {{ site.data.i18n[lang].months[m] }} {{ u[0] }}{% endcapture %}{% endif -%}
+{%- comment -%}
+Irish Rent Reality Check. The numbers in the HTML (first rent, county table, answers) come from _data/rent_summary.json,
+written by scripts/rent_build.py, so search engines see them without JavaScript; assets/rent.js then takes over.
+Data: /data/rent/rents.json, built by scripts/rent_build.py from CSO tables RIH02 and DEA05.
+Every view is saved in the address (?area=galway-city&beds=2&compare=cork,leitrim), so a copied link shows the same thing.
+The same page is the Gujarati and Hindi tool (_includes/i18n/rent.html): each phrase here has its translation in _data/i18n/rent.yml, and
+scripts/i18n_check.py stops the deploy when one is missing. Sentences built around figures come from "fill" in that file, in every language.
+Check a change with scripts/rent_test.js. Design: docs/DESIGN_SYSTEM.md, "Rent". .rr-js = needs JavaScript.
+{%- endcomment -%}
+<div class="rr" id="rr">
+<div class="rr-bar"><b>Rent Reality Check</b> <span id="barPlace" hidden></span><nav aria-label="On this page"><a href="#explore">Explore</a><a href="#compare" class="rr-js">Compare</a><a href="#methodology">Methodology</a></nav></div>
+<p class="sr-only" id="say" role="status"></p>
+
+<section id="explore" aria-labelledby="rr-title">
+  <h1 id="rr-title">What does renting really cost in Ireland?</h1>
+  <p class="lead">Official average rents for every county, town and Dublin neighbourhood.</p>
+  <form class="rr-explore rr-js" id="rentPick">
+    <div class="rr-find"><label for="place">County, town or area</label>
+      <div class="rr-combo"><input type="text" id="place" role="combobox" aria-expanded="false" aria-controls="placeList" aria-autocomplete="list" aria-describedby="placeError" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Loading places" disabled><div class="rr-list" id="placeList" role="listbox" aria-label="Places" hidden></div></div>
+      <p class="rr-error" id="placeError" hidden></p>
+      <details class="rr-browse"><summary>Browse by county</summary><div class="rr-two">
+        <div><label for="county">County</label><select id="county"></select></div>
+        <div><label for="area">Town or area</label><select id="area"></select></div>
+      </div></details></div>
+    <fieldset id="beds"><legend>Bedrooms</legend><div class="rr-seg">
+      <label><input type="radio" name="beds" value="all" checked><span>All</span></label><label><input type="radio" name="beds" value="1"><span>1</span></label><label><input type="radio" name="beds" value="2"><span>2</span></label><label><input type="radio" name="beds" value="3"><span>3</span></label><label><input type="radio" name="beds" value="4"><span>4+</span></label>
+    </div></fieldset>
+    <button class="btn btn-accent">Show rent</button>
+  </form>
+</section>
+
+<div class="rr-flow">
+<div class="rr-answer">
+  <section class="rr-snap" id="snap" aria-labelledby="rentWhere">
+    <p class="rr-note" id="rentNote" hidden></p>
+    <h2 class="rr-where" id="rentWhere">Co. Dublin, all homes</h2>
+    <p class="rr-big" id="rentNow">{{ dub.rent_eur }}<small> a month</small></p>
+    <p id="rentTag" class="rr-tag"><span id="rentWhen">{{ R.latest_label }}</span><span id="rentFresh">, latest from the CSO</span></p>
+    <p id="retry" hidden><button type="button" class="btn">Try again</button></p>
+    <ul class="rr-changes rr-js" id="rentChanges" aria-label="Change in average rent"></ul>
+    <p class="small">The RTB's plain average for <strong>new</strong> tenancies, not what every tenant pays. It moves when the mix of homes let changes, not only when rents do, so pick a number of bedrooms for a fairer comparison over time. Not adjusted for inflation.</p>
+    {% if N %}{% assign yoy = N.yoy_pct | abs %}{% assign f_key = "national_down" %}{% if N.yoy_pct >= 0 %}{% assign f_key = "national_up" %}{% endif %}<p class="small">{{ F[f_key][lang] | replace: "[rent]", N.rent_eur | replace: "[when]", N.label | replace: "[pct]", yoy | replace: "[url]", N.report_url }}</p>{% endif %}
+  </section>
+
+  <section class="rr-trend rr-js" aria-labelledby="trend-title">
+    <div class="rr-head"><h2 id="trend-title">Rent over time</h2>
+      <fieldset id="range"><legend class="sr-only">Years shown</legend><div class="rr-seg"><label><input type="radio" name="range" value="10"><span>5 years</span></label><label><input type="radio" name="range" value="20"><span>10 years</span></label><label><input type="radio" name="range" value="0" checked><span>All</span></label></div></fieldset></div>
+    <ul class="rr-chips" id="chips" aria-label="Places on the chart"></ul>
+    <p class="rr-read" id="readOut"></p>
+    <div class="rr-chart"><canvas id="trend" role="img" aria-label="Line chart of average monthly rent over time."></canvas></div>
+    <label for="readAt" class="rr-readlabel">Slide to read any half-year</label><input type="range" id="readAt" min="0" max="0" value="0" step="1">
+    <div class="rr-tools"><a href="#compare">Compare with another place</a><button type="button" class="btn small" id="shareBtn">Download picture</button><button type="button" class="btn small" id="csvBtn">Download CSV</button></div>
+    <details id="trendBox"><summary>Show the numbers in a table</summary><div class="rr-hist" id="trendTable"></div></details>
+  </section>
+</div>
+
+<section class="rr-afford rr-part rr-js" id="afford" aria-labelledby="afford-title">
+  <div class="in"><h2 id="afford-title" style="margin:0">Can you afford it?</h2>
+    <div><label for="myPay">Your take-home pay a month, after tax</label><div class="rr-money"><input type="text" id="myPay" inputmode="numeric" placeholder="e.g. 2,800" autocomplete="off" aria-describedby="payError payHint"></div>
+      <p class="rr-error" id="payError" hidden></p><p class="small" id="payHint" style="margin:6px 0 0">Stays on your device: never sent anywhere or saved in the page link.</p></div>
+    <fieldset id="people"><legend>People sharing the rent equally</legend><div class="rr-seg"><label><input type="radio" name="people" value="1" checked><span>1</span></label><label><input type="radio" name="people" value="2"><span>2</span></label><label><input type="radio" name="people" value="3"><span>3</span></label><label><input type="radio" name="people" value="4"><span>4</span></label></div></fieldset>
+    <div><label for="limit">Most I want to spend on rent: <span id="limitOut">30%</span> of pay</label><input type="range" id="limit" min="20" max="50" step="1" value="30" aria-describedby="limitHint"><p class="small" id="limitHint" style="margin:0">30% is a common budgeting rule of thumb, not an official limit.</p></div>
+  </div>
+  <div><p class="rr-tag" id="paySource" style="margin:0 0 10px"></p><p id="affordText"></p>
+    <div id="affordMeter"><div class="rr-split" aria-hidden="true"><div><span id="barRent"></span><span id="barLeft"></span></div><i id="barMark"></i><em id="barLimit"></em></div>
+      <ul class="rr-three"><li><b id="affPct"></b><span>of take-home pay</span></li><li><b id="affLeft"></b><span id="affLeftText"></span></li><li><b id="affMax"></b><span id="affMaxText"></span></li></ul></div>
+    <details><summary>How this is worked out</summary><p class="small" id="affordHow"></p></details>
+    <p class="small">An estimate, not financial advice.</p></div>
+</section>
+</div>
+
+<section class="rr-part rr-js" id="compare" aria-labelledby="compare-title">
+  <h2 id="compare-title">Compare places</h2>
+  <div style="max-width:30rem"><label for="addPlace">Add a place (three at most)</label>
+    <div class="rr-combo"><input type="text" id="addPlace" role="combobox" aria-expanded="false" aria-controls="addList" aria-autocomplete="list" aria-describedby="addError" autocomplete="off" spellcheck="false"><div class="rr-list" id="addList" role="listbox" aria-label="Places to compare" hidden></div></div>
+    <p class="rr-error" id="addError" hidden></p></div>
+  <p id="compareSum" style="margin-top:18px"></p>
+  <p class="rr-note" id="compareNote" hidden></p>
+  <div class="rr-side" id="compareTable"></div>
+</section>
+
+<section class="rr-part rr-js" id="budget-part" aria-labelledby="finder-title">
+  <h2 id="finder-title">Where is the average within your budget?</h2>
+  <div class="rr-two">
+    <div><label for="budget">My budget a month</label><div class="rr-money"><input type="text" id="budget" inputmode="numeric" placeholder="e.g. 1,500" autocomplete="off" aria-describedby="budgetError"></div><p class="rr-error" id="budgetError" hidden></p></div>
+    <div><label for="fbeds">Bedrooms</label><select id="fbeds"><option value="all">All homes</option><option value="1">1 bed</option><option value="2">2 beds</option><option value="3">3 beds</option><option value="4">4 or more beds</option></select></div>
+    <div><label for="fcounty">Where</label><select id="fcounty"><option value="">All of Ireland</option><option value="*">Whole counties</option></select></div>
+    <div><label for="fsort">Order</label><select id="fsort"><option value="high">Closest to my budget first</option><option value="low">Cheapest first</option><option value="name">A to Z</option></select></div>
+  </div>
+  <label class="rr-tick"><input type="checkbox" id="fold"> Include places whose latest figure is up to two years old</label>
+  <p id="finderCount"></p>
+  <ol class="rr-finds" id="finderList" aria-labelledby="finder-title"></ol>
+  <p id="finderMore" hidden><button type="button" class="btn">Show more</button></p>
+  <p class="small">These are averages: some homes in each place cost more, some less, and none of this shows what is available now.</p>
+</section>
+
+<section class="rr-part rr-counties" aria-labelledby="counties-title">
+  <h2 id="counties-title">Rent by county</h2>
+  {%- comment -%} County links: the county's own page in English; the same tool with that county chosen in Gujarati and Hindi, which have no place pages. {%- endcomment %}
+  {%- capture low_a %}<a href="{% if lang == "en" %}/rent/{{ low.id }}/{% else %}?area={{ low.id }}{% endif %}">{{ low.name }}</a>{% endcapture %}{% capture top_a %}<a href="{% if lang == "en" %}/rent/{{ top.id }}/{% else %}?area={{ top.id }}{% endif %}">{{ top.name }}</a>{% endcapture %}
+  <p>{{ F.range[lang] | replace: "[low]", low.rent_eur | replace: "[low_name]", low.name | replace: "[top]", top.rent_eur | replace: "[top_name]", top.name | replace: "[when]", R.latest_label }}</p>
+  <ul>
+    <li>{{ F.cheapest[lang] | replace: "[name]", low_a | replace: "[rent]", low.rent_eur }}</li>
+    <li>{{ F.dearest[lang] | replace: "[name]", top_a | replace: "[rent]", top.rent_eur | replace: "[pct]", top.share_pct }}</li>
+    <li>{{ F.middle[lang] | replace: "[rent]", R.median_eur }}</li>
+  </ul>
+  <div class="rr-js" style="max-width:20rem"><label for="countyFind">Find a county</label><input type="text" id="countyFind" autocomplete="off" spellcheck="false"></div>
+  <div class="rr-scroll"><table class="rent-sort" data-sortable aria-labelledby="counties-title">
+    <thead><tr><th scope="col"><button type="button">County</button></th><th scope="col" class="r" aria-sort="descending"><button type="button">Average rent</button></th><th scope="col" class="r"><button type="button">Change on a year</button></th><th scope="col" class="r"><button type="button">Share of pay</button></th></tr></thead>
+    <tbody>{% for c in R.counties %}
+      <tr><td data-v="{{ c.name }}"><a href="{% if lang == "en" %}/rent/{{ c.id }}/{% else %}?area={{ c.id }}{% endif %}">{{ c.name }}</a></td><td class="r" data-v="{{ c.rent }}"><i class="bar" style="width:{{ c.rent | times: 160 | divided_by: top.rent }}px"></i>{{ c.rent_eur }}</td><td class="r" data-v="{{ c.change_pct | default: -999 }}">{% if c.change_pct == nil %}–{% elsif c.change_pct >= 0 %}+{{ c.change_pct }}%{% else %}−{{ c.change_pct | abs }}%{% endif %}</td><td class="r" data-v="{{ c.share_pct }}">{{ c.share_pct }}%</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  <p id="countyNone" hidden>No county matches.</p>
+  <p class="small">New tenancies, all homes, {{ R.latest_label }}: plain averages, not adjusted for the mix of homes, so not comparable with the national figure at the top. Share of pay: the whole rent as a share of one person's estimated take-home pay on the county's median wage ({{ R.earnings_year }}). Select a column heading to sort.</p>
+</section>
+{% include sortable-table.html %}
+
+<section class="rr-part" id="methodology" aria-labelledby="method-title">
+  <h2 id="method-title">Methodology</h2>
+  <p class="small">Data updated: <time datetime="{{ R.data_updated_iso }}">{{ updated }}</time> · latest figures: {{ R.latest_label }} · Source: RTB via CSO (<a href="https://data.cso.ie/table/RIH02">RIH02</a>), earnings CSO (<a href="https://data.cso.ie/table/DEA05">DEA05</a>) · Licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+  <h3>Which averages are these?</h3>
+  <p>Two official averages appear on this page. Both come from new tenancies registered with the Residential Tenancies Board (RTB), but they are worked out differently, so don't compare one with the other.</p>
+  <div class="rr-scroll"><table style="max-width:56rem" aria-label="The two official averages">
+    <thead><tr><td></td><th scope="col">County and town rents</th><th scope="col">Average rent in Ireland</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">What it is</th><td>Plain average of the rents registered</td><td>Average adjusted for the mix of homes let (“standardised”)</td></tr>
+      <tr><th scope="row">Period</th><td>{{ R.latest_label }}, every half-year</td><td>{% if N %}{{ N.label }}, {% endif %}every quarter</td></tr>
+      <tr><th scope="row">Published by</th><td>CSO table <a href="https://data.cso.ie/table/RIH02">RIH02</a>, for the RTB</td><td><a href="https://rtb.ie/data-insights/rtb-research-reports/rtb-esri-rent-index/">RTB/ESRI Rent Index</a></td></tr>
+    </tbody>
+  </table></div>
+  <h3>What the rents leave out</h3>
+  <p>They cover new tenancies only: people in long-running tenancies usually pay less. They are not adjusted for inflation. The RTB doesn't publish an average when too few new tenancies were registered, so some places and bedroom counts have gaps. Nothing is filled in or guessed.</p>
+  <h3>Pay and take-home pay</h3>
+  <p>Pay is the median weekly earnings of employees in each county, from <a href="https://data.cso.ie/table/DEA05">CSO table DEA05</a>. Take-home pay is an estimate for one person on PAYE; “How this is worked out” under the calculator lists the tax rates.</p>
+  <h3>How often it updates</h3>
+  <p>The site checks the CSO and the RTB for new figures every week. If a check fails, the last good figures stay up. <a href="{{ '/blog/rent-tool-that-updates-itself/' | relative_url }}">How this tool was built and updates itself</a>.</p>
+  <h3>Use the data</h3>
+  <ul>
+    <li><strong>Free rent box for your website:</strong> every county and town page has an “Add this rent box to your website” section with code to copy, for example the <a href="{{ '/rent/galway/' | relative_url }}#embed-code">Galway page</a>. The box updates itself.</li>
+    <li><strong>The full cleaned dataset</strong> (every property type and bedroom count): <a href="https://www.kaggle.com/datasets/malavnaik/irish-rents-rtb">Kaggle</a> · <a href="https://huggingface.co/datasets/Malavnaik/irish-rents-rtb">Hugging Face</a> · <a href="{{ '/projects/irish-rents/' | relative_url }}">project write-up</a>.</li>
+    <li><strong>Licence:</strong> © Central Statistics Office and Residential Tenancies Board, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. You may reuse the official figures with credit. This page's text, design and code are covered by the <a href="{{ '/terms/' | relative_url }}">terms of use</a>.</li>
+  </ul>
+  <p class="small">Built by <a href="{{ '/about/' | relative_url }}">Malav Naik</a>, Data &amp; GenAI Engineer in Dublin.</p>
+</section>
+
+<div class="rr-part">{% if lang == "en" %}{% include faq.html %}{% else %}{% include i18n/rent-faq.html %}{% endif %}</div>
+<div class="rr-part">{% include sources.html %}</div>
+{% if lang == "en" %}{% include youtube.html key="rent" %}
+{% include more-tools.html here="rent" %}{% else %}{% assign L = site.data.i18n[lang] %}<section class="rr-part" aria-labelledby="others"><h2 id="others">{{ L.guide.others }}</h2>{% include tools-list.html L=L lang=lang skip="rent" %}</section>{% endif %}
+</div>
+<script src="{{ '/assets/rent.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>

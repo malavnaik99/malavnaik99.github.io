@@ -1,0 +1,9 @@
+{%- comment -%}
+  The rent tool in Gujarati or Hindi (gu/rent/index.html, hi/rent/index.html): the English tool (_includes/rent-tool.html) with every
+  phrase in _data/i18n/rent.yml swapped for its translation. assets/rent.js gets its own phrases as a list in the page.
+{%- endcomment -%}
+{%- capture tool %}{% include rent-tool.html %}{% endcapture -%}
+{%- for w in site.data.i18n.rent.page %}{% assign tool = tool | replace: w.en, w[page.lang] %}{% endfor -%}
+{%- capture title_end %}</h1>{% include i18n/notice.html %}{% endcapture -%}
+<script type="application/json" id="rrWords">{ {%- for w in site.data.i18n.rent.js %}{{ w.en | jsonify }}: {{ w[page.lang] | jsonify }}{% unless forloop.last %}, {% endunless %}{% endfor -%} }</script>
+{{ tool | replace_first: "</h1>", title_end }}

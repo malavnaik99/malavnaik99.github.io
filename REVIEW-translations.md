@@ -6,7 +6,7 @@ for example "mark Gujarati /rent/ checked". To change a line, say which one and 
 ## Gujarati
 
 - [x] /gu/, checked 2026-12-24
-- [x] /gu/rent/, checked 2026-12-24
+- [ ] /gu/rent/
 - [x] /gu/cost-rental/, checked 2026-12-24
 - [x] /gu/employment-permits/, checked 2026-12-24
 - [x] /gu/free-parking/, checked 2026-12-24
@@ -89,7 +89,7 @@ for example "mark Gujarati /rent/ checked". To change a line, say which one and 
 | See the five tools | પાંચ સાધનો જુઓ |
 | See selected work | મારું કામ જુઓ |
 | Five free tools for everyone | સૌને માટે પાંચ મફત સાધનો |
-| Each tool has a short guide in your language. The tools themselves are in English. | દરેક સાધનની ટૂંકી સમજૂતી ગુજરાતીમાં છે. સાધનો પોતે અંગ્રેજીમાં છે. |
+| The Rent tool works in your language. The other four have a short guide in it, and the tools themselves are in English. | ભાડાનું સાધન ગુજરાતીમાં ચાલે છે. બાકીનાં ચાર માટે ગુજરાતીમાં ટૂંકી સમજૂતી છે, અને તે સાધનો અંગ્રેજીમાં છે. |
 | Selected work | પસંદ કરેલું કામ |
 | Three projects I built outside my job. The case studies are in English. | મારી નોકરીની બહાર, મેં જાતે બનાવેલા ત્રણ પ્રોજેક્ટ. તેમની વિગતવાર માહિતી અંગ્રેજીમાં છે. |
 | Content moderation classifier | કોમેન્ટ ચકાસતું મોડેલ |
@@ -121,27 +121,6 @@ for example "mark Gujarati /rent/ checked". To change a line, say which one and 
 | Before you rely on it | આધાર રાખતાં પહેલાં જાણો |
 | Where the data comes from | ડેટા ક્યાંથી આવે છે |
 | The other free tools | બીજાં મફત સાધનો |
-
-### Gujarati: guides.rent
-
-| English | Gujarati |
-|---|---|
-| What does renting really cost in Ireland? | આયર્લેન્ડમાં ભાડે રહેવાનો ખરો ખર્ચ કેટલો છે? |
-| Official average rents for every county, town and Dublin area. See the average, how it has changed and how much of your pay it would take. | દરેક કાઉન્ટી, શહેર અને ડબ્લિનના વિસ્તારનું સત્તાવાર સરેરાશ ભાડું. સરેરાશ કેટલી છે, કેટલી બદલાઈ છે, અને તમારા પગારનો કેટલો ભાગ ભાડામાં જશે તે જુઓ. |
-| See the average monthly rent in a place, for all homes or by number of bedrooms. | કોઈ પણ જગ્યાનું મહિનાનું સરેરાશ ભાડું જુઓ, બધાં ઘરો માટે અથવા બેડરૂમની સંખ્યા પ્રમાણે. |
-| Compare up to three places, with rents since 2008. | વધુમાં વધુ ત્રણ જગ્યાની સરખામણી કરો. ભાડાના આંકડા 2008થી છે. |
-| Enter your take-home pay to see how much of it the rent would take. Your pay stays on your device. | ટેક્સ પછી હાથમાં આવતો પગાર લખો અને જુઓ કે તેનો કેટલો ભાગ ભાડામાં જશે. તમારા પગારની માહિતી તમારા ફોન કે કમ્પ્યુટરમાં જ રહે છે. |
-| Type a place in “County, town or area”, or choose “Browse by county”. | “County, town or area”માં જગ્યાનું નામ લખો, અથવા “Browse by county” પસંદ કરો. |
-| Choose the number of “Bedrooms” and press “Show rent”. | “Bedrooms”માં બેડરૂમની સંખ્યા પસંદ કરો અને “Show rent” દબાવો. |
-| Under “Can you afford it?”, enter your monthly pay after tax. | “Can you afford it?” નીચે, ટેક્સ પછીનો મહિનાનો પગાર લખો. |
-| A rental agreement that has just started. The averages cover only these, not what every tenant pays. | હમણાં જ શરૂ થયેલો ભાડા-કરાર. સરેરાશમાં ફક્ત આવા કરાર ગણાય છે, દરેક ભાડૂત જે ભાડું ભરે છે તે નહીં. |
-| The pay that reaches you after tax. | ટેક્સ કપાયા પછી તમારા હાથમાં આવતો પગાર. |
-| A home with 1 bedroom. | 1 બેડરૂમનું ઘર. |
-| Residential Tenancies Board, the public body where tenancies in Ireland are registered. | Residential Tenancies Board, આયર્લેન્ડમાં ભાડા-કરાર જ્યાં નોંધાય છે તે સરકારી સંસ્થા. |
-| These are averages. Some homes cost more and some cost less, and none of this shows which homes are available now. | આ સરેરાશ આંકડા છે. કેટલાંક ઘરોનું ભાડું વધુ અને કેટલાંકનું ઓછું હોય છે, અને હાલ કયાં ઘરો ખાલી છે તે અહીં દેખાતું નથી. |
-| The tool starts at 30% of your pay. That is a common rule of thumb, not an official limit. | સાધન શરૂઆતમાં પગારના 30% બતાવે છે. તે લોકોમાં પ્રચલિત અંદાજ છે, સત્તાવાર મર્યાદા નથી. |
-| It is an estimate, not financial advice. | આ એક અંદાજ છે, આર્થિક સલાહ નથી. |
-| Average rents from the Residential Tenancies Board, published by Ireland's Central Statistics Office (CSO). | Residential Tenancies Boardના સરેરાશ ભાડાના આંકડા, જે આયર્લેન્ડની Central Statistics Office (CSO) પ્રકાશિત કરે છે. |
 
 ### Gujarati: guides.cost-rental
 
@@ -240,7 +219,7 @@ for example "mark Gujarati /rent/ checked". To change a line, say which one and 
 ## Hindi
 
 - [x] /hi/, checked 2026-12-24
-- [x] /hi/rent/, checked 2026-12-24
+- [ ] /hi/rent/
 - [x] /hi/cost-rental/, checked 2026-12-24
 - [x] /hi/employment-permits/, checked 2026-12-24
 - [x] /hi/free-parking/, checked 2026-12-24
@@ -323,7 +302,7 @@ for example "mark Gujarati /rent/ checked". To change a line, say which one and 
 | See the five tools | पाँचों टूल देखें |
 | See selected work | मेरा काम देखें |
 | Five free tools for everyone | सबके लिए पाँच मुफ़्त टूल |
-| Each tool has a short guide in your language. The tools themselves are in English. | हर टूल की एक छोटी गाइड हिन्दी में है। टूल ख़ुद अंग्रेज़ी में हैं। |
+| The Rent tool works in your language. The other four have a short guide in it, and the tools themselves are in English. | किराए वाला टूल हिन्दी में चलता है। बाकी चार के लिए हिन्दी में छोटी गाइड है, और वे टूल अंग्रेज़ी में हैं। |
 | Selected work | चुना हुआ काम |
 | Three projects I built outside my job. The case studies are in English. | अपनी नौकरी से अलग, मेरे बनाए तीन प्रोजेक्ट। इनकी पूरी जानकारी अंग्रेज़ी में है। |
 | Content moderation classifier | कमेंट जाँचने वाला मॉडल |
@@ -355,27 +334,6 @@ for example "mark Gujarati /rent/ checked". To change a line, say which one and 
 | Before you rely on it | भरोसा करने से पहले जानें |
 | Where the data comes from | डेटा कहाँ से आता है |
 | The other free tools | बाकी मुफ़्त टूल |
-
-### Hindi: guides.rent
-
-| English | Hindi |
-|---|---|
-| What does renting really cost in Ireland? | आयरलैंड में किराए पर रहने का असली ख़र्च कितना है? |
-| Official average rents for every county, town and Dublin area. See the average, how it has changed and how much of your pay it would take. | हर काउंटी, शहर और डबलिन के इलाके का आधिकारिक औसत किराया। देखें कि औसत कितना है, कितना बदला है, और आपके वेतन का कितना हिस्सा किराए में जाएगा। |
-| See the average monthly rent in a place, for all homes or by number of bedrooms. | किसी भी जगह का महीने का औसत किराया देखें, सभी घरों के लिए या बेडरूम की संख्या के हिसाब से। |
-| Compare up to three places, with rents since 2008. | ज़्यादा से ज़्यादा तीन जगहों की तुलना करें। किराए के आँकड़े 2008 से हैं। |
-| Enter your take-home pay to see how much of it the rent would take. Your pay stays on your device. | टैक्स के बाद हाथ में आने वाला वेतन लिखें और देखें कि उसका कितना हिस्सा किराए में जाएगा। आपके वेतन की जानकारी आपके फ़ोन या कंप्यूटर में ही रहती है। |
-| Type a place in “County, town or area”, or choose “Browse by county”. | “County, town or area” में जगह का नाम लिखें, या “Browse by county” चुनें। |
-| Choose the number of “Bedrooms” and press “Show rent”. | “Bedrooms” में बेडरूम की संख्या चुनें और “Show rent” दबाएँ। |
-| Under “Can you afford it?”, enter your monthly pay after tax. | “Can you afford it?” के नीचे टैक्स के बाद का महीने का वेतन लिखें। |
-| A rental agreement that has just started. The averages cover only these, not what every tenant pays. | अभी-अभी शुरू हुआ किराया समझौता। औसत में सिर्फ़ ऐसे समझौते गिने जाते हैं, हर किराएदार जो किराया देता है वह नहीं। |
-| The pay that reaches you after tax. | टैक्स कटने के बाद आपके हाथ में आने वाला वेतन। |
-| A home with 1 bedroom. | 1 बेडरूम का घर। |
-| Residential Tenancies Board, the public body where tenancies in Ireland are registered. | Residential Tenancies Board, वह सरकारी संस्था जहाँ आयरलैंड के किराया समझौते दर्ज होते हैं। |
-| These are averages. Some homes cost more and some cost less, and none of this shows which homes are available now. | ये औसत आँकड़े हैं। कुछ घरों का किराया ज़्यादा और कुछ का कम होता है, और अभी कौन-से घर ख़ाली हैं यह यहाँ नहीं दिखता। |
-| The tool starts at 30% of your pay. That is a common rule of thumb, not an official limit. | टूल शुरू में वेतन का 30% दिखाता है। यह एक आम अंदाज़ा है, आधिकारिक सीमा नहीं। |
-| It is an estimate, not financial advice. | यह एक अनुमान है, वित्तीय सलाह नहीं। |
-| Average rents from the Residential Tenancies Board, published by Ireland's Central Statistics Office (CSO). | Residential Tenancies Board के औसत किराए के आँकड़े, जिन्हें आयरलैंड का Central Statistics Office (CSO) प्रकाशित करता है। |
 
 ### Hindi: guides.cost-rental
 
@@ -470,3 +428,479 @@ for example "mark Gujarati /rent/ checked". To change a line, say which one and 
 | Some farm products, such as beef, rice and sugar going into the EU, are left out of the deal. | EU जाने वाले बीफ़, चावल और चीनी जैसे कुछ कृषि उत्पाद इस समझौते में शामिल नहीं हैं। |
 | This is information, not legal, customs or tax advice. Check the official sources and your exact product code before pricing or shipping. | यह जानकारी है, क़ानूनी, कस्टम्स या टैक्स की सलाह नहीं। दाम तय करने या सामान भेजने से पहले आधिकारिक स्रोत और अपने सामान का सटीक कोड जाँचें। |
 | Official pages of the European Commission and the Government of India, and the text of the deal. | European Commission और भारत सरकार के आधिकारिक पेज, और समझौते का मूल पाठ। |
+
+### Gujarati: the rent tool
+
+| English | Gujarati |
+|---|---|
+| Rent Reality Check | આયર્લેન્ડમાં ઘરનું ભાડું |
+| "On this page" | "આ પેજ પર" |
+| Explore | ભાડું જુઓ |
+| Compare | સરખામણી |
+| Methodology | આંકડા કેવી રીતે બને છે |
+| What does renting really cost in Ireland? | આયર્લેન્ડમાં ભાડે રહેવાનો ખરો ખર્ચ કેટલો છે? |
+| Official average rents for every county, town and Dublin neighbourhood. | દરેક કાઉન્ટી, શહેર અને ડબ્લિનના વિસ્તારનું સત્તાવાર સરેરાશ ભાડું. |
+| County, town or area | કાઉન્ટી, શહેર કે વિસ્તાર |
+| Loading places | જગ્યાઓ લોડ થઈ રહી છે |
+| "Places" | "જગ્યાઓ" |
+| Browse by county | કાઉન્ટી પ્રમાણે જુઓ |
+| County | કાઉન્ટી |
+| Town or area | શહેર કે વિસ્તાર |
+| Bedrooms | બેડરૂમ |
+| All | બધાં |
+| Show rent | ભાડું બતાવો |
+| Co. Dublin, all homes | Co. Dublin, બધાં ઘરો |
+|  a month |  દર મહિને |
+| , latest from the CSO | , CSOનો સૌથી નવો આંકડો |
+| Try again | ફરી પ્રયાસ કરો |
+| Change in average rent | સરેરાશ ભાડામાં ફેરફાર |
+| The RTB's plain average for new tenancies, not what every tenant pays. It moves when the mix of homes let changes, not only when rents do, so pick a number of bedrooms for a fairer comparison over time. Not adjusted for inflation. | આ RTBની સાદી સરેરાશ છે, ફક્ત નવા ભાડા-કરાર માટે. દરેક ભાડૂત આટલું ભાડું ભરે છે એવું નથી. ભાડું ન બદલાય તો પણ, કેવાં ઘરો ભાડે અપાયાં તે બદલાય ત્યારે સરેરાશ બદલાય છે. તેથી વર્ષોની સાચી સરખામણી માટે બેડરૂમની સંખ્યા પસંદ કરો. મોંઘવારી પ્રમાણે સુધારો કર્યો નથી. |
+| Rent over time | સમય સાથે ભાડું |
+| Years shown | કેટલાં વર્ષ બતાવવાં |
+| 5 years | 5 વર્ષ |
+| 10 years | 10 વર્ષ |
+| Places on the chart | આલેખમાં બતાવેલી જગ્યાઓ |
+| Line chart of average monthly rent over time. | સમય સાથે મહિનાના સરેરાશ ભાડાનો આલેખ. |
+| Slide to read any half-year | કોઈ પણ અર્ધવર્ષનો આંકડો વાંચવા ખસેડો |
+| Compare with another place | બીજી જગ્યા સાથે સરખાવો |
+| Download picture | ચિત્ર ડાઉનલોડ કરો (અંગ્રેજીમાં) |
+| Download CSV | CSV ડાઉનલોડ કરો (અંગ્રેજીમાં) |
+| Show the numbers in a table | આંકડા કોષ્ટકમાં બતાવો |
+| Can you afford it? | શું તમને આ ભાડું પોસાશે? |
+| Your take-home pay a month, after tax | ટેક્સ પછી તમારા હાથમાં આવતો મહિનાનો પગાર |
+| e.g. 2,800 | જેમ કે 2,800 |
+| Stays on your device: never sent anywhere or saved in the page link. | આ માહિતી તમારા ફોન કે કમ્પ્યુટરમાં જ રહે છે. તે ક્યાંય મોકલાતી નથી અને પેજની લિંકમાં સચવાતી નથી. |
+| People sharing the rent equally | ભાડું સરખે ભાગે વહેંચનારા લોકો |
+| Most I want to spend on rent: 30% of pay | ભાડા પાછળ વધુમાં વધુ કેટલો ખર્ચ કરવો છે: પગારના 30% |
+| 30% is a common budgeting rule of thumb, not an official limit. | 30% એ લોકોમાં પ્રચલિત અંદાજ છે, સત્તાવાર મર્યાદા નથી. |
+| of take-home pay | હાથમાં આવતા પગારનો ભાગ |
+| How this is worked out | આ ગણતરી કેવી રીતે થઈ |
+| An estimate, not financial advice. | આ એક અંદાજ છે, આર્થિક સલાહ નથી. |
+| Compare places | જગ્યાઓની સરખામણી કરો |
+| Add a place (three at most) | જગ્યા ઉમેરો (વધુમાં વધુ ત્રણ) |
+| Places to compare | સરખામણી માટેની જગ્યાઓ |
+| Where is the average within your budget? | સરેરાશ ભાડું તમારા બજેટમાં ક્યાં છે? |
+| My budget a month | મારું મહિનાનું બજેટ |
+| e.g. 1,500 | જેમ કે 1,500 |
+| All homes | બધાં ઘરો |
+| 1 bed | 1 બેડરૂમ |
+| 2 beds | 2 બેડરૂમ |
+| 3 beds | 3 બેડરૂમ |
+| 4 or more beds | 4 કે વધુ બેડરૂમ |
+| Where | ક્યાં |
+| All of Ireland | આખું આયર્લેન્ડ |
+| Whole counties | આખી કાઉન્ટીઓ |
+| Order | ક્રમ |
+| Closest to my budget first | મારા બજેટની સૌથી નજીકની પહેલાં |
+| Cheapest first | સૌથી સસ્તી પહેલાં |
+| A to Z | A થી Z |
+| Include places whose latest figure is up to two years old | જેનો છેલ્લો આંકડો બે વર્ષ સુધી જૂનો હોય તેવી જગ્યાઓ પણ બતાવો |
+| Show more | વધુ બતાવો |
+| These are averages: some homes in each place cost more, some less, and none of this shows what is available now. | આ સરેરાશ આંકડા છે: દરેક જગ્યાએ કેટલાંક ઘરોનું ભાડું વધુ અને કેટલાંકનું ઓછું હોય છે. હાલ કયાં ઘરો ખાલી છે તે અહીં દેખાતું નથી. |
+| Rent by county | કાઉન્ટી પ્રમાણે ભાડું |
+| Find a county | કાઉન્ટી શોધો (અંગ્રેજી અક્ષરોમાં) |
+| Average rent | સરેરાશ ભાડું |
+| Change on a year | એક વર્ષમાં ફેરફાર |
+| Share of pay | પગારનો ભાગ |
+| No county matches. | આ નામની કોઈ કાઉન્ટી મળી નથી. |
+| New tenancies, all homes,  | નવા ભાડા-કરાર, બધાં ઘરો,  |
+| : plain averages, not adjusted for the mix of homes, so not comparable with the national figure at the top. Share of pay: the whole rent as a share of one person's estimated take-home pay on the county's median wage ( | : આ સાદી સરેરાશ છે. કેવાં ઘરો ભાડે અપાયાં તે પ્રમાણે સુધારો કર્યો નથી, તેથી ઉપરના આખા દેશના આંકડા સાથે સરખાવી શકાય નહીં. પગારનો ભાગ: કાઉન્ટીના મધ્યક પગાર પર એક વ્યક્તિના હાથમાં આવતા અંદાજિત પગારમાંથી આખા ભાડામાં જતો ભાગ ( |
+| ). Select a column heading to sort. | ). ક્રમ બદલવા કોલમનું મથાળું દબાવો. |
+| Data updated:  | ડેટા સુધાર્યાની તારીખ:  |
+|  · latest figures:  |  · સૌથી નવા આંકડા:  |
+|  · Source: RTB via CSO ( |  · સ્રોત: CSO મારફતે RTB ( |
+| ), earnings CSO ( | ), પગારના આંકડા CSO ( |
+| ) · Licence <a | ) · લાઇસન્સ <a |
+| Which averages are these? | આ કઈ સરેરાશ છે? |
+| Two official averages appear on this page. Both come from new tenancies registered with the Residential Tenancies Board (RTB), but they are worked out differently, so don't compare one with the other. | આ પેજ પર બે સત્તાવાર સરેરાશ છે. બંને Residential Tenancies Board (RTB)માં નોંધાયેલા નવા ભાડા-કરાર પરથી બને છે, પણ તેમની ગણતરીની રીત જુદી છે. તેથી એકને બીજી સાથે સરખાવશો નહીં. |
+| The two official averages | બે સત્તાવાર સરેરાશ |
+| County and town rents | કાઉન્ટી અને શહેરનું ભાડું |
+| Average rent in Ireland | આયર્લેન્ડનું સરેરાશ ભાડું |
+| What it is | આ શું છે |
+| Plain average of the rents registered | નોંધાયેલા ભાડાની સાદી સરેરાશ |
+| Average adjusted for the mix of homes let (“standardised”) | કેવાં ઘરો ભાડે અપાયાં તે પ્રમાણે સુધારેલી સરેરાશ (“standardised”) |
+| Period | સમયગાળો |
+| , every half-year | , દર છ મહિને |
+| , every quarter | , દર ત્રણ મહિને |
+| Published by | પ્રકાશિત કરનાર |
+| CSO table RIH02, for the RTB | RTB માટે CSO, કોષ્ટક RIH02 |
+| What the rents leave out | આ આંકડામાં શું નથી |
+| They cover new tenancies only: people in long-running tenancies usually pay less. They are not adjusted for inflation. The RTB doesn't publish an average when too few new tenancies were registered, so some places and bedroom counts have gaps. Nothing is filled in or guessed. | તેમાં ફક્ત નવા ભાડા-કરાર છે: લાંબા સમયથી ભાડે રહેતા લોકો સામાન્ય રીતે ઓછું ભાડું ભરે છે. મોંઘવારી પ્રમાણે સુધારો કર્યો નથી. બહુ ઓછા નવા ભાડા-કરાર નોંધાયા હોય ત્યારે RTB સરેરાશ પ્રકાશિત કરતું નથી, તેથી કેટલીક જગ્યાઓ અને બેડરૂમની સંખ્યા માટે આંકડા ખૂટે છે. ખૂટતા આંકડા અંદાજથી ભર્યા નથી. |
+| Pay and take-home pay | પગાર અને હાથમાં આવતો પગાર |
+| Pay is the median weekly earnings of employees in each county, from CSO table DEA05. Take-home pay is an estimate for one person on PAYE; “How this is worked out” under the calculator lists the tax rates. | પગાર એટલે દરેક કાઉન્ટીના કર્મચારીઓની અઠવાડિયાની મધ્યક કમાણી, જે CSOના કોષ્ટક DEA05માંથી લીધી છે. હાથમાં આવતો પગાર PAYE પર કામ કરતી એક વ્યક્તિ માટેનો અંદાજ છે. ટેક્સના દર ગણતરી નીચે “આ ગણતરી કેવી રીતે થઈ”માં આપ્યા છે. |
+| How often it updates | આંકડા ક્યારે સુધરે છે |
+| The site checks the CSO and the RTB for new figures every week. If a check fails, the last good figures stay up.  | આ વેબસાઇટ દર અઠવાડિયે CSO અને RTBના નવા આંકડા તપાસે છે. તપાસ નિષ્ફળ જાય તો છેલ્લા સાચા આંકડા દેખાતા રહે છે.  |
+| How this tool was built and updates itself | આ સાધન કેવી રીતે બન્યું અને જાતે કેવી રીતે સુધરે છે (અંગ્રેજીમાં) |
+| Use the data | ડેટા વાપરો |
+| Free rent box for your website: every county and town page has an “Add this rent box to your website” section with code to copy, for example the  | તમારી વેબસાઇટ માટે ભાડાનું મફત બોક્સ: દરેક કાઉન્ટી અને શહેરના અંગ્રેજી પેજ પર “Add this rent box to your website” નામનો વિભાગ છે, જેમાં કોપી કરવાનો કોડ છે. દાખલા તરીકે,  |
+| Galway page. The box updates itself. | Galwayનું પેજ. બોક્સ જાતે સુધરતું રહે છે. |
+| The full cleaned dataset (every property type and bedroom count):  | આખો સાફ કરેલો ડેટા (દરેક પ્રકારનાં ઘર અને બેડરૂમની સંખ્યા માટે):  |
+| project write-up | પ્રોજેક્ટની માહિતી (અંગ્રેજીમાં) |
+| Licence: | લાઇસન્સ: |
+| You may reuse the official figures with credit. This page's text, design and code are covered by the  | સ્રોતનું નામ આપીને તમે સત્તાવાર આંકડા વાપરી શકો છો. આ પેજનું લખાણ, ડિઝાઇન અને કોડ આ શરતો હેઠળ છે:  |
+| terms of use | ઉપયોગની શરતો (અંગ્રેજીમાં) |
+| Built by <a | બનાવનાર: <a |
+| , Data &amp; GenAI Engineer in Dublin. | , ડબ્લિનમાં Data &amp; GenAI Engineer. |
+| Frequently asked questions | વારંવાર પુછાતા પ્રશ્નો |
+| Sources | સ્રોત |
+| January–June | જાન્યુઆરી–જૂન |
+| July–December | જુલાઈ–ડિસેમ્બર |
+| January–March | જાન્યુઆરી–માર્ચ |
+| April–June | એપ્રિલ–જૂન |
+| July–September | જુલાઈ–સપ્ટેમ્બર |
+| October–December | ઑક્ટોબર–ડિસેમ્બર |
+| Average rent in Ireland: [rent] a month for a new tenancy in [when], up [pct]% on a year (RTB/ESRI Rent Index). This is a different measure: why the two don't match. | આયર્લેન્ડનું સરેરાશ ભાડું: દર મહિને [rent], [when]ના નવા ભાડા-કરાર માટે. એક વર્ષમાં [pct]% વધ્યું (RTB/ESRI Rent Index). આ જુદી રીતે ગણેલો આંકડો છે: બંને કેમ મળતા નથી. |
+| Average rent in Ireland: [rent] a month for a new tenancy in [when], down [pct]% on a year (RTB/ESRI Rent Index). This is a different measure: why the two don't match. | આયર્લેન્ડનું સરેરાશ ભાડું: દર મહિને [rent], [when]ના નવા ભાડા-કરાર માટે. એક વર્ષમાં [pct]% ઘટ્યું (RTB/ESRI Rent Index). આ જુદી રીતે ગણેલો આંકડો છે: બંને કેમ મળતા નથી. |
+| The average monthly rent for a new tenancy ranges from [low] in [low_name] to [top] in [top_name] ([when]). | નવા ભાડા-કરારનું મહિનાનું સરેરાશ ભાડું [low_name]માં [low]થી લઈને [top_name]માં [top] સુધી છે ([when]). |
+| Cheapest county to rent in: [name], average [rent] a month. | ભાડે રહેવા માટે સૌથી સસ્તી કાઉન્ટી: [name], સરેરાશ દર મહિને [rent]. |
+| Most expensive county: [name], average [rent] a month, about [pct]% of typical take-home pay there. | સૌથી મોંઘી કાઉન્ટી: [name], સરેરાશ દર મહિને [rent], જે ત્યાંના સામાન્ય હાથમાં આવતા પગારના આશરે [pct]% છે. |
+| The middle county (median) is [rent] a month. | વચ્ચેની કાઉન્ટી (મધ્યક): દર મહિને [rent]. |
+| all homes | બધાં ઘરો |
+| 1-bed homes | 1 બેડરૂમનાં ઘરો |
+| 2-bed homes | 2 બેડરૂમનાં ઘરો |
+| 3-bed homes | 3 બેડરૂમનાં ઘરો |
+| homes with 4+ beds | 4 કે વધુ બેડરૂમનાં ઘરો |
+| January–June {0} | જાન્યુઆરી–જૂન {0} |
+| July–December {0} | જુલાઈ–ડિસેમ્બર {0} |
+| H1 {0} | જાન્યુ–જૂન {0} |
+| H2 {0} | જુલાઈ–ડિસે {0} |
+| Counties | કાઉન્ટીઓ |
+| Towns and cities | શહેરો અને નગરો |
+| Neighbourhoods and smaller areas | મહોલ્લા અને નાના વિસ્તારો |
+| Whole Dublin districts (no current figure) | ડબ્લિનના આખા ડિસ્ટ્રિક્ટ (હાલનો આંકડો નથી) |
+| figures end {0} | આંકડા {0} સુધીના |
+| Keep typing to see more places | વધુ જગ્યાઓ જોવા આગળ લખો |
+| No places found | કોઈ જગ્યા મળી નથી |
+| {0} place | {0} જગ્યા |
+| {0} places | {0} જગ્યાઓ |
+| {0} or more places | {0} કે વધુ જગ્યાઓ |
+| No place called “{0}”. Try the county instead. | “{0}” નામની કોઈ જગ્યા મળી નથી. નામ અંગ્રેજી અક્ષરોમાં લખો, અથવા કાઉન્ટીનું નામ અજમાવો. |
+| Towns and areas in {0} | {0}નાં શહેરો અને વિસ્તારો |
+| All of County {0} | આખી કાઉન્ટી {0} |
+| {0}, no figure published | {0}, કોઈ આંકડો પ્રકાશિત નથી |
+| Not published | પ્રકાશિત નથી |
+| not published | પ્રકાશિત નથી |
+| The RTB has never published an average for {0} here, usually because too few new tenancies were registered. Try “All” bedrooms or a bigger area. | RTBએ અહીં આ માટે ક્યારેય સરેરાશ પ્રકાશિત કરી નથી: {0}. સામાન્ય રીતે તેનું કારણ એ છે કે બહુ ઓછા નવા ભાડા-કરાર નોંધાયા હતા. બેડરૂમમાં “બધાં” પસંદ કરો, અથવા મોટો વિસ્તાર અજમાવો. |
+| a month | દર મહિને |
+| , not current | , હાલનો આંકડો નથી |
+| , latest published | , છેલ્લો પ્રકાશિત આંકડો |
+| , latest from the CSO | , CSOનો સૌથી નવો આંકડો |
+| 1 year, from {1} | 1 વર્ષમાં, {1}થી |
+| {0} years, from {1} | {0} વર્ષમાં, {1}થી |
+| 1 year: no figure for {1} | 1 વર્ષ: {1}નો આંકડો નથી |
+| {0} years: no figure for {1} | {0} વર્ષ: {1}નો આંકડો નથી |
+| then | તે સમય |
+| See every neighbourhood | દરેક વિસ્તાર જુઓ (અંગ્રેજીમાં) |
+| Not a current figure. The RTB no longer publishes one average for all of {0}: its last was for {1}. | આ હાલનો આંકડો નથી. RTB હવે આખા {0} માટે એક સરેરાશ પ્રકાશિત કરતું નથી: છેલ્લી સરેરાશ {1}ની હતી. |
+| In {0}, its neighbourhoods averaged from {1} ({2}) to {3} ({4}) for {5}. | {0}માં તેના વિસ્તારોનું સરેરાશ ભાડું {1} ({2})થી {3} ({4}) સુધી હતું, {5} માટે. |
+| No average was published for {0} here, usually because too few new tenancies were registered, so this is the latest figure available, from {1}. | અહીં {0} માટે સરેરાશ પ્રકાશિત થઈ નથી. સામાન્ય રીતે તેનું કારણ એ છે કે બહુ ઓછા નવા ભાડા-કરાર નોંધાયા હતા. તેથી આ ઉપલબ્ધ સૌથી નવો આંકડો છે, {1}નો. |
+| Remove {0} from the comparison | {0}ને સરખામણીમાંથી કાઢો |
+| Remove | કાઢો |
+| Remove one to add another | બીજી ઉમેરવા માટે એક કાઢો |
+| Type a county, town or area | નામ લખો, જેમ કે Cork |
+| Half-year | અર્ધવર્ષ |
+| Line chart of average monthly rent for new tenancies, {0}. | નવા ભાડા-કરારના મહિનાના સરેરાશ ભાડાનો આલેખ, {0}. |
+| {0}: no figures published. | {0}: કોઈ આંકડા પ્રકાશિત નથી. |
+| {0}: {1} in {2}, {3} in {4}. | {0}: {2}માં {1}, {4}માં {3}. |
+| The numbers are also in the table below the chart. | આ આંકડા આલેખ નીચેના કોષ્ટકમાં પણ છે. |
+| Enter a monthly amount above €0, in numbers, such as 2,800. | મહિનાની રકમ આંકડામાં લખો, €0થી વધુ, જેમ કે 2,800. |
+| Your own pay | તમારો પોતાનો પગાર |
+| Our estimate from Co. {0} pay | Co. {0}ના પગાર પરથી અમારો અંદાજ |
+| Typical pay is the median weekly earnings of employees living in Co. {0} in {1} (€{2} a week, before tax), from CSO table DEA05. Half of employees earn more and half less; part-time jobs are included. | સામાન્ય પગાર એટલે {1}માં Co. {0}માં રહેતા કર્મચારીઓની અઠવાડિયાની મધ્યક કમાણી (ટેક્સ પહેલાં અઠવાડિયે €{2}), CSOના કોષ્ટક DEA05માંથી. અડધા કર્મચારીઓ આનાથી વધુ અને અડધા ઓછું કમાય છે; પાર્ટ-ટાઇમ નોકરીઓ પણ ગણી છે. |
+| Take-home pay is our estimate for a single person paying tax through PAYE, {0} Your own situation (pension, partner, credits) will differ. | હાથમાં આવતો પગાર એ PAYE દ્વારા ટેક્સ ભરતી એકલી વ્યક્તિ માટે અમારો અંદાજ છે, {0} તમારી પોતાની સ્થિતિ (પેન્શન, જીવનસાથી, ટેક્સ ક્રેડિટ) જુદી હશે. |
+| at {0} rates: income tax {1}% up to €{2} and {3}% above, minus €{4} of tax credits; USC {5}%, {6}%, {7}% and {8}% bands; PRSI {9}%. | {0}ના દર પ્રમાણે: €{2} સુધી {1}% અને તેનાથી ઉપર {3}% ઇન્કમ ટેક્સ, તેમાંથી €{4} ટેક્સ ક્રેડિટ બાદ; USCના {5}%, {6}%, {7}% અને {8}%ના સ્તર; PRSI {9}%. |
+| No average rent is published for this choice, so there is nothing to compare. | આ પસંદગી માટે કોઈ સરેરાશ ભાડું પ્રકાશિત નથી, તેથી સરખામણી થઈ શકતી નથી. |
+| The latest rent published here is from {0}, too old to compare with today's pay. | અહીં છેલ્લે પ્રકાશિત થયેલું ભાડું {0}નું છે. આજના પગાર સાથે સરખાવવા માટે તે બહુ જૂનું છે. |
+| {0} is {1}% of your take-home pay ({2} a month). | {0} એ તમારા હાથમાં આવતા પગારના {1}% છે (દર મહિને {2}). |
+| Your share of {0} is {1}: {2}% of your take-home pay ({3} a month). | {0}માં તમારો ભાગ {1} છે: તમારા હાથમાં આવતા પગારના {2}% (દર મહિને {3}). |
+| {0} is {1}% of typical take-home pay in Co. {2} (about {3} a month after tax, for one person on the county's median pay, paying the whole rent). | {0} એ Co. {2}માં સામાન્ય હાથમાં આવતા પગારના {1}% છે (ટેક્સ પછી દર મહિને આશરે {3}, કાઉન્ટીનો મધ્યક પગાર મેળવતી અને આખું ભાડું ભરતી એક વ્યક્તિ માટે). |
+| Your share of {0} is {1}: {2}% of typical take-home pay in Co. {3} (about {4} a month after tax, for one person on the county's median pay, paying an equal share). | {0}માં તમારો ભાગ {1} છે: Co. {3}માં સામાન્ય હાથમાં આવતા પગારના {2}% (ટેક્સ પછી દર મહિને આશરે {4}, કાઉન્ટીનો મધ્યક પગાર મેળવતી અને સરખો ભાગ ભરતી એક વ્યક્તિ માટે). |
+| The rent is from {0}. | આ ભાડું {0}નું છે. |
+| Rent {0} | ભાડું {0} |
+| {0} left | {0} બચે |
+| your {0}% limit | તમારી {0}% મર્યાદા |
+| left after rent | ભાડું ભર્યા પછી બચે |
+| short every month | દર મહિને ખૂટે |
+| your share at your {0}% limit | તમારી {0}% મર્યાદા પ્રમાણે તમારો ભાગ |
+| rent at your {0}% limit | તમારી {0}% મર્યાદા પ્રમાણે ભાડું |
+| no figure | આંકડો નથી |
+| too old to say | આંકડો બહુ જૂનો છે |
+| Add a place to see it side by side with {0}, for {1}. | {0} સાથે બાજુબાજુમાં જોવા માટે એક જગ્યા ઉમેરો ({1}). |
+| For {0}: | {0}: |
+| there is only one published figure, so there is nothing to compare. | ફક્ત એક જ આંકડો પ્રકાશિત છે, તેથી સરખામણી થઈ શકતી નથી. |
+| the figures are from different half-years, so no difference is shown. | આંકડા જુદા જુદા અર્ધવર્ષના છે, તેથી તફાવત બતાવ્યો નથી. |
+| the averages are the same. | બંનેની સરેરાશ સરખી છે. |
+| {0} is the cheapest, {1} a month less than {2}. | {0} સૌથી સસ્તું છે, {2} કરતાં દર મહિને {1} ઓછું. |
+| {0} is cheaper, {1} a month less than {2}. | {0} વધુ સસ્તું છે, {2} કરતાં દર મહિને {1} ઓછું. |
+| Rents from different half-years can't be compared fairly: part of any gap is only time passing. Check “Figure from” below. | જુદા જુદા અર્ધવર્ષના ભાડાની સાચી સરખામણી થઈ શકતી નથી: તફાવતનો થોડો ભાગ ફક્ત સમય વીત્યાને કારણે હોય છે. નીચે “આંકડો ક્યારનો” જુઓ. |
+| Average rent a month | મહિનાનું સરેરાશ ભાડું |
+| Compared with {0} | {0}ની સરખામણીમાં |
+| the same | સરખું |
+| Change on a year | એક વર્ષમાં ફેરફાર |
+| Change in ten years | દસ વર્ષમાં ફેરફાર |
+| Share of your pay | તમારા પગારનો ભાગ |
+| Share of typical pay there | ત્યાંના સામાન્ય પગારનો ભાગ |
+| , rent split by {0} | , ભાડું {0} લોકો વચ્ચે |
+| Figure from | આંકડો ક્યારનો |
+| Enter a budget to see the places where the average new rent is at or under it. | બજેટ લખો, એટલે તે કે તેનાથી ઓછું સરેરાશ નવું ભાડું ધરાવતી જગ્યાઓ દેખાશે. |
+| No | 0 |
+| {0} whole county averages {1} a month or less for {2}. | {0} આખી કાઉન્ટીમાં સરેરાશ ભાડું દર મહિને {1} કે ઓછું છે ({2}). |
+| {0} whole counties average {1} a month or less for {2}. | {0} આખી કાઉન્ટીઓમાં સરેરાશ ભાડું દર મહિને {1} કે ઓછું છે ({2}). |
+| {0} town or area averages {1} a month or less for {2}. | {0} શહેર કે વિસ્તારમાં સરેરાશ ભાડું દર મહિને {1} કે ઓછું છે ({2}). |
+| {0} towns and areas average {1} a month or less for {2}. | {0} શહેરો અને વિસ્તારોમાં સરેરાશ ભાડું દર મહિને {1} કે ઓછું છે ({2}). |
+| {0} town or area averages {1} a month or less for {2} in Co. {3}. | Co. {3}ના {0} શહેર કે વિસ્તારમાં સરેરાશ ભાડું દર મહિને {1} કે ઓછું છે ({2}). |
+| {0} towns and areas average {1} a month or less for {2} in Co. {3}. | Co. {3}નાં {0} શહેરો અને વિસ્તારોમાં સરેરાશ ભાડું દર મહિને {1} કે ઓછું છે ({2}). |
+| {0} under | બજેટથી {0} ઓછું |
+| exactly your budget | બરાબર તમારા બજેટ જેટલું |
+| figure from {0} | {0}નો આંકડો |
+| The lowest average is {0}, in {1}. | સૌથી ઓછી સરેરાશ {0} છે, {1}માં. |
+| {0} more has only an older figure. | બીજી {0} જગ્યા માટે ફક્ત જૂનો આંકડો છે. |
+| {0} more have only an older figure. | બીજી {0} જગ્યાઓ માટે ફક્ત જૂના આંકડા છે. |
+| Show more ({0} left) | વધુ બતાવો ({0} બાકી) |
+| {0} is already in your comparison. | {0} તમારી સરખામણીમાં પહેલેથી છે. |
+| Enter a monthly amount from €1 to €20,000, in numbers. | મહિનાની રકમ આંકડામાં લખો, €1થી €20,000 સુધી. |
+| The search couldn't load. This is the figure for Co. Dublin; every county is in the table below. | શોધ લોડ થઈ શકી નથી. આ Co. Dublinનો આંકડો છે; દરેક કાઉન્ટી નીચેના કોષ્ટકમાં છે. |
+| What is the average rent in Ireland? | આયર્લેન્ડમાં સરેરાશ ભાડું કેટલું છે? [when]ના નવા ભાડા-કરાર માટે દર મહિને [rent]. એક વર્ષમાં ફેરફાર: [pct]%. આ RTB/ESRI Rent Indexની આખા દેશની સરેરાશ છે, જે કેવાં ઘરો ભાડે અપાયાં તે પ્રમાણે સુધારેલી છે. નવા ભાડા માટે સૌથી સસ્તી કાઉન્ટી [low_name] અને સૌથી મોંઘી [top_name] છે. |
+| What is the average rent in Dublin? | ડબ્લિનમાં સરેરાશ ભાડું કેટલું છે? [period]ના નવા ભાડા-કરાર માટે દર મહિને [dublin], બધાં ઘરોની સરેરાશ (CSOએ પ્રકાશિત કરેલા RTBના આંકડા). બેડરૂમ, ઘરના પ્રકાર અને વિસ્તાર પ્રમાણે ડબ્લિનનું ભાડું (અંગ્રેજીમાં). |
+| Which county is the cheapest to rent in Ireland? | આયર્લેન્ડમાં ભાડે રહેવા માટે સૌથી સસ્તી કાઉન્ટી કઈ છે? [low_name], જ્યાં સરેરાશ નવું ભાડું દર મહિને [low] છે ([period]). સૌથી મોંઘી કાઉન્ટી [top_name] છે, [top]. |
+| Where does this rent data come from? | ભાડાનો આ ડેટા ક્યાંથી આવે છે? નવા ભાડા-કરાર માટે Residential Tenancies Boardના મહિનાના સરેરાશ ભાડાના આંકડામાંથી, જે Central Statistics Office કોષ્ટક RIH02માં પ્રકાશિત કરે છે. પગારના આંકડા કાઉન્ટી પ્રમાણે અઠવાડિયાની મધ્યક કમાણી છે, CSOના કોષ્ટક DEA05માંથી. બંનેનું લાઇસન્સ CC BY 4.0 છે. |
+| How often is the rent data updated? | ભાડાનો ડેટા ક્યારે સુધરે છે? RTB દર છ મહિના માટે એક સરેરાશ પ્રકાશિત કરે છે. આ વેબસાઇટ દર અઠવાડિયે CSOના નવા આંકડા તપાસે છે અને તે બદલાય ત્યારે જાતે સુધરે છે. સૌથી નવા આંકડા [period]ના છે; CSOએ તે છેલ્લે [updated]ના રોજ સુધાર્યા હતા. |
+| Is this what every tenant pays? | શું દરેક ભાડૂત આટલું જ ભાડું ભરે છે? ના. આ ફક્ત નવા ભાડા-કરારની સરેરાશ છે. લાંબા સમયથી ભાડે રહેતા લોકો સામાન્ય રીતે ઓછું ભરે છે, અને આંકડામાં મોંઘવારી પ્રમાણે સુધારો કર્યો નથી. |
+
+### Hindi: the rent tool
+
+| English | Hindi |
+|---|---|
+| Rent Reality Check | आयरलैंड में घर का किराया |
+| "On this page" | "इस पेज पर" |
+| Explore | किराया देखें |
+| Compare | तुलना |
+| Methodology | आँकड़े कैसे बनते हैं |
+| What does renting really cost in Ireland? | आयरलैंड में किराए पर रहने का असली ख़र्च कितना है? |
+| Official average rents for every county, town and Dublin neighbourhood. | हर काउंटी, शहर और डबलिन के इलाके का आधिकारिक औसत किराया। |
+| County, town or area | काउंटी, शहर या इलाका |
+| Loading places | जगहें लोड हो रही हैं |
+| "Places" | "जगहें" |
+| Browse by county | काउंटी के हिसाब से देखें |
+| County | काउंटी |
+| Town or area | शहर या इलाका |
+| Bedrooms | बेडरूम |
+| All | सभी |
+| Show rent | किराया दिखाएँ |
+| Co. Dublin, all homes | Co. Dublin, सभी घर |
+|  a month |  हर महीने |
+| , latest from the CSO | , CSO का सबसे नया आँकड़ा |
+| Try again | फिर कोशिश करें |
+| Change in average rent | औसत किराए में बदलाव |
+| The RTB's plain average for new tenancies, not what every tenant pays. It moves when the mix of homes let changes, not only when rents do, so pick a number of bedrooms for a fairer comparison over time. Not adjusted for inflation. | यह RTB का सादा औसत है, सिर्फ़ नए किराया समझौतों के लिए। हर किराएदार इतना किराया देता है, ऐसा नहीं है। किराया न बदले तब भी, किस तरह के घर किराए पर दिए गए यह बदलने से औसत बदलता है। इसलिए सालों की सही तुलना के लिए बेडरूम की संख्या चुनें। महँगाई के हिसाब से सुधार नहीं किया गया है। |
+| Rent over time | समय के साथ किराया |
+| Years shown | कितने साल दिखाने हैं |
+| 5 years | 5 साल |
+| 10 years | 10 साल |
+| Places on the chart | चार्ट में दिखाई गई जगहें |
+| Line chart of average monthly rent over time. | समय के साथ महीने के औसत किराए का चार्ट। |
+| Slide to read any half-year | किसी भी छमाही का आँकड़ा पढ़ने के लिए खिसकाएँ |
+| Compare with another place | दूसरी जगह से तुलना करें |
+| Download picture | तस्वीर डाउनलोड करें (अंग्रेज़ी में) |
+| Download CSV | CSV डाउनलोड करें (अंग्रेज़ी में) |
+| Show the numbers in a table | आँकड़े तालिका में दिखाएँ |
+| Can you afford it? | क्या आप यह किराया उठा सकते हैं? |
+| Your take-home pay a month, after tax | टैक्स के बाद आपके हाथ में आने वाला महीने का वेतन |
+| e.g. 2,800 | जैसे 2,800 |
+| Stays on your device: never sent anywhere or saved in the page link. | यह जानकारी आपके फ़ोन या कंप्यूटर में ही रहती है। यह कहीं भेजी नहीं जाती और पेज के लिंक में सहेजी नहीं जाती। |
+| People sharing the rent equally | किराया बराबर बाँटने वाले लोग |
+| Most I want to spend on rent: 30% of pay | किराए पर ज़्यादा से ज़्यादा कितना ख़र्च करना है: वेतन का 30% |
+| 30% is a common budgeting rule of thumb, not an official limit. | 30% एक आम अंदाज़ा है, आधिकारिक सीमा नहीं। |
+| of take-home pay | हाथ में आने वाले वेतन का हिस्सा |
+| How this is worked out | यह हिसाब कैसे लगाया गया |
+| An estimate, not financial advice. | यह एक अनुमान है, वित्तीय सलाह नहीं। |
+| Compare places | जगहों की तुलना करें |
+| Add a place (three at most) | जगह जोड़ें (ज़्यादा से ज़्यादा तीन) |
+| Places to compare | तुलना के लिए जगहें |
+| Where is the average within your budget? | औसत किराया आपके बजट में कहाँ है? |
+| My budget a month | मेरा महीने का बजट |
+| e.g. 1,500 | जैसे 1,500 |
+| All homes | सभी घर |
+| 1 bed | 1 बेडरूम |
+| 2 beds | 2 बेडरूम |
+| 3 beds | 3 बेडरूम |
+| 4 or more beds | 4 या ज़्यादा बेडरूम |
+| Where | कहाँ |
+| All of Ireland | पूरा आयरलैंड |
+| Whole counties | पूरी काउंटियाँ |
+| Order | क्रम |
+| Closest to my budget first | मेरे बजट के सबसे क़रीब वाली पहले |
+| Cheapest first | सबसे सस्ती पहले |
+| A to Z | A से Z |
+| Include places whose latest figure is up to two years old | ऐसी जगहें भी दिखाएँ जिनका आख़िरी आँकड़ा दो साल तक पुराना है |
+| Show more | और दिखाएँ |
+| These are averages: some homes in each place cost more, some less, and none of this shows what is available now. | ये औसत आँकड़े हैं: हर जगह कुछ घरों का किराया ज़्यादा और कुछ का कम होता है। अभी कौन-से घर ख़ाली हैं, यह यहाँ नहीं दिखता। |
+| Rent by county | काउंटी के हिसाब से किराया |
+| Find a county | काउंटी खोजें (अंग्रेज़ी अक्षरों में) |
+| Average rent | औसत किराया |
+| Change on a year | एक साल में बदलाव |
+| Share of pay | वेतन का हिस्सा |
+| No county matches. | इस नाम की कोई काउंटी नहीं मिली। |
+| New tenancies, all homes,  | नए किराया समझौते, सभी घर,  |
+| : plain averages, not adjusted for the mix of homes, so not comparable with the national figure at the top. Share of pay: the whole rent as a share of one person's estimated take-home pay on the county's median wage ( | : ये सादे औसत हैं। किस तरह के घर किराए पर दिए गए, इसके हिसाब से सुधार नहीं किया गया है, इसलिए ऊपर के पूरे देश के आँकड़े से इनकी तुलना नहीं हो सकती। वेतन का हिस्सा: काउंटी के माध्यिका वेतन पर एक व्यक्ति के हाथ में आने वाले अनुमानित वेतन में से पूरे किराए में जाने वाला हिस्सा ( |
+| ). Select a column heading to sort. | )। क्रम बदलने के लिए कॉलम का शीर्षक दबाएँ। |
+| Data updated:  | डेटा अपडेट की तारीख़:  |
+|  · latest figures:  |  · सबसे नए आँकड़े:  |
+|  · Source: RTB via CSO ( |  · स्रोत: CSO के ज़रिए RTB ( |
+| ), earnings CSO ( | ), वेतन के आँकड़े CSO ( |
+| ) · Licence <a | ) · लाइसेंस <a |
+| Which averages are these? | ये कौन-से औसत हैं? |
+| Two official averages appear on this page. Both come from new tenancies registered with the Residential Tenancies Board (RTB), but they are worked out differently, so don't compare one with the other. | इस पेज पर दो आधिकारिक औसत हैं। दोनों Residential Tenancies Board (RTB) में दर्ज नए किराया समझौतों से बनते हैं, लेकिन इन्हें निकालने का तरीक़ा अलग है। इसलिए एक की तुलना दूसरे से न करें। |
+| The two official averages | दो आधिकारिक औसत |
+| County and town rents | काउंटी और शहर का किराया |
+| Average rent in Ireland | आयरलैंड का औसत किराया |
+| What it is | यह क्या है |
+| Plain average of the rents registered | दर्ज किरायों का सादा औसत |
+| Average adjusted for the mix of homes let (“standardised”) | किस तरह के घर किराए पर दिए गए, उसके हिसाब से सुधारा गया औसत (“standardised”) |
+| Period | अवधि |
+| , every half-year | , हर छह महीने में |
+| , every quarter | , हर तीन महीने में |
+| Published by | प्रकाशित करने वाला |
+| CSO table RIH02, for the RTB | RTB के लिए CSO, तालिका RIH02 |
+| What the rents leave out | इन आँकड़ों में क्या नहीं है |
+| They cover new tenancies only: people in long-running tenancies usually pay less. They are not adjusted for inflation. The RTB doesn't publish an average when too few new tenancies were registered, so some places and bedroom counts have gaps. Nothing is filled in or guessed. | इनमें सिर्फ़ नए किराया समझौते हैं: लंबे समय से किराए पर रहने वाले लोग आम तौर पर कम किराया देते हैं। महँगाई के हिसाब से सुधार नहीं किया गया है। जब बहुत कम नए समझौते दर्ज होते हैं, तब RTB औसत प्रकाशित नहीं करता, इसलिए कुछ जगहों और बेडरूम की संख्या के लिए आँकड़े नहीं हैं। छूटे हुए आँकड़े अंदाज़े से नहीं भरे गए हैं। |
+| Pay and take-home pay | वेतन और हाथ में आने वाला वेतन |
+| Pay is the median weekly earnings of employees in each county, from CSO table DEA05. Take-home pay is an estimate for one person on PAYE; “How this is worked out” under the calculator lists the tax rates. | वेतन का मतलब है हर काउंटी के कर्मचारियों की हफ़्ते की माध्यिका कमाई, जो CSO की तालिका DEA05 से ली गई है। हाथ में आने वाला वेतन PAYE पर काम करने वाले एक व्यक्ति के लिए अनुमान है। टैक्स की दरें हिसाब के नीचे “यह हिसाब कैसे लगाया गया” में दी हैं। |
+| How often it updates | आँकड़े कब अपडेट होते हैं |
+| The site checks the CSO and the RTB for new figures every week. If a check fails, the last good figures stay up.  | यह वेबसाइट हर हफ़्ते CSO और RTB के नए आँकड़े देखती है। जाँच विफल हो जाए तो पिछले सही आँकड़े दिखते रहते हैं।  |
+| How this tool was built and updates itself | यह टूल कैसे बना और अपने-आप कैसे अपडेट होता है (अंग्रेज़ी में) |
+| Use the data | डेटा इस्तेमाल करें |
+| Free rent box for your website: every county and town page has an “Add this rent box to your website” section with code to copy, for example the  | आपकी वेबसाइट के लिए किराए का मुफ़्त बॉक्स: हर काउंटी और शहर के अंग्रेज़ी पेज पर “Add this rent box to your website” नाम का हिस्सा है, जिसमें कॉपी करने का कोड है। जैसे,  |
+| Galway page. The box updates itself. | Galway का पेज। बॉक्स अपने-आप अपडेट होता रहता है। |
+| The full cleaned dataset (every property type and bedroom count):  | पूरा साफ़ किया हुआ डेटा (हर तरह के घर और बेडरूम की संख्या के लिए):  |
+| project write-up | प्रोजेक्ट की जानकारी (अंग्रेज़ी में) |
+| Licence: | लाइसेंस: |
+| You may reuse the official figures with credit. This page's text, design and code are covered by the  | स्रोत का नाम देकर आप आधिकारिक आँकड़े इस्तेमाल कर सकते हैं। इस पेज का लेख, डिज़ाइन और कोड इन शर्तों के तहत हैं:  |
+| terms of use | इस्तेमाल की शर्तें (अंग्रेज़ी में) |
+| Built by <a | बनाने वाले: <a |
+| , Data &amp; GenAI Engineer in Dublin. | , डबलिन में Data &amp; GenAI Engineer। |
+| Frequently asked questions | अक्सर पूछे जाने वाले सवाल |
+| Sources | स्रोत |
+| January–June | जनवरी–जून |
+| July–December | जुलाई–दिसंबर |
+| January–March | जनवरी–मार्च |
+| April–June | अप्रैल–जून |
+| July–September | जुलाई–सितंबर |
+| October–December | अक्टूबर–दिसंबर |
+| Average rent in Ireland: [rent] a month for a new tenancy in [when], up [pct]% on a year (RTB/ESRI Rent Index). This is a different measure: why the two don't match. | आयरलैंड का औसत किराया: हर महीने [rent], [when] के नए किराया समझौतों के लिए। एक साल में [pct]% बढ़ा (RTB/ESRI Rent Index)। यह अलग तरीक़े से निकाला गया आँकड़ा है: दोनों क्यों नहीं मिलते। |
+| Average rent in Ireland: [rent] a month for a new tenancy in [when], down [pct]% on a year (RTB/ESRI Rent Index). This is a different measure: why the two don't match. | आयरलैंड का औसत किराया: हर महीने [rent], [when] के नए किराया समझौतों के लिए। एक साल में [pct]% घटा (RTB/ESRI Rent Index)। यह अलग तरीक़े से निकाला गया आँकड़ा है: दोनों क्यों नहीं मिलते। |
+| The average monthly rent for a new tenancy ranges from [low] in [low_name] to [top] in [top_name] ([when]). | नए किराया समझौते का महीने का औसत किराया [low_name] में [low] से लेकर [top_name] में [top] तक है ([when])। |
+| Cheapest county to rent in: [name], average [rent] a month. | किराए पर रहने के लिए सबसे सस्ती काउंटी: [name], औसत हर महीने [rent]। |
+| Most expensive county: [name], average [rent] a month, about [pct]% of typical take-home pay there. | सबसे महँगी काउंटी: [name], औसत हर महीने [rent], जो वहाँ के आम हाथ में आने वाले वेतन का लगभग [pct]% है। |
+| The middle county (median) is [rent] a month. | बीच की काउंटी (माध्यिका): हर महीने [rent]। |
+| all homes | सभी घर |
+| 1-bed homes | 1 बेडरूम वाले घर |
+| 2-bed homes | 2 बेडरूम वाले घर |
+| 3-bed homes | 3 बेडरूम वाले घर |
+| homes with 4+ beds | 4 या ज़्यादा बेडरूम वाले घर |
+| January–June {0} | जनवरी–जून {0} |
+| July–December {0} | जुलाई–दिसंबर {0} |
+| H1 {0} | जन–जून {0} |
+| H2 {0} | जुल–दिस {0} |
+| Counties | काउंटियाँ |
+| Towns and cities | शहर और क़स्बे |
+| Neighbourhoods and smaller areas | मोहल्ले और छोटे इलाके |
+| Whole Dublin districts (no current figure) | डबलिन के पूरे डिस्ट्रिक्ट (मौजूदा आँकड़ा नहीं) |
+| figures end {0} | आँकड़े {0} तक के |
+| Keep typing to see more places | और जगहें देखने के लिए आगे लिखें |
+| No places found | कोई जगह नहीं मिली |
+| {0} place | {0} जगह |
+| {0} places | {0} जगहें |
+| {0} or more places | {0} या ज़्यादा जगहें |
+| No place called “{0}”. Try the county instead. | “{0}” नाम की कोई जगह नहीं मिली। नाम अंग्रेज़ी अक्षरों में लिखें, या काउंटी का नाम आज़माएँ। |
+| Towns and areas in {0} | {0} के शहर और इलाके |
+| All of County {0} | पूरी काउंटी {0} |
+| {0}, no figure published | {0}, कोई आँकड़ा प्रकाशित नहीं |
+| Not published | प्रकाशित नहीं |
+| not published | प्रकाशित नहीं |
+| The RTB has never published an average for {0} here, usually because too few new tenancies were registered. Try “All” bedrooms or a bigger area. | RTB ने यहाँ इसके लिए कभी औसत प्रकाशित नहीं किया: {0}। आम तौर पर इसकी वजह यह है कि बहुत कम नए किराया समझौते दर्ज हुए थे। बेडरूम में “सभी” चुनें, या बड़ा इलाका आज़माएँ। |
+| a month | हर महीने |
+| , not current | , मौजूदा आँकड़ा नहीं |
+| , latest published | , आख़िरी प्रकाशित आँकड़ा |
+| , latest from the CSO | , CSO का सबसे नया आँकड़ा |
+| 1 year, from {1} | 1 साल में, {1} से |
+| {0} years, from {1} | {0} साल में, {1} से |
+| 1 year: no figure for {1} | 1 साल: {1} का आँकड़ा नहीं है |
+| {0} years: no figure for {1} | {0} साल: {1} का आँकड़ा नहीं है |
+| then | उस समय |
+| See every neighbourhood | हर इलाका देखें (अंग्रेज़ी में) |
+| Not a current figure. The RTB no longer publishes one average for all of {0}: its last was for {1}. | यह मौजूदा आँकड़ा नहीं है। RTB अब पूरे {0} के लिए एक औसत प्रकाशित नहीं करता: आख़िरी औसत {1} का था। |
+| In {0}, its neighbourhoods averaged from {1} ({2}) to {3} ({4}) for {5}. | {0} में इसके इलाकों का औसत किराया {1} ({2}) से {3} ({4}) तक था ({5})। |
+| No average was published for {0} here, usually because too few new tenancies were registered, so this is the latest figure available, from {1}. | यहाँ {0} के लिए औसत प्रकाशित नहीं हुआ। आम तौर पर इसकी वजह यह है कि बहुत कम नए किराया समझौते दर्ज हुए थे। इसलिए यह उपलब्ध सबसे नया आँकड़ा है, {1} का। |
+| Remove {0} from the comparison | {0} को तुलना से हटाएँ |
+| Remove | हटाएँ |
+| Remove one to add another | दूसरी जोड़ने के लिए एक हटाएँ |
+| Type a county, town or area | नाम लिखें, जैसे Cork |
+| Half-year | छमाही |
+| Line chart of average monthly rent for new tenancies, {0}. | नए किराया समझौतों के महीने के औसत किराए का चार्ट, {0}। |
+| {0}: no figures published. | {0}: कोई आँकड़े प्रकाशित नहीं। |
+| {0}: {1} in {2}, {3} in {4}. | {0}: {2} में {1}, {4} में {3}। |
+| The numbers are also in the table below the chart. | ये आँकड़े चार्ट के नीचे की तालिका में भी हैं। |
+| Enter a monthly amount above €0, in numbers, such as 2,800. | महीने की रक़म अंकों में लिखें, €0 से ज़्यादा, जैसे 2,800। |
+| Your own pay | आपका अपना वेतन |
+| Our estimate from Co. {0} pay | Co. {0} के वेतन से हमारा अनुमान |
+| Typical pay is the median weekly earnings of employees living in Co. {0} in {1} (€{2} a week, before tax), from CSO table DEA05. Half of employees earn more and half less; part-time jobs are included. | आम वेतन का मतलब है {1} में Co. {0} में रहने वाले कर्मचारियों की हफ़्ते की माध्यिका कमाई (टैक्स से पहले हर हफ़्ते €{2}), CSO की तालिका DEA05 से। आधे कर्मचारी इससे ज़्यादा और आधे कम कमाते हैं; पार्ट-टाइम नौकरियाँ भी शामिल हैं। |
+| Take-home pay is our estimate for a single person paying tax through PAYE, {0} Your own situation (pension, partner, credits) will differ. | हाथ में आने वाला वेतन PAYE के ज़रिए टैक्स देने वाले अकेले व्यक्ति के लिए हमारा अनुमान है, {0} आपकी अपनी स्थिति (पेंशन, जीवनसाथी, टैक्स क्रेडिट) अलग होगी। |
+| at {0} rates: income tax {1}% up to €{2} and {3}% above, minus €{4} of tax credits; USC {5}%, {6}%, {7}% and {8}% bands; PRSI {9}%. | {0} की दरों पर: €{2} तक {1}% और उससे ऊपर {3}% इनकम टैक्स, उसमें से €{4} टैक्स क्रेडिट घटाकर; USC के {5}%, {6}%, {7}% और {8}% के स्तर; PRSI {9}%। |
+| No average rent is published for this choice, so there is nothing to compare. | इस चुनाव के लिए कोई औसत किराया प्रकाशित नहीं है, इसलिए तुलना नहीं हो सकती। |
+| The latest rent published here is from {0}, too old to compare with today's pay. | यहाँ आख़िरी प्रकाशित किराया {0} का है। आज के वेतन से तुलना के लिए यह बहुत पुराना है। |
+| {0} is {1}% of your take-home pay ({2} a month). | {0} आपके हाथ में आने वाले वेतन का {1}% है (हर महीने {2})। |
+| Your share of {0} is {1}: {2}% of your take-home pay ({3} a month). | {0} में आपका हिस्सा {1} है: आपके हाथ में आने वाले वेतन का {2}% (हर महीने {3})। |
+| {0} is {1}% of typical take-home pay in Co. {2} (about {3} a month after tax, for one person on the county's median pay, paying the whole rent). | {0} Co. {2} में आम हाथ में आने वाले वेतन का {1}% है (टैक्स के बाद हर महीने लगभग {3}, काउंटी का माध्यिका वेतन पाने वाले और पूरा किराया देने वाले एक व्यक्ति के लिए)। |
+| Your share of {0} is {1}: {2}% of typical take-home pay in Co. {3} (about {4} a month after tax, for one person on the county's median pay, paying an equal share). | {0} में आपका हिस्सा {1} है: Co. {3} में आम हाथ में आने वाले वेतन का {2}% (टैक्स के बाद हर महीने लगभग {4}, काउंटी का माध्यिका वेतन पाने वाले और बराबर हिस्सा देने वाले एक व्यक्ति के लिए)। |
+| The rent is from {0}. | यह किराया {0} का है। |
+| Rent {0} | किराया {0} |
+| {0} left | {0} बचे |
+| your {0}% limit | आपकी {0}% सीमा |
+| left after rent | किराया देने के बाद बचे |
+| short every month | हर महीने कम पड़ें |
+| your share at your {0}% limit | आपकी {0}% सीमा पर आपका हिस्सा |
+| rent at your {0}% limit | आपकी {0}% सीमा पर किराया |
+| no figure | आँकड़ा नहीं |
+| too old to say | आँकड़ा बहुत पुराना है |
+| Add a place to see it side by side with {0}, for {1}. | {0} के साथ अगल-बगल देखने के लिए एक जगह जोड़ें ({1})। |
+| For {0}: | {0}: |
+| there is only one published figure, so there is nothing to compare. | सिर्फ़ एक ही आँकड़ा प्रकाशित है, इसलिए तुलना नहीं हो सकती। |
+| the figures are from different half-years, so no difference is shown. | आँकड़े अलग-अलग छमाही के हैं, इसलिए अंतर नहीं दिखाया गया है। |
+| the averages are the same. | औसत बराबर हैं। |
+| {0} is the cheapest, {1} a month less than {2}. | {0} सबसे सस्ता है, {2} से हर महीने {1} कम। |
+| {0} is cheaper, {1} a month less than {2}. | {0} ज़्यादा सस्ता है, {2} से हर महीने {1} कम। |
+| Rents from different half-years can't be compared fairly: part of any gap is only time passing. Check “Figure from” below. | अलग-अलग छमाही के किरायों की सही तुलना नहीं हो सकती: अंतर का कुछ हिस्सा सिर्फ़ समय बीतने की वजह से होता है। नीचे “आँकड़ा कब का” देखें। |
+| Average rent a month | महीने का औसत किराया |
+| Compared with {0} | {0} की तुलना में |
+| the same | बराबर |
+| Change on a year | एक साल में बदलाव |
+| Change in ten years | दस साल में बदलाव |
+| Share of your pay | आपके वेतन का हिस्सा |
+| Share of typical pay there | वहाँ के आम वेतन का हिस्सा |
+| , rent split by {0} | , किराया {0} लोगों में |
+| Figure from | आँकड़ा कब का |
+| Enter a budget to see the places where the average new rent is at or under it. | बजट लिखें, तो वे जगहें दिखेंगी जहाँ औसत नया किराया उतना या उससे कम है। |
+| No | 0 |
+| {0} whole county averages {1} a month or less for {2}. | {0} पूरी काउंटी में औसत किराया हर महीने {1} या कम है ({2})। |
+| {0} whole counties average {1} a month or less for {2}. | {0} पूरी काउंटियों में औसत किराया हर महीने {1} या कम है ({2})। |
+| {0} town or area averages {1} a month or less for {2}. | {0} शहर या इलाके में औसत किराया हर महीने {1} या कम है ({2})। |
+| {0} towns and areas average {1} a month or less for {2}. | {0} शहरों और इलाकों में औसत किराया हर महीने {1} या कम है ({2})। |
+| {0} town or area averages {1} a month or less for {2} in Co. {3}. | Co. {3} के {0} शहर या इलाके में औसत किराया हर महीने {1} या कम है ({2})। |
+| {0} towns and areas average {1} a month or less for {2} in Co. {3}. | Co. {3} के {0} शहरों और इलाकों में औसत किराया हर महीने {1} या कम है ({2})। |
+| {0} under | बजट से {0} कम |
+| exactly your budget | ठीक आपके बजट जितना |
+| figure from {0} | {0} का आँकड़ा |
+| The lowest average is {0}, in {1}. | सबसे कम औसत {0} है, {1} में। |
+| {0} more has only an older figure. | {0} और जगह का सिर्फ़ पुराना आँकड़ा है। |
+| {0} more have only an older figure. | {0} और जगहों के सिर्फ़ पुराने आँकड़े हैं। |
+| Show more ({0} left) | और दिखाएँ ({0} बाक़ी) |
+| {0} is already in your comparison. | {0} आपकी तुलना में पहले से है। |
+| Enter a monthly amount from €1 to €20,000, in numbers. | महीने की रक़म अंकों में लिखें, €1 से €20,000 तक। |
+| The search couldn't load. This is the figure for Co. Dublin; every county is in the table below. | खोज लोड नहीं हो सकी। यह Co. Dublin का आँकड़ा है; हर काउंटी नीचे की तालिका में है। |
+| What is the average rent in Ireland? | आयरलैंड में औसत किराया कितना है? [when] के नए किराया समझौतों के लिए हर महीने [rent]। एक साल में बदलाव: [pct]%। यह RTB/ESRI Rent Index का पूरे देश का औसत है, जिसे किस तरह के घर किराए पर दिए गए उसके हिसाब से सुधारा गया है। नए किराए के लिए सबसे सस्ती काउंटी [low_name] और सबसे महँगी [top_name] है। |
+| What is the average rent in Dublin? | डबलिन में औसत किराया कितना है? [period] के नए किराया समझौतों के लिए हर महीने [dublin], सभी घरों का औसत (CSO के प्रकाशित RTB के आँकड़े)। बेडरूम, घर के प्रकार और इलाके के हिसाब से डबलिन का किराया (अंग्रेज़ी में)। |
+| Which county is the cheapest to rent in Ireland? | आयरलैंड में किराए पर रहने के लिए सबसे सस्ती काउंटी कौन-सी है? [low_name], जहाँ औसत नया किराया हर महीने [low] है ([period])। सबसे महँगी काउंटी [top_name] है, [top]। |
+| Where does this rent data come from? | किराए का यह डेटा कहाँ से आता है? नए किराया समझौतों के लिए Residential Tenancies Board के महीने के औसत किराए के आँकड़ों से, जिन्हें Central Statistics Office तालिका RIH02 में प्रकाशित करता है। वेतन के आँकड़े काउंटी के हिसाब से हफ़्ते की माध्यिका कमाई हैं, CSO की तालिका DEA05 से। दोनों का लाइसेंस CC BY 4.0 है। |
+| How often is the rent data updated? | किराए का डेटा कब अपडेट होता है? RTB हर छह महीने के लिए एक औसत प्रकाशित करता है। यह वेबसाइट हर हफ़्ते CSO के नए आँकड़े देखती है और उनके बदलने पर अपने-आप अपडेट होती है। सबसे नए आँकड़े [period] के हैं; CSO ने उन्हें आख़िरी बार [updated] को अपडेट किया था। |
+| Is this what every tenant pays? | क्या हर किराएदार इतना ही किराया देता है? नहीं। ये सिर्फ़ नए किराया समझौतों के औसत हैं। लंबे समय से किराए पर रहने वाले लोग आम तौर पर कम देते हैं, और आँकड़ों में महँगाई के हिसाब से सुधार नहीं किया गया है। |

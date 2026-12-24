@@ -4,12 +4,12 @@ No critical issue is known.
 
 | Priority | Issue | Why it's open | Next step |
 |---|---|---|---|
-| Medium | The five tools' own screens (buttons, form labels, error messages) are in English | About 14,000 words and 1,100 script phrases in each language, some of it eligibility rules | If the guides bring visitors, translate one tool fully: Rent first (few rules, mostly labels) |
+| High | The rent tool's Gujarati and Hindi haven't been checked by a person | Written by Claude on 24 December 2026 | Use the checklist, then "mark Gujarati /rent/ checked" |
+| Medium | The other four tools' own screens are in English | Each is as much work as the rent tool, and Cost Rental's is about eligibility rules | Free Parking next: short labels and no rules. Cost Rental last, with a second reader |
 | Medium | No test on real phones, Safari or with a screen reader | Not possible from here | The phone tick sheets already sent; add the language menu to them |
 | Medium | Hindi pages load in about 2.9 s on Android and Linux in the lab | The Hindi font is 83 KB | Leave it unless real visitors wait. Dropping the font would fix it, at the cost of an uneven look |
 | Low | Your name in Hindi letters | Not guessed; Hindi pages say "Malav Naik" | Tell Claude the spelling |
 | Low | The rent and parking share pictures, and the blog posts' title cards, keep their earlier colours | Made separately; the parking one matches its logo | Redraw when next edited |
-| Low | The rent chart is briefly too wide while a window is resized | Older than this work, under half a second | Leave |
 | Low | Descriptions of about nine pages are longer than Google shows | Older than this work | Shorten when each page is next edited |
 | Low | The old branch `cookie-consent-banner` (Google Analytics with a banner) is still on GitHub | Not used by the site | Say "delete it" if you don't want it |
 
