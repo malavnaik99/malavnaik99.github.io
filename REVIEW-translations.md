@@ -6,7 +6,7 @@ for example "mark Gujarati /rent/ checked". To change a line, say which one and 
 ## Gujarati
 
 - [x] /gu/, checked 2026-12-24
-- [ ] /gu/rent/
+- [x] /gu/rent/, checked 2026-12-24
 - [x] /gu/cost-rental/, checked 2026-12-24
 - [x] /gu/employment-permits/, checked 2026-12-24
 - [x] /gu/free-parking/, checked 2026-12-24
@@ -219,7 +219,7 @@ for example "mark Gujarati /rent/ checked". To change a line, say which one and 
 ## Hindi
 
 - [x] /hi/, checked 2026-12-24
-- [ ] /hi/rent/
+- [x] /hi/rent/, checked 2026-12-24
 - [x] /hi/cost-rental/, checked 2026-12-24
 - [x] /hi/employment-permits/, checked 2026-12-24
 - [x] /hi/free-parking/, checked 2026-12-24

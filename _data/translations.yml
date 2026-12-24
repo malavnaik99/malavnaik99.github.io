@@ -1,7 +1,7 @@
 # Pages that exist in Gujarati (/gu/...) and Hindi (/hi/...). The date is the day a person who reads the language checked that page.
 # "" = not checked yet: the page shows a notice and stays out of Google and the sitemap. How to mark one as checked: docs/MULTILINGUAL_GUIDE.md.
 - { path: /, gu: "2026-12-24", hi: "2026-12-24" }
-- { path: /rent/, gu: "", hi: "" }
+- { path: /rent/, gu: "2026-12-24", hi: "2026-12-24" }
 - { path: /cost-rental/, gu: "2026-12-24", hi: "2026-12-24" }
 - { path: /employment-permits/, gu: "2026-12-24", hi: "2026-12-24" }
 - { path: /free-parking/, gu: "2026-12-24", hi: "2026-12-24" }
