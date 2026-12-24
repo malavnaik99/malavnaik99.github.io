@@ -5,12 +5,12 @@ for example "mark Gujarati /rent/ checked". To change a line, say which one and 
 
 ## Gujarati
 
-- [ ] /gu/
-- [ ] /gu/rent/
-- [ ] /gu/cost-rental/
-- [ ] /gu/employment-permits/
-- [ ] /gu/free-parking/
-- [ ] /gu/india-eu-trade/
+- [x] /gu/, checked 2026-12-24
+- [x] /gu/rent/, checked 2026-12-24
+- [x] /gu/cost-rental/, checked 2026-12-24
+- [x] /gu/employment-permits/, checked 2026-12-24
+- [x] /gu/free-parking/, checked 2026-12-24
+- [x] /gu/india-eu-trade/, checked 2026-12-24
 
 ### Gujarati: shared words
 
@@ -239,12 +239,12 @@ for example "mark Gujarati /rent/ checked". To change a line, say which one and 
 
 ## Hindi
 
-- [ ] /hi/
-- [ ] /hi/rent/
-- [ ] /hi/cost-rental/
-- [ ] /hi/employment-permits/
-- [ ] /hi/free-parking/
-- [ ] /hi/india-eu-trade/
+- [x] /hi/, checked 2026-12-24
+- [x] /hi/rent/, checked 2026-12-24
+- [x] /hi/cost-rental/, checked 2026-12-24
+- [x] /hi/employment-permits/, checked 2026-12-24
+- [x] /hi/free-parking/, checked 2026-12-24
+- [x] /hi/india-eu-trade/, checked 2026-12-24
 
 ### Hindi: shared words
 

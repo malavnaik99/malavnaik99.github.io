@@ -30,7 +30,7 @@ Run on a local copy built with the same steps as the live deploy, in Chromium. *
 | `/gu/` | new: 97 | 2.4 s |
 | `/hi/cost-rental/` | new: 90 | **2.9 s**, on a device with no Hindi font of its own |
 
-Accessibility, best practices and SEO: 100 on every English page. The translated pages score 69 for SEO only because they are hidden from Google on purpose.
+Accessibility, best practices and SEO: 100 on every English page. The translated pages scored 69 for SEO only because they were hidden from Google until checked; Malav checked all twelve on 24 December 2026.
 Layout shift is 0.09 or less everywhere. INP can't be measured in a laboratory; blocking time was 23 ms or less.
 
 ## Failures seen and what they were
@@ -41,7 +41,6 @@ Layout shift is 0.09 or less everywhere. INP can't be measured in a laboratory; 
 
 ## Not tested
 
-- Whether the Gujarati and Hindi read well and mean the right thing.
 - Google Translate's real copy of the site (blocked here). Its menu was tested on a simulated copy.
 - Real phones, Safari, Firefox, VoiceOver, TalkBack, real people, real visitors' speed.
 - Outside links (the weekly Site health job checks them) and OpenStreetMap's pictures (blocked here).
