@@ -1,31 +1,43 @@
-# malavnaik.com design system (Phase 1, Dec 2026)
+# malavnaik.com design system
 
-One stylesheet, `assets/site.css`. Every setting below is a CSS variable defined at its top. New CSS uses these
-variables, never typed-in colours or sizes. Concept: premium editorial + modern engineering (serif headlines, square
-edges, one cobalt accent, hairline rules, an ink band for the footer and dark sections).
+One set of settings (CSS variables) at the top of `assets/site.css`. New CSS uses them, never typed-in colours or sizes.
+Concept: premium editorial + modern engineering (serif headlines, square edges, hairline rules), in a restrained
+Irish-inspired palette since 24 December 2026: emerald, neutral white and orange. No flags, shamrocks or patterns.
+
+## The three rules of the palette
+
+1. **Neutral first.** Page, cards and text are near-white and near-black. Most of any screen has no colour.
+2. **Emerald acts.** Links, buttons, chosen options, "good" marks in charts. The dark forest band is for the footer and one or two sections a page.
+3. **Orange points.** "You are here" (the line under the current menu item) and "look at this" (the mistakes in the home page chart, a
+   translation that isn't checked). It is never a button and never decoration. India is orange on the trade guide, the EU is emerald.
 
 ## Colours (change with the theme)
 
 | Role | Variable | Light | Dark |
 |---|---|---|---|
-| Page background | `--bg` | `#F1EEE7` warm ivory | `#121418` ink |
-| Second background (bands, panels) | `--paper2` | `#EAE6DC` | `#181B20` |
-| Surface (cards) | `--card` | `#FFFFFF` | `#1B1E24` |
-| Raised surface | `--card-2` | `#FBFAF7` | `#22262D` |
-| Main text | `--text` | `#171A20` (15:1) | `#F2F1EC` (16:1) |
-| Secondary text | `--sub` | `#3A3833` | `#C9CBD1` |
-| Faint text, metadata | `--muted` | `#5F5B55` (5.8:1) | `#A3A6AE` (7.6:1) |
-| Borders / hairlines | `--line` | `#D6D0C4` | `#2C3038` |
-| Stronger border (hover) | `--line-strong` | `#A9A091` | `#464C57` |
-| Accent (links, current page, focus) | `--accent` | `#2A4FD6` (5.7:1) | `#7C97FF` (6.8:1) |
-| Accent on hover | `--accent-hover` | `#1F3FB8` | `#9DB1FF` |
-| Text on accent | `--on-accent` | `#FFFFFF` | `#0A0B0D` |
-| Success / warning / error | `--ok` `--warn` `--bad` | `#047857` `#B45309` `#B91C1C` | `#34D399` `#FBBF24` `#F87171` |
-| Ink band (footer, dark sections) | `--band` | `#171A20` | `#0A0B0D` |
+| Page background | `--bg` | `#F7F8F5` | `#0F1613` |
+| Second background (bands, panels) | `--paper2` | `#EEF1EB` | `#141D19` |
+| Surface (cards) | `--card` | `#FFFFFF` | `#18221D` |
+| Raised surface | `--card-2` | `#FBFCFA` | `#1F2B25` |
+| Main text | `--text` | `#111815` (17:1) | `#F0F3EE` (16:1) |
+| Secondary text | `--sub` | `#34403A` | `#C6CFC8` |
+| Faint text, metadata | `--muted` | `#55625B` (6:1) | `#9FABA3` (7.7:1) |
+| Hairlines / stronger border | `--line` / `--line-strong` | `#D5DBD3` / `#8B998F` | `#2C3832` / `#5A6B62` |
+| **Accent** (links, buttons, focus) | `--accent` | `#087A50` (5:1) | `#4CC38F` (8.3:1) |
+| Accent on hover | `--accent-hover` | `#064E3B` | `#7FDDB3` |
+| Text on accent | `--on-accent` | `#FFFFFF` (5.4:1) | `#07130E` |
+| **Signal**: lines and marks | `--signal` | `#C8620A` (3.8:1) | `#F28C28` (7.5:1) |
+| Signal: words | `--signal-text` | `#A34A06` (5.6:1) | `#F6A95B` |
+| Success / warning / error | `--ok` `--warn` `--bad` | `#047857` `#A84D08` `#B91C1C` | `#34D399` `#FBBF24` `#F87171` |
+| Forest band | `--band` | `#073B2E` | `#0A2A21` |
 
-Ink band text (same in both themes, the band is always dark): `--band-text #E9ECF5`, `--band-sub #C9CEDA`,
-`--band-muted #9AA0AE`, `--band-line #343846`, `--band-accent #7C97FF`. Code colours: `--c-key --c-str --c-com --c-num --c-fn`.
-Neither theme uses pure black or pure white for the page background.
+Same in both themes: `--brand` `#087A50`, `--brand-orange` `#F28C28`, and the band's own colours `--band-text #EEF3EE`, `--band-sub #C9D6CE`,
+`--band-muted #A3B5AA`, `--band-line #2A5A4B`, `--band-accent #6FD6A9`, `--band-card #0D4838`.
+
+**Why the brand orange isn't used as it is in light mode:** `#F28C28` on the light page is 2.3:1. Text needs 4.5 and marks need 3. So light mode uses a
+deeper orange, and the full one appears in dark mode and on the forest band.
+
+**Success is close to the brand emerald.** Status is therefore never shown by colour alone: every badge has a word, every chart mark a shape or label.
 
 ## Typography
 
@@ -39,6 +51,9 @@ Neither theme uses pure black or pure white for the page background.
 | Navigation, small UI | Inter 500 | `--step--1` 0.875rem |
 | Labels, kickers, metadata | JetBrains Mono 500, caps, +0.08em | `--step--2` 0.75rem |
 | Code | JetBrains Mono | 0.85–0.88em |
+
+Gujarati and Hindi pages use Noto Sans Gujarati and Noto Sans Devanagari with Inter for everything, headings included (600 weight, line height 1.4,
+no capitals or letter spacing), because Instrument Serif has no such letters. English pages never download those fonts.
 
 Two main families (serif display + Inter text) plus the mono for code and labels. All are self-hosted with
 size-matched fallbacks so text doesn't jump while fonts load.
@@ -67,16 +82,19 @@ Screen widths (CSS can't hold these in variables, so use these numbers): **480**
 | Small button | `.btn.small` | 36 px tall |
 | Icon button | `.icon-btn` | 40 px square, hairline border |
 | Link | `a` | Accent, 1 px underline, 2 px on hover |
-| Menu item | `.site-nav a` | Secondary text; current page: text colour + 2 px accent underline (left bar on phones) |
+| Menu item | `.site-nav a` | Secondary text; current page: text colour + 2 px signal underline (left bar on phones) |
 | Card | `.card` / `--card` | Surface colour, hairline border, square |
 | Badge / tag | `.tag`, `.chips li` | Mono, small, accent on tint / hairline |
 | Divider | `hr` | 1 px `--line` |
 | Form fields | `input`, `select` | Hairline border, focus ring |
 | Label | `.label` | Mono caps kicker |
+| Language menu | `.lang-menu` | Globe and language name, opens a list (`_includes/lang-menu.html`) |
+| Tool list | `.tl` | The five tools: name, one line, one live figure (`_includes/tools-list.html`) |
+| Section bar | `[data-spy]` | `site.js` marks the section on screen (permits, trade) |
 
 ## Home page (Phase 2)
 
-Its own components, all prefixed `hm-` (listed in `HOME-PAGE.md`). `.hm-ink` turns any section into the ink band and
+Its own components, all prefixed `hm-` (listed in `HOME-PAGE.md`). `.hm-ink` turns any section into the forest band and
 resets the colour variables inside it, so buttons and links work there unchanged.
 
 ## Case studies (Phase 3)
@@ -85,7 +103,7 @@ resets the colour variables inside it, so buttons and links work there unchanged
 
 ## Work page (Phase 3)
 
-Classes prefixed `wk-`: `.wk-main` (flagship: text and picture, one of them on the ink band), `.wk-rows` (supporting
+Classes prefixed `wk-`: `.wk-main` (flagship: text and picture, one of them on the forest band), `.wk-rows` (supporting
 projects, on `.hm-list`), `.wk-apps` (app tiles).
 
 ## Labs (Phase 3)
@@ -102,7 +120,7 @@ the folded `.toc` below 1000px.
 ## About (Phase 3)
 
 Classes prefixed `ab-`: `.ab-hero`, `.ab-build` (what I can build, on `.hm-list`), `.ab-path` (career, newest first),
-`.ab-rules` (how I work), `.ab-open` (the ink band) and `.ab-two` (education and profiles).
+`.ab-rules` (how I work), `.ab-open` (the forest band) and `.ab-two` (education and profiles).
 
 ## Ireland Guides front page (Phase 3)
 
@@ -110,12 +128,11 @@ Classes prefixed `ig-`: `.ig` (one group, on `.hm-list` with a dated `.hm-figure
 
 ## Rent (Dec 2026)
 
-`body_class: rr-page` on /rent/ and its 382 place pages: forest green instead of cobalt inside `main` only (header and footer keep the site's
-colours). Extra colours there: `--tint` (sage panel), `--field` (borders of inputs, 3:1), `--caution` / `--caution-bg` (amber,
-only for "this figure has a catch"), `--line-1` to `--line-3` (chart lines, checked for colour blindness). Serif headings at
+`body_class: rr-page` on /rent/ and its 382 place pages. The site's own colours since 24 December 2026, plus: `--tint` (sage panel), `--field`
+(borders of inputs, 3:1), `--caution` / `--caution-bg` (amber, only for "this figure has a catch"), `--line-1` to `--line-3` (chart lines, checked for colour blindness). Serif headings at
 28px and up, Inter below; figures in Inter with equal-width digits. Classes prefixed `rr-`: what all these pages share is at the end of
 `assets/site.css`, the tool's own layout is in `rent/index.html` and its behaviour in `assets/rent.js`. The place pages are
-written by `scripts/rent_build.py`; their top bar is `_includes/rent-bar.html`. If the page ever looks wrong, removing the `body_class` line (for place pages: in the script, then `--pages-only`) gives the site's normal colours.
+written by `scripts/rent_build.py`; their top bar is `_includes/rent-bar.html`.
 
 ## Employment permits (Dec 2026)
 
@@ -144,11 +161,18 @@ map markers differ by shape: square = free, diamond = check who may park, circle
 
 ## Products with their own look (deliberately not forced into the portfolio theme)
 
-India–EU Trade (`body.tr-page`, inherits the tokens and adds its own), BREAK RSA (a dark game screen in both themes),
+India–EU Trade (`body.tr-page`, inherits the tokens and names the two sides), BREAK RSA (a dark game screen in both themes),
 Free Parking (Irish road-sign colours), Cost Rental, and the embeddable rent box `rent/embed/` (system theme only,
 it lives inside other people's pages).
 
+## One stylesheet, five small extras
+
+`assets/site.css` is on every page (23 KB sent). Styles only one product needs are in `cost-rental.css`, `free-parking.css`, `india-eu-trade.css`,
+`permits.css` and `rsa.css`; `_layouts/default.html` adds the right one by the page's address, or by `css:` in the page's front matter.
+
 ## Tests
+
+- `node scripts/lang_test.js <address>`: by hand after changes to the header, languages or design (12 translated pages, 10 widths, both themes).
 
 - `python3 scripts/check_tokens.py`: every deploy.
 - `node scripts/products_test.js <address>`: by hand after any change that touches more than one of the five tools, or Cost Rental.
