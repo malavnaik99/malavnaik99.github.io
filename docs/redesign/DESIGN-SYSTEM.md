@@ -151,6 +151,7 @@ it lives inside other people's pages).
 ## Tests
 
 - `python3 scripts/check_tokens.py`: every deploy.
+- `node scripts/products_test.js <address>`: by hand after any change that touches more than one of the five tools, or Cost Rental.
 - `node scripts/rent_test.js <address>`: by hand after changes to /rent/ (figures, search, sums, errors, six widths in both themes).
 - `node scripts/permits_test.js <address>`: by hand after changes to /employment-permits/ (figures, search, section bar, eight widths in both themes).
 - `node scripts/theme_test.js <address>`: by hand after design changes. Checks 16 pages × 2 themes × 4 widths for

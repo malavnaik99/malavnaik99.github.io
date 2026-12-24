@@ -682,6 +682,8 @@ if (typeof module !== "undefined" && process.argv.indexOf("--test") > -1) {
     var counties = {}; rows("open").forEach(function (el) { counties[el.dataset.county] = 1; });
     put(document.querySelector('[data-fact="open"]'), String(rows("open").length)); put(document.querySelector('[data-fact="counties"]'), String(Object.keys(counties).length));
     put(box.querySelector("strong"), text[0]); put(box.lastChild, " " + text[1]);
+    var cta = document.querySelector("[data-cta]"), none = !rows("open").length;  // nothing open: the checker is the main button
+    cta.querySelector("[data-if-open]").hidden = none; cta.querySelector("[data-if-none]").hidden = !none; cta.querySelector("[data-cta-check]").classList.toggle("btn-accent", none);
     if (read) {
       var at = +read.dataset.read, day = dayText(irishDay(at), now);
       put(read, day.replace(/^on /, "").replace(/^[ty]/, function (x) { return x.toUpperCase(); }) + " at " + new Intl.DateTimeFormat("en-IE", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Europe/Dublin" }).format(at));

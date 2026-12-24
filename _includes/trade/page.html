@@ -23,7 +23,7 @@
   {% include trade/statusbar.html %}
 </section>
 
-<nav class="tr-onpage noprint" aria-label="On this page">{% unless role %}<a href="#journeys">Your direction</a>{% endunless %}<a href="#sectors">Duties by sector</a><a href="#claim">Claim it</a><a href="#finder">Partner Finder</a><a href="#resources">Resources</a><a href="#trust">Sources &amp; method</a><a href="#faq">Questions</a></nav>
+<nav class="tr-onpage noprint" aria-label="On this page"><a href="#finder" class="tr-onpage-lf">Partner Finder</a>{% unless role %}<a href="#journeys">Your direction</a>{% endunless %}<a href="#sectors">Duties by sector</a><a href="#claim">Claim it</a><a href="#resources">Resources</a><a href="#trust">Sources &amp; method</a><a href="#faq">Questions</a></nav>
 
 <section class="tr-part tr-numbers" id="understand" aria-labelledby="understand-h">
   <h2 id="understand-h" class="sr-only">The deal in numbers</h2>
@@ -77,6 +77,7 @@
   <p class="tr-cta"><a class="btn btn-accent" href="#finder">Open the Partner Finder</a> {% if role %}<a class="btn" href="{{ '/india-eu-trade/' | relative_url }}">The full guide</a>{% else %}<a class="btn" href="#sectors">Check duties for my sector</a>{% endif %}</p>
 </section>
 
+{% include more-tools.html here="india-eu-trade" %}
 {% include trade/foot.html %}
 </div>
 <script src="{{ '/assets/india-eu-trade.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>

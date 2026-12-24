@@ -55,7 +55,9 @@ scheme fits the household entered in the eligibility checker (kept in their own 
   <div>
     <p class="crx-lead">Discover available homes, understand eligibility and track application deadlines in one place.</p>
     <p class="crx-answer" data-answer><strong>{{ K.answer[0] }}</strong> {{ K.answer[1] }}</p>
-    <p class="crx-cta"><a class="btn btn-accent" href="#homes">Find available homes</a> <a class="btn" href="{{ '/cost-rental/eligibility/' | relative_url }}">Check your eligibility</a></p>
+    {%- comment -%} With nothing open, "Find available homes" would lead nowhere: the checker comes first instead. cost-rental.js keeps this right between builds. {%- endcomment %}
+    {%- assign none = false %}{% if K.lists.open.size == 0 %}{% assign none = true %}{% endif %}
+    <p class="crx-cta" data-cta><a class="btn btn-accent" href="#homes" data-if-open{% if none %} hidden{% endif %}>Find available homes</a> <a class="btn{% if none %} btn-accent{% endif %}" href="{{ '/cost-rental/eligibility/' | relative_url }}" data-cta-check>Check your eligibility</a> <a class="btn" href="#ready" data-if-none{% unless none %} hidden{% endunless %}>Get alerts</a></p>
   </div>
   <dl class="crx-facts">
     <div><dt>Schemes open now</dt><dd data-fact="open">{{ K.lists.open.size }}</dd></div>
@@ -139,4 +141,5 @@ scheme fits the household entered in the eligibility checker (kept in their own 
 {% include faq.html %}
 {% include sources.html %}
 </div>
+{% include more-tools.html here="cost-rental" %}
 <script src="{{ '/assets/cost-rental.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>

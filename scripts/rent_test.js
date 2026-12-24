@@ -99,8 +99,12 @@ async function read(browser, site) {
   await page.fill("#myPay", "1000"); await page.click("#people label:nth-child(1)");
   ok((await text("affLeftText")).startsWith("short"), "rent above pay should say how much is missing");
   await page.fill("#budget", "0"); ok((await page.isVisible("#budgetError")) && !q().has("budget"), "budget 0 should show an error");
-  await page.fill("#budget", "1,500"); ok(q().get("budget") === "1500" && !(await page.isVisible("#budgetError")), `budget: ${page.url()}`);
+  await page.fill("#budget", "1,500"); await page.waitForURL(/budget=1500/, { timeout: 5000 }).catch(() => {}); ok(q().get("budget") === "1500" && !(await page.isVisible("#budgetError")), `budget: ${page.url()}`);
   await page.fill("#countyFind", "w"); ok((await page.$$eval(".rr-counties tbody tr", (r) => r.filter((x) => !x.hidden).length)) === 4, "four counties start with W");
+  for (const [typed, want] of [["D8", /Dublin 8/], ["d08", /Dublin 8/], ["galwya", /Galway/], ["maynoth", /Maynooth/], ["corkk city", /Cork City/]]) {
+    await page.fill("#place", typed); const seen = (await page.$$eval("#placeList .o", (l) => l.map((x) => x.textContent))).join(" | "); ok(want.test(seen), `search "${typed}" suggests: ${seen.slice(0, 80)}`);
+  }
+  await page.fill("#place", "xyzzy"); ok((await page.$$("#placeList .o")).length === 0, "nonsense suggests nothing"); await page.press("#place", "Enter"); ok(await page.isVisible("#placeError"), "nonsense gets a message"); await page.press("#place", "Escape");
   console.log("5. Controls and messages checked.");
 
   // 6. No data file, and no JavaScript.

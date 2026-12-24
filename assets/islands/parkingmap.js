@@ -102,7 +102,7 @@
 
   window.islands = window.islands || {};
   window.islands.parkingmap = function (box) {
-    var labels, spots = [], places = [], sets = [], built = "", here = null, shown = [], limit = PAGE, picked = -1, asking = 0;
+    var spots = [], places = [], sets = [], built = "", here = null, shown = [], limit = PAGE, picked = -1, asking = 0, viewed = false;
     var map = null, layer = null, marks = [], sun = null, wide = window.matchMedia("(min-width: 960px)");
     box.innerHTML =
       '<form class="pk-search" role="search" novalidate>' +
@@ -136,19 +136,20 @@
     function fit() { more.open = wide.matches; if (map) map.invalidateSize(); }
     wide.addEventListener("change", fit); fit();
 
+    // The filters are drawn before the data arrives, so nothing jumps when it does.
+    Object.keys(FILTER).forEach(function (c) {
+      var lab = el("label", "pk-cat"), tick = el("input");
+      tick.type = "checkbox"; tick.id = "pk-c-" + c; tick.value = c; tick.checked = !!ON[c]; tick.disabled = true;
+      tick.addEventListener("change", function () { limit = PAGE; if (c === "accessible" && tick.checked && !sets.length) bays(tick); else show(); });
+      lab.appendChild(tick); lab.appendChild(el("span", null, FILTER[c])); lab.appendChild(el("span", "pk-n")); cats.appendChild(lab);
+    });
+
     function load(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
     function start() {
       status.textContent = "Loading the parking data…";
       load(box.dataset.osm).then(function (osm) {
-        labels = osm.categories; labels.accessible = "";
         places = label(osm.places); built = osm.built ? new Date(osm.built).toLocaleDateString("en-IE", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Dublin" }) : "";
         spots = osm.spots;
-        Object.keys(labels).forEach(function (c) {
-          var lab = el("label", "pk-cat"), tick = el("input");
-          tick.type = "checkbox"; tick.id = "pk-c-" + c; tick.value = c; tick.checked = !!ON[c];
-          tick.addEventListener("change", function () { limit = PAGE; if (c === "accessible" && tick.checked && !sets.length) bays(tick); else show(); });
-          lab.appendChild(tick); lab.appendChild(el("span", null, FILTER[c])); lab.appendChild(el("span", "pk-n")); cats.appendChild(lab);
-        });
         [].forEach.call(box.querySelectorAll("[disabled]"), function (e) { e.disabled = false; });
         var from = box.dataset.start, linked = (location.hash.match(/^#near=([a-z0-9-]+)$/) || [])[1];
         if (from) { var p = from.split(","); here = { y: +p[0], x: +p[1], name: p[2] }; }
@@ -192,15 +193,17 @@
       choose(close, "Did you mean:");
     });
     function go(p) { input.value = p.name; here = { y: p.y, x: p.x, name: p.name }; limit = PAGE; show(); }
-    // Buttons for places the visitor may have meant. The one pressed goes, so focus moves back to the search box.
-    function choose(list, words) {
-      choices.textContent = ""; choices.hidden = !list.length;
-      if (!list.length) return;
-      choices.appendChild(el("span", null, words));
-      list.forEach(function (p) {
+    // Buttons for places to start from, or that the visitor may have meant.
+    function choose(found, words, where) {
+      where = where || choices;
+      where.textContent = ""; where.hidden = !found.length;
+      if (!found.length) return;
+      where.appendChild(el("span", null, words));
+      found.forEach(function (p) {
         var b = el("button", "btn small", p.name); b.type = "button";
-        b.addEventListener("click", function () { choose([]); go(p); input.focus(); });
-        choices.appendChild(b);
+        // Focus moves to the first result, not the search box: that would open a phone's keyboard over the results.
+        b.addEventListener("click", function () { choose([]); go(p); (list.querySelector(".pk-row") || input).focus({ preventScroll: true }); });
+        where.appendChild(b);
       });
     }
     // Suggestions while typing: the eight best matches, so the page never holds thousands of them.
@@ -268,6 +271,9 @@
       if (!here) {
         counts([]); shown = []; foot.hidden = true;
         status.textContent = "Search for a place, or use your location. Data downloaded " + built + ".";
+        // Somewhere to start, for a visitor with no place in mind yet. The first result clears it.
+        list.textContent = "";
+        choose(["Dublin", "Cork", "Galway", "Howth", "Killarney", "Lahinch"].map(function (n) { return findPlaces(places, n)[0]; }).filter(Boolean), "Try:", list.appendChild(el("div", "pk-choices")));
         return;
       }
       var az = m === "park" || !sun ? null : sun[m].az;
@@ -305,6 +311,8 @@
         }
       }
       if (map) draw();
+      // On a wide screen the map stands beside the list from the first search. It still asks before it loads any picture.
+      if (wide.matches && !viewed) view("map");
     }
     next.addEventListener("click", function () {
       var first = list.querySelectorAll(".pk-items")[0].children.length;
@@ -429,6 +437,7 @@
     // load only after the visitor has agreed once; that choice is remembered in their browser.
     [].forEach.call(box.querySelectorAll("[data-view]"), function (b) { b.addEventListener("click", function () { view(b.dataset.view); if (b.dataset.view === "list") saved("pk-map", ""); }); });
     function view(v) {
+      viewed = true;
       var on = v === "map";
       [].forEach.call(box.querySelectorAll("[data-view]"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.view === v)); });
       box.classList.toggle("pk-finder--map", on); mapBox.hidden = !on;

@@ -213,7 +213,7 @@ html:not(.js) .rr-js, .rr-failed .rr-js { display: none; }
   <h3>Which averages are these?</h3>
   <p>Two official averages appear on this page. Both come from new tenancies registered with the Residential Tenancies Board (RTB), but they are worked out differently, so don't compare one with the other.</p>
   <div class="rr-scroll"><table style="max-width:56rem" aria-label="The two official averages">
-    <thead><tr><th scope="col"></th><th scope="col">County and town rents</th><th scope="col">Average rent in Ireland</th></tr></thead>
+    <thead><tr><td></td><th scope="col">County and town rents</th><th scope="col">Average rent in Ireland</th></tr></thead>
     <tbody>
       <tr><th scope="row">What it is</th><td>Plain average of the rents registered</td><td>Average adjusted for the mix of homes let (“standardised”)</td></tr>
       <tr><th scope="row">Period</th><td>{{ R.latest_label }}, every half-year</td><td>{% if N %}{{ N.label }}, {% endif %}every quarter</td></tr>
@@ -238,5 +238,6 @@ html:not(.js) .rr-js, .rr-failed .rr-js { display: none; }
 <div class="rr-part">{% include faq.html %}</div>
 <div class="rr-part">{% include sources.html %}</div>
 {% include youtube.html key="rent" %}
+{% include more-tools.html here="rent" %}
 </div>
 <script src="{{ '/assets/rent.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>

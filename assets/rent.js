@@ -57,11 +57,33 @@
   function norm(s) { return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
   var GROUPS = ["Counties", "Towns and cities", "Neighbourhoods and smaller areas", "Whole Dublin districts (no current figure)"];
   function groupOf(p) { return p.level === "county" ? 0 : DISTRICT.test(p.name) ? 3 : p.level === "town" ? 1 : 2; }
+  // How many letters have to be added, dropped or changed to turn one word into the other (as in assets/islands/parkingmap.js).
+  function slips(a, b) {
+    var row = [], i, j, left, up;
+    for (j = 0; j <= b.length; j++) row[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      left = i;
+      for (j = 1; j <= b.length; j++) { up = Math.min(row[j] + 1, left + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); row[j - 1] = left; left = up; }
+      row[b.length] = left;
+    }
+    return row[b.length];
+  }
+  // Places whose name is a slip or two away ("galwya", "maynoth"), nearest first. Short words and numbers must be exact.
+  function closest(words) {
+    return D.places.map(function (p) {
+      var keys = p.key.split(" "), off = 0;
+      words.forEach(function (w) {
+        var may = /\d/.test(w) || w.length < 4 ? 0 : w.length < 6 ? 1 : 2;
+        var d = Math.min.apply(null, keys.map(function (k) { return slips(k, w); })); off += d <= may ? d : 99;
+      });
+      return { p: p, off: off };
+    }).filter(function (r) { return r.off < 99; }).sort(function (a, b) { return a.p.group - b.p.group || a.off - b.off || a.p.name.localeCompare(b.p.name); }).map(function (r) { return r.p; });
+  }
   function find(text) {
-    var words = norm(text).replace(/^(co|county) (?=.)/, "").split(" ").filter(Boolean);
+    var words = norm(text).replace(/^(co|county) (?=.)/, "").replace(/^d ?0?(\d+w?)$/, "dublin $1").split(" ").filter(Boolean);  // "D8", "D08" and "D6W" too
     if (!words.length) return ["dublin", "cork-city", "galway-city", "limerick-city", "waterford-city"].map(function (id) { return byId[id]; }).filter(Boolean);
-    return D.places.filter(function (p) { return words.every(function (w) { return (" " + p.key).indexOf(" " + w) >= 0; }); })
-      .sort(function (a, b) { return a.group - b.group || (b.key.indexOf(words[0]) === 0) - (a.key.indexOf(words[0]) === 0) || a.name.localeCompare(b.name); });
+    var hits = D.places.filter(function (p) { return words.every(function (w) { return (" " + p.key).indexOf(" " + w) >= 0; }); });
+    return !hits.length ? closest(words) : hits.sort(function (a, b) { return a.group - b.group || (b.key.indexOf(words[0]) === 0) - (a.key.indexOf(words[0]) === 0) || a.name.localeCompare(b.name); });
   }
   // f.choose(place) on a choice; f.rest() is the text to show when the visitor leaves without typing.
   function searchBox(input, list, err, f) {

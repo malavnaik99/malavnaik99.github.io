@@ -102,11 +102,10 @@ groups:
   <p>These checks run by themselves. When one fails, it opens a public issue that says what broke. I'm Malav Naik, a Data &amp; GenAI Engineer in Dublin: see <a href="{{ '/work/' | relative_url }}">how I build these</a>, or <a href="{{ '/contact/' | relative_url }}">tell me about an error</a>.</p>
 </section>
 <script>
-// A scheme can close between two site rebuilds: count the ones still accepting now, as /cost-rental/ does.
+// A scheme can close between two site rebuilds: count the ones still accepting now, the closing moment included, as /cost-rental/ does.
 (function () {
   var b = document.querySelector("[data-closes]"); if (!b) return;
-  var n = b.dataset.closes.trim().split(/\s+/).filter(function (t) { return +t > Date.now(); }).length;
-  if (!b.dataset.closes.trim()) n = 0;
+  var n = b.dataset.closes.trim().split(/\s+/).filter(function (t) { return t && +t >= Date.now(); }).length;
   b.textContent = n; b.nextElementSibling.textContent = (n === 1 ? "scheme" : "schemes") + " accepting applications";
 })();
 </script>

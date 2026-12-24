@@ -13,8 +13,9 @@ permalink: /search.json
   {%- capture x %}{{ p.description }} {{ p.tech | join: " " }}{% endcapture %}
   {"t": {{ p.title | jsonify }}, "u": {{ p.url | relative_url | jsonify }}, "d": {{ p.summary | default: p.description | jsonify }}, "k": "Project", "x": {{ x | jsonify }}},
 {%- endfor -%}
+{%- comment -%} The closing date, not the status: this file is only as new as the last build, so a status here could contradict the page. {%- endcomment -%}
 {%- for p in site.cost_rental -%}
-  {"t": {{ p.title | jsonify }}, "u": {{ p.url | relative_url | jsonify }}, "d": {{ p.description | jsonify }}, "k": {{ site.data.cost_rental_build.schemes[p.slug].status_label | default: "" | prepend: "Cost Rental: " | jsonify }}, "x": {{ p.place | append: " " | append: p.county | append: " " | append: p.provider | jsonify }}},
+  {"t": {{ p.title | jsonify }}, "u": {{ p.url | relative_url | jsonify }}, "d": {{ p.description | jsonify }}, "k": {% assign B = site.data.cost_rental_build.schemes[p.slug] %}{% capture k %}Cost Rental{% if B.closes_label != "" %} · Closing date {{ B.closes_label }}{% endif %}{% endcapture %}{{ k | jsonify }}, "x": {{ p.place | append: " " | append: p.county | append: " " | append: p.provider | jsonify }}},
 {%- endfor -%}
 {%- for p in site.html_pages -%}{%- if p.stamp_guide -%}{%- include stamps-live.html stamp=p.stamp -%}{%- unless stamps_live -%}{%- continue -%}{%- endunless -%}{%- endif -%}{%- if p.title and p.sitemap != false and p.redirect_to == nil and p.url != "/" -%}
   {"t": {{ p.title | jsonify }}, "u": {{ p.url | relative_url | jsonify }}, "d": {{ p.description | jsonify }}, "k": "Page"},
