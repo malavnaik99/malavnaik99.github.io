@@ -68,9 +68,9 @@ for example "mark Gujarati /rent/ checked". To change a line, say which one and 
 | average new rent a month, [when] | મહિનાનું સરેરાશ નવું ભાડું, [when] |
 | Cost Rental Ireland | Cost Rental ઘરો |
 | Homes let at least 25% below market rents: which are open, and whether you qualify. | બજારભાવ કરતાં ઓછામાં ઓછા 25% ઓછા ભાડાનાં ઘરો. કયાં ઘરો માટે અરજી ચાલુ છે અને તમે અરજી કરી શકો કે નહીં તે જુઓ. |
-| or more below market rent, for every Cost Rental home | અથવા વધુ, બજારભાવ કરતાં ઓછું ભાડું, દરેક Cost Rental ઘરમાં |
+| or more below market rent, for every Cost Rental home | કે તેથી વધુ ઓછું ભાડું, બજારભાવની સરખામણીમાં, દરેક Cost Rental ઘર માટે |
 | Employment Permits Ireland | આયર્લેન્ડની વર્ક પરમિટ |
-| Which employers were issued permits since 2020, and the trends since 2011. | 2020થી કઈ કંપનીઓને પરમિટ મળી, અને 2011થી આંકડા કેવી રીતે બદલાયા. |
+| Which employers were issued permits since 2020, and the trends since 2011. | 2020થી કયા નોકરીદાતાઓને પરમિટ મળી, અને 2011થી આંકડા કેવી રીતે બદલાયા. |
 | permits issued in [year], to the end of [month] | પરમિટ આપવામાં આવી, [year]માં [month]ના અંત સુધી |
 | Free Parking Ireland | આયર્લેન્ડમાં મફત પાર્કિંગ |
 | Free car parks near any town, beach or station, and what is recorded about each one. | કોઈ પણ શહેર, બીચ કે સ્ટેશન પાસેનાં મફત કાર પાર્ક, અને દરેક વિશે શું નોંધાયેલું છે. |
@@ -93,7 +93,7 @@ for example "mark Gujarati /rent/ checked". To change a line, say which one and 
 | Selected work | પસંદ કરેલું કામ |
 | Three projects I built outside my job. The case studies are in English. | મારી નોકરીની બહાર, મેં જાતે બનાવેલા ત્રણ પ્રોજેક્ટ. તેમની વિગતવાર માહિતી અંગ્રેજીમાં છે. |
 | Content moderation classifier | કોમેન્ટ ચકાસતું મોડેલ |
-| It finds toxic comments, then checks who it gets wrong. Among comments checked for identity, harmless ones wrongly flagged fell from [before]% to [after]%. | તે અપમાનજનક કોમેન્ટ શોધે છે, અને પછી તપાસે છે કે કોના વિશે તેની ભૂલ થાય છે. ઓળખ માટે તપાસેલી કોમેન્ટમાં, ભૂલથી પકડાયેલી નિર્દોષ કોમેન્ટનું પ્રમાણ [before]%થી ઘટીને [after]% થયું. |
+| It finds toxic comments, then checks who it gets wrong. Among comments checked for identity, harmless ones wrongly flagged fell from [before]% to [after]%. | તે અપમાનજનક કોમેન્ટ શોધે છે, અને પછી તપાસે છે કે કયા લોકોના કિસ્સામાં તેની ભૂલ થાય છે. લોકોની ઓળખનો ઉલ્લેખ છે કે નહીં તે માટે તપાસાયેલી કોમેન્ટમાં, ભૂલથી પકડાયેલી નિર્દોષ કોમેન્ટનું પ્રમાણ [before]%થી ઘટીને [after]% થયું. |
 | Dublin bikes pipeline | ડબ્લિન બાઇક્સ પાઇપલાઇન |
 | It saves every bike station every 15 minutes, tests the data every hour and publishes it for anyone to use, for €0 a month. | તે દર 15 મિનિટે દરેક બાઇક સ્ટેશનની માહિતી સાચવે છે, દર કલાકે ડેટા તપાસે છે, અને સૌ વાપરી શકે તે રીતે પ્રકાશિત કરે છે. ખર્ચ મહિને €0. |
 | Ask the EU Digital Services Act | EUના Digital Services Act વિશે પૂછો |
@@ -102,7 +102,7 @@ for example "mark Gujarati /rent/ checked". To change a line, say which one and 
 | About me | મારા વિશે |
 | I'm Malav Naik. I work as an Escalation Operations Analyst at Accenture, working with a global technology client. | હું માલવ નાયક. હું Accentureમાં Escalation Operations Analyst તરીકે કામ કરું છું, એક વૈશ્વિક ટેક્નોલોજી ક્લાયન્ટ સાથે. |
 | Before that I was a Data Analyst & ETL Developer at S&P Global Market Intelligence (2019–2024) and a Data Analyst at Bright Info Solutions (2015–2019). I have an MSc in Data Analytics from the National College of Ireland (2025). | તે પહેલાં હું S&P Global Market Intelligenceમાં Data Analyst & ETL Developer (2019–2024) અને Bright Info Solutionsમાં Data Analyst (2015–2019) હતો. મેં National College of Irelandમાંથી Data Analyticsમાં MSc કર્યું છે (2025). |
-| I'm open to AI Engineer, Applied AI Engineer and Forward Deployed Engineer roles in Dublin. | ડબ્લિનમાં AI Engineer, Applied AI Engineer અને Forward Deployed Engineerની નોકરી માટે હું તૈયાર છું. |
+| I'm open to AI Engineer, Applied AI Engineer and Forward Deployed Engineer roles in Dublin. | ડબ્લિનમાં AI Engineer, Applied AI Engineer અને Forward Deployed Engineerની નોકરીની તકોમાં મને રસ છે. |
 | Get in touch | સંપર્ક કરો |
 | A question, a correction or a job? Send me an email. | કોઈ પ્રશ્ન, સુધારો કે નોકરીની વાત છે? મને ઇમેઇલ કરો. |
 
@@ -149,7 +149,7 @@ for example "mark Gujarati /rent/ checked". To change a line, say which one and 
 |---|---|
 | Cost Rental homes in Ireland | આયર્લેન્ડમાં Cost Rental ઘરો |
 | Cost Rental homes are let at least 25% below market rents. The tool shows which schemes are taking applications, and compares your household with the usual rules. | Cost Rental ઘરોનું ભાડું બજારભાવ કરતાં ઓછામાં ઓછું 25% ઓછું હોય છે. કઈ યોજનામાં અરજી ચાલુ છે તે આ સાધન બતાવે છે, અને તમારા પરિવારની વિગતો સામાન્ય નિયમો સાથે સરખાવે છે. |
-| See which schemes are open or opening soon, with their rents and closing times. | કઈ યોજનામાં અરજી ચાલુ છે અથવા જલદી શરૂ થશે તે જુઓ, ભાડા અને છેલ્લા સમય સાથે. |
+| See which schemes are open or opening soon, with their rents and closing times. | કઈ યોજનામાં અરજી ચાલુ છે અથવા જલદી શરૂ થશે તે જુઓ, ભાડા અને અરજીના છેલ્લા સમય સાથે. |
 | Compare your household with the usual rules in six questions. Your answers stay in your browser. | છ પ્રશ્નોમાં તમારા પરિવારની વિગતો સામાન્ય નિયમો સાથે સરખાવો. તમારા જવાબ તમારા બ્રાઉઝરમાં જ રહે છે. |
 | Read each landlord's own rules and the documents it asks for. | દરેક મકાનમાલિક સંસ્થાના પોતાના નિયમો અને તે માગે છે તે દસ્તાવેજો વાંચો. |
 | Open “Homes” to see the schemes. | યોજનાઓ જોવા “Homes” ખોલો. |
@@ -158,12 +158,12 @@ for example "mark Gujarati /rent/ checked". To change a line, say which one and 
 | Apply on the landlord's official page. You can't apply on this website. | અરજી મકાનમાલિક સંસ્થાના સત્તાવાર પેજ પર કરો. આ વેબસાઇટ પર અરજી થઈ શકતી નથી. |
 | Income after income tax, USC, PRSI and pension contributions, for every adult in the household, added together. | ઇન્કમ ટેક્સ, USC, PRSI અને પેન્શનના ફાળા બાદ કર્યા પછીની આવક, ઘરના દરેક પુખ્ત વ્યક્તિની ભેગી. |
 | A draw that decides the order in which applicants are considered. | અરજદારોને કયા ક્રમમાં ધ્યાનમાં લેવાશે તે નક્કી કરતો ડ્રો. |
-| Housing Assistance Payment, a kind of social housing support. | Housing Assistance Payment, સરકારી આવાસ સહાયનો એક પ્રકાર. |
+| Housing Assistance Payment, a kind of social housing support. | Housing Assistance Payment, સોશિયલ હાઉસિંગ (સામાજિક આવાસ) સહાયનો એક પ્રકાર. |
 | You can apply now. | તમે હમણાં અરજી કરી શકો છો. |
 | You can no longer apply. | હવે અરજી થઈ શકતી નથી. |
 | Income limit: the household's net income can be no more than €66,000 a year for a home in the four Dublin council areas, or €59,000 anywhere else in Ireland. | આવકની મર્યાદા: ડબ્લિનના ચાર કાઉન્સિલ વિસ્તારોમાં ઘર માટે પરિવારની ચોખ્ખી આવક વર્ષે €66,000થી વધુ ન હોવી જોઈએ. આયર્લેન્ડમાં બીજે ક્યાંય પણ આ મર્યાદા €59,000 છે. |
 | Everyone in the household must be living in Ireland at the time of applying. | અરજી કરતી વખતે ઘરની દરેક વ્યક્તિ આયર્લેન્ડમાં રહેતી હોવી જોઈએ. |
-| Landlords ask that the household gets no social housing support, such as HAP or Rent Supplement, and owns no property. | સંસ્થાઓ માગે છે કે પરિવારને HAP કે Rent Supplement જેવી સરકારી આવાસ સહાય મળતી ન હોય, અને તેની પાસે કોઈ મિલકત ન હોય. |
+| Landlords ask that the household gets no social housing support, such as HAP or Rent Supplement, and owns no property. | સંસ્થાઓ માગે છે કે પરિવારને HAP કે Rent Supplement જેવી સોશિયલ હાઉસિંગ સહાય મળતી ન હોય, અને તેની પાસે કોઈ મિલકત ન હોય. |
 | The tool's result is a guide, not a decision. The landlord decides. | સાધનનું પરિણામ માર્ગદર્શન છે, નિર્ણય નથી. નિર્ણય મકાનમાલિક સંસ્થા લે છે. |
 | The official regulations, the Housing Agency and each landlord's own page. | સત્તાવાર નિયમો, Housing Agency અને દરેક મકાનમાલિક સંસ્થાનું પોતાનું પેજ. |
 
@@ -172,11 +172,11 @@ for example "mark Gujarati /rent/ checked". To change a line, say which one and 
 | English | Gujarati |
 |---|---|
 | Employment permits in Ireland | આયર્લેન્ડની વર્ક પરમિટ (Employment Permits) |
-| See how many employment permits were issued, by month, sector, county and nationality, and look up the employers they were issued to. | કેટલી વર્ક પરમિટ આપવામાં આવી તે મહિના, ક્ષેત્ર, કાઉન્ટી અને રાષ્ટ્રીયતા પ્રમાણે જુઓ, અને તે કઈ કંપનીઓને મળી તે શોધો. |
-| Look up employers issued at least one permit since 2020. | 2020થી ઓછામાં ઓછી એક પરમિટ મેળવનારી કંપનીઓ શોધો. |
+| See how many employment permits were issued, by month, sector, county and nationality, and look up the employers they were issued to. | કેટલી વર્ક પરમિટ આપવામાં આવી તે મહિના, ક્ષેત્ર, કાઉન્ટી અને રાષ્ટ્રીયતા પ્રમાણે જુઓ, અને તે કયા નોકરીદાતાઓને મળી તે શોધો. |
+| Look up employers issued at least one permit since 2020. | 2020થી ઓછામાં ઓછી એક પરમિટ મેળવનારા નોકરીદાતાઓ શોધો. |
 | See the permits issued each year since 2011, and compare the same months of each year. | 2011થી દર વર્ષે આપેલી પરમિટ જુઓ, અને દરેક વર્ષના સરખા મહિનાની સરખામણી કરો. |
 | See which sectors, counties and nationalities they went to. | પરમિટ કયા ક્ષેત્ર, કાઉન્ટી અને રાષ્ટ્રીયતાના લોકોને મળી તે જુઓ. |
-| Under “Look up an employer”, type any part of the employer's name. | “Look up an employer” નીચે કંપનીના નામનો કોઈ પણ ભાગ લખો. |
+| Under “Look up an employer”, type any part of the employer's name. | “Look up an employer” નીચે નોકરીદાતાના નામનો કોઈ પણ ભાગ લખો. |
 | Look at the number of permits for each year beside the name. | નામની બાજુમાં દરેક વર્ષની પરમિટની સંખ્યા જુઓ. |
 | Use the bar at the top to open “Sectors”, “Counties” or “Nationalities”. | ઉપરની પટ્ટીમાંથી “Sectors”, “Counties” અથવા “Nationalities” ખોલો. |
 | The official permission that many people from outside the European Economic Area need to work in Ireland. | યુરોપિયન ઇકોનોમિક એરિયા (EEA) બહારના ઘણા લોકોને આયર્લેન્ડમાં નોકરી કરવા માટે જોઈતી સત્તાવાર પરવાનગી. |
@@ -184,7 +184,7 @@ for example "mark Gujarati /rent/ checked". To change a line, say which one and 
 | The application was turned down. | અરજી નામંજૂર થઈ. |
 | An existing permit was extended. | હાલની પરમિટની મુદત વધારવામાં આવી. |
 | The kind of work, such as health or IT. | કામનું ક્ષેત્ર, જેમ કે આરોગ્ય અથવા IT. |
-| These are past permits, not job openings. They don't show that an employer is hiring now or will support your application. | આ ભૂતકાળમાં અપાયેલી પરમિટ છે, નોકરીની જાહેરાત નથી. કંપની હાલ ભરતી કરે છે અથવા તમારી અરજીને ટેકો આપશે એવું તેનાથી સાબિત થતું નથી. |
+| These are past permits, not job openings. They don't show that an employer is hiring now or will support your application. | આ ભૂતકાળમાં અપાયેલી પરમિટ છે, નોકરીની જાહેરાત નથી. નોકરીદાતા હાલ ભરતી કરે છે અથવા તમારી અરજીને ટેકો આપશે એવું તેનાથી સાબિત થતું નથી. |
 | The number refused is not anyone's own chance of being refused. | નામંજૂર થયેલી અરજીઓની સંખ્યા પરથી તમારી અરજી નામંજૂર થવાની શક્યતા નક્કી થતી નથી. |
 | Names that may belong to a private person are not listed. | જે નામ કોઈ ખાનગી વ્યક્તિનું હોઈ શકે તે યાદીમાં નથી. |
 | This is not immigration advice. For the rules, use the Department's official website. | આ ઇમિગ્રેશન અંગેની સલાહ નથી. નિયમો માટે સરકારી વિભાગની સત્તાવાર વેબસાઇટ જુઓ. |
@@ -198,7 +198,7 @@ for example "mark Gujarati /rent/ checked". To change a line, say which one and 
 | Find free car parks near where you're going, and see what is known about each one. Signs on the street always come first. | તમે જ્યાં જાઓ છો તેની નજીકનાં મફત કાર પાર્ક શોધો, અને દરેક વિશે શું જાણીતું છે તે જુઓ. રસ્તા પરના બોર્ડની સૂચના હંમેશાં પહેલી ગણવી. |
 | Search any town, beach, station or well-known sight in the Republic of Ireland. | Republic of Irelandમાં કોઈ પણ શહેર, બીચ, સ્ટેશન કે જાણીતી જગ્યા શોધો. |
 | Find a car park near a viewpoint or beach for the sunrise or sunset. | સૂર્યોદય કે સૂર્યાસ્ત જોવા માટે વ્યૂપોઇન્ટ કે બીચ પાસેનું કાર પાર્ક શોધો. |
-| See the accessible bays that 6 councils publish. | 6 કાઉન્સિલે પ્રકાશિત કરેલી વિકલાંગ પાર્કિંગની જગ્યાઓ જુઓ. |
+| See the accessible bays that 6 councils publish. | 6 કાઉન્સિલે પ્રકાશિત કરેલી દિવ્યાંગ પાર્કિંગની જગ્યાઓ જુઓ. |
 | Type a place in “Where to?” and press “Find”, or choose “Use my location”. | “Where to?”માં જગ્યાનું નામ લખી “Find” દબાવો, અથવા “Use my location” પસંદ કરો. |
 | Read the label on each car park. The words are explained below. | દરેક કાર પાર્ક પર લખેલું લેબલ વાંચો. શબ્દોનો અર્થ નીચે આપ્યો છે. |
 | Open directions in Google Maps or Apple Maps. | Google Maps અથવા Apple Mapsમાં રસ્તો ખોલો. |
@@ -302,9 +302,9 @@ for example "mark Gujarati /rent/ checked". To change a line, say which one and 
 | average new rent a month, [when] | महीने का औसत नया किराया, [when] |
 | Cost Rental Ireland | Cost Rental घर |
 | Homes let at least 25% below market rents: which are open, and whether you qualify. | बाज़ार से कम से कम 25% सस्ते किराए के घर। देखें कि किनके लिए आवेदन खुले हैं और आप आवेदन कर सकते हैं या नहीं। |
-| or more below market rent, for every Cost Rental home | या उससे ज़्यादा, बाज़ार से कम किराया, हर Cost Rental घर में |
+| or more below market rent, for every Cost Rental home | या उससे भी ज़्यादा कम किराया, बाज़ार के मुक़ाबले, हर Cost Rental घर के लिए |
 | Employment Permits Ireland | आयरलैंड के वर्क परमिट |
-| Which employers were issued permits since 2020, and the trends since 2011. | 2020 से किन कंपनियों को परमिट मिले, और 2011 से आँकड़े कैसे बदले। |
+| Which employers were issued permits since 2020, and the trends since 2011. | 2020 से किन नियोक्ताओं को परमिट मिले, और 2011 से आँकड़े कैसे बदले। |
 | permits issued in [year], to the end of [month] | परमिट जारी हुए, [year] में [month] के अंत तक |
 | Free Parking Ireland | आयरलैंड में मुफ़्त पार्किंग |
 | Free car parks near any town, beach or station, and what is recorded about each one. | किसी भी शहर, बीच या स्टेशन के पास मुफ़्त कार पार्क, और हर एक के बारे में क्या दर्ज है। |
@@ -327,7 +327,7 @@ for example "mark Gujarati /rent/ checked". To change a line, say which one and 
 | Selected work | चुना हुआ काम |
 | Three projects I built outside my job. The case studies are in English. | अपनी नौकरी से अलग, मेरे बनाए तीन प्रोजेक्ट। इनकी पूरी जानकारी अंग्रेज़ी में है। |
 | Content moderation classifier | कमेंट जाँचने वाला मॉडल |
-| It finds toxic comments, then checks who it gets wrong. Among comments checked for identity, harmless ones wrongly flagged fell from [before]% to [after]%. | यह अपमानजनक कमेंट पहचानता है, और फिर जाँचता है कि किसके मामले में इससे ग़लती होती है। पहचान के लिए जाँचे गए कमेंट में, ग़लती से पकड़े गए सही कमेंट का हिस्सा [before]% से घटकर [after]% हुआ। |
+| It finds toxic comments, then checks who it gets wrong. Among comments checked for identity, harmless ones wrongly flagged fell from [before]% to [after]%. | यह अपमानजनक कमेंट पहचानता है, और फिर जाँचता है कि किसके मामले में इससे ग़लती होती है। लोगों की पहचान का ज़िक्र है या नहीं, इसके लिए जाँचे गए कमेंट में ग़लती से पकड़े गए हानिरहित कमेंट का हिस्सा [before]% से घटकर [after]% हुआ। |
 | Dublin bikes pipeline | डबलिन बाइक्स पाइपलाइन |
 | It saves every bike station every 15 minutes, tests the data every hour and publishes it for anyone to use, for €0 a month. | यह हर 15 मिनट में हर बाइक स्टेशन की जानकारी सहेजती है, हर घंटे डेटा जाँचती है और उसे सबके इस्तेमाल के लिए प्रकाशित करती है। ख़र्च महीने का €0। |
 | Ask the EU Digital Services Act | EU के Digital Services Act से पूछें |
@@ -336,7 +336,7 @@ for example "mark Gujarati /rent/ checked". To change a line, say which one and 
 | About me | मेरे बारे में |
 | I'm Malav Naik. I work as an Escalation Operations Analyst at Accenture, working with a global technology client. | मैं Malav Naik हूँ। मैं Accenture में Escalation Operations Analyst हूँ और एक वैश्विक टेक्नोलॉजी क्लाइंट के साथ काम करता हूँ। |
 | Before that I was a Data Analyst & ETL Developer at S&P Global Market Intelligence (2019–2024) and a Data Analyst at Bright Info Solutions (2015–2019). I have an MSc in Data Analytics from the National College of Ireland (2025). | इससे पहले मैं S&P Global Market Intelligence में Data Analyst & ETL Developer (2019–2024) और Bright Info Solutions में Data Analyst (2015–2019) था। मैंने National College of Ireland से Data Analytics में MSc किया है (2025)। |
-| I'm open to AI Engineer, Applied AI Engineer and Forward Deployed Engineer roles in Dublin. | मैं डबलिन में AI Engineer, Applied AI Engineer और Forward Deployed Engineer की नौकरी के लिए तैयार हूँ। |
+| I'm open to AI Engineer, Applied AI Engineer and Forward Deployed Engineer roles in Dublin. | मैं डबलिन में AI Engineer, Applied AI Engineer और Forward Deployed Engineer की नौकरी के मौक़ों में रुचि रखता हूँ। |
 | Get in touch | संपर्क करें |
 | A question, a correction or a job? Send me an email. | कोई सवाल, सुधार या नौकरी की बात है? मुझे ईमेल करें। |
 
@@ -383,7 +383,7 @@ for example "mark Gujarati /rent/ checked". To change a line, say which one and 
 |---|---|
 | Cost Rental homes in Ireland | आयरलैंड में Cost Rental घर |
 | Cost Rental homes are let at least 25% below market rents. The tool shows which schemes are taking applications, and compares your household with the usual rules. | Cost Rental घरों का किराया बाज़ार से कम से कम 25% कम होता है। यह टूल दिखाता है कि किन योजनाओं में आवेदन खुले हैं, और आपके परिवार की जानकारी की तुलना आम नियमों से करता है। |
-| See which schemes are open or opening soon, with their rents and closing times. | देखें कि किन योजनाओं में आवेदन खुले हैं या जल्द खुलेंगे, उनके किराए और आख़िरी समय के साथ। |
+| See which schemes are open or opening soon, with their rents and closing times. | देखें कि किन योजनाओं में आवेदन खुले हैं या जल्द खुलेंगे, उनके किराए और आवेदन के आख़िरी समय के साथ। |
 | Compare your household with the usual rules in six questions. Your answers stay in your browser. | छह सवालों में अपने परिवार की जानकारी की तुलना आम नियमों से करें। आपके जवाब आपके ब्राउज़र में ही रहते हैं। |
 | Read each landlord's own rules and the documents it asks for. | हर मकान-मालिक संस्था के अपने नियम और उसके माँगे हुए दस्तावेज़ पढ़ें। |
 | Open “Homes” to see the schemes. | योजनाएँ देखने के लिए “Homes” खोलें। |
@@ -392,12 +392,12 @@ for example "mark Gujarati /rent/ checked". To change a line, say which one and 
 | Apply on the landlord's official page. You can't apply on this website. | आवेदन मकान-मालिक संस्था के आधिकारिक पेज पर करें। इस वेबसाइट पर आवेदन नहीं हो सकता। |
 | Income after income tax, USC, PRSI and pension contributions, for every adult in the household, added together. | इनकम टैक्स, USC, PRSI और पेंशन का योगदान घटाने के बाद की आय, घर के हर वयस्क की मिलाकर। |
 | A draw that decides the order in which applicants are considered. | वह ड्रॉ जो तय करता है कि आवेदकों पर किस क्रम में विचार होगा। |
-| Housing Assistance Payment, a kind of social housing support. | Housing Assistance Payment, सरकारी आवास सहायता का एक प्रकार। |
+| Housing Assistance Payment, a kind of social housing support. | Housing Assistance Payment, सोशल हाउसिंग (सामाजिक आवास) सहायता का एक प्रकार। |
 | You can apply now. | आप अभी आवेदन कर सकते हैं। |
 | You can no longer apply. | अब आवेदन नहीं हो सकता। |
 | Income limit: the household's net income can be no more than €66,000 a year for a home in the four Dublin council areas, or €59,000 anywhere else in Ireland. | आय की सीमा: डबलिन के चार काउंसिल इलाकों में घर के लिए परिवार की शुद्ध आय साल में €66,000 से ज़्यादा नहीं होनी चाहिए। आयरलैंड में बाकी हर जगह यह सीमा €59,000 है। |
 | Everyone in the household must be living in Ireland at the time of applying. | आवेदन के समय घर का हर सदस्य आयरलैंड में रह रहा हो। |
-| Landlords ask that the household gets no social housing support, such as HAP or Rent Supplement, and owns no property. | संस्थाएँ चाहती हैं कि परिवार को HAP या Rent Supplement जैसी सरकारी आवास सहायता न मिलती हो, और उसके पास कोई संपत्ति न हो। |
+| Landlords ask that the household gets no social housing support, such as HAP or Rent Supplement, and owns no property. | संस्थाएँ चाहती हैं कि परिवार को HAP या Rent Supplement जैसी सोशल हाउसिंग सहायता न मिलती हो, और उसके पास कोई संपत्ति न हो। |
 | The tool's result is a guide, not a decision. The landlord decides. | टूल का नतीजा एक मार्गदर्शन है, फ़ैसला नहीं। फ़ैसला मकान-मालिक संस्था करती है। |
 | The official regulations, the Housing Agency and each landlord's own page. | आधिकारिक नियम, Housing Agency और हर मकान-मालिक संस्था का अपना पेज। |
 
@@ -406,11 +406,11 @@ for example "mark Gujarati /rent/ checked". To change a line, say which one and 
 | English | Hindi |
 |---|---|
 | Employment permits in Ireland | आयरलैंड के वर्क परमिट (Employment Permits) |
-| See how many employment permits were issued, by month, sector, county and nationality, and look up the employers they were issued to. | देखें कि महीने, सेक्टर, काउंटी और राष्ट्रीयता के हिसाब से कितने वर्क परमिट जारी हुए, और ढूँढें कि वे किन कंपनियों को मिले। |
-| Look up employers issued at least one permit since 2020. | 2020 से कम से कम एक परमिट पाने वाली कंपनियाँ ढूँढें। |
+| See how many employment permits were issued, by month, sector, county and nationality, and look up the employers they were issued to. | देखें कि महीने, सेक्टर, काउंटी और राष्ट्रीयता के हिसाब से कितने वर्क परमिट जारी हुए, और ढूँढें कि वे किन नियोक्ताओं को मिले। |
+| Look up employers issued at least one permit since 2020. | 2020 से कम से कम एक परमिट पाने वाले नियोक्ता ढूँढें। |
 | See the permits issued each year since 2011, and compare the same months of each year. | 2011 से हर साल जारी हुए परमिट देखें, और हर साल के उन्हीं महीनों की तुलना करें। |
 | See which sectors, counties and nationalities they went to. | देखें कि परमिट किन सेक्टर, काउंटी और राष्ट्रीयता के लोगों को मिले। |
-| Under “Look up an employer”, type any part of the employer's name. | “Look up an employer” के नीचे कंपनी के नाम का कोई भी हिस्सा लिखें। |
+| Under “Look up an employer”, type any part of the employer's name. | “Look up an employer” के नीचे नियोक्ता के नाम का कोई भी हिस्सा लिखें। |
 | Look at the number of permits for each year beside the name. | नाम के साथ हर साल के परमिट की संख्या देखें। |
 | Use the bar at the top to open “Sectors”, “Counties” or “Nationalities”. | ऊपर की पट्टी से “Sectors”, “Counties” या “Nationalities” खोलें। |
 | The official permission that many people from outside the European Economic Area need to work in Ireland. | वह आधिकारिक अनुमति जो यूरोपीय आर्थिक क्षेत्र (EEA) के बाहर के कई लोगों को आयरलैंड में नौकरी करने के लिए चाहिए। |
@@ -418,7 +418,7 @@ for example "mark Gujarati /rent/ checked". To change a line, say which one and 
 | The application was turned down. | आवेदन नामंज़ूर हुआ। |
 | An existing permit was extended. | मौजूदा परमिट की अवधि बढ़ाई गई। |
 | The kind of work, such as health or IT. | काम का क्षेत्र, जैसे स्वास्थ्य या IT. |
-| These are past permits, not job openings. They don't show that an employer is hiring now or will support your application. | ये पहले जारी हो चुके परमिट हैं, नौकरी के विज्ञापन नहीं। इनसे यह साबित नहीं होता कि कंपनी अभी भर्ती कर रही है या आपके आवेदन में मदद करेगी। |
+| These are past permits, not job openings. They don't show that an employer is hiring now or will support your application. | ये पहले जारी हो चुके परमिट हैं, नौकरी के विज्ञापन नहीं। इनसे यह साबित नहीं होता कि नियोक्ता अभी भर्ती कर रहा है या आपके आवेदन में मदद करेगा। |
 | The number refused is not anyone's own chance of being refused. | नामंज़ूर आवेदनों की संख्या से यह तय नहीं होता कि आपका आवेदन नामंज़ूर होने की कितनी संभावना है। |
 | Names that may belong to a private person are not listed. | जो नाम किसी निजी व्यक्ति का हो सकता है, वह सूची में नहीं है। |
 | This is not immigration advice. For the rules, use the Department's official website. | यह इमिग्रेशन की सलाह नहीं है। नियमों के लिए सरकारी विभाग की आधिकारिक वेबसाइट देखें। |
@@ -432,7 +432,7 @@ for example "mark Gujarati /rent/ checked". To change a line, say which one and 
 | Find free car parks near where you're going, and see what is known about each one. Signs on the street always come first. | जहाँ आप जा रहे हैं उसके पास के मुफ़्त कार पार्क ढूँढें, और देखें कि हर एक के बारे में क्या पता है। सड़क पर लगे बोर्ड की सूचना हमेशा सबसे पहले मानें। |
 | Search any town, beach, station or well-known sight in the Republic of Ireland. | Republic of Ireland में कोई भी शहर, बीच, स्टेशन या मशहूर जगह खोजें। |
 | Find a car park near a viewpoint or beach for the sunrise or sunset. | सूर्योदय या सूर्यास्त देखने के लिए किसी व्यूपॉइंट या बीच के पास का कार पार्क ढूँढें। |
-| See the accessible bays that 6 councils publish. | 6 काउंसिलों की प्रकाशित की हुई विकलांग पार्किंग की जगहें देखें। |
+| See the accessible bays that 6 councils publish. | 6 काउंसिलों की प्रकाशित की हुई दिव्यांग पार्किंग की जगहें देखें। |
 | Type a place in “Where to?” and press “Find”, or choose “Use my location”. | “Where to?” में जगह का नाम लिखकर “Find” दबाएँ, या “Use my location” चुनें। |
 | Read the label on each car park. The words are explained below. | हर कार पार्क पर लिखा लेबल पढ़ें। शब्दों का मतलब नीचे दिया है। |
 | Open directions in Google Maps or Apple Maps. | Google Maps या Apple Maps में रास्ता खोलें। |
