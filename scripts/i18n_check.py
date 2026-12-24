@@ -123,6 +123,8 @@ def built(site):
             for what, t in (("title", title), ("description", desc[1] if desc else "")):
                 if not re.search(SCRIPT[lang], t):
                     out.append(f"{url}: its {what} isn't in {NAME[lang]}")
+            if not title.endswith(" | Malav Naik"):  # the rule for every page (check_titles in site_health.py)
+                out.append(f"{url}: its title must end with ' | Malav Naik': {title!r}")
             body = re.sub(r'<(script|style|svg)\b.*?</\1>|<(\w+)[^>]* lang="en"[^>]*>.*?</\2>', " ", page.split("<main", 1)[1], flags=re.S)
             text = html.unescape(re.sub(r"<[^>]+>", "\n", body))
             for bad in re.findall(r"\[[a-z]+\]|\{\{|(?:\b[a-z]{2,}\b[ ,]+){3,}\w+", re.sub(r"“[^”]+”", "", text)):

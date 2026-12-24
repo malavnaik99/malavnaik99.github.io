@@ -1,6 +1,9 @@
 # Test report, 24 December 2026
 
-Run on a local copy built with the same steps as the live deploy, in Chromium. **Nothing was published, and the live site was not tested.**
+Run on a local copy built with the same steps as the live deploy, in Chromium.
+
+**After publishing (main `05eec2e`, 24 December 2026, 14:10 UTC):** all eight browser tests passed on the live site. Site health opened issue #115: the Gujarati and
+Hindi home page titles didn't end in "| Malav Naik". Fixed, and the check before each deploy now covers it. Speed was not measured again on the live site.
 
 | Check | Result |
 |---|---|
