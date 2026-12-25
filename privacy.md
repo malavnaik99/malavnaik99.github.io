@@ -29,7 +29,7 @@ New Cost Rental schemes are announced in an RSS feed, which needs no sign-up. Th
 
 Like any website, these receive your IP address when your browser loads something from them:
 
-- **Hosting:** GitHub Pages and Cloudflare deliver and protect the site.
+- **Hosting:** Cloudflare delivers and protects the site.
 - **Visit statistics from Cloudflare:** Cloudflare also adds its Web Analytics script (from static.cloudflareinsights.com) to every page.
 - **Launch badge:** the "Established online" badge at the bottom of every page is a picture loaded from websitelaunches.com.
 - **Pipeline status:** the home page asks GitHub when the Dublin bikes data collector last ran.

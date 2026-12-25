@@ -2,8 +2,10 @@
 {
   "name": "malavnaik-site",
   "compatibility_date": "2026-12-01",
-  "workers_dev": true, // the test address. Set to false once malavnaik.com is served from here, so nothing skips the site's own rules
+  "workers_dev": false, // no second address, so nothing skips the site's own rules
   "preview_urls": false,
+  // Puts these pages in front of the existing DNS records without changing them. Undo: delete the route in Cloudflare.
+  "routes": [{ "pattern": "malavnaik.com/*", "zone_name": "malavnaik.com" }],
   "assets": {
     "directory": "../_site",
     "html_handling": "auto-trailing-slash",

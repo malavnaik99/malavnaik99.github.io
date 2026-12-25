@@ -9,7 +9,3 @@
 # The free rent box is made to be shown inside other websites.
 /rent/embed/*
   ! Content-Security-Policy
-
-# The test address stays out of search engines.
-https://malavnaik-site.:account.workers.dev/*
-  X-Robots-Tag: noindex

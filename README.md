@@ -15,7 +15,7 @@ The site has:
 | Area | What it uses |
 |---|---|
 | Site generator | [Jekyll](https://jekyllrb.com/), with layouts and includes written by hand and no theme |
-| Hosting | GitHub Pages, built and deployed by a GitHub Actions workflow ([`static.yml`](.github/workflows/static.yml)) |
+| Hosting | Cloudflare (free static hosting), built and deployed by a GitHub Actions workflow ([`static.yml`](.github/workflows/static.yml)) |
 | Domain | `malavnaik.com` with Cloudflare DNS and HTTPS |
 | Front end | Semantic HTML, one main stylesheet with design tokens ([`assets/site.css`](assets/site.css)) plus a small one for each product, dark and light themes, and a small vanilla JavaScript file ([`assets/site.js`](assets/site.js)) |
 | Interactive sandboxes | "Islands" that load only when they scroll into view ([`assets/islands/`](assets/islands)): a moderation threshold explorer, a keyword-vs-vector search comparison, and an in-browser SQL console (DuckDB-WASM in a Web Worker), together on [/labs/](labs/index.md) with shareable links |
@@ -52,7 +52,7 @@ gem install jekyll jekyll-seo-tag jekyll-feed
 jekyll serve
 ```
 
-Then open <http://localhost:4000>. GitHub Pages builds the live site with the same plugins.
+Then open <http://localhost:4000>. The live site is built with the same plugins.
 
 ## Add a YouTube video to a page
 

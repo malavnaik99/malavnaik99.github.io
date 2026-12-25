@@ -2,7 +2,7 @@
 # Every <title> is "<page> | title"; the home page is just the title.
 title: Malav Naik | Data & GenAI Engineer | Dublin, Ireland
 description: Malav Naik is a Data & GenAI Engineer in Dublin, Ireland, building data pipelines, GenAI and AI automation with SQL, Python, Azure and large language models, and writing about data engineering, GenAI and trust & safety.
-# The site's address, with no baseurl. The custom domain is set in GitHub → Settings → Pages; CNAME records it in the repo too.
+# The site's address, with no baseurl. The domain is connected in cloudflare/wrangler.jsonc.
 url: https://malavnaik.com
 author:
   name: Malav Naik

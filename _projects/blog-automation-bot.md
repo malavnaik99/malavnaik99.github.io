@@ -28,7 +28,7 @@ faq:
   - q: "What does the blog automation bot do?"
     a: "Every Monday from 9:00 it publishes the next two posts in the queue to this blog, then to DEV and LinkedIn, and sends me the steps for Medium. A post only joins the queue once I've fact-checked it and marked it ready, so nothing goes public without my approval."
   - q: "What tools does it use?"
-    a: "Python on GitHub Actions, with a workflow that runs every hour, the Telegram Bot API for reports, and the official DEV and LinkedIn Posts APIs. Posts are plain Markdown files published to this Jekyll site on GitHub Pages."
+    a: "Python on GitHub Actions, with a workflow that runs every hour, the Telegram Bot API for reports, and the official DEV and LinkedIn Posts APIs. Posts are plain Markdown files published to this Jekyll site."
   - q: "How do you know it works?"
     a: "Automated tests cover post selection, the blog transformation, the never-twice rule, the repeated-photo check, LinkedIn text escaping and login reminders, and they run before every bot run. The bot records each platform's result as soon as it succeeds, so a re-run never posts twice, and any failure is reported to me in plain words."
   - q: "How much does it cost to run?"
@@ -55,7 +55,7 @@ results:   # claim: a number in _data/claims.yml
 system:
   - { name: Approve, text: "I fact-check a post and mark it ready. An open question keeps it out", when: "any time" }
   - { name: Pick, text: "The next two approved posts in the queue", when: "Mondays from 9:00" }
-  - { name: Publish, text: "My site first, then wait until the page really loads", when: "GitHub Pages" }
+  - { name: Publish, text: "My site first, then wait until the page really loads", when: "Jekyll site" }
   - { name: Share, text: "DEV gets the article, LinkedIn a short post. Both link back", when: "official APIs" }
   - { name: Record, text: "Save each result at once, so a repeat run never posts twice", when: "after every site" }
 decisions:   # from the page's own history and the public version of the bot (telegram-approval-bots), 22 Dec 2026

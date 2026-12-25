@@ -1,0 +1,9 @@
+// Forwards www.malavnaik.com to malavnaik.com (GitHub Pages used to do this). Published by .github/workflows/static.yml.
+{
+  "name": "malavnaik-www",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "www.malavnaik.com/*", "zone_name": "malavnaik.com" }]
+}
