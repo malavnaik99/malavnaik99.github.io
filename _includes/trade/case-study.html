@@ -31,7 +31,6 @@
     <p class="cs-cta">
       <a class="btn btn-accent" href="{{ page.demo_url | relative_url }}">Open the live guide</a>
       <a class="btn" href="{{ '/india-eu-trade/#finder' | relative_url }}">Try the Partner Finder</a>
-      <a class="btn" href="{{ page.code_url }}">Code on GitHub</a>
     </p>
   </div>
   <figure class="cs-browser">
@@ -132,12 +131,12 @@
   <p class="cs-num">05</p>
   <div>
     <h2 id="cs-arch-h">Architecture</h2>
-    <p>The real setup, end to end. There's no server and no database: the site is rebuilt from data files and published as static pages on GitHub Pages.</p>
+    <p>The real setup, end to end. There's no server and no database: the site is rebuilt from data files and published as static pages.</p>
     <ol class="cs-pipe" aria-label="From official source to published page">
       <li><span class="cs-pipe-k">Source</span><b>Official pages</b><span>The agreement's text and tariff schedules; European Commission press releases, Q&amp;A and factsheets; India's Ministry of Commerce factsheet and FAQ.</span></li>
       <li><span class="cs-pipe-k">Data</span><b>5 JSON files</b><span>status, sectors, sources, questions, and a log of every changed fact. Every record has its source link and checked date.</span></li>
       <li class="cs-pipe-gate"><span class="cs-pipe-k">Validate</span><b>Checks on every deploy</b><span>Python checks fields, figures and dates, and that no final duty lacks its timing; Node tests all {{ combos }} Partner Finder choices. A failure stops the deploy.</span></li>
-      <li><span class="cs-pipe-k">Publish</span><b>Jekyll → static HTML</b><span>Built by GitHub Actions and served by GitHub Pages: plain pages whose content reads without JavaScript.</span></li>
+      <li><span class="cs-pipe-k">Publish</span><b>Jekyll → static HTML</b><span>Built by GitHub Actions and served as static files: plain pages whose content reads without JavaScript.</span></li>
       <li><span class="cs-pipe-k">Use</span><b>Guide and Partner Finder</b><span>{{ n_roles | plus: 1 }} pages, a few KB of JavaScript that ranks sources in the browser, PDF and share links.</span></li>
     </ol>
     <div class="cs-loop">

@@ -1,4 +1,6 @@
-# Builds the Jekyll site and deploys it to GitHub Pages.
+# Builds the Jekyll site once, then publishes the same files to:
+# - GitHub Pages, only while this repository is public (a private one can't use it on the free plan);
+# - Cloudflare (cloudflare/), only once the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID exist.
 name: Deploy site to Pages
 
 on:
@@ -8,8 +10,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: "pages"
@@ -17,15 +17,15 @@ concurrency:
 
 jobs:
   deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     runs-on: ubuntu-latest
+    outputs:
+      pages: ${{ steps.pages.outcome }}
+    env:
+      CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
           fetch-depth: 0  # full history: scripts/lastmod.py reads each page's last change for the sitemap
-      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b  # v5.0.0
       - name: Work out each page's last-change date for the sitemap
         run: python3 scripts/lastmod.py
       - name: Read how many data tests the Dublin bikes pipeline runs (keeps the last known count if it can't)
@@ -97,7 +97,30 @@ jobs:
         run: |
           missing=$(grep -rlP '<img(?![^>]*\balt=)[^>]*>' _site || true)
           if [ -n "$missing" ]; then echo "Images without alt text in:"; echo "$missing"; exit 1; fi
-      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa  # v3.0.1
+      - id: pages
+        if: ${{ !github.event.repository.private }}
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa  # v3.0.1
+      - name: Publish to Cloudflare
+        if: github.ref_name == 'main' && (env.CLOUDFLARE == 'true' || github.event.repository.private)  # private: fails loudly without the secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          cp cloudflare/_headers _site/_headers
+          npx --yes wrangler@4.172.1 deploy --config cloudflare/wrangler.jsonc
+
+  pages:
+    needs: deploy
+    if: ${{ !cancelled() && needs.deploy.outputs.pages == 'success' }}   # also when only Cloudflare failed
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       # GitHub sometimes can't see the just-uploaded site for a few seconds ("No artifacts named github-pages"):
       # wait and try once more instead of failing. If the retry fails too, the run goes red as usual.
       - id: deployment

@@ -19,7 +19,6 @@ stats:
 try_url: "/employment-permits/"
 try_label: "Open the page"
 demo_url: /employment-permits/
-code_url: https://github.com/malavnaik99/malavnaik99.github.io/blob/main/scripts/permits_data.py
 tech: [Python, GitHub Actions, Jekyll, JavaScript]
 # Questions, shown at the end of the page and as FAQPage schema (_includes/faq.html). Only facts already on this page.
 faq:
@@ -36,7 +35,6 @@ kind: Data pipeline
 lede: "A public record of Irish employment permits since 2011. It keeps every edition of the official files, because the Department overwrites them each month."
 buttons:
   - { label: "Open the page", url: "/employment-permits/" }
-  - { label: "Code on GitHub", url: "https://github.com/malavnaik99/malavnaik99.github.io/blob/main/scripts/permits_data.py" }
 facts:
   - { k: Role, v: "Designed and built by Malav Naik" }   # confirmed by Malav, 22 Dec 2026
   - { k: Built, v: "February 2026, rebuilt December 2026" }

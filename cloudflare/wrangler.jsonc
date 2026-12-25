@@ -1,0 +1,12 @@
+// Cloudflare hosting for malavnaik.com: only finished pages, no program and no database. Published by .github/workflows/static.yml.
+{
+  "name": "malavnaik-site",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true, // the test address. Set to false once malavnaik.com is served from here, so nothing skips the site's own rules
+  "preview_urls": false,
+  "assets": {
+    "directory": "../_site",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
